@@ -71,7 +71,7 @@ export type LinkState = "connecting" | "connected" | "reconnecting" | "disconnec
 export interface MeshOptions {
   localId: string;
   iceServers: IceServer[];
-  /** El micrófono; sin él, la malla escucha con un transceptor `recvonly`. */
+  /** El micrófono inicial (`setStream` lo cambia); sin él, la malla escucha. */
   localStream: StreamLike | null;
   createPeer(config: { iceServers: IceServer[] }, peerId: string): PeerLike;
   send(message: SdpMessage | IceMessage): void;
@@ -84,6 +84,8 @@ interface Link {
   pc: PeerLike;
   hasRemote: boolean;
   timer: unknown;
+  /** Rehacerlo en cuanto llegue la `answer` de su `offer` (micrófono nuevo). */
+  renew: boolean;
 }
 
 export class Mesh {
@@ -92,21 +94,40 @@ export class Mesh {
   private readonly queues = new Map<string, Promise<void>>();
   private readonly pendingIce = new Map<string, IceCandidateInit[]>();
   private closed = false;
+  private stream: StreamLike | null;
 
   constructor(private readonly opts: MeshOptions) {
     this.clock = opts.clock ?? systemClock;
+    this.stream = opts.localStream;
   }
 
   /** Ofrece a [peerId] (quien ya estaba en la frecu). */
   connectTo(peerId: string): Promise<void> {
+    return this.enqueue(peerId, () => this.offer(peerId));
+  }
+
+  /** El micrófono de los enlaces que se creen desde ahora (al concederlo o recuperarlo). */
+  setStream(stream: StreamLike | null): void {
+    this.stream = stream;
+  }
+
+  /**
+   * Rehace el enlace con [peerId] para que lleve el micrófono actual: la app
+   * no renegocia un enlace, cierra el viejo y responde la `offer` con uno
+   * nuevo. Si su `offer` aún espera la `answer`, lo rehace al llegarle.
+   */
+  renew(peerId: string): Promise<void> {
     return this.enqueue(peerId, async () => {
-      const link = this.linkFor(peerId);
-      const offer = tuned(await link.pc.createOffer(), "offer");
-      if (!this.isCurrent(peerId, link)) return;
-      await link.pc.setLocalDescription(offer);
-      if (!this.isCurrent(peerId, link)) return;
-      this.opts.send({ type: "offer", from: this.opts.localId, to: peerId, sdp: offer.sdp });
+      const link = this.links.get(peerId);
+      if (!link) return;
+      if (link.hasRemote) await this.rebuild(peerId);
+      else link.renew = true;
     });
+  }
+
+  /** Rehace el enlace con [peerId] aunque no haya terminado (uno caído o inexistente). */
+  redo(peerId: string): Promise<void> {
+    return this.enqueue(peerId, () => this.rebuild(peerId));
   }
 
   /** Atiende una `offer`, `answer` o `ice` de otra persona. */
@@ -157,7 +178,24 @@ export class Mesh {
     const link = this.links.get(peerId);
     if (!link) return;
     await link.pc.setRemoteDescription({ type: "answer", sdp });
-    if (this.isCurrent(peerId, link)) await this.remoteSet(peerId, link);
+    if (!this.isCurrent(peerId, link)) return;
+    await this.remoteSet(peerId, link);
+    if (link.renew && this.isCurrent(peerId, link)) await this.rebuild(peerId);
+  }
+
+  private async offer(peerId: string): Promise<void> {
+    const link = this.linkFor(peerId, true);
+    const offer = tuned(await link.pc.createOffer(), "offer");
+    if (!this.isCurrent(peerId, link)) return;
+    await link.pc.setLocalDescription(offer);
+    if (!this.isCurrent(peerId, link)) return;
+    this.opts.send({ type: "offer", from: this.opts.localId, to: peerId, sdp: offer.sdp });
+  }
+
+  /** Cierra el enlace con [peerId] y vuelve a ofrecer con uno nuevo. */
+  private async rebuild(peerId: string): Promise<void> {
+    this.close(peerId);
+    await this.offer(peerId);
   }
 
   private async addIce(peerId: string, candidate: IceCandidateInit): Promise<void> {
@@ -202,14 +240,15 @@ export class Mesh {
     return !this.closed && this.links.get(peerId) === link;
   }
 
-  private linkFor(peerId: string): Link {
+  /** El enlace con [peerId]; uno nuevo lleva el micrófono o, si [offering] y no hay, un `recvonly`. */
+  private linkFor(peerId: string, offering = false): Link {
     const existing = this.links.get(peerId);
     if (existing) return existing;
     const pc = this.opts.createPeer({ iceServers: this.opts.iceServers }, peerId);
-    const link: Link = { pc, hasRemote: false, timer: null };
+    const link: Link = { pc, hasRemote: false, timer: null, renew: false };
     this.links.set(peerId, link);
     this.wire(peerId, link);
-    this.addMedia(pc);
+    this.addMedia(pc, offering);
     this.opts.onLink(peerId, "connecting");
     link.timer = this.clock.setTimeout(() => {
       if (this.isCurrent(peerId, link) && linkOf(pc.iceConnectionState) !== "connected") {
@@ -242,13 +281,14 @@ export class Mesh {
     };
   }
 
-  private addMedia(pc: PeerLike): void {
-    const stream = this.opts.localStream;
+  private addMedia(pc: PeerLike, offering: boolean): void {
+    const stream = this.stream;
     const tracks = stream?.getTracks() ?? [];
     if (stream && tracks.length > 0) {
       for (const track of tracks) pc.addTrack(track, stream);
-    } else {
-      // Sin micrófono la malla igual escucha: sin sección de medios no arrancaría ICE.
+    } else if (offering) {
+      // Sin micrófono la malla igual escucha: sin sección de medios la offer no arrancaría ICE.
+      // Al responder no hace falta: el transceptor de la offer remota ya recibe.
       pc.addTransceiver("audio", { direction: "recvonly" });
     }
   }

@@ -59,7 +59,7 @@ Quien niega el micrófono entra igual a escuchar, con la sala «Sin micrófono»
 
 ## Tareas
 
-- [ ] T1: Malla sin micrófono que se rehace al concederlo
+- [x] T1: Malla sin micrófono que se rehace al concederlo
   - files: cloud/guest/mesh.ts, cloud/test/away.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test

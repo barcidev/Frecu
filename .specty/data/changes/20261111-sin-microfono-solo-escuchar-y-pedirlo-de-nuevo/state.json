@@ -6,6 +6,13 @@
   "branch": "feature/sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:d7d83fc81e2b416c4cecceb0d6b92051fecc4aac750289bfc90d2c02bc86a196",
+    "at": "2026-11-11T20:50:27.916Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 11,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ac95f7551b226c65b327668b3f5caec0ee87e009",
+      "startedAt": "2026-11-11T20:50:28.240Z",
+      "doneAt": "2026-11-11T20:51:29.264Z",
+      "summary": "Malla: recvonly solo al ofrecer; setStream, renew (rehace el enlace, o al llegar la answer si su offer está en curso) y redo; pruebas en away.test.ts"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 8,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:d7d83fc81e2b416c4cecceb0d6b92051fecc4aac750289bfc90d2c02bc86a196",
-    "at": "2026-11-11T20:50:27.916Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
