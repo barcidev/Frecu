@@ -63,3 +63,27 @@ Quien abre `join.frecu.app/7KQ2X9#4827` en el navegador entra a la frecu igual q
 ## Riesgos
 
 - R1: La épica «Invitado web» tiene pendiente su C7 (pruebas en teléfonos) sobre `cloud/guest/` — este cambio no toca su worktree; el flujo de `/j/<id>` queda igual y sus pruebas siguen pasando.
+
+## Cierre
+
+### Resumen
+
+La página del invitado lee el enlace corto `/<alias>#<código>` (también `#c=`, el alias sin importar mayúsculas), pide `/a/<alias>` sin el código y entra con el `room` real, el nombre y la nota del Worker. Con 404 muestra «Esta frecu no está al aire» y su «Intentar de nuevo» resuelve otra vez; sin código, el aviso de hoy. Por alias, «Compartir enlace» comparte «Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>»; por `/j/<id>`, el enlace largo como hoy. Verificado con `npm run typecheck`, `npm test`, `npx wrangler deploy --dry-run`, y en `wrangler dev` (puerto 8811) con Chrome sin interfaz: un alias inexistente muestra fuera del aire sin excepciones ni avisos de CSP, y el alias de un anfitrión simulado muestra «Ruta del domingo».
+
+### Desviaciones
+
+- El enlace corto se lee con una función nueva, `parseLink`, que delega en `parseInvite` para el largo, en vez de ampliar `parseInvite`: así su tipo de retorno no cambia para el resto del código.
+
+### Decisiones
+
+- Cualquier respuesta de `/a/<alias>` que no sea 200 con un `room` de 32 hex (incluido un error de red) se muestra como fuera del aire.
+- El código del enlace corto se acepta como `#<dígitos>` o `#c=<código>`.
+- El host del texto compartido es el de la página (`join.frecu.app` en producción). Sin nombre de la frecu todavía, se comparte solo `https://<host>/<alias>#<código>`. Sin hoja del sistema se copia el mismo texto.
+- `showAliasOffAir` pinta con `innerHTML` la vista `offAirView`, que solo lleva textos de i18n, sin datos del enlace ni del Worker (aviso CWE-79 de `specty check`).
+- Una respuesta atrasada de `/a/<alias>` no pinta encima de otra navegación ni de una llamada en curso.
+
+### Pendientes
+
+- El navegador anota en la consola el 404 de `/a/<alias>` («Failed to load resource») cuando el alias no existe; no es un error de la página.
+- Probar el enlace corto en teléfonos reales junto con el C7 de la épica «Invitado web».
+- C2 (app) y C4 (landing) de la épica; desplegar el Worker lo decide el usuario.

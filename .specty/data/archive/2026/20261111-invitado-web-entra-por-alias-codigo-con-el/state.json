@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-invitado-web-entra-por-alias-codigo-con-el",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/invitado-web-entra-por-alias-codigo-con-el",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:597f7c70c62708765500c41118b6279a298215bb8449843c2acff68f840ec645",
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "55b34076e5be2af776306859764045fbcd551320",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:11:56.072Z",
       "doneAt": "2026-11-11T23:13:42.308Z",
-      "summary": "invitado.ts resuelve el alias antes de pintar (404 → «Esta frecu no está al aire», reintento resuelve otra vez); call.ts comparte con shareContent el enlace corto; README. Probado en wrangler dev y Chrome sin interfaz."
+      "summary": "invitado.ts resuelve el alias antes de pintar (404 → «Esta frecu no está al aire», reintento resuelve otra vez); call.ts comparte con shareContent el enlace corto; README. Probado en wrangler dev y Chrome sin interfaz.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -68,5 +68,6 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T23:13:53.969Z"
 }
