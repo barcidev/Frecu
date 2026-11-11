@@ -80,7 +80,7 @@ Quien abre el enlace de una frecu por internet (`/j/<id>#c=‚Ä¶`) ve la invitaci√
   - files: cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/src/index.ts, cloud/src/join_page.ts, cloud/test/worker.test.ts
   - ac: AC1
   - verify: cd cloud && npm test && npm run typecheck
-- [ ] T4: Cabeceras de los assets y README
+- [x] T4: Cabeceras de los assets y README
   - files: cloud/guest/_headers, cloud/README.md
   - ac: AC1
   - verify: cd cloud && npm test
