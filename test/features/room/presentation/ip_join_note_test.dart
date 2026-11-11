@@ -1,4 +1,5 @@
-// AC2: CUANDO alguien se une por IP manual, sin mDNS ni QR, ENTONCES la frecu activa muestra en la cabecera la nota del anfitrión. CUANDO la invitación trae una nota y `welcome` trae otra ENTONCES la frecu activa lleva la de `welcome`.
+// AC2: CUANDO alguien se une por IP manual, sin mDNS ni QR, ENTONCES la frecu activa lleva la nota del anfitrión. CUANDO la invitación trae una nota y `welcome` trae otra ENTONCES la frecu activa lleva la de `welcome`.
+// AC1 (C1): CUANDO se muestra la cabecera de una frecu, en cualquier teléfono y con o sin nota, ENTONCES no aparece la tarjeta de la nota ni sus Hz, y se leen el nombre de la frecu y la línea del anfitrión.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -20,7 +21,6 @@ import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
 import 'package:frecu/features/room/presentation/providers/room_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
-import 'package:frecu/features/room/presentation/widgets/room_header.dart';
 import 'package:frecu/i18n/strings.g.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -114,8 +114,8 @@ void main() {
   }
 
   testWidgets(
-    'AC2: al unirse por IP manual la cabecera de la frecu activa muestra la '
-    'nota del anfitrión',
+    'AC1 y AC2: al unirse por IP manual la frecu activa lleva la nota del '
+    'anfitrión, pero la cabecera no la muestra ni dice sus Hz',
     (tester) async {
       // La malla y las firmas animan sin fin: con movimiento reducido quedan
       // quietas y pumpAndSettle termina.
@@ -175,10 +175,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(guest.read(roomNotifierProvider)?.note, hostNote);
-      final chip = find.byType(RoomNoteChip);
-      expect(chip, findsOneWidget);
-      expect(tester.widget<RoomNoteChip>(chip).note, hostNote);
-      expect(find.bySemanticsLabel('Nota La5, 880 Hz'), findsOneWidget);
+      expect(find.text('Ruta del domingo'), findsOneWidget);
+      expect(find.textContaining('HZ'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Nota La5')), findsNothing);
 
       // Cierra la app y las dos frecus con la red real.
       await tester.pumpWidget(const SizedBox());

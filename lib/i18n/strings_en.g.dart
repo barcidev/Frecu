@@ -475,8 +475,6 @@ class _Translations$room$header$en extends Translations$room$header$es {
 	@override String get carrying => 'You carry the frecu';
 	@override String get internetTag => 'Over the internet';
 	@override String hostedBy({required Object name}) => 'Host · ${name}';
-	@override String hz({required Object value}) => '${value} Hz';
-	@override String note({required Object note, required Object hz}) => 'Note ${note}, ${hz} Hz';
 	@override String get invite => 'Invite';
 }
 
@@ -1594,8 +1592,6 @@ extension on TranslationsEn {
 			'room.header.carrying' => 'You carry the frecu',
 			'room.header.internetTag' => 'Over the internet',
 			'room.header.hostedBy' => ({required Object name}) => 'Host · ${name}',
-			'room.header.hz' => ({required Object value}) => '${value} Hz',
-			'room.header.note' => ({required Object note, required Object hz}) => 'Note ${note}, ${hz} Hz',
 			'room.header.invite' => 'Invite',
 			'room.sheets.close' => 'Close',
 			'room.sheets.invite.internet.kicker' => 'Invite · over the internet',
@@ -1850,10 +1846,10 @@ extension on TranslationsEn {
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
 			'messages.kinds.behind' => 'I fell behind',
 			'messages.kinds.stop' => 'Stop at the next one',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kinds.fuel' => 'I need fuel',
 			'messages.kinds.ok' => 'All good',
+			_ => null,
+		} ?? switch (path) {
 			'messages.kinds.onMyWay' => 'On my way',
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Hold to send SOS',

@@ -841,12 +841,6 @@ class Translations$room$header$es {
 	/// es: 'Anfitrión · $name'
 	String hostedBy({required Object name}) => 'Anfitrión · ${name}';
 
-	/// es: '$value Hz'
-	String hz({required Object value}) => '${value} Hz';
-
-	/// es: 'Nota $note, $hz Hz'
-	String note({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz';
-
 	/// es: 'Invitar'
 	String get invite => 'Invitar';
 }
@@ -2682,8 +2676,6 @@ extension on Translations {
 			'room.header.carrying' => 'Llevas la frecu',
 			'room.header.internetTag' => 'Por internet',
 			'room.header.hostedBy' => ({required Object name}) => 'Anfitrión · ${name}',
-			'room.header.hz' => ({required Object value}) => '${value} Hz',
-			'room.header.note' => ({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz',
 			'room.header.invite' => 'Invitar',
 			'room.sheets.close' => 'Cerrar',
 			'room.sheets.invite.internet.kicker' => 'Invitar · por internet',
@@ -2938,10 +2930,10 @@ extension on Translations {
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
 			'messages.kinds.behind' => 'Me quedé atrás',
 			'messages.kinds.stop' => 'Parada en la próxima',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kinds.fuel' => 'Necesito combustible',
 			'messages.kinds.ok' => 'Todo bien',
+			_ => null,
+		} ?? switch (path) {
 			'messages.kinds.onMyWay' => 'Voy en camino',
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Mantén para enviar SOS',
