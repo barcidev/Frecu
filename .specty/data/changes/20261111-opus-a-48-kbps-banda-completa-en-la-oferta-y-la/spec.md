@@ -47,7 +47,7 @@ Cada enlace de voz pide a Opus banda completa a ~48 kbps, con corrección de err
 
 ## Tareas
 
-- [ ] T1: `tuneOpus`, función pura que fija el fmtp de Opus
+- [x] T1: `tuneOpus`, función pura que fija el fmtp de Opus
   - files: lib/features/room/data/datasources/opus_sdp.dart, test/features/room/data/opus_sdp_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/opus_sdp_test.dart

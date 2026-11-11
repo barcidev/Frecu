@@ -6,6 +6,13 @@
   "branch": "feature/opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5a83637bff748c995864a1fad55445b36d5d56beba8bd1239205f163b453c8ca",
+    "at": "2026-11-11T17:33:17.152Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "1d60c421f808fa8b433cfbfdab5d6aa10fff3a32",
+      "startedAt": "2026-11-11T17:33:17.553Z",
+      "doneAt": "2026-11-11T17:35:39.101Z",
+      "summary": "tuneOpus fusiona maxaveragebitrate/maxplaybackrate=48000, useinbandfec=1 y stereo=0 en el fmtp de Opus (o lo añade tras su rtpmap), respeta CRLF/LF y es idempotente; 5 pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 2,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:5a83637bff748c995864a1fad55445b36d5d56beba8bd1239205f163b453c8ca",
-    "at": "2026-11-11T17:33:17.152Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
