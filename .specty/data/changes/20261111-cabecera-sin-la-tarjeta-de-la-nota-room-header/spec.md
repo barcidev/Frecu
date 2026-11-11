@@ -50,7 +50,7 @@ La cabecera de la frecu deja de mostrar la tarjeta de la nota y sus Hz, en todos
 
 ## Tareas
 
-- [ ] T1: Cabecera sin la tarjeta de la nota y sus pruebas
+- [x] T1: Cabecera sin la tarjeta de la nota y sus pruebas
   - files: lib/features/room/presentation/widgets/room_header.dart, lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart, test/features/room/presentation/room_flow_test.dart, test/features/room/presentation/ip_join_note_test.dart, test/features/lobby/presentation/new_room_note_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/presentation/room_flow_test.dart test/features/room/presentation/ip_join_note_test.dart test/features/lobby/presentation/new_room_note_test.dart test/features/room/presentation/room_sheets_test.dart test/features/room/presentation/room_closure_test.dart

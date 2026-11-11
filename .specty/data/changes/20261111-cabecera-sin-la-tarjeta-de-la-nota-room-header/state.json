@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-cabecera-sin-la-tarjeta-de-la-nota-room-header",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/cabecera-sin-la-tarjeta-de-la-nota-room-header",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8524be4a411877b90c417eb731a7869f47c00ce6181b1c7182c7d588a21a101f",
+    "at": "2026-11-11T18:47:36.651Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -25,7 +32,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "88ab179134f9b255e83fdc62d3c1ad8f3790783e",
+      "startedAt": "2026-11-11T18:47:37.047Z",
+      "doneAt": "2026-11-11T18:50:21.781Z",
+      "summary": "Quitada la tarjeta de la nota de RoomHeader (borrada RoomNoteChip y sus textos de slang); las tres pruebas comprueban AC1: sin Hz ni nota en la cabecera, con nombre y anfitrión, y la nota sigue en la frecu activa."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -35,12 +52,5 @@
     "AC": 1,
     "T": 1,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:8524be4a411877b90c417eb731a7869f47c00ce6181b1c7182c7d588a21a101f",
-    "at": "2026-11-11T18:47:36.651Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

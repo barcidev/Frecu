@@ -277,8 +277,6 @@
       "carrying": "You carry the frecu",
       "internetTag": "Over the internet",
       "hostedBy": "Host · $name",
-      "hz": "$value Hz",
-      "note": "Note $note, $hz Hz",
       "invite": "Invite"
     },
     "sheets": {
