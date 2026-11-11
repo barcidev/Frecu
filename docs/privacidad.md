@@ -51,6 +51,8 @@ Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del
 
 frecu.app no usa cookies, ni scripts de analítica, ni servicios de terceros: las fuentes, los estilos y los scripts salen del propio sitio. Cloudflare, que lo sirve, procesa tu dirección IP y datos técnicos de cada visita (como el navegador y la página pedida) para entregarte la página y para estadísticas agregadas de tráfico.
 
+En frecu.app/unirse puedes usar la cámara para leer el QR de la invitación. El navegador te pide el permiso solo al tocar «Escanear QR»; la imagen se procesa solo en tu navegador y no se guarda ni se envía a nadie, tampoco a nosotros ni a Cloudflare. La cámara se apaga al cerrar el escáner o salir de la página. En el resto del sitio la cámara está bloqueada.
+
 ## Menores
 
 Frecu no está dirigida a menores de 13 años y no recoge datos de nadie.
@@ -115,6 +117,8 @@ You can delete them by uninstalling the app or clearing its data in your phone's
 ## This website
 
 frecu.app uses no cookies, analytics scripts or third-party services: fonts, styles and scripts are served by the site itself. Cloudflare, which serves it, processes your IP address and technical data from each visit (such as your browser and the page requested) to deliver the page and for aggregate traffic statistics.
+
+On frecu.app/unirse you can use the camera to read the invitation QR code. Your browser asks for permission only when you tap “Escanear QR” (Scan QR); the image is processed only in your browser and is neither stored nor sent to anyone, including us and Cloudflare. The camera turns off when you close the scanner or leave the page. On the rest of the site the camera is blocked.
 
 ## Children
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-escaner-qr-en-la-pagina-para-unirse",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/escaner-qr-en-la-pagina-para-unirse",
   "baseCommit": "c1a6cba1aacbad4b7dca48a8a03c06a738b0c279",
   "revision": 2,
@@ -80,12 +80,21 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d180975c59c0cf1dcfa276e09f432393fb10af2a",
+      "attempts": 1,
       "startedAt": "2026-11-11T21:44:35.113Z",
       "doneAt": "2026-11-11T21:48:37.354Z",
-      "summary": "_headers permite la cámara al propio sitio solo en /unirse (quita la Permissions-Policy heredada y la pone con camera=(self)) y da un día de caché a /vendor-qr/*; verificar.sh comprueba jsQR, su LICENSE y la cabecera; comprobado con curl en wrangler dev."
+      "summary": "_headers permite la cámara al propio sitio solo en /unirse (quita la Permissions-Policy heredada y la pone con camera=(self)) y da un día de caché a /vendor-qr/*; verificar.sh comprueba jsQR, su LICENSE y la cabecera; comprobado con curl en wrangler dev.",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5b30d2f3beaeb1ed9882c443efd03479ffe7c841",
+      "startedAt": "2026-11-11T21:48:37.695Z",
+      "doneAt": "2026-11-11T21:48:59.051Z",
+      "summary": "La política (es y en, «Este sitio web» / «This website») dice que /unirse puede usar la cámara para leer el QR, que la imagen se procesa solo en el navegador y no se guarda ni se envía; privacidad.html regenerada. El sitemap ya tenía lastmod de hoy."
     }
   },
   "pending": {

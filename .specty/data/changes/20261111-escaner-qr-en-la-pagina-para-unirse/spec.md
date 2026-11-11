@@ -90,7 +90,7 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
   - files: web/public/_headers, web/verificar.sh, web/README.md
   - ac: AC9
   - verify: bash web/verificar.sh --deploy
-- [ ] T5: La política de privacidad cuenta lo de la cámara
+- [x] T5: La política de privacidad cuenta lo de la cámara
   - files: docs/privacidad.md, web/public/privacidad.html, web/public/sitemap.xml
   - ac: AC10
   - verify: bash web/verificar.sh
