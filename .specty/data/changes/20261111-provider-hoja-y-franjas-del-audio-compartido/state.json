@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261111-provider-hoja-y-franjas-del-audio-compartido",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/provider-hoja-y-franjas-del-audio-compartido",
+  "baseCommit": "ebbfd2dd0a9ca89730ac6e3e604e0743b483d371",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:650e72174cb7319208213e740dad11f8ee955c9014d51efd5ae2166d58db2343",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:926d3674605fe7a1c6035bde9228a67f13fa37ce236c90820654dd17090b1107",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:470b8179092bde9e3f3bc67537fffb356571a5e649f15d8ca88208fa275077a0",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:3e864c2b87395593879ca1023d4edbd91df14550c2a3dbee8f511c91e88c52e3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 19,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:37e2d6d46b401a5fbf0522a9452065a89a995809772f2ca5f4d468c22b33e1a4",
+    "at": "2026-11-11T19:46:06.419Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
