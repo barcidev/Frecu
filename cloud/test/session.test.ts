@@ -4,6 +4,15 @@ import joinWeb from "./fixtures/protocolo/join_web.json";
 import peerJoinedWeb from "./fixtures/protocolo/peer_joined_web.json";
 import welcomeWeb from "./fixtures/protocolo/welcome_web.json";
 import { PROTOCOL_VERSION, decode, encode, joinMessage } from "../guest/protocol";
+import {
+  GuestSession,
+  formatDuration,
+  guestSocketUrl,
+  type Clock,
+  type GuestSocket,
+  type SessionEvent,
+  type SocketEvents,
+} from "../guest/session";
 
 describe("AC6: mensajes de contrato con la app", () => {
   it("AC6: el join del invitado web es igual a join_web.json", () => {
@@ -99,3 +108,298 @@ describe("AC6: lectura de mensajes", () => {
     expect(JSON.parse(encode({ type: "ping", timestamp: 9 }))).toEqual({ type: "ping", timestamp: 9 });
   });
 });
+
+/* ---------- Sesión de invitado con un socket y un reloj falsos ---------- */
+
+/** Reloj manual: los temporizadores corren solo con `advance`. */
+class FakeClock implements Clock {
+  t = 1_000_000;
+  private seq = 0;
+  private timers = new Map<number, { at: number; fn: () => void; every?: number }>();
+  now = () => this.t;
+  setTimeout = (fn: () => void, ms: number) => this.add(fn, ms);
+  setInterval = (fn: () => void, ms: number) => this.add(fn, ms, ms);
+  clearTimeout = (h: unknown) => void this.timers.delete(h as number);
+  clearInterval = (h: unknown) => void this.timers.delete(h as number);
+  private add(fn: () => void, ms: number, every?: number): number {
+    const id = ++this.seq;
+    this.timers.set(id, { at: this.t + ms, fn, every });
+    return id;
+  }
+  advance(ms: number): void {
+    const end = this.t + ms;
+    for (;;) {
+      let next: [number, { at: number; fn: () => void; every?: number }] | undefined;
+      for (const e of this.timers) if (e[1].at <= end && (!next || e[1].at < next[1].at)) next = e;
+      if (!next) break;
+      const [id, timer] = next;
+      this.t = timer.at;
+      if (timer.every) timer.at += timer.every;
+      else this.timers.delete(id);
+      timer.fn();
+    }
+    this.t = end;
+  }
+}
+
+/** Socket falso: guarda lo enviado y deja simular lo que llega. */
+class FakeSocket implements GuestSocket {
+  sent: Record<string, unknown>[] = [];
+  closed = false;
+  constructor(
+    readonly url: string,
+    private readonly on: SocketEvents,
+  ) {}
+  send(data: string): void {
+    this.sent.push(JSON.parse(data));
+  }
+  close(): void {
+    this.closed = true;
+  }
+  open(): void {
+    this.on.open();
+  }
+  receive(msg: unknown): void {
+    this.on.message(typeof msg === "string" ? msg : JSON.stringify(msg));
+  }
+  drop(): void {
+    this.on.close();
+  }
+  types(): unknown[] {
+    return this.sent.map((m) => m.type);
+  }
+}
+
+const ROOM_ID = "0123456789abcdef0123456789abcdef";
+const WELCOME = {
+  type: "welcome",
+  peerId: "peer_3",
+  roomName: "Ruta del domingo",
+  note: 7,
+  participants: [
+    { id: "peer_1", displayName: "Andrés", isHost: true, remote: false },
+    { id: "peer_2", displayName: "Ana", remote: true },
+    { id: "peer_3", displayName: "Sofi", remote: true, web: true },
+  ],
+};
+
+function setup() {
+  const clock = new FakeClock();
+  const sockets: FakeSocket[] = [];
+  const session = new GuestSession({
+    url: guestSocketUrl({ protocol: "https:", host: "frecu.example" }, ROOM_ID),
+    name: "Sofi",
+    code: "7788",
+    clock,
+    openSocket: (url, on) => {
+      const s = new FakeSocket(url, on);
+      sockets.push(s);
+      return s;
+    },
+  });
+  const events: SessionEvent[] = [];
+  session.subscribe((e) => events.push(e));
+  session.start();
+  return { clock, session, socket: sockets[0], sockets, events };
+}
+
+function joined() {
+  const s = setup();
+  s.socket.open();
+  s.socket.receive(WELCOME);
+  return s;
+}
+
+describe("AC1: entrar a la frecu", () => {
+  it("AC1: abre el socket de invitado del mismo host (wss con https, ws con http)", () => {
+    expect(guestSocketUrl({ protocol: "https:", host: "frecu.example" }, ROOM_ID)).toBe(
+      `wss://frecu.example/rooms/${ROOM_ID}/guest`,
+    );
+    expect(guestSocketUrl({ protocol: "http:", host: "localhost:8787" }, ROOM_ID)).toBe(
+      `ws://localhost:8787/rooms/${ROOM_ID}/guest`,
+    );
+    const { socket, session } = setup();
+    expect(socket.url).toBe(`wss://frecu.example/rooms/${ROOM_ID}/guest`);
+    expect(session.state.phase).toEqual({ kind: "connecting" });
+  });
+
+  it("AC1: al abrir envía el join web con nombre, código, versión y client", () => {
+    const { socket } = setup();
+    expect(socket.sent).toEqual([]);
+    socket.open();
+    expect(socket.sent).toEqual([joinWeb_("Sofi", "7788")]);
+  });
+
+  it("AC1: con welcome entra con su id, el nombre y la nota de la frecu y los participantes", () => {
+    const { session, events } = joined();
+    const st = session.state;
+    expect(st.phase).toEqual({ kind: "joined" });
+    expect(st.peerId).toBe("peer_3");
+    expect(st.roomName).toBe("Ruta del domingo");
+    expect(st.note).toBe(7);
+    expect(st.participants.map((p) => p.displayName)).toEqual(["Andrés", "Ana", "Sofi"]);
+    expect(st.participants.find((p) => p.isHost)?.displayName).toBe("Andrés");
+    expect(events).toContainEqual({ type: "welcome", others: ["peer_1", "peer_2"] });
+  });
+
+  it("AC1: ignora lo que llega antes del welcome salvo el rechazo", () => {
+    const { socket, session, events } = setup();
+    socket.open();
+    socket.receive({ type: "offer", from: "peer_1", to: "peer_3", sdp: "v=0" });
+    socket.receive({ type: "peer_joined", participant: { id: "peer_9", displayName: "X" } });
+    expect(events.filter((e) => e.type !== "state")).toEqual([]);
+    expect(session.state.participants).toEqual([]);
+  });
+});
+
+describe("AC2: malla, participantes y latido", () => {
+  it("AC2: pasa a la malla las offer, answer e ice dirigidas a él", () => {
+    const { socket, events } = joined();
+    const offer = { type: "offer", from: "peer_4", to: "peer_3", sdp: "v=0" };
+    const ice = { type: "ice", from: "peer_1", to: "peer_3", candidate: "c", sdpMid: "0", sdpMLineIndex: 0 };
+    socket.receive(offer);
+    socket.receive(ice);
+    socket.receive({ type: "answer", from: "peer_1", to: "peer_9", sdp: "v=0" });
+    expect(events.filter((e) => e.type === "signal")).toEqual([
+      { type: "signal", message: offer },
+      { type: "signal", message: ice },
+    ]);
+  });
+
+  it("AC2: peer_joined suma a la persona y peer_left la quita", () => {
+    const { socket, session, events } = joined();
+    socket.receive({ type: "peer_joined", participant: { id: "peer_4", displayName: "Leo", remote: true } });
+    expect(session.state.participants.map((p) => p.id)).toEqual(["peer_1", "peer_2", "peer_3", "peer_4"]);
+    expect(events).toContainEqual({ type: "peer_joined", peerId: "peer_4" });
+    socket.receive({ type: "peer_left", peerId: "peer_2" });
+    expect(session.state.participants.map((p) => p.id)).toEqual(["peer_1", "peer_3", "peer_4"]);
+    expect(events).toContainEqual({ type: "peer_left", peerId: "peer_2" });
+  });
+
+  it("AC2: talk_state marca quién habla y quién se silenció", () => {
+    const { socket, session } = joined();
+    socket.receive({ type: "talk_state", peerId: "peer_2", isSpeaking: true });
+    expect(session.state.participants[1]).toMatchObject({ isSpeaking: true, isMuted: false });
+    socket.receive({ type: "talk_state", peerId: "peer_2", isSpeaking: false, muted: true });
+    expect(session.state.participants[1]).toMatchObject({ isSpeaking: false, isMuted: true });
+    socket.receive({ type: "talk_state", peerId: "peer_2", isSpeaking: false });
+    expect(session.state.participants[1]).toMatchObject({ isMuted: false });
+  });
+
+  it("AC2: envía ping cada 5 s", () => {
+    const { socket, clock } = joined();
+    socket.sent = [];
+    clock.advance(5_000);
+    expect(socket.sent).toEqual([{ type: "ping", timestamp: clock.now() }]);
+    socket.receive({ type: "pong", timestamp: clock.now() });
+    clock.advance(5_000);
+    expect(socket.types()).toEqual(["ping", "ping"]);
+  });
+
+  it("AC2: 15 s sin ningún mensaje del anfitrión cuentan como caída", () => {
+    const { socket, session, clock } = joined();
+    clock.advance(10_000);
+    socket.receive({ type: "pong", timestamp: 1 });
+    clock.advance(14_000);
+    expect(session.state.phase.kind).toBe("joined");
+    clock.advance(2_000);
+    expect(session.state.phase).toEqual({ kind: "offAir" });
+    expect(socket.closed).toBe(true);
+  });
+
+  it("AC2: send solo escribe mientras está en la frecu", () => {
+    const { socket, session } = joined();
+    socket.sent = [];
+    session.send({ type: "talk_state", peerId: "peer_3", isSpeaking: true });
+    expect(socket.sent).toEqual([{ type: "talk_state", peerId: "peer_3", isSpeaking: true }]);
+    session.leave();
+    session.send({ type: "talk_state", peerId: "peer_3", isSpeaking: false });
+    expect(socket.types()).toEqual(["talk_state", "leave"]);
+  });
+});
+
+describe("AC4: rechazos y fuera del aire", () => {
+  it("AC4: rejected termina con su motivo y el cierre del socket no lo cambia", () => {
+    for (const reason of ["invalidAccessCode", "roomFull", "versionMismatch"]) {
+      const { socket, session } = setup();
+      socket.open();
+      socket.receive({ type: "rejected", reason });
+      socket.drop();
+      expect(session.state.phase).toEqual({ kind: "rejected", reason });
+      expect(socket.closed).toBe(true);
+    }
+  });
+
+  it("AC4: un socket que se cierra sin abrir (404 o 503) es fuera del aire", () => {
+    const { socket, session } = setup();
+    socket.drop();
+    expect(session.state.phase).toEqual({ kind: "offAir" });
+  });
+
+  it("AC4: un socket que no abre en 5 s es fuera del aire", () => {
+    const { socket, session, clock } = setup();
+    clock.advance(4_999);
+    expect(session.state.phase.kind).toBe("connecting");
+    clock.advance(1);
+    expect(session.state.phase).toEqual({ kind: "offAir" });
+    expect(socket.closed).toBe(true);
+  });
+
+  it("AC4: caerse después del welcome sin room_closed, o host_lost, es fuera del aire", () => {
+    const a = joined();
+    a.socket.drop();
+    expect(a.session.state.phase).toEqual({ kind: "offAir" });
+    const b = joined();
+    b.socket.receive({ t: "host_lost" });
+    expect(b.session.state.phase).toEqual({ kind: "offAir" });
+    expect(b.socket.closed).toBe(true);
+  });
+
+  it("AC4: tras terminar no hay más latidos ni avisos", () => {
+    const { socket, clock, events } = joined();
+    socket.drop();
+    const n = events.length;
+    socket.sent = [];
+    clock.advance(60_000);
+    socket.receive({ type: "peer_left", peerId: "peer_2" });
+    expect(socket.sent).toEqual([]);
+    expect(events.length).toBe(n);
+  });
+});
+
+describe("AC5: salir y fin de la transmisión", () => {
+  it("AC5: leave envía leave, cierra el socket y termina en left", () => {
+    const { socket, session } = joined();
+    socket.sent = [];
+    session.leave();
+    expect(socket.sent).toEqual([{ type: "leave" }]);
+    expect(socket.closed).toBe(true);
+    expect(session.state.phase).toEqual({ kind: "left" });
+  });
+
+  it("AC5: room_closed termina con la duración desde el welcome y el máximo de personas", () => {
+    const { socket, session, clock } = joined();
+    socket.receive({ type: "peer_joined", participant: { id: "peer_4", displayName: "Leo" } });
+    socket.receive({ type: "peer_left", peerId: "peer_4" });
+    socket.receive({ type: "peer_left", peerId: "peer_2" });
+    for (let i = 0; i < 25; i++) {
+      clock.advance(5_000);
+      socket.receive({ type: "pong", timestamp: clock.now() });
+    }
+    clock.advance(2_000);
+    socket.receive({ type: "room_closed", reason: "host_left" });
+    expect(session.state.phase).toEqual({ kind: "closed", reason: "host_left", durationMs: 127_000, people: 4 });
+    expect(socket.closed).toBe(true);
+  });
+
+  it("AC5: la duración se escribe como en la app", () => {
+    expect(formatDuration(0)).toBe("00:00");
+    expect(formatDuration(65_400)).toBe("01:05");
+    expect(formatDuration(42 * 60_000 + 17_000)).toBe("42:17");
+    expect(formatDuration(3_600_000 + 5 * 60_000 + 9_000)).toBe("1:05:09");
+  });
+});
+
+function joinWeb_(displayName: string, accessCode: string) {
+  return { ...joinWeb, displayName, accessCode };
+}

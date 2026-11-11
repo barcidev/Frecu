@@ -81,7 +81,7 @@ slice: C3
   - files: cloud/guest/protocol.ts, cloud/tsconfig.json, cloud/test/session.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T3: Sesión de invitado: join, fases, rechazos, fuera del aire, latido, salir y fin
+- [x] T3: Sesión de invitado: join, fases, rechazos, fuera del aire, latido, salir y fin
   - files: cloud/guest/session.ts, cloud/test/session.test.ts
   - ac: AC1, AC2, AC4, AC5
   - verify: cd cloud && npm run typecheck && npm test

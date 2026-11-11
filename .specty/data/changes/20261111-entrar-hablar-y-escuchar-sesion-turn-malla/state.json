@@ -64,12 +64,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b42c653e44631401e100fffd0957840e4806a32c",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:19:38.334Z",
       "doneAt": "2026-11-11T20:24:17.155Z",
-      "summary": "cloud/guest/protocol.ts: tipos de los mensajes del invitado, joinMessage, encode y decode con un lector por tipo (valida campos, valores por defecto del participante, nota 0–23, sobre host_lost). test/session.test.ts lee los fixtures de contrato como JSON (resolveJsonModule en tsconfig)."
+      "summary": "cloud/guest/protocol.ts: tipos de los mensajes del invitado, joinMessage, encode y decode con un lector por tipo (valida campos, valores por defecto del participante, nota 0–23, sobre host_lost). test/session.test.ts lee los fixtures de contrato como JSON (resolveJsonModule en tsconfig).",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4cb7dfc987b5df87fbe9b128cd64b242ac645dcb",
+      "startedAt": "2026-11-11T20:24:17.457Z",
+      "doneAt": "2026-11-11T20:26:10.210Z",
+      "summary": "cloud/guest/session.ts: GuestSession (socket y reloj inyectados) con join web, fases, rechazos, fuera del aire, latido de 5/15 s, participantes y talk_state, señal WebRTC, leave y room_closed con duración y personas; probada con dobles."
     }
   },
   "pending": {
