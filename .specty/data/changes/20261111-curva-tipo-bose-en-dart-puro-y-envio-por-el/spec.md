@@ -57,7 +57,7 @@ Dart calcula la curva «tipo Bose» del audio compartido (altavoz del teléfono 
   - files: lib/features/share_audio/domain/entities/shared_audio_tone.dart, lib/features/share_audio/domain/entities/shared_audio_tone.freezed.dart, lib/features/share_audio/domain/usecases/shared_audio_tone.dart, test/features/share_audio/domain/shared_audio_tone_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/share_audio/domain/shared_audio_tone_test.dart
-- [ ] T2: `setTone` en el canal, su envío desde el repositorio y el contrato en docs
+- [x] T2: `setTone` en el canal, su envío desde el repositorio y el contrato en docs
   - files: lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, test/features/share_audio/data/shared_audio_tone_channel_test.dart, docs/audio.md
   - ac: AC3, AC4
   - verify: flutter test test/features/share_audio/data/shared_audio_tone_channel_test.dart test/features/share_audio/data/share_audio_listener_test.dart test/features/share_audio/data/share_audio_channel_test.dart

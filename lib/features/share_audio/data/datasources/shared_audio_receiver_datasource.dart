@@ -1,4 +1,5 @@
 import 'package:frecu/features/share_audio/data/datasources/share_audio_channel.dart';
+import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
 
 /// Recepción del audio compartido por el canal `frecu/share_audio` (Android
 /// e iOS): lo nativo crea un enlace de solo recepción en su propia fábrica y
@@ -33,6 +34,27 @@ class SharedAudioReceiverDataSource {
   /// Volumen de salida del audio compartido (0..1); las voces no cambian.
   Future<void> setVolume(double volume) =>
       _channel.invoke<void>('setVolume', {'volume': volume.clamp(0.0, 1.0)});
+
+  /// Curvas de ecualización del audio compartido: [builtIn] para el altavoz
+  /// o el auricular del teléfono y [headphones] para audífonos; lo nativo
+  /// usa la de su salida real. Contrato: `setTone {builtIn: {preGainDb,
+  /// bands: [{filter, hz, q, db}]}, headphones: …}`, con `filter` en
+  /// `highPass`, `lowShelf`, `peaking` o `highShelf`.
+  Future<void> setTone({
+    required SharedAudioTone builtIn,
+    required SharedAudioTone headphones,
+  }) => _channel.invoke<void>('setTone', {
+    'builtIn': _toneMap(builtIn),
+    'headphones': _toneMap(headphones),
+  });
+
+  static Map<String, Object?> _toneMap(SharedAudioTone tone) => {
+    'preGainDb': tone.preGainDb,
+    'bands': [
+      for (final band in tone.bands)
+        {'filter': band.filter.name, 'hz': band.hz, 'q': band.q, 'db': band.db},
+    ],
+  };
 
   /// Candidato de [peerId] para su enlace.
   Future<void> addIce(

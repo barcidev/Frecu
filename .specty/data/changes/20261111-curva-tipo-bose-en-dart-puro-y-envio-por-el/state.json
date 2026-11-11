@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-curva-tipo-bose-en-dart-puro-y-envio-por-el",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/curva-tipo-bose-en-dart-puro-y-envio-por-el",
   "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
   "revision": 1,
@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b122bf7c676cabb6ae40f1f9133365d834c07be8",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:40:54.571Z",
       "doneAt": "2026-11-11T20:43:18.181Z",
-      "summary": "SharedAudioTone, ToneBand, ToneFilter y SharedAudioOutput (Freezed, sin colecciones inmodificables como RoomSuccession) y las reglas puras sharedAudioLoudnessDb y sharedAudioTone con constantes con nombre; pruebas AC1 y AC2 en shared_audio_tone_test.dart"
+      "summary": "SharedAudioTone, ToneBand, ToneFilter y SharedAudioOutput (Freezed, sin colecciones inmodificables como RoomSuccession) y las reglas puras sharedAudioLoudnessDb y sharedAudioTone con constantes con nombre; pruebas AC1 y AC2 en shared_audio_tone_test.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b5416dafb964894085dc47cfcc987032dca66717",
+      "startedAt": "2026-11-11T20:43:18.523Z",
+      "doneAt": "2026-11-11T20:46:16.937Z",
+      "summary": "setTone en el datasource con el contrato {builtIn, headphones}; el repositorio envía las dos curvas al empezar a oír y al cambiar el volumen elegido, no con silencio, bajada ni entrada suave; contrato en docs/audio.md; pruebas AC3 y AC4"
     }
   },
   "pending": {
