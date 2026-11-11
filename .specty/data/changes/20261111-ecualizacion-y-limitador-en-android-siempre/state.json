@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizacion-y-limitador-en-android-siempre",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/ecualizacion-y-limitador-en-android-siempre",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5192ee4165b7452311ee379471dc44096749630d400bfd8b1422f97a661916ac",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ffdd275d49644da3c3eeb6532e8a0b74d9149828f0dc45a3e5043f1691d1e305",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:471d23d9319c82298d4ded5fe58c00ac4341db8d4821d4021ee87d57376c6525",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:31871c82b0c890902c9ade30b46e1e4a155f22094ecc0f92c46edcd17c82455a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:14090f9c59a95e00e447316ed7abb372eae9e91c49fb33c814a58a2f7bddabb8",
+    "at": "2026-11-11T17:33:39.674Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
