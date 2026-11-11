@@ -64,3 +64,23 @@ Cada enlace de voz pide a Opus banda completa a ~48 kbps, con corrección de err
 
 - R1: Un SDP reescrito mal haría fallar la negociación — función pura con pruebas, solo toca líneas de Opus, conserva saltos de línea y es idempotente.
 - R2: Si A1 fuera falso (libwebrtc ignora el fmtp local), el bitrate no cambiaría pero la llamada seguiría funcionando — se verifica en teléfonos reales con `getStats`.
+
+## Cierre
+
+### Resumen
+
+`tuneOpus` (`opus_sdp.dart`) fija `maxaveragebitrate=48000`, `maxplaybackrate=48000`, `useinbandfec=1` y `stereo=0` en el `a=fmtp` de cada Opus (o añade la línea tras su `a=rtpmap`), conservando el resto, los saltos de línea y siendo idempotente. `PeerConnectionDataSource` la aplica a la oferta y la respuesta antes de `setLocalDescription` y envía esa misma descripción. Documentado en `docs/protocolo.md`.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Los parámetros que ya existían con la misma clave se sobrescriben en su sitio y los que faltan se añaden al final, en el orden de `opusVoiceParams`.
+- Si `createOffer`/`createAnswer` devuelve un SDP nulo, la descripción pasa sin cambios.
+- La descripción remota no se toca: cada lado pide 48 kbps en la suya.
+
+### Pendientes
+
+- Comprobar en teléfonos reales con `getStats` que las dos direcciones van a ~48 kbps (supuesto A1).

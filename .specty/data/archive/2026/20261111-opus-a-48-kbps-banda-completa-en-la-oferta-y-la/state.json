@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:5a83637bff748c995864a1fad55445b36d5d56beba8bd1239205f163b453c8ca",
@@ -56,12 +56,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e330dc06e5716481aab6fca51744fbce006a146c",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:36:42.091Z",
       "doneAt": "2026-11-11T17:36:57.007Z",
-      "summary": "docs/protocolo.md documenta Opus a 48 kbps banda completa con tuneOpus en la sección WebRTC"
+      "summary": "docs/protocolo.md documenta Opus a 48 kbps banda completa con tuneOpus en la sección WebRTC",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -73,5 +73,6 @@
     "AC": 2,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T17:37:04.378Z"
 }
