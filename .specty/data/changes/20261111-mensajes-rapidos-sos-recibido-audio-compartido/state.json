@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-mensajes-rapidos-sos-recibido-audio-compartido",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/mensajes-rapidos-sos-recibido-audio-compartido",
+  "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 16,
+    "adjust": 0,
+    "reasons": [
+      "15 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:971da93f4b3fc946cd940fa8c5d1da494d8ec1c3baeffacd674c8764daeca4c8",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ea92396f18f85298d96993c343a452040124934f38048a4a1d10d1cab29a4ca5",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:a9c240d8c9b1c909b2a551fc881d77d85656922a9553dc119794f091b42cd1b6",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:7823aaa286eee83c9772ef8f3c9a1b69eef76dff9be53479bfe30340baaa53ed",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e5a398bea9f48836fd8a6283b2fed77ca80ab0595c5859f93ce3073834dfc99c",
+    "at": "2026-11-11T20:50:53.044Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
