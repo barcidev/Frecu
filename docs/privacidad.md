@@ -4,8 +4,8 @@
 >
 > **Por comprobar:** en Android, el escáner QR usa Google ML Kit, que según su documentación puede enviar a Google métricas de uso y diagnóstico cuando hay internet. Revisa la «divulgación de datos de Google Play» de ML Kit; si aplica, menciónalo aquí, en «Lo que no hacemos» y en el formulario de seguridad de los datos de Play.
 
-**Última actualización:** [fecha de publicación]
-**Responsable:** [nombre o empresa] · [correo de contacto]
+**Última actualización:** 11 de noviembre de 2026
+**Responsable:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Resumen
 
@@ -49,7 +49,7 @@ Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del
 
 ## Menores
 
-Frecu no está dirigida a menores de [13] años y no recoge datos de nadie.
+Frecu no está dirigida a menores de 13 años y no recoge datos de nadie.
 
 ## Cambios
 
@@ -57,7 +57,7 @@ Si esta política cambia, publicaremos la nueva versión en esta misma página c
 
 ## Contacto
 
-[correo de contacto]
+contacto@frecu.app
 
 ---
 
@@ -65,8 +65,8 @@ Si esta política cambia, publicaremos la nueva versión en esta misma página c
 
 > **Draft — review before publishing.** Fill in the bracketed fields and publish it at a public URL.
 
-**Last updated:** [publication date]
-**Controller:** [name or company] · [contact email]
+**Last updated:** November 11, 2026
+**Controller:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Summary
 
@@ -110,7 +110,7 @@ You can delete them by uninstalling the app or clearing its data in your phone's
 
 ## Children
 
-Frecu is not directed at children under [13] and collects no data from anyone.
+Frecu is not directed at children under 13 and collects no data from anyone.
 
 ## Changes
 
@@ -118,4 +118,4 @@ If this policy changes, we will publish the new version on this page with its da
 
 ## Contact
 
-[contact email]
+contacto@frecu.app

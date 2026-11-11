@@ -63,6 +63,13 @@ for f in privacidad.html 404.html; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
   if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -qv 'src='; then mal "$f tiene un <script> sin src"; fi
 done
+# No se publica una página con datos sin llenar (marcadores entre corchetes de docs/privacidad.md).
+sin_llenar=$(grep -lF -e 'class="todo"' -e '[correo de contacto]' "$PUB"/*.html 2>/dev/null || true)
+if [ -n "$sin_llenar" ]; then
+  mal "datos sin llenar (class=\"todo\" o [correo de contacto]) en: $(echo "$sin_llenar" | tr '\n' ' ')"
+else
+  ok "ningún html con datos sin llenar"
+fi
 # La privacidad registrada debe ser lo que genera docs/privacidad.md (no la reescribe).
 if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
   ok "privacidad.html al día con docs/privacidad.md"
