@@ -56,7 +56,7 @@ El sitio de `web/` queda listo para publicarse en `frecu.app` como Worker de Clo
   - files: web/public/_headers
   - ac: AC6
   - verify: bash web/verificar.sh
-- [ ] T3: Bloque «Despliegue» y `--deploy` en `verificar.sh`
+- [x] T3: Bloque «Despliegue» y `--deploy` en `verificar.sh`
   - files: web/verificar.sh
   - ac: AC5, AC6
   - verify: bash web/verificar.sh --deploy

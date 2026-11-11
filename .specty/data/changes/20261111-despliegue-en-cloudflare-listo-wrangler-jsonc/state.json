@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "477a685039510b8f100b755741f8d738bc3073c9",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:41:40.455Z",
       "doneAt": "2026-11-11T19:42:26.829Z",
-      "summary": "web/public/_headers con CSP, cabeceras de seguridad y caché de 300 s; /fonts/* con un año inmutable. Comprobado con wrangler dev y curl (/, /privacidad, CSS, JS, fuentes, 404) y en Chrome sin interfaz sin violaciones de CSP."
+      "summary": "web/public/_headers con CSP, cabeceras de seguridad y caché de 300 s; /fonts/* con un año inmutable. Comprobado con wrangler dev y curl (/, /privacidad, CSS, JS, fuentes, 404) y en Chrome sin interfaz sin violaciones de CSP.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b7ef8c7d4ac926d6941201a2ffeb883722c5c6f6",
+      "startedAt": "2026-11-11T19:42:27.128Z",
+      "doneAt": "2026-11-11T19:42:49.301Z",
+      "summary": "web/verificar.sh: bloque «Despliegue» (wrangler.jsonc y _headers existen y llevan frecu-web, frecu.app, CSP y caché inmutable) y opción --deploy que corre wrangler deploy --dry-run (4.160.0, cambiable con WRANGLER) y sale con 1 si falla."
     }
   },
   "pending": {
