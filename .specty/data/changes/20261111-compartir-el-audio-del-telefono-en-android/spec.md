@@ -98,8 +98,14 @@ Una persona con Android 10 o más comparte con su frecu lo que suena en su telé
   - ac: AC6, AC7, AC11, AC12, AC14, AC15
 - C6: Recepción en estéreo en iOS, depende de C2 (`ios/Runner/ShareAudioReceiver.swift` con la segunda fábrica y el `RTCAudioDevice` sobre `AVAudioEngine`, registro del canal `frecu/share_audio` en `AppDelegate.swift`, y `docs/audio.md`)
   - ac: AC10, AC11, AC18
-- C5: Pantalla del audio compartido, depende de C1 y C4 (botón en la cabecera, hoja, franjas propia y ajena, PTT compacto, malla, isla, notificación con «Detener», íconos `cast`, `music`, `stop`, `volOff` y textos en slang es/en; `share_audio_ui_test.dart` y `room_notification_test.dart`)
-  - ac: AC2, AC3, AC4, AC9, AC10, AC11, AC13, AC16, AC17
+- C5: Íconos y textos del audio compartido (`FrIcons.cast`, `music`, `stop` y `volOff` con los trazos del prototipo, sin sumarlos a `FrIcons.values`; variante `FrIconButtonVariant.muted` para el botón apagado que sigue abriendo la hoja; espacio `shareAudio` en slang es y en)
+  - ac: AC17
+- C7: Provider, hoja y franjas del audio compartido, depende de C4 y C5 (`SharedAudio` de presentación con `keepAlive`, escuchado al entrar a la frecu; `shareAudioAvailableProvider` que solo crea el repositorio en Android o iOS; `SharedAudioClock` para «mm:ss»; `share_audio_sheet.dart` y `shared_audio_strip.dart` propia y ajena, con sus pruebas)
+  - ac: AC3, AC4, AC9, AC10, AC11
+  - depends: C4, C5
+- C8: Pantalla de la frecu con el audio compartido, depende de C1 y C7 (cuarto botón de la cabecera, `RoomPage` con la franja y el aviso, PTT al 76 %, «Comparte audio» en la malla, isla, notificación con «Detener» y su subtítulo; `share_audio_ui_test.dart` en `test/features/room/presentation/` y `room_notification_test.dart`)
+  - ac: AC2, AC9, AC10, AC13, AC16, AC17
+  - depends: C1, C7
 
 ## Riesgos
 
