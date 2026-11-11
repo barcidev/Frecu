@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-despliegue-en-cloudflare-listo-wrangler-jsonc",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/despliegue-en-cloudflare-listo-wrangler-jsonc",
   "baseCommit": "7f626b4c2b364a073bdd09e844565611ca12c38b",
   "revision": 1,
@@ -61,12 +61,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b7ef8c7d4ac926d6941201a2ffeb883722c5c6f6",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:42:27.128Z",
       "doneAt": "2026-11-11T19:42:49.301Z",
-      "summary": "web/verificar.sh: bloque «Despliegue» (wrangler.jsonc y _headers existen y llevan frecu-web, frecu.app, CSP y caché inmutable) y opción --deploy que corre wrangler deploy --dry-run (4.160.0, cambiable con WRANGLER) y sale con 1 si falla."
+      "summary": "web/verificar.sh: bloque «Despliegue» (wrangler.jsonc y _headers existen y llevan frecu-web, frecu.app, CSP y caché inmutable) y opción --deploy que corre wrangler deploy --dry-run (4.160.0, cambiable con WRANGLER) y sale con 1 si falla.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e205752eb9907741de9093b2528c6a52900b6bc3",
+      "startedAt": "2026-11-11T19:42:49.616Z",
+      "doneAt": "2026-11-11T19:42:59.617Z",
+      "summary": "web/README.md breve en español: qué es, previsualizar con wrangler dev, regenerar la privacidad, verificar (--deploy) y desplegar con la sesión de Cloudflare en la cuenta de frecu.app."
     }
   },
   "pending": {

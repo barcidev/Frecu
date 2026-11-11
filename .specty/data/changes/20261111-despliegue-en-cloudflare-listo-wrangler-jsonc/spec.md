@@ -60,7 +60,7 @@ El sitio de `web/` queda listo para publicarse en `frecu.app` como Worker de Clo
   - files: web/verificar.sh
   - ac: AC5, AC6
   - verify: bash web/verificar.sh --deploy
-- [ ] T4: `web/README.md`
+- [x] T4: `web/README.md`
   - files: web/README.md
   - ac: AC5
   - verify: bash web/verificar.sh
