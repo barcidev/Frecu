@@ -53,22 +53,65 @@ done
 
 echo "Scripts en línea"
 # Todo <script> de los html debe cargar un archivo (src=): la CSP no permite scripts en línea.
-en_linea=$(grep -Hn '<script' "$PUB"/*.html 2>/dev/null | grep -v 'src=' || true)
-if [ -n "$en_linea" ]; then mal "scripts en línea:"; echo "$en_linea"; else ok "ningún <script> sin src"; fi
+# Solo se admiten datos JSON-LD (type="application/ld+json"), que no se ejecutan.
+en_linea=$(grep -Hn '<script' "$PUB"/*.html 2>/dev/null | grep -v 'src=' | grep -vF '<script type="application/ld+json">' || true)
+if [ -n "$en_linea" ]; then mal "scripts en línea:"; echo "$en_linea"; else ok "ningún <script> sin src (salvo JSON-LD)"; fi
 manejadores=$(grep -HnE '\son[a-z]+="' "$PUB"/*.html 2>/dev/null || true)
 if [ -n "$manejadores" ]; then mal "manejadores en línea (onclick=…):"; echo "$manejadores"; else ok "ningún manejador en línea"; fi
 
 echo "Páginas"
 for f in privacidad.html 404.html; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
-  if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -qv 'src='; then mal "$f tiene un <script> sin src"; fi
+  if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -v 'src=' | grep -qvF '<script type="application/ld+json">'; then mal "$f tiene un <script> sin src"; fi
 done
+# No se publica una página con datos sin llenar (marcadores entre corchetes de docs/privacidad.md).
+sin_llenar=$(grep -lF -e 'class="todo"' -e '[correo de contacto]' "$PUB"/*.html 2>/dev/null || true)
+if [ -n "$sin_llenar" ]; then
+  mal "datos sin llenar (class=\"todo\" o [correo de contacto]) en: $(echo "$sin_llenar" | tr '\n' ' ')"
+else
+  ok "ningún html con datos sin llenar"
+fi
 # La privacidad registrada debe ser lo que genera docs/privacidad.md (no la reescribe).
 if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
   ok "privacidad.html al día con docs/privacidad.md"
 else
   mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
 fi
+
+echo "SEO"
+# Imagen para compartir, ícono de iPhone, robots y sitemap (python3 web/generar_og.py).
+for f in og.png apple-touch-icon.png robots.txt sitemap.xml; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+if python3 generar_og.py --comprobar >/dev/null 2>&1; then
+  ok "og.png de 1200 × 630 y apple-touch-icon.png de 180 × 180"
+else
+  mal "og.png o apple-touch-icon.png sin su tamaño: python3 web/generar_og.py"
+fi
+for patron in '<link rel="canonical" href="https://frecu.app/">' \
+  '<meta property="og:image" content="https://frecu.app/og.png">' \
+  '<meta name="twitter:card" content="summary_large_image">'; do
+  if grep -qF "$patron" "$PUB/index.html" 2>/dev/null; then ok "index.html: $patron"; else mal "index.html sin $patron"; fi
+done
+if grep -qF 'Sitemap: https://frecu.app/sitemap.xml' "$PUB/robots.txt" 2>/dev/null; then
+  ok "robots.txt apunta al sitemap"
+else
+  mal "robots.txt sin Sitemap: https://frecu.app/sitemap.xml"
+fi
+# El JSON-LD de index.html debe ser JSON válido (un error lo hace invisible para los buscadores).
+if jsonld=$(python3 - "$PUB/index.html" 2>&1 <<'PY'
+import json, re, sys
+bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(sys.argv[1], encoding='utf-8').read(), re.S)
+if not bloques:
+    sys.exit('index.html no tiene JSON-LD')
+tipos = []
+for b in bloques:
+    datos = json.loads(b)
+    for d in datos.get('@graph', [datos]) if isinstance(datos, dict) else datos:
+        tipos.append(d.get('@type'))
+print(', '.join(map(str, tipos)))
+PY
+); then ok "JSON-LD válido: $jsonld"; else mal "JSON-LD: $(echo "$jsonld" | tail -1)"; fi
 
 echo "Despliegue"
 # AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.

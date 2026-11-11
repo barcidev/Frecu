@@ -857,6 +857,12 @@ class Translations$room$mesh$es {
 	/// es: 'Sin audio'
 	String get noAudio => 'Sin audio';
 
+	/// es: 'Navegador'
+	String get browser => 'Navegador';
+
+	/// es: '$name entró desde el navegador'
+	String browserJoined({required Object name}) => '${name} entró desde el navegador';
+
 	/// es: 'Libre'
 	String get free => 'Libre';
 
@@ -2817,6 +2823,8 @@ extension on Translations {
 			'room.mesh.weak' => 'Señal débil',
 			'room.mesh.internet' => 'Por internet',
 			'room.mesh.noAudio' => 'Sin audio',
+			'room.mesh.browser' => 'Navegador',
+			'room.mesh.browserJoined' => ({required Object name}) => '${name} entró desde el navegador',
 			'room.mesh.free' => 'Libre',
 			'room.mesh.invite' => 'Invitar',
 			'room.header.youAreHost' => 'Eres el anfitrión',
@@ -3075,10 +3083,10 @@ extension on Translations {
 			'messages.kicker' => 'Para toda la frecu',
 			'messages.title' => 'Mensajes rápidos',
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
-			'messages.kinds.behind' => 'Me quedé atrás',
-			'messages.kinds.stop' => 'Parada en la próxima',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.behind' => 'Me quedé atrás',
+			'messages.kinds.stop' => 'Parada en la próxima',
 			'messages.kinds.fuel' => 'Necesito combustible',
 			'messages.kinds.ok' => 'Todo bien',
 			'messages.kinds.onMyWay' => 'Voy en camino',

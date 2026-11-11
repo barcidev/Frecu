@@ -117,7 +117,8 @@ class FrToast extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (lead != null) ...[lead, const SizedBox(width: 10)],
-                    _text(fr),
+                    // Un nombre largo no desborda: el texto se corta.
+                    Flexible(child: _text(fr)),
                   ],
                 ),
               ),
@@ -146,6 +147,8 @@ class FrToast extends StatelessWidget {
           TextSpan(text: message),
         ],
       ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: fr.type.body.copyWith(
         fontSize: 14,
         height: 1,

@@ -464,6 +464,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     ];
     if (joined.isNotEmpty) {
       final person = joined.last;
+      if (person.web) return _showWebJoined(person);
       final slots = assignMeshSlots(
         previous: _slots,
         participants: after,
@@ -515,6 +516,19 @@ class _RoomPageState extends ConsumerState<RoomPage> {
 
   /// Distancia del aviso de compartir al borde de arriba.
   static const double _shareToastTop = 178;
+
+  /// «X entró desde el navegador», con el globo, en lugar de «X se unió»:
+  /// quien entra sin la app no oye con la pantalla apagada.
+  void _showWebJoined(Participant person) {
+    if (!mounted || _closure != null) return;
+    showFrToast(
+      context,
+      FrToast.drawn(
+        icon: FrIcons.globe,
+        message: t.room.mesh.browserJoined(name: person.displayName),
+      ),
+    );
+  }
 
   void _showEvent(RoomIslandEvent event) {
     if (!mounted || _closure != null) return;

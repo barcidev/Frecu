@@ -12,6 +12,12 @@ part 'signaling_message.g.dart';
 /// `protocolVersion` del `join`). Los campos aditivos no la cambian.
 const int signalingProtocolVersion = 1;
 
+/// Valores de `client` en el `join` (aditivo, `v=1`).
+abstract final class JoinClient {
+  /// El invitado desde el navegador, sin la app.
+  static const String web = 'web';
+}
+
 /// Unión sellada para todos los mensajes de señalización del protocolo Frecu.
 @Freezed(unionKey: 'type', makeCollectionsUnmodifiable: false)
 sealed class SignalingMessage with _$SignalingMessage {
@@ -19,13 +25,16 @@ sealed class SignalingMessage with _$SignalingMessage {
   /// Con [peerId] (aditivo), vuelve a su lugar en la frecu que heredó otro
   /// anfitrión, con su mismo id y su mismo orden de sucesión. Con [term]
   /// (aditivo), el turno de la sucesión que conoce: un servidor con un turno
-  /// menor lo rechaza con `stale_term`.
+  /// menor lo rechaza con `stale_term`. Con [client] (aditivo), quién se
+  /// une: `web` para el invitado desde el navegador ([JoinClient.web]); la
+  /// app no lo manda.
   const factory SignalingMessage.join({
     required String displayName,
     required String accessCode,
     @Default(signalingProtocolVersion) int protocolVersion,
     @JsonKey(includeIfNull: false) String? peerId,
     @JsonKey(includeIfNull: false) int? term,
+    @JsonKey(includeIfNull: false) String? client,
     @Default('join') String type,
   }) = SignalingJoinMessage;
 

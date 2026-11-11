@@ -250,6 +250,7 @@ class _RoomMeshState extends State<RoomMesh> {
           nameColor: onAir ? color : colors.tx1,
           nameWeight: FontWeight.w600,
           caption: _captionText(caption, node).toUpperCase(),
+          captionIcon: caption == MeshCaption.browser ? FrIcons.globe : null,
           captionColor:
               caption == MeshCaption.reconnecting ||
                   caption == MeshCaption.weak ||
@@ -363,5 +364,6 @@ class _RoomMeshState extends State<RoomMesh> {
     ),
     MeshCaption.internet => t.room.mesh.internet,
     MeshCaption.noAudio => t.room.mesh.noAudio,
+    MeshCaption.browser => t.room.mesh.browser,
   };
 }

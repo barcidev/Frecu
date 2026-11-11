@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "20261111-pagina-del-invitado-servida-por-el-worker-build",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/pagina-del-invitado-servida-por-el-worker-build",
+  "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d107342a46a669f2174bd85d7716735f05215ab14786404de3aaa78e22a3d1ae",
+    "at": "2026-11-11T20:02:14.122Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "14 archivos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7489d59aa8e9f0076dde57d21c3b15346d961dc2fddab7dd4fcd454dbe5b2ad1",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f8cb8e5a1f4a1ced946beaf659138652ab54d299c8d558bdc5882746bfbc8a1f",
+      "decision": "implicit"
+    },
+    "A8": {
+      "hash": "sha256:46d3047cef769ebd3a47bb70109301da0c6eee8a56d7fe497fe04dbc44f673a4",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:29dbbc01142127ecde63a4ff01e9f95ff98c1f37359c30c88004a2de8b99f90c",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4a31d9af99ad795135d5c6f7ac658992974302b5a4f0dd8cfa5c2c2c945988ab",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:621638af14e6071ef0c43d3d02166cc380fac0703598ea71be5b73d131f2c59e",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:865fee21c4b890c1590d264b1264b86d717d05514ea9d4eaaef926091c3e0fcb",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:ea1214d11ffc89bec2336e19852666a916f8ea6eba6e76f988fc468ec094478b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "2a8a2b9bb849570f4522f6813049c84b525bacd3",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:02:14.472Z",
+      "doneAt": "2026-11-11T20:03:26.551Z",
+      "summary": "invite.ts (parseInvite, appLink, noteFromSemitone, loadName/saveName, supportsVoice, esc) e i18n.ts (pickLang, textos es/en) con 15 pruebas en test/guest.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "0dd58afa720324969db18490359dec4651dfab0b",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:03:26.852Z",
+      "doneAt": "2026-11-11T20:06:00.298Z",
+      "summary": "Página del invitado (invitado.html/css/ts) con la invitación y los avisos del prototipo, tema e idioma del sistema y enganche enterRoom para C3; npm run build arma build/public con esbuild y las copias de web/public; _headers de los assets",
+      "scopeExtra": [
+        "cloud/guest/_headers"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "4dcfdaf18c49c63317ab69f64d13434433c13e29",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:06:00.686Z",
+      "doneAt": "2026-11-11T20:09:21.293Z",
+      "summary": "/j/<id> sirve invitado.html desde ASSETS con CSP (script-src 'self', connect-src con wss del host) y cabeceras; [build] y [assets] en wrangler.toml; join_page.ts borrado; pruebas de la página, su CSP y sus assets; .gw anula el padding de main",
+      "scopeExtra": [
+        "cloud/guest/invitado.css"
+      ]
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "8fdfde2d175b3e2959a95e9df390572aa703fc0f",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:09:21.672Z",
+      "doneAt": "2026-11-11T20:09:34.642Z",
+      "summary": "README: la página del invitado web, su build a build/public y la ruta /j/<id>; _headers ya quedó en T2.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 8,
+    "AC": 2,
+    "T": 4,
+    "R": 4
+  },
+  "closingSubmittedAt": "2026-11-11T20:09:54.387Z"
+}

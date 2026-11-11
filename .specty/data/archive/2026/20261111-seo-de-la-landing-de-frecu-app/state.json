@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "20261111-seo-de-la-landing-de-frecu-app",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/seo-de-la-landing-de-frecu-app",
+  "baseCommit": "689163ad0265064026fad6425c876a952f3d3bb4",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3d97610078f713a04e43f440a1a1c47ad62b64dd3635e24e965c791c345e4999",
+    "at": "2026-11-11T20:06:20.645Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:852a71c5a6b58916a6a14317792f88dbcd86164eb5332f4118efacd2cdebb8db",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e8b182a3b4dbd0089ce335fa87c0830295ffd2a5fa05b825fd4c93ae14f556b3",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:fe277e462a128dada17af1c647002eb1ae72f97d425c775925787d79f59ed559",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "58f88077b12c089ac5eb68f21f0a2534403c4b3e",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:06:21.064Z",
+      "doneAt": "2026-11-11T20:09:18.274Z",
+      "summary": "web/generar_og.py captura con Chrome sin interfaz web/og/og.html (marca, kicker, titular y teléfono con la frecu) en og.png 1200×630 y reduce el ícono a apple-touch-icon.png 180×180; --comprobar valida tamaños. Revisada a ojo.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "69f054c71c7480ec88533d225e9dc80f0d431c4c",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:09:18.601Z",
+      "doneAt": "2026-11-11T20:11:42.141Z",
+      "summary": "index.html con canonical, robots, OG y Twitter completos, apple-touch-icon, descripciones sin «sin cuentas» y JSON-LD (MobileApplication y WebSite); robots.txt, sitemap.xml, caché de un día para og.png y el ícono; verificar.sh admite JSON-LD y suma el bloque SEO.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "d5e0ed7a0e45bd664f2a6fd5e3f33761bfd9771b",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:11:42.550Z",
+      "doneAt": "2026-11-11T20:12:18.452Z",
+      "summary": "La política suma «Este sitio web» / «This website» (sin cookies ni analítica; Cloudflare procesa IP y datos técnicos); privacidad.html con canonical /privacidad y OG básico, regenerada; README explica SEO, métricas y generar_og.py.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 7,
+    "T": 3,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-11T20:12:43.128Z"
+}

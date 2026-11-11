@@ -1,0 +1,28 @@
+{
+  "type": "welcome",
+  "peerId": "peer_3",
+  "roomName": "Ruta",
+  "participants": [
+    {
+      "id": "peer_1",
+      "displayName": "Andrés",
+      "isHost": true,
+      "isSpeaking": false,
+      "isMuted": false,
+      "connectionState": "connected",
+      "remote": false,
+      "ownsNetwork": false
+    },
+    {
+      "id": "peer_3",
+      "displayName": "Sofi",
+      "isHost": false,
+      "isSpeaking": false,
+      "isMuted": false,
+      "connectionState": "connected",
+      "remote": true,
+      "ownsNetwork": false,
+      "web": true
+    }
+  ]
+}
