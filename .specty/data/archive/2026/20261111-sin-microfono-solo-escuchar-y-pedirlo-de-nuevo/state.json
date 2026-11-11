@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 3,
@@ -138,6 +138,10 @@
       "test/features/share_audio/data/shared_audio_tone_channel_test.dart",
       "test/features/share_audio/domain/shared_audio_tone_test.dart"
     ],
-    "at": "2026-11-11T21:01:30.055Z"
+    "at": "2026-11-11T21:01:30.055Z",
+    "resolved": {
+      "commit": "f5f3596",
+      "at": "2026-11-11T21:04:18.924Z"
+    }
   }
 }
