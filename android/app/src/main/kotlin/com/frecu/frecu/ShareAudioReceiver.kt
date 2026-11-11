@@ -15,8 +15,11 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * Recepción del audio compartido por otra persona, con una fábrica de WebRTC
  * propia de solo recepción: salida estéreo de música (`USAGE_MEDIA`,
  * `CONTENT_TYPE_MUSIC`) a 48 kHz, sin micrófono, aparte de las voces de
- * flutter_webrtc (que en modo voz salen en mono). El volumen es la ganancia
- * de la pista recibida. Todo en el hilo principal.
+ * flutter_webrtc (que en modo voz salen en mono). La fábrica suena en
+ * silencio (`setSpeakerMute`): cada pista recibida tiene su
+ * [ShareAudioPlayer], que ecualiza el audio con la curva de `setTone` y lo
+ * reproduce por su propio `AudioTrack`, con el volumen. La pista se queda con
+ * volumen 1. Todo en el hilo principal.
  */
 internal class ShareAudioReceiver(
     private val context: Context,
@@ -31,7 +34,9 @@ internal class ShareAudioReceiver(
     private var factory: PeerConnectionFactory? = null
     private val links = mutableMapOf<String, PeerConnection>()
     private val tracks = mutableMapOf<String, AudioTrack>()
+    private val players = mutableMapOf<String, ShareAudioPlayer>()
     private var volume = 1.0
+    private var tone: Pair<ShareTone, ShareTone>? = null
 
     /** El enlace de recepción con [peerId], si lo hay. */
     fun link(peerId: String?): PeerConnection? = links[peerId]
@@ -56,17 +61,32 @@ internal class ShareAudioReceiver(
         connection.setRemoteDescription(offer, SessionDescription(SessionDescription.Type.OFFER, sdp))
     }
 
-    /** Ganancia de salida del audio compartido (0..1); las voces no cambian. */
+    /** Volumen del audio compartido (0..1); las voces no cambian. */
     fun setVolume(value: Double) {
         volume = value.coerceIn(0.0, 1.0)
-        tracks.values.forEach { it.setVolume(volume) }
+        players.values.forEach { it.setVolume(volume) }
     }
 
-    /** Cierra el enlace con [peerId]; sin enlaces se suelta la fábrica. */
+    /** Curvas de `setTone`: la del teléfono y la de audífonos. */
+    fun setTone(builtIn: ShareTone, headphones: ShareTone) {
+        tone = builtIn to headphones
+        players.values.forEach { it.eq.setTone(builtIn, headphones) }
+    }
+
+    /**
+     * Cierra el enlace con [peerId]; sin enlaces se suelta la fábrica. El
+     * sumidero se quita antes de soltar la pista.
+     */
     fun close(peerId: String?) {
-        tracks.remove(peerId)
+        val player = players.remove(peerId)
+        val track = tracks.remove(peerId)
+        if (player != null) {
+            track?.removeSink(player)
+            player.release()
+        }
         links.remove(peerId)?.dispose() ?: return
         if (links.isNotEmpty()) return
+        tone = null
         factory?.dispose()
         factory = null
         module?.release()
@@ -79,8 +99,16 @@ internal class ShareAudioReceiver(
 
     private fun onTrack(peerId: String, track: AudioTrack) {
         if (links[peerId] == null) return
+        players.remove(peerId)?.let { old ->
+            tracks[peerId]?.removeSink(old)
+            old.release()
+        }
+        val player = ShareAudioPlayer(ShareAudioEq())
+        player.setVolume(volume)
+        tone?.let { (builtIn, headphones) -> player.eq.setTone(builtIn, headphones) }
         tracks[peerId] = track
-        track.setVolume(volume)
+        players[peerId] = player
+        track.addSink(player)
     }
 
     /** Si WebRTC llegara a grabar, su hilo espera 10 ms por tramo. */
@@ -102,6 +130,8 @@ internal class ShareAudioReceiver(
             }
             .createAudioDeviceModule()
         created.setAudioRecordEnabled(false)
+        // Sigue pidiendo los tramos (y el sumidero los recibe), sin sonar.
+        created.setSpeakerMute(true)
         module = created
         return PeerConnectionFactory.builder()
             .setAudioDeviceModule(created)

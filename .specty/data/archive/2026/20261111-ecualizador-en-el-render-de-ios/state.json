@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizador-en-el-render-de-ios",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/ecualizador-en-el-render-de-ios",
+  "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ba407d8ad98dcecd6a50fd37b3fe8ae678458e3ec6eafbfd71ac4c85a4be1907",
+    "at": "2026-11-11T20:51:11.220Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c0f3926befcdabb4f3b2fffab2aefbcc97ccdc1af5dcee4edab883fbda323bfd",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:1e066322afbec8970a986f6c231183501f15fd518f9526eeeea06267358b165f",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:74f86f92ae666f868b5827c5b95bf6639d89010ebf840c7383c745654d899db7",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:025dd61faf6e8075191589e26c6b9ce66d816c1c41b6cfb9e055aa16bd291506",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:7bf5614592eb34ca0cca3de22254d5800c2193f4d41581c45d3b42dd1d897170",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "e209df05afea53715e381a128b5bee0714491b7b",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:51:11.641Z",
+      "doneAt": "2026-11-11T20:53:53.735Z",
+      "summary": "ShareAudioEq.swift ecualiza en el render de iOS antes del nodo con la curva de la salida real y el limitador estéreo, sin clics ni bloqueos; Biquad y SoftLimiter compartidos con VoiceEq; setTone en el canal y docs.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 6,
+    "T": 1,
+    "R": 4
+  },
+  "closingSubmittedAt": "2026-11-11T20:54:07.007Z"
+}

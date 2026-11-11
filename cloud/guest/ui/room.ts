@@ -55,6 +55,8 @@ export interface RoomModel {
   roomName: string;
   note?: number;
   participants: Participant[];
+  /** Cambia de anfitrión: la isla y la cabecera dicen «Reconectando». */
+  reconnecting: boolean;
   links: ReadonlyMap<string, LinkState>;
   talk: TalkState | null;
   /** Si hay teclado (para la pista de la barra espaciadora). */
@@ -65,6 +67,8 @@ export interface RoomModel {
   share: ShareView | null;
   /** El SOS sin atender más antiguo. */
   sos: SosAlert | null;
+  /** Volvió a pedir el micrófono y el navegador lo negó. */
+  micBlocked?: boolean;
 }
 
 export interface RoomHandlers {
@@ -82,6 +86,8 @@ export interface RoomHandlers {
   toggleShareMute(): void;
   /** Atiende el SOS de [peerId]; con [onMyWay] responde «Voy en camino». */
   answerSos(peerId: string, onMyWay: boolean): void;
+  /** «Sin micrófono»: vuelve a pedir el permiso. */
+  askMic(): void;
 }
 
 /* ---------- Malla: lugares y colores como la app ---------- */
@@ -252,7 +258,7 @@ export class RoomScreen {
     const { model, t } = this;
     this.text("name", model.roomName);
     const host = model.participants.find((p) => p.isHost);
-    this.text("host", !model.joined ? t.connecting : host ? t.hostedBy(host.displayName) : t.internet);
+    this.text("host", !model.joined ? t.connecting : model.reconnecting ? t.reconnecting : host ? t.hostedBy(host.displayName) : t.internet);
     this.renderIsle();
     const labels = this.el("labels");
     if (labels) labels.innerHTML = this.labels();
@@ -281,8 +287,9 @@ export class RoomScreen {
     const { model, t } = this;
     const count = model.participants.length;
     const talk = model.talk;
-    if (!model.joined) {
-      return ["", `<canvas class="wave-loader" style="width:34px;height:16px" data-c="wave"></canvas><span class="t-label">${t.islandConnecting}</span>`];
+    if (!model.joined || model.reconnecting) {
+      const label = model.joined ? t.reconnecting : t.islandConnecting;
+      return ["", `<canvas class="wave-loader" style="width:34px;height:16px" data-c="wave"></canvas><span class="t-label">${label}</span>`];
     }
     if (talk?.transmitting && talk.mode === "ptt") {
       return ["tx", `<i class="dot"></i><span class="t-label">${t.islandOnAir} · <span data-timer>00:00</span></span>`];
@@ -296,6 +303,7 @@ export class RoomScreen {
     }
     const sharer = this.sharerOf();
     if (sharer) return ["", shareIsland(t, sharer.displayName, this.colorKey(sharer.id))];
+    if (this.listenOnly()) return ["", `${I("ear", "s16")}<span class="t-label">${t.islandListenOnly(count)}</span>`];
     if (talk?.mode === "open") {
       return ["", `<i class="dot"></i><span class="t-label">${talk.muted ? t.islandMuted(count) : t.islandOpen(count)}</span>`];
     }
@@ -306,6 +314,12 @@ export class RoomScreen {
   private sharerOf(): Participant | undefined {
     const id = this.model.share?.sharerId;
     return id === undefined ? undefined : this.model.participants.find((p) => p.id === id);
+  }
+
+  /** Dentro de la frecu y sin micrófono: solo escucha. */
+  private listenOnly(): boolean {
+    const talk = this.model.talk;
+    return this.model.joined && talk !== null && !talk.available;
   }
 
   /** La primera persona (que no sea la propia) que está hablando. */
@@ -364,7 +378,7 @@ export class RoomScreen {
     const { model, t } = this;
     const talk = model.talk;
     if (!model.joined || !talk) return ["mic", t.coreStandby, t.hintConnecting];
-    if (!talk.available) return ["micOff", t.coreNoMic, t.hintNoMic];
+    if (!talk.available) return ["micOff", t.coreNoMic, model.micBlocked ? t.hintMicBlocked : t.hintNoMic];
     if (talk.mode === "open") return talk.muted ? ["micOff", t.coreSilence, t.hintMuted] : ["openMic", t.coreOpen, t.hintOpen];
     if (talk.transmitting) return ["mic", t.coreOnAir, t.hintOnAir];
     const speaker = this.speaker();
@@ -383,7 +397,8 @@ export class RoomScreen {
     zone.classList.toggle("muted", p.muted);
     zone.classList.toggle("dis", p.dis);
     if (!p.tx) zone.classList.remove("down");
-    core.disabled = p.dis;
+    // Sin micrófono se ve apagado, pero tocarlo vuelve a pedir el permiso.
+    core.disabled = p.dis && !this.listenOnly();
     core.innerHTML = `${I(icon, "s34")}<span class="tm t-dot" data-timer>00:00</span><span class="pl t-label">${label}</span>`;
     this.text("hint", hint, true);
     this.tick();
@@ -501,6 +516,7 @@ export class RoomScreen {
     core.addEventListener("pointerdown", (e) => {
       if (core.disabled || e.button > 0) return;
       e.preventDefault();
+      if (this.listenOnly()) return this.handlers.askMic();
       if (this.model.talk?.mode === "open") return this.handlers.tap();
       core.setPointerCapture?.(e.pointerId);
       zone.classList.add("down");
@@ -508,9 +524,11 @@ export class RoomScreen {
     });
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) core.addEventListener(ev, up);
     core.addEventListener("contextmenu", (e) => e.preventDefault());
-    // Enter o espacio con el foco en el botón, en «Abierto».
+    // Enter o espacio con el foco en el botón: en «Abierto» silencia; sin micrófono, lo pide.
     core.addEventListener("click", (e) => {
-      if (e.detail === 0 && this.model.talk?.mode === "open") this.handlers.tap();
+      if (e.detail !== 0) return;
+      if (this.listenOnly()) this.handlers.askMic();
+      else if (this.model.talk?.mode === "open") this.handlers.tap();
     });
   }
 

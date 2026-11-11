@@ -103,6 +103,7 @@ class InheritedRoom {
     required this.host,
     required this.previous,
     this.reason = 'left',
+    this.webGuests = const [],
   });
 
   /// Sucesión y estado heredados.
@@ -117,14 +118,34 @@ class InheritedRoom {
   /// Por qué cambió el anfitrión.
   final String reason;
 
+  /// Invitados desde el navegador que estaban en la frecu: no están en la
+  /// sucesión, pero se les guarda el lugar con su id, como a los heredados.
+  final List<Participant> webGuests;
+
   /// A quiénes se guarda lugar: todos menos quien la llevaba.
   Iterable<RoomMember> get seats =>
       state.members.where((member) => member.id != previous);
 
-  /// El mayor número de los ids heredados (`peer_N`): los nuevos siguen.
-  int get lastPeerNumber => state.members
-      .map((member) => int.tryParse(member.id.replaceFirst('peer_', '')) ?? 0)
-      .fold(0, (a, b) => a > b ? a : b);
+  /// El lugar de cada invitado web, con su id y su nombre, desde el
+  /// navegador y por internet.
+  Iterable<Participant> get webSeats => webGuests.map(
+    (guest) => Participant(
+      id: guest.id,
+      displayName: guest.displayName,
+      remote: true,
+      web: true,
+    ),
+  );
+
+  /// El mayor número de los ids heredados (`peer_N`), también los de los
+  /// invitados web: los nuevos siguen.
+  int get lastPeerNumber =>
+      [
+            for (final member in state.members) member.id,
+            for (final guest in webGuests) guest.id,
+          ]
+          .map((id) => int.tryParse(id.replaceFirst('peer_', '')) ?? 0)
+          .fold(0, (a, b) => a > b ? a : b);
 }
 
 /// La última sucesión que mandó el anfitrión a este teléfono.

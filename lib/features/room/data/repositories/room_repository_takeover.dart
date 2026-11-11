@@ -158,6 +158,7 @@ extension _Takeover on RoomRepositoryImpl {
         term: term,
         port: target.port,
         reason: reason,
+        webGuests: _webGuests(me, previousHostId),
       );
       if (state.reach == RoomReach.internet) {
         await InternetHandover.openRelay(
@@ -179,6 +180,13 @@ extension _Takeover on RoomRepositoryImpl {
       unawaited(_server.stop());
     }
   }
+
+  /// Los invitados desde el navegador de la frecu, menos [me] y el
+  /// anfitrión anterior: quien la toma les guarda el lugar.
+  List<Participant> _webGuests(String me, String previousHostId) => [
+    for (final p in _participants)
+      if (p.web && p.id != me && p.id != previousHostId) p,
+  ];
 
   /// Si [error] es el rechazo (409) de la nube al relé con que este
   /// teléfono tomaba la frecu por internet de [state], otro ya la lleva con
