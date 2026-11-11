@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-politica-de-privacidad-generada-desde-docs",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/politica-de-privacidad-generada-desde-docs",
   "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:49a79550026e8444d3dab2173690e4d06a768dbe674e9109a18d5f7b50b704f0",
@@ -56,12 +56,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "892c981bef814064be89c39f0719f061f10bb1ca",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:35:16.467Z",
       "doneAt": "2026-11-11T19:37:02.586Z",
-      "summary": "Bloque «Páginas» al final de web/verificar.sh: existen privacidad.html y 404.html, sin <script> sin src, y generar_privacidad.py --comprobar pasa; probado también con una copia rota"
+      "summary": "Bloque «Páginas» al final de web/verificar.sh: existen privacidad.html y 404.html, sin <script> sin src, y generar_privacidad.py --comprobar pasa; probado también con una copia rota",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -73,5 +73,6 @@
     "AC": 4,
     "T": 3,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:37:14.577Z"
 }

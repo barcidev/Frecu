@@ -62,3 +62,24 @@ slice: C3
 ## Riesgos
 
 - R1: Si alguien edita `docs/privacidad.md` y no regenera, la página publicada queda vieja — `verificar.sh` falla hasta que se regenere.
+
+## Cierre
+
+### Resumen
+
+`web/generar_privacidad.py` genera `web/public/privacidad.html` desde `docs/privacidad.md` con `fuentes.css`, `vendor/base.css`, `landing.css` y `tema.js` (sin Google Fonts ni scripts en línea), sin las notas «>» y con los datos entre corchetes en `.todo`; con `--comprobar` dice si el archivo registrado está al día. `web/public/404.html` lleva la cabecera y el pie de la privacidad, el kicker «Error 404», «Fuera de rango.», una línea y un enlace a `/`, con rutas absolutas. `web/verificar.sh` suma el bloque «Páginas». Revisado en Chrome en noche, día y 375 px: sin desbordes de página (la tabla de la política se desplaza dentro de sí), y solo falla `fuentes.css`, que llega con C2.
+
+### Desviaciones
+
+- Ninguna respecto al plan.
+
+### Decisiones
+
+- `verificar.sh` comprueba la privacidad con `--comprobar` en vez de regenerarla, para no reescribir archivos al verificar.
+- La cabecera de la 404 lleva «Inicio» donde la privacidad lleva «English».
+- Como en el prototipo, la privacidad y la 404 no cargan `vendor/screens.css`, así que el kicker sale sin su trazo lima; se ve como etiqueta.
+
+### Pendientes
+
+- Llenar los datos entre corchetes de `docs/privacidad.md` (fecha, responsable, correo) y regenerar con `python3 web/generar_privacidad.py`.
+- AC3 no tiene una prueba con su id: lo cubre el bloque «Páginas» de `web/verificar.sh`.
