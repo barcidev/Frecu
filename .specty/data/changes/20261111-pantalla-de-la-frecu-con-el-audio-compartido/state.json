@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "20261111-pantalla-de-la-frecu-con-el-audio-compartido",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/pantalla-de-la-frecu-con-el-audio-compartido",
+  "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "10 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:ca75bcaef1709a9fedc30111fef2fc1492120b8730b5556dd7d9188d76d00779",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:b1bb0f1c63c76a30b07e1bf54fd305d2458db48b4753cd7f0d227afb3b0d64a5",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:68850c2ef93fc3610fbf3e9d56067e7ba54e09747cbc5f98f9ede22d09c67334",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:b57837fd5cfc07789a6cd96ee192ef0f63f4e9ea18df66bc98e21ed6d3e69db6",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:a9227f95fc655c24ed2d14fd5bc6939b5bf11e7939667385dfee548d4ec87442",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:906668fb1412b7f9c7a42c6bbb688f383af82e33d0de20e62c4cb0dec763bf72",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 19,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:e8722db37037a65c1c6e8a3d5190fba255382a6bdeccffc4a28678b5fd0ce746",
+    "at": "2026-11-11T19:59:33.252Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
