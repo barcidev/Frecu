@@ -101,3 +101,36 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
 - R2: Chrome sin interfaz quizá no lea el QR del video falso — se prueba la lectura con jsQR en node y, si se puede, con un `.y4m` de un QR de prueba.
 - R3: en iPhone el video sin `playsinline` abre el reproductor nativo — el `<video>` lleva `playsinline muted autoplay`.
 - R4: la caja de `.reticle` está pensada para el teléfono del prototipo (`top: 330px`) — `landing.css` la centra en la ventana.
+
+## Cierre
+
+### Resumen
+
+`/unirse` tiene como acción principal «Escanear QR» (aparece con JavaScript), con la nota «La cámara se pedirá solo al escanear. La imagen no sale de tu navegador.» y debajo «o pega el enlace»: el campo queda como alternativa con «Entrar» secundario. `escaner.js` (módulo cargado al tocar) abre a pantalla completa y de noche el escáner de la app con las clases de `vendor/screens.css` sobre un `<video playsinline muted>` de `getUserMedia({ video: { facingMode: 'environment' } })`. Lee un cuadro de 640 px como mucho cada 110 ms con `BarcodeDetector` (`qr_code`) o, sin él, con jsQR 1.4.0, que se carga solo entonces desde `/vendor-qr/jsQR.js` (integridad igual a la de npm, con su LICENSE). Con un QR válido la retícula pasa a `lock` con el check y aparece «Frecu encontrada · por internet» con el nombre, la nota y «Entrar». Un QR ajeno o uno de red local muestran su banner y siguen escaneando. Sin cámara o sin lector aparece «No pudimos abrir la cámara. Revisa el permiso o pega el enlace.» con «Pegar el enlace». «Atrás», Escape, «Entrar» y `pagehide` detienen los tracks. `leerInvitacion` acepta `frecu://join` (solo pasan `c`, `n` y `name`; sin `x` da `solo-red-local`). `_headers` permite `camera=(self)` solo en `/unirse`, la política cuenta lo de la cámara en los dos idiomas y `verificar.sh` comprueba jsQR, su licencia y la cabecera.
+
+Verificado: 25 pruebas con `node --test` (18 de `unirse.test.mjs` y 7 de `escaner.test.mjs`, entre ellas jsQR decodificando un QR `frecu://join` de corrección H) y `bash web/verificar.sh --deploy` en verde. Con `wrangler dev` en el puerto 8841, curl confirma que `/unirse` sale con una sola `Permissions-Policy` con `camera=(self)` y que `/`, `/privacidad`, `/escaner.js` y `/vendor-qr/jsQR.js` la siguen negando; `/vendor-qr/jsQR.js` lleva `max-age=86400`. En Chrome sin interfaz con `--use-fake-ui-for-media-stream`, `--use-fake-device-for-media-stream` y `.y4m` de QR generados para la prueba:
+- con BarcodeDetector a 375 px y con jsQR (BarcodeDetector quitado) a 1440 px lee el QR y muestra «Frecu encontrada · por internet · Ruta del domingo · La4»;
+- «Entrar» navega a `https://unirse.frecu.app/j/<id>` (la petición se bloqueó en la prueba, sin el fragmento);
+- un QR https ajeno muestra «Ese QR no es una invitación de Frecu.» y uno `frecu://join` sin `x` muestra el aviso de red local;
+- «Atrás» deja los tracks en `ended`, y con el permiso negado sale el aviso y «Pegar el enlace» lleva el foco al campo;
+- no hubo errores de consola ni de CSP. Las capturas en 375 y 1440 px se revisaron a ojo.
+
+### Desviaciones
+
+- `web/public/sitemap.xml` no cambió: su `lastmod` de `/unirse` y `/privacidad` ya era 2026-11-11.
+- `web/test/escaner.test.mjs` se sumó a T3 con `specty scope add` para probar `elegirLector` y `medidasReducidas`.
+- La persona sumó a `.specty/data/config.yaml` `lines.exclude` (`web/public/vendor/**`, `web/public/vendor-qr/**`) y `checks.exclude` (`web/public/vendor-qr/**`) para que la copia literal de jsQR no se mida; el guard de Specty no deja editar ese archivo al agente y queda sin commit en la worktree.
+
+### Decisiones
+
+- Los avisos CWE-79 de `escaner.js` (líneas 93, 101, 110 y 178) son plantillas constantes; el nombre de la frecu, los mensajes y la nota entran con `textContent`.
+- De `frecu://join` no se reenvían `h`, `p`, `r`, `ws` ni `wk` (la clave del Wi-Fi): el destino es el mismo que `inviteLink` de la app, con los valores en `encodeURIComponent`.
+- El escáner reutiliza el `MENSAJES` de la página en `MENSAJES_QR`, pero dice «Ese QR…» / «A ese QR le falta el código de la frecu.».
+- La tarjeta muestra «Frecu sin nombre» si el QR no trae `name`, y la nota (semitono `n` desde Do4, con los nombres de `RoomNote`) si viene.
+- La cámara sigue encendida con la tarjeta a la vista y se apaga al tocar «Entrar», «Atrás», Escape o al salir de la página.
+- El QR de prueba de `web/test/qr-invitacion.txt` es la matriz de módulos (generada una vez con `qrcode` 1.5.4), para no necesitar dependencias en las pruebas.
+
+### Pendientes
+
+- Probar el escáner en teléfonos reales: Safari en iPhone (jsQR, `playsinline`) y Chrome en Android (BarcodeDetector), con el QR de la app.
+- Desplegar el sitio (`bash web/verificar.sh --deploy && npx wrangler@4.160.0 deploy`) cuando la persona lo decida.

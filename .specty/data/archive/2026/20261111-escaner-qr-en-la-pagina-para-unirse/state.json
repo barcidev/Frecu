@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-escaner-qr-en-la-pagina-para-unirse",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/escaner-qr-en-la-pagina-para-unirse",
   "baseCommit": "c1a6cba1aacbad4b7dca48a8a03c06a738b0c279",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:7e1b5da0b5e8383b7effec51665a49a661d084b67a4af8879b69349f536dee35",
@@ -89,12 +89,12 @@
     },
     "T5": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5b30d2f3beaeb1ed9882c443efd03479ffe7c841",
+      "attempts": 1,
       "startedAt": "2026-11-11T21:48:37.695Z",
       "doneAt": "2026-11-11T21:48:59.051Z",
-      "summary": "La política (es y en, «Este sitio web» / «This website») dice que /unirse puede usar la cámara para leer el QR, que la imagen se procesa solo en el navegador y no se guarda ni se envía; privacidad.html regenerada. El sitemap ya tenía lastmod de hoy."
+      "summary": "La política (es y en, «Este sitio web» / «This website») dice que /unirse puede usar la cámara para leer el QR, que la imagen se procesa solo en el navegador y no se guarda ni se envía; privacidad.html regenerada. El sitemap ya tenía lastmod de hoy.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -106,5 +106,6 @@
     "AC": 11,
     "T": 5,
     "R": 4
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T21:49:27.013Z"
 }
