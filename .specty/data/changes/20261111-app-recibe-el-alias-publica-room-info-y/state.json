@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-app-recibe-el-alias-publica-room-info-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/app-recibe-el-alias-publica-room-info-y",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
   "revision": 1,
@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bbc51df04d23d895cf808e56e128b7170e5f900a",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:12:33.666Z",
       "doneAt": "2026-11-11T23:16:21.787Z",
-      "summary": "El relé lee y valida el alias, lo expone y lo olvida al parar, y publica room_info al conectar y reconectar; RoomAliasSource, Room.alias fuera del JSON y el alias en la Room del welcome; pruebas AC5 con los fixtures"
+      "summary": "El relé lee y valida el alias, lo expone y lo olvida al parar, y publica room_info al conectar y reconectar; RoomAliasSource, Room.alias fuera del JSON y el alias en la Room del welcome; pruebas AC5 con los fixtures",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7d00c5223b4d66afabe1a42ec26cbda763ba6ad6",
+      "startedAt": "2026-11-11T23:16:22.120Z",
+      "doneAt": "2026-11-11T23:19:24.477Z",
+      "summary": "RoomNotifier sigue el alias del repositorio en la frecu por internet; la hoja de invitar comparte join.frecu.app/<alias>#<código> sin https:// y lo muestra bajo el botón; sin alias, el enlace largo; pruebas AC5 en es y en"
     }
   },
   "pending": {

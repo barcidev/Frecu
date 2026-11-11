@@ -66,7 +66,7 @@ El anfitrión de una frecu por internet recibe del Worker el alias de 6 caracter
   - files: lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/domain/repositories/room_alias_source.dart, lib/features/room/domain/entities/room.dart, lib/features/room/domain/entities/room.freezed.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_messages.dart, test/features/room/data/room_alias_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/room_alias_test.dart test/features/room/data/protocol_contract_test.dart test/features/room/data/cloud_relay_outranked_test.dart test/features/room/data/internet_room_test.dart test/features/room/data/internet_handover_test.dart
-- [ ] T3: La frecu sigue el alias y la hoja de invitar comparte y muestra el enlace corto
+- [x] T3: La frecu sigue el alias y la hoja de invitar comparte y muestra el enlace corto
   - files: lib/features/room/presentation/providers/room_provider.dart, lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_short_link_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/presentation/invite_short_link_test.dart test/features/room/presentation/internet_room_ui_test.dart test/features/room/presentation/room_sheets_test.dart
