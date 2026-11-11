@@ -73,7 +73,7 @@ La señalización aprende a llevar el audio compartido: quién comparte (`share_
   - files: lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/share_audio_arbitration_test.dart
   - ac: AC6
   - verify: flutter test test/features/room/data/share_audio_arbitration_test.dart test/features/room/data/share_audio_signaling_test.dart
-- [ ] T3: `tuneOpusMusic`, Opus estéreo a 96 kbps
+- [x] T3: `tuneOpusMusic`, Opus estéreo a 96 kbps
   - files: lib/features/room/data/datasources/opus_sdp.dart, test/features/room/data/opus_music_sdp_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/data/opus_music_sdp_test.dart test/features/room/data/opus_sdp_test.dart

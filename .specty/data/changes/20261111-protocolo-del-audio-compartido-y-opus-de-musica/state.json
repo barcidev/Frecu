@@ -48,12 +48,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b28302bf3db307101ee25d9e8e1a71b54c5835ba",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:52:58.182Z",
       "doneAt": "2026-11-11T18:55:04.560Z",
-      "summary": "El servidor guarda el share_audio vigente: reparte el de quien comparte, a otra persona que pide compartir le devuelve el vigente, ignora active false ajenos y lo olvida al detenerse, al salir o al parar."
+      "summary": "El servidor guarda el share_audio vigente: reparte el de quien comparte, a otra persona que pide compartir le devuelve el vigente, ignora active false ajenos y lo olvida al detenerse, al salir o al parar.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c99cac2b446ee17c07ab3cafa46f79198d9d488f",
+      "startedAt": "2026-11-11T18:55:04.912Z",
+      "doneAt": "2026-11-11T18:56:14.451Z",
+      "summary": "opusMusicParams y tuneOpusMusic (estéreo, sprop-stereo, 96 kbps, 48 kHz, FEC), pura e idempotente; tuneOpus y tuneOpusMusic comparten la fusión del fmtp y la voz no cambia."
     }
   },
   "pending": {
