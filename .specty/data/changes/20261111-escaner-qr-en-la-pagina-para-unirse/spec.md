@@ -74,7 +74,7 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
 
 ## Tareas
 
-- [ ] T1: `leerInvitacion` acepta `frecu://join` y da los mensajes del escáner
+- [x] T1: `leerInvitacion` acepta `frecu://join` y da los mensajes del escáner
   - files: web/public/unirse.js, web/test/unirse.test.mjs
   - ac: AC5, AC6
   - verify: node --test web/test/unirse.test.mjs

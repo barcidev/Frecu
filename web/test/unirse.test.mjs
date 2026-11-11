@@ -2,7 +2,7 @@
 // Uso: node --test web/test/   (sin dependencias)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { leerInvitacion, UNIRSE_BASE, MENSAJES } from '../public/unirse.js';
+import { leerInvitacion, UNIRSE_BASE, MENSAJES, MENSAJES_QR, resumenFrecu } from '../public/unirse.js';
 
 const ID = '0123456789abcdef0123456789abcdef';
 
@@ -71,4 +71,80 @@ test('AC5: los mensajes de error son los de la app', () => {
   assert.equal(MENSAJES['no-es-invitacion'], 'Ese enlace no es una invitación de Frecu.');
   assert.equal(MENSAJES['sin-codigo'], 'Al enlace le falta el código de la frecu.');
   assert.equal(MENSAJES.vacio, 'Pega primero el enlace de la invitación.');
+});
+
+test('AC5: un QR frecu://join con x y c lleva a su frecu por internet con c, n y name', () => {
+  const qr = `frecu://join?h=192.168.43.1&p=47800&r=sala-1&c=4821&n=9&name=Ruta%20del%20domingo&ws=Frecu-AB12&wk=clave%20secreta&x=${ID}`;
+  assert.deepEqual(leerInvitacion(qr), {
+    ok: true,
+    destino: `${UNIRSE_BASE}/j/${ID}#c=4821&n=9&name=Ruta%20del%20domingo`,
+  });
+});
+
+test('AC5: sin n ni name el destino solo lleva el código, y no reenvía h, p, r, ws ni wk', () => {
+  const r = leerInvitacion(`frecu://join?r=sala-1&c=1234&x=${ID}&ws=Red&wk=secreta`);
+  assert.deepEqual(r, { ok: true, destino: `${UNIRSE_BASE}/j/${ID}#c=1234` });
+  for (const k of ['h=', 'p=', 'r=', 'ws=', 'wk=', 'secreta']) assert.ok(!r.destino.includes(k), k);
+});
+
+test('AC5: codifica bien los valores (espacios, &, #, tildes y emojis)', () => {
+  const nombre = 'Café & ruta #2 🚲';
+  const qr = `frecu://join?c=${encodeURIComponent('a&b=c')}&name=${encodeURIComponent(nombre)}&x=${ID}`;
+  const r = leerInvitacion(qr);
+  assert.equal(r.ok, true);
+  const frag = new URLSearchParams(r.destino.split('#')[1]);
+  assert.equal(frag.get('c'), 'a&b=c');
+  assert.equal(frag.get('name'), nombre);
+  assert.equal(r.destino.split('#')[1], `c=a%26b%3Dc&name=${encodeURIComponent(nombre)}`);
+});
+
+test('AC5: name con solo espacios no viaja; los espacios del nombre se recortan', () => {
+  assert.equal(leerInvitacion(`frecu://join?c=1&name=%20%20&x=${ID}`).destino, `${UNIRSE_BASE}/j/${ID}#c=1`);
+  assert.equal(leerInvitacion(`frecu://join?c=1&name=%20Sala%20&x=${ID}`).destino, `${UNIRSE_BASE}/j/${ID}#c=1&name=Sala`);
+});
+
+test('AC5: acepta FRECU://JOIN en mayúsculas y espacios alrededor', () => {
+  assert.equal(leerInvitacion(`  FRECU://join?c=7&x=${ID}  `).destino, `${UNIRSE_BASE}/j/${ID}#c=7`);
+});
+
+test('AC6: frecu://join sin x es una frecu solo de la red local', () => {
+  for (const t of [
+    'frecu://join?h=192.168.1.20&p=47800&r=sala-1&c=4821',
+    'frecu://join?h=192.168.1.20&p=47800&r=sala-1&c=4821&x=',
+  ]) {
+    assert.deepEqual(leerInvitacion(t), { ok: false, error: 'solo-red-local' }, t);
+  }
+  assert.equal(MENSAJES['solo-red-local'], 'Esta frecu es solo de la red local: únete desde la app Frecu.');
+  assert.equal(MENSAJES_QR['solo-red-local'], 'Esta frecu es solo de la red local: únete desde la app Frecu.');
+});
+
+test('AC6: frecu://join con x sin código, o con x que no es un id, no sirve', () => {
+  assert.deepEqual(leerInvitacion(`frecu://join?x=${ID}`), { ok: false, error: 'sin-codigo' });
+  assert.deepEqual(leerInvitacion(`frecu://join?x=${ID}&c=`), { ok: false, error: 'sin-codigo' });
+  for (const x of [ID.toUpperCase(), ID.slice(1), `${ID}0`, 'hola']) {
+    assert.deepEqual(leerInvitacion(`frecu://join?c=1&x=${x}`), { ok: false, error: 'no-es-invitacion' }, x);
+  }
+});
+
+test('AC6: otros QR no son una invitación de Frecu', () => {
+  for (const t of [
+    `frecu://otra?c=1&x=${ID}`,
+    `frecu:join?c=1&x=${ID}`,
+    `frecux://join?c=1&x=${ID}`,
+    'WIFI:T:WPA;S:Frecu;P:clave;;',
+    'https://example.com/menu',
+    '12345678',
+  ]) {
+    assert.deepEqual(leerInvitacion(t), { ok: false, error: 'no-es-invitacion' }, t);
+  }
+  assert.equal(MENSAJES_QR['no-es-invitacion'], 'Ese QR no es una invitación de Frecu.');
+  assert.equal(MENSAJES_QR['sin-codigo'], 'A ese QR le falta el código de la frecu.');
+});
+
+test('AC3: resumenFrecu saca el nombre y la nota del destino para la tarjeta', () => {
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}#c=1&n=9&name=Ruta%20del%20domingo`), { nombre: 'Ruta del domingo', nota: 'La4' });
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}#c=1&n=18&name=Sala+2`), { nombre: 'Sala 2', nota: 'Fa♯5' });
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}#c=1&n=24`), { nombre: '', nota: '' });
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}#c=1&n=x`), { nombre: '', nota: '' });
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}`), { nombre: '', nota: '' });
 });

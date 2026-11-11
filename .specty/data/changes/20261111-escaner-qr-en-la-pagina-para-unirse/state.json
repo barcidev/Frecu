@@ -6,6 +6,13 @@
   "branch": "feature/escaner-qr-en-la-pagina-para-unirse",
   "baseCommit": "c1a6cba1aacbad4b7dca48a8a03c06a738b0c279",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7e1b5da0b5e8383b7effec51665a49a661d084b67a4af8879b69349f536dee35",
+    "at": "2026-11-11T21:18:11.410Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 15,
@@ -41,7 +48,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6b76682a94bfa26f2858b93b5e7ff0a2492011e1",
+      "startedAt": "2026-11-11T21:18:11.749Z",
+      "doneAt": "2026-11-11T21:19:14.930Z",
+      "summary": "leerInvitacion acepta frecu://join (x 32 hex + c → UNIRSE_BASE/j/<x>#c&n&name codificados; sin x → solo-red-local; no reenvía h/p/r/ws/wk), MENSAJES_QR y resumenFrecu (nombre y nota) con 9 pruebas nuevas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -51,12 +68,5 @@
     "AC": 11,
     "T": 5,
     "R": 4
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:7e1b5da0b5e8383b7effec51665a49a661d084b67a4af8879b69349f536dee35",
-    "at": "2026-11-11T21:18:11.410Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
