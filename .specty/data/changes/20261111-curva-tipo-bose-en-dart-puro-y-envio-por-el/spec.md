@@ -53,7 +53,7 @@ Dart calcula la curva «tipo Bose» del audio compartido (altavoz del teléfono 
 
 ## Tareas
 
-- [ ] T1: Curva tipo Bose y loudness en Dart puro
+- [x] T1: Curva tipo Bose y loudness en Dart puro
   - files: lib/features/share_audio/domain/entities/shared_audio_tone.dart, lib/features/share_audio/domain/entities/shared_audio_tone.freezed.dart, lib/features/share_audio/domain/usecases/shared_audio_tone.dart, test/features/share_audio/domain/shared_audio_tone_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/share_audio/domain/shared_audio_tone_test.dart
