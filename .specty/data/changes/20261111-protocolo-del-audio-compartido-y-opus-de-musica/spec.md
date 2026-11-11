@@ -77,7 +77,7 @@ La señalización aprende a llevar el audio compartido: quién comparte (`share_
   - files: lib/features/room/data/datasources/opus_sdp.dart, test/features/room/data/opus_music_sdp_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/data/opus_music_sdp_test.dart test/features/room/data/opus_sdp_test.dart
-- [ ] T4: Documentar el protocolo del audio compartido
+- [x] T4: Documentar el protocolo del audio compartido
   - files: docs/protocolo.md
   - ac: AC6, AC7
   - verify: flutter analyze

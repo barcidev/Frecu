@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-protocolo-del-audio-compartido-y-opus-de-musica",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/protocolo-del-audio-compartido-y-opus-de-musica",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
@@ -57,12 +57,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c99cac2b446ee17c07ab3cafa46f79198d9d488f",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:55:04.912Z",
       "doneAt": "2026-11-11T18:56:14.451Z",
-      "summary": "opusMusicParams y tuneOpusMusic (estéreo, sprop-stereo, 96 kbps, 48 kHz, FEC), pura e idempotente; tuneOpus y tuneOpusMusic comparten la fusión del fmtp y la voz no cambia."
+      "summary": "opusMusicParams y tuneOpusMusic (estéreo, sprop-stereo, 96 kbps, 48 kHz, FEC), pura e idempotente; tuneOpus y tuneOpusMusic comparten la fusión del fmtp y la voz no cambia.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "91671bfd7ba315fe494abb46c1f38b2f103f98eb",
+      "startedAt": "2026-11-11T18:56:14.810Z",
+      "doneAt": "2026-11-11T18:56:35.730Z",
+      "summary": "docs/protocolo.md documenta share_audio, share_offer, share_answer y share_ice en la tabla y en su sección: una persona a la vez, enlace aparte y tuneOpusMusic."
     }
   },
   "pending": {
