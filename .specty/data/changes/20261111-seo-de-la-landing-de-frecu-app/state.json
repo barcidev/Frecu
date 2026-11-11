@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "58f88077b12c089ac5eb68f21f0a2534403c4b3e",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:06:21.064Z",
       "doneAt": "2026-11-11T20:09:18.274Z",
-      "summary": "web/generar_og.py captura con Chrome sin interfaz web/og/og.html (marca, kicker, titular y teléfono con la frecu) en og.png 1200×630 y reduce el ícono a apple-touch-icon.png 180×180; --comprobar valida tamaños. Revisada a ojo."
+      "summary": "web/generar_og.py captura con Chrome sin interfaz web/og/og.html (marca, kicker, titular y teléfono con la frecu) en og.png 1200×630 y reduce el ícono a apple-touch-icon.png 180×180; --comprobar valida tamaños. Revisada a ojo.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "69f054c71c7480ec88533d225e9dc80f0d431c4c",
+      "startedAt": "2026-11-11T20:09:18.601Z",
+      "doneAt": "2026-11-11T20:11:42.141Z",
+      "summary": "index.html con canonical, robots, OG y Twitter completos, apple-touch-icon, descripciones sin «sin cuentas» y JSON-LD (MobileApplication y WebSite); robots.txt, sitemap.xml, caché de un día para og.png y el ícono; verificar.sh admite JSON-LD y suma el bloque SEO."
     }
   },
   "pending": {

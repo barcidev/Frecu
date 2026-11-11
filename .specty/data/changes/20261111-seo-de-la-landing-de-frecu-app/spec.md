@@ -66,7 +66,7 @@ Antes de publicar `frecu.app`, la landing y la política quedan listas para busc
   - files: web/generar_og.py, web/og/og.html, web/og/og.js, web/public/og.png, web/public/apple-touch-icon.png
   - ac: AC1
   - verify: python3 web/generar_og.py --comprobar
-- [ ] T2: Metadatos, JSON-LD, robots, sitemap y caché de la landing
+- [x] T2: Metadatos, JSON-LD, robots, sitemap y caché de la landing
   - files: web/public/index.html, web/public/robots.txt, web/public/sitemap.xml, web/public/_headers, web/verificar.sh
   - ac: AC2, AC3, AC5, AC6, AC7
   - verify: bash web/verificar.sh
