@@ -50,7 +50,7 @@ slice: C3
   - files: web/generar_privacidad.py, web/public/privacidad.html
   - ac: AC3
   - verify: python3 web/generar_privacidad.py --comprobar && bash web/verificar.sh
-- [ ] T2: Página 404 con el estilo de la landing
+- [x] T2: Página 404 con el estilo de la landing
   - files: web/public/404.html
   - ac: AC4
   - verify: bash web/verificar.sh

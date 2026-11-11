@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ff1a8f3bb493c4ed0015c1d37b26496714a999e6",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:33:55.641Z",
       "doneAt": "2026-11-11T19:34:20.786Z",
-      "summary": "web/generar_privacidad.py adapta el generador del prototipo (fuentes.css, vendor/base.css, landing.css, tema.js; sin Google Fonts ni script en línea; --comprobar) y genera web/public/privacidad.html"
+      "summary": "web/generar_privacidad.py adapta el generador del prototipo (fuentes.css, vendor/base.css, landing.css, tema.js; sin Google Fonts ni script en línea; --comprobar) y genera web/public/privacidad.html",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "a549e833e435b5c63bcd31acbe4eb92c3b91560f",
+      "startedAt": "2026-11-11T19:34:21.099Z",
+      "doneAt": "2026-11-11T19:35:16.175Z",
+      "summary": "web/public/404.html: cabecera y pie de la privacidad, kicker «Error 404», titular «Fuera de rango.», una línea y enlace a /; rutas absolutas; revisada en noche, día y 375 px"
     }
   },
   "pending": {
