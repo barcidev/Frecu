@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-ecualizador-en-el-render-de-ios",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ecualizador-en-el-render-de-ios",
   "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ba407d8ad98dcecd6a50fd37b3fe8ae678458e3ec6eafbfd71ac4c85a4be1907",
+    "at": "2026-11-11T20:51:11.220Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -36,7 +43,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e209df05afea53715e381a128b5bee0714491b7b",
+      "startedAt": "2026-11-11T20:51:11.641Z",
+      "doneAt": "2026-11-11T20:53:53.735Z",
+      "summary": "ShareAudioEq.swift ecualiza en el render de iOS antes del nodo con la curva de la salida real y el limitador estéreo, sin clics ni bloqueos; Biquad y SoftLimiter compartidos con VoiceEq; setTone en el canal y docs."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -46,12 +63,5 @@
     "AC": 6,
     "T": 1,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:ba407d8ad98dcecd6a50fd37b3fe8ae678458e3ec6eafbfd71ac4c85a4be1907",
-    "at": "2026-11-11T20:51:11.220Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -50,7 +50,7 @@ En un iPhone, el audio compartido que se oye pasa en el render de `StereoPlayout
 
 ## Tareas
 
-- [ ] T1: `Biquad` y `SoftLimiter` compartidos, `ShareAudioEq` en el render de iOS y `setTone` en el canal
+- [x] T1: `Biquad` y `SoftLimiter` compartidos, `ShareAudioEq` en el render de iOS y `setTone` en el canal
   - files: ios/Runner/AppDelegate.swift, ios/Runner/ShareAudioEq.swift, ios/Runner/ShareAudioReceiver.swift, ios/Runner.xcodeproj/project.pbxproj, docs/audio.md
   - ac: AC6
   - verify: flutter build ios --simulator --debug --no-codesign
