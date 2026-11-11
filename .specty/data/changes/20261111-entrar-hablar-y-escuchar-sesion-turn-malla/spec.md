@@ -73,7 +73,7 @@ slice: C3
 
 ## Tareas
 
-- [ ] T1: TURN fuera del módulo principal del Worker (P244)
+- [x] T1: TURN fuera del módulo principal del Worker (P244)
   - files: cloud/src/turn.ts, cloud/src/index.ts, cloud/test/worker.test.ts
   - ac: AC1
   - verify: cd cloud && npm run typecheck && npm test

@@ -6,6 +6,13 @@
   "branch": "feature/entrar-hablar-y-escuchar-sesion-turn-malla",
   "baseCommit": "1bb5ff897cfafaa32268d2a9a475df4faceb78ee",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:949baca512b10daa4536f5ad50140507f1f5aa2fad0c10fd33c57a11ae7a6127",
+    "at": "2026-11-11T20:18:57.011Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 18,
@@ -45,7 +52,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8fc6184b48ca53fb896e85fe43795a98e48024cb",
+      "startedAt": "2026-11-11T20:18:57.333Z",
+      "doneAt": "2026-11-11T20:19:38.004Z",
+      "summary": "TURN_API, CLOUDFLARE_STUN y turnCredentials pasan a cloud/src/turn.ts; index.ts solo exporta Room y el manejador; worker.test.ts importa de src/turn. wrangler dev arranca y sirve /j/<id>."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -55,12 +72,5 @@
     "AC": 7,
     "T": 6,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:949baca512b10daa4536f5ad50140507f1f5aa2fad0c10fd33c57a11ae7a6127",
-    "at": "2026-11-11T20:18:57.011Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
