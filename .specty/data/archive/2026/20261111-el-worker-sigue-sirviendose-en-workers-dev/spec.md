@@ -18,3 +18,9 @@ Al publicar el Worker `frecu-cloud` con el dominio `join.frecu.app`, Wrangler 4 
 - [x] T1: Declarar workers_dev en wrangler.toml y documentarlo
   - files: cloud/wrangler.toml, cloud/README.md
   - verify: cd cloud && grep -Eq '^workers_dev = true' wrangler.toml && npm run typecheck && npm test && npx wrangler deploy --dry-run
+
+## Cierre
+
+### Resumen
+
+workers_dev = true en la raíz de cloud/wrangler.toml, junto a routes, con su comentario; el README de cloud explica que esa línea mantiene la URL de workers.dev al publicar con routes
