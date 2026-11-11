@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261111-el-worker-sigue-sirviendose-en-workers-dev",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/el-worker-sigue-sirviendose-en-workers-dev",
+  "baseCommit": "179874c6b484f43adcd3e11781dea08d08acf2f6",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 1,
+    "adjust": 0,
+    "reasons": [
+      "1 archivo"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:801722c6477400a598eecd76198c03cfbcc91192c21bc6614bce643943702589",
+    "at": "2026-11-11T22:40:39.027Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
