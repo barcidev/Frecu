@@ -11,7 +11,10 @@ import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
+import 'package:frecu/features/room/data/repositories/room_repository_impl.dart';
+import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
+import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
 
 /// Un participante de mentira conectado al servidor, con lo que recibe.
@@ -228,5 +231,82 @@ void main() {
     final json = const SignalingMessage.leave().toJson();
     expect(json['type'], 'leave');
     expect(SignalingMessage.fromJson(json), isA<SignalingLeaveMessage>());
+  });
+
+  group('El invitado vuelve con su id y sale con leave', () {
+    late RoomRepositoryImpl host;
+    late SignalingClientDataSource guestClient;
+    late RoomRepositoryImpl guest;
+    var hostPeople = <Participant>[];
+    final hostSeen = <int>[];
+    StreamSubscription<List<Participant>>? hostSub;
+
+    setUp(() async {
+      host = RoomRepositoryImpl(
+        serverDataSource: SignalingServerDataSource(
+          seatHold: const Duration(seconds: 30),
+        ),
+        clientDataSource: SignalingClientDataSource(),
+        networkInterfacesProvider: () async => [],
+      );
+      guestClient = SignalingClientDataSource();
+      guest = RoomRepositoryImpl(
+        serverDataSource: SignalingServerDataSource(),
+        clientDataSource: guestClient,
+        networkInterfacesProvider: () async => [],
+      );
+      hostSeen.clear();
+      hostSub = host.watchParticipants().listen((people) {
+        hostPeople = people;
+        hostSeen.add(people.length);
+      });
+      final room = (await host.createRoom(
+        name: 'Ruta 40',
+        accessCode: '4821',
+        displayName: 'Andrés',
+      )).dataOrNull!;
+      final joined = await guest.joinRoom(
+        hostAddress: '127.0.0.1',
+        port: room.port,
+        accessCode: '4821',
+        displayName: 'Ana',
+      );
+      expect(joined.isSuccess, isTrue);
+      await _until(() => hostPeople.length == 2);
+      hostSeen.clear();
+    });
+
+    tearDown(() async {
+      await hostSub?.cancel();
+      await guest.dispose();
+      await host.dispose();
+    });
+
+    test('AC6: al reconectar vuelve con su mismo id y su puesto', () async {
+      final firstId = guest.localParticipantId;
+      var reconnecting = false;
+      var back = false;
+      final statuses = guest.watchStatus().listen((status) {
+        status.maybeWhen(
+          reconnecting: (_, _) => reconnecting = true,
+          connected: () => back = reconnecting,
+          orElse: () => null,
+        );
+      });
+
+      await guestClient.disconnect();
+      await _until(() => back);
+
+      expect(guest.localParticipantId, firstId);
+      expect(hostSeen.where((n) => n < 2), isEmpty);
+      expect(hostPeople.map((p) => p.id), [host.localParticipantId, firstId]);
+      await statuses.cancel();
+    });
+
+    test('AC5: al salir, el anfitrión la saca al instante', () async {
+      await guest.leaveRoom();
+
+      await _until(() => hostPeople.length == 1);
+    });
   });
 }

@@ -52,6 +52,10 @@ extension _Messages on RoomRepositoryImpl {
     await _foregroundService.stopService();
     await _relay.stop();
     if (_isHost || _server.isRunning) await _server.stop();
+    // Sale a propósito: sin `leave`, el anfitrión le guardaría el lugar.
+    if (!_isHost && _client.isConnected) {
+      _client.send(const SignalingMessage.leave());
+    }
     _isHost = false;
     await _client.disconnect();
   }

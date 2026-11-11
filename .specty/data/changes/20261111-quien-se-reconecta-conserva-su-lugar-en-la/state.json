@@ -44,12 +44,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ea41bcbabca89a44116020b454e6cfa76e145ba3",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:05:47.997Z",
       "doneAt": "2026-11-11T17:10:21.691Z",
-      "summary": "El servidor guarda 30 s (seatHold, cero en pruebas) el lugar del invitado que pierde el socket, se lo devuelve a un join con su peerId y su nombre (cerrando el socket viejo) y atiende el nuevo mensaje leave con salida inmediata"
+      "summary": "El servidor guarda 30 s (seatHold, cero en pruebas) el lugar del invitado que pierde el socket, se lo devuelve a un join con su peerId y su nombre (cerrando el socket viejo) y atiende el nuevo mensaje leave con salida inmediata",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "696b8433c06c8ef6bcacdfa98f22dd735f09a5c6",
+      "startedAt": "2026-11-11T17:10:21.972Z",
+      "doneAt": "2026-11-11T17:11:52.115Z",
+      "summary": "Al reconectar, el invitado manda su id en join.peerId para volver a su lugar guardado, y al salir a propósito envía leave antes de cerrar el socket"
     }
   },
   "pending": {
