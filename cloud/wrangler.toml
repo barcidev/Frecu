@@ -5,6 +5,11 @@ name = "frecu-cloud"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Dominio propio del invitado web y del modo internet (la zona frecu.app está en
+# la misma cuenta). Sigue sirviéndose también en workers.dev para las versiones
+# de la app compiladas con esa URL. Va antes de las tablas para quedar en la raíz.
+routes = [ { pattern = "join.frecu.app", custom_domain = true } ]
+
 # Página del invitado web: `npm run build` arma build/public (guest/ más las
 # copias del motor y las fuentes de web/public) antes de `wrangler dev` y
 # `wrangler deploy`.

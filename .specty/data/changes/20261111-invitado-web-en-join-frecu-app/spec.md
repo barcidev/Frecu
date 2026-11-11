@@ -49,7 +49,7 @@ La página del invitado web (Worker `frecu-cloud` de `cloud/`) pasa a servirse e
   - files: web/public/unirse.js, web/public/unirse.html, web/test/unirse.test.mjs, web/README.md
   - ac: AC1, AC2, AC3
   - verify: bash web/verificar.sh
-- [ ] T2: El Worker frecu-cloud se sirve en join.frecu.app
+- [x] T2: El Worker frecu-cloud se sirve en join.frecu.app
   - files: cloud/wrangler.toml, cloud/README.md, docs/protocolo.md
   - ac: AC3, AC4, AC5
   - verify: cd cloud && npm test
