@@ -91,3 +91,31 @@ Quien abre el enlace de una frecu por internet (`/j/<id>#c=…`) ve la invitaci�
 - R2: Los globales del prototipo no son módulos y pueden chocar con nombres del bundle — mitigación: el bundle es IIFE (sus nombres quedan dentro) y solo usa los globales que declara.
 - R3: En navegadores dentro de otras apps `navigator.clipboard` puede no existir — mitigación: copia con un `textarea` y `execCommand('copy')`; si tampoco puede, deja el enlace seleccionado.
 - R4: Si cambian las copias de `web/public/vendor/`, cambia también la página del invitado — se acepta: son la misma versión revisada del motor; las pruebas de `worker.test.ts` comprueban que los assets existen.
+
+## Cierre
+
+### Resumen
+
+- `cloud/guest/`: `invite.ts` (enlace, enlace a la app, nota, nombre recordado, soporte y escape) e `i18n.ts` (idioma y textos es/en), puros y probados en `test/guest.test.ts`; `invitado.ts`, `invitado.html` e `invitado.css` arman la invitación y los avisos del prototipo con el motor Portadora, siguen el tema del sistema y el idioma del navegador, y dejan `enterRoom` como punto de enganche para C3.
+- `npm run build` arma `cloud/build/public/` con esbuild y las copias de `web/public/` (vendor, fuentes, `fuentes.css`, favicon); `wrangler.toml` lo corre en `[build]` y lo sirve con `[assets]` (`ASSETS`, `run_worker_first` para `/rooms/*` y `/j/*`).
+- El Worker responde `/j/<id>` con `invitado.html` y su CSP (`script-src 'self'`, `connect-src 'self' wss://<host>`); `join_page.ts` ya no existe. `worker.test.ts` prueba la página, la CSP, la ausencia de scripts en línea y de terceros, y que existan sus assets.
+- Revisada a mano en el navegador (375 × 812, claro y oscuro): invitación con nota y nombre, nombre recordado tras recargar, aviso sin código y aviso sin soporte con «Copiar enlace»; sin errores de CSP.
+
+### Desviaciones
+
+- `cloud/guest/_headers` se creó en T2 (no en T4) porque el build lo copia.
+- `invitado.css` se tocó en T3: `base.css` del prototipo da a `<main>` `padding: 0 64px 120px`, y `.gw` lo anula.
+- Además de las fuentes, el build copia `favicon.svg` de `web/public/`.
+
+### Decisiones
+
+- No hay copias versionadas del motor ni de las fuentes en `cloud/`: el build las toma de `web/public/`, la versión revisada que ya publica la landing; `build/` ya lo ignora el repositorio.
+- No se declaró `esbuild`: se usa el que trae wrangler, sin tocar `package-lock.json`.
+- El aviso de Specty sobre `innerHTML` en `invitado.ts` (CWE-79) se revisó: todo texto del enlace o del almacenamiento pasa por `esc()`, y la CSP sin `unsafe-inline` en scripts bloquea manejadores en línea.
+- Si no se puede copiar el enlace, la página lo deja a la vista y seleccionado.
+
+### Pendientes
+
+- P244: `wrangler dev` no arranca por las constantes exportadas con nombre en `src/index.ts` (ya pasaba en develop); puede afectar `wrangler deploy`.
+- P245: la clave `brand` de `i18n.ts` no se usa.
+- Ver la página en teléfonos reales (C7) y conectar «Entrar a la frecu» (C3).
