@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-participante-web-en-la-app-client-web-en-el",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/participante-web-en-la-app-client-web-en-el",
+  "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "16 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:901ac14c2653965a6a473a8d48f94422eefdb21715fe2f7c03cb7d2a745122c2",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:f08fd2668fc411a4e500f6114f82cea9e7ef5af593c38d98e7aca8eb6dca919a",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:645646562b651b0de4ec83260e56e876e9ee9c6c034cad43e48d946069bfd6a6",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:39c15d8a191dfa70ac26a0e3bb414dfc19967695f93a093715a371933937fc0c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a2a9011d6a37d0dc5bc73f98b53403e4e33df614d9d643c04ca9d4a607130552",
+    "at": "2026-11-11T19:59:25.620Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
