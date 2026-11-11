@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-app-recibe-el-alias-publica-room-info-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/app-recibe-el-alias-publica-room-info-y",
+  "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0915d095fc17ed7510b89b2cb4e3caf014085262c4366e0eda29796c4c56369f",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:bac820ea8148746663e43c732bf4401fb749aec8231cde2ce097a65cf51e0bff",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:8e8bc44e8ab9aaacff052ab89d357a8d89dfa66edecfe42983dbb85a34605bc5",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:def4c7c4e6a877eadf2145683c27405ebb632ab82231a9514f96b890a4ba6b11",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:39e5e0b5b8424186b5de3dbb8ee73c588097892b4ba4f25b81f9e05d3118bdbd",
+    "at": "2026-11-11T23:11:51.840Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
