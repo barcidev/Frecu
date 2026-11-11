@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "42b1efd1514680d18234a7f5679ac48bd7b9c06f",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:52:14.860Z",
       "doneAt": "2026-11-11T20:54:08.507Z",
-      "summary": "Biquad RBJ con estantes, tune() que conserva el estado y fábrica por tipo; SoftLimiter compartido (VoiceEq con los mismos valores); ShareAudioEq.kt con ShareTone.parse, curvas por salida, transición de 50 ms y limitador estéreo enlazado (−3/−1 dBFS)."
+      "summary": "Biquad RBJ con estantes, tune() que conserva el estado y fábrica por tipo; SoftLimiter compartido (VoiceEq con los mismos valores); ShareAudioEq.kt con ShareTone.parse, curvas por salida, transición de 50 ms y limitador estéreo enlazado (−3/−1 dBFS).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "061cc1c4b7e1b1157745bf316bb30337880752b7",
+      "startedAt": "2026-11-11T20:54:08.841Z",
+      "doneAt": "2026-11-11T20:56:36.972Z",
+      "summary": "ShareAudioPlayer (AudioTrackSink → ShareAudioEq → AudioTrack propio de música sin bloquear, salida real y volumen); fábrica de recepción silenciada con un reproductor por pista; setTone en el canal."
     }
   },
   "pending": {

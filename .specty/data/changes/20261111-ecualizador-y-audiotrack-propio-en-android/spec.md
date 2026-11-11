@@ -59,7 +59,7 @@ En Android, quien oye el audio que comparte otra persona lo oye ecualizado con l
   - files: android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioEq.kt
   - ac: AC5, AC6
   - verify: flutter build apk --debug
-- [ ] T2: `AudioTrack` propio con el sumidero, fábrica silenciada y `setTone` en el canal
+- [x] T2: `AudioTrack` propio con el sumidero, fábrica silenciada y `setTone` en el canal
   - files: android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - ac: AC5, AC6
   - verify: flutter build apk --debug
