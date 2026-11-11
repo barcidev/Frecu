@@ -110,12 +110,18 @@ class VoiceState {
   }
 }
 
+/// Enlaces WebRTC de la voz. Sus `iceServers` (los STUN y TURN de la frecu)
+/// los usa también el audio compartido.
+@Riverpod(keepAlive: true)
+PeerConnectionDataSource peerConnectionDataSource(Ref ref) =>
+    PeerConnectionDataSource(signalingClient: ref.watch(signalingClientProvider));
+
 /// Proveedor global singleton del repositorio de voz.
 @Riverpod(keepAlive: true)
 VoiceRepository voiceRepository(Ref ref) {
   final signaling = ref.watch(signalingClientProvider);
   final audioSession = AudioSessionDataSource();
-  final peerConnection = PeerConnectionDataSource(signalingClient: signaling);
+  final peerConnection = ref.watch(peerConnectionDataSourceProvider);
   final repository = VoiceRepositoryImpl(
     audioSessionDataSource: audioSession,
     peerConnectionDataSource: peerConnection,
