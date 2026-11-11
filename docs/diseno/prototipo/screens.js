@@ -154,10 +154,10 @@ function roomView(kind = 'idle', o = {}) {
   return `<section class="view v-room ${o.cls || ''}" data-screen="room">
     ${isleFor(kind, count)}
     <div class="room-h">
-      <div class="rl"><span class="chip"><small class="t-label-s c3">${Math.round(ROOM.note.hz)} Hz</small>${UI.note(ROOM.note)}</span><span class="rn"><b>${ROOM.name}</b><span class="t-label-s">${host ? 'Eres el anfitrión' : 'Anfitrión · Andrés'}</span></span></div>
+      <div class="rl"><span class="rn"><b>${ROOM.name}</b><span class="t-label-s">${host ? 'Eres el anfitrión' : 'Anfitrión · Andrés'}</span></span></div>
       <div class="rr">${UI.ibtn('msg', { attrs: 'data-sheet="quick"', label: 'Mensajes' })}${UI.ibtn('qr', { attrs: 'data-sheet="invite"', label: 'Invitar' })}${UI.ibtn('exit', { cls: 'danger', attrs: 'data-sheet="leave"', label: 'Salir' })}</div>
     </div>
-    <div class="mesh"><canvas data-c="mesh" data-st="${st(ms)}"></canvas><div class="labels">${meshLabels(ms)}</div>${geo}${net}</div>
+    <div class="mesh"><canvas data-c="mesh" data-st="${st(ms)}"></canvas><div class="labels">${meshLabels(ms)}</div>${geo}<span class="chip note-chip"><small class="t-label-s c3">${Math.round(ROOM.note.hz)} Hz</small>${UI.note(ROOM.note)}</span>${net}</div>
     ${echo}${behind}${cut}${kind === 'sos' ? sosOverlay() : ''}
     <div class="ctrls">${UI.route(route)}${UI.seg([{ label: 'PTT', icon: 'walkie' }, { label: 'Abierto', icon: 'openMic' }], pst.mode === 'open' ? 1 : 0, { attrs: 'data-mode-seg' })}</div>
     ${pttZone(kind, pst)}

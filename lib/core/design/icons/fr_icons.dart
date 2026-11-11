@@ -189,6 +189,34 @@ abstract final class FrIcons {
     FrIconPath('M20.2 15.6A9 9 0 1 1 8.4 3.8M4 4l16 16'),
   ]);
 
+  // Audio compartido: los trazos de `compartir-audio.js`. No van en
+  // [values], que es la lista de `components.js`.
+
+  /// Transmitir: compartir el audio del teléfono.
+  static const cast = FrIconData('cast', [
+    FrIconPath('M3.5 9V6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14'),
+    FrIconPath('M3.5 12.5a7 7 0 0 1 7 7M3.5 16a3.5 3.5 0 0 1 3.5 3.5'),
+    FrIconCircle(3.9, 19.1, .6, filled: true),
+  ]);
+
+  /// Nota musical: quien comparte audio.
+  static const music = FrIconData('music', [
+    FrIconPath('M9 18V5.5l11-2V16'),
+    FrIconCircle(6.5, 18, 2.5),
+    FrIconCircle(17.5, 16, 2.5),
+  ]);
+
+  /// Parar: detener el audio compartido.
+  static const stop = FrIconData('stop', [
+    FrIconRect(6.5, 6.5, 11, 11, rx: 2.5),
+  ]);
+
+  /// Altavoz silenciado: el audio compartido sin sonido.
+  static const volOff = FrIconData('volOff', [
+    FrIconPath('M4 9.5h3.2L12 5.5v13l-4.8-4H4z'),
+    FrIconPath('M16 9.5l5 5M21 9.5l-5 5'),
+  ]);
+
   /// Compartir.
   static const share = FrIconData('share', [
     FrIconPath('M12 3.5v11M8 7.5l4-4 4 4'),

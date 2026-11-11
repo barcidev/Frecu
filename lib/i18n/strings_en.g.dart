@@ -49,6 +49,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$splash$en splash = _Translations$splash$en._(_root);
 	@override late final _Translations$messages$en messages = _Translations$messages$en._(_root);
 	@override late final _Translations$location$en location = _Translations$location$en._(_root);
+	@override late final _Translations$shareAudio$en shareAudio = _Translations$shareAudio$en._(_root);
 }
 
 // Path: app
@@ -299,6 +300,23 @@ class _Translations$location$en extends Translations$location$es {
 	@override String kilometers({required Object value}) => '${value} km';
 	@override late final _Translations$location$compass$en compass = _Translations$location$compass$en._(_root);
 	@override late final _Translations$location$compassLong$en compassLong = _Translations$location$compassLong$en._(_root);
+}
+
+// Path: shareAudio
+class _Translations$shareAudio$en extends Translations$shareAudio$es {
+	_Translations$shareAudio$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get button => 'Share audio';
+	@override String get stop => 'Stop';
+	@override String get failed => 'Couldn\'t share the audio';
+	@override String started({required Object name}) => '${name} started sharing audio';
+	@override late final _Translations$shareAudio$sheet$en sheet = _Translations$shareAudio$sheet$en._(_root);
+	@override late final _Translations$shareAudio$strip$en strip = _Translations$shareAudio$strip$en._(_root);
+	@override late final _Translations$shareAudio$island$en island = _Translations$shareAudio$island$en._(_root);
+	@override late final _Translations$shareAudio$mesh$en mesh = _Translations$shareAudio$mesh$en._(_root);
 }
 
 // Path: lobby.nfc
@@ -834,6 +852,64 @@ class _Translations$location$compassLong$en extends Translations$location$compas
 	@override String get sw => 'southwest';
 	@override String get w => 'west';
 	@override String get nw => 'northwest';
+}
+
+// Path: shareAudio.sheet
+class _Translations$shareAudio$sheet$en extends Translations$shareAudio$sheet$es {
+	_Translations$shareAudio$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get kicker => 'For the whole frecu';
+	@override String get title => 'Share audio';
+	@override String get message => 'Your group hears what plays on your phone, like the browser or a video. Your voice stays the same, with the button.';
+	@override String get shared => 'Browser, videos, games and most apps';
+	@override String get blocked => 'Apps that block it, like Spotify or Netflix, arrive silent';
+	@override String get notShared => 'Calls, notifications and the voices of the frecu';
+	@override String get start => 'Share audio';
+	@override String get permission => 'Android will ask for permission every time';
+	@override String busyTitle({required Object name}) => '${name} is already sharing audio.';
+	@override String get busyMessage => 'When they\'re done, you can share yours.';
+}
+
+// Path: shareAudio.strip
+class _Translations$shareAudio$strip$en extends Translations$shareAudio$strip$es {
+	_Translations$shareAudio$strip$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mine => 'You\'re sharing audio';
+	@override String mineOne({required Object time}) => '${time} · 1 person';
+	@override String mineMany({required Object time, required Object count}) => '${time} · ${count} people';
+	@override String get ducked => 'Lowered while someone talks';
+	@override String theirs({required Object name}) => '${name}\'s audio';
+	@override String volume({required Object name}) => 'Volume of ${name}\'s audio';
+	@override String get mute => 'Mute';
+	@override String get unmute => 'Unmute';
+}
+
+// Path: shareAudio.island
+class _Translations$shareAudio$island$en extends Translations$shareAudio$island$es {
+	_Translations$shareAudio$island$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String mine({required Object time}) => 'Sharing audio · ${time}';
+	@override String theirs({required Object name}) => '${name} is sharing audio';
+}
+
+// Path: shareAudio.mesh
+class _Translations$shareAudio$mesh$en extends Translations$shareAudio$mesh$es {
+	_Translations$shareAudio$mesh$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mine => 'You · sharing audio';
+	@override String get theirs => 'Sharing audio';
 }
 
 // Path: lobby.join.bluetooth
@@ -1906,6 +1982,32 @@ extension on TranslationsEn {
 			'location.compassLong.sw' => 'southwest',
 			'location.compassLong.w' => 'west',
 			'location.compassLong.nw' => 'northwest',
+			'shareAudio.button' => 'Share audio',
+			'shareAudio.stop' => 'Stop',
+			'shareAudio.failed' => 'Couldn\'t share the audio',
+			'shareAudio.started' => ({required Object name}) => '${name} started sharing audio',
+			'shareAudio.sheet.kicker' => 'For the whole frecu',
+			'shareAudio.sheet.title' => 'Share audio',
+			'shareAudio.sheet.message' => 'Your group hears what plays on your phone, like the browser or a video. Your voice stays the same, with the button.',
+			'shareAudio.sheet.shared' => 'Browser, videos, games and most apps',
+			'shareAudio.sheet.blocked' => 'Apps that block it, like Spotify or Netflix, arrive silent',
+			'shareAudio.sheet.notShared' => 'Calls, notifications and the voices of the frecu',
+			'shareAudio.sheet.start' => 'Share audio',
+			'shareAudio.sheet.permission' => 'Android will ask for permission every time',
+			'shareAudio.sheet.busyTitle' => ({required Object name}) => '${name} is already sharing audio.',
+			'shareAudio.sheet.busyMessage' => 'When they\'re done, you can share yours.',
+			'shareAudio.strip.mine' => 'You\'re sharing audio',
+			'shareAudio.strip.mineOne' => ({required Object time}) => '${time} · 1 person',
+			'shareAudio.strip.mineMany' => ({required Object time, required Object count}) => '${time} · ${count} people',
+			'shareAudio.strip.ducked' => 'Lowered while someone talks',
+			'shareAudio.strip.theirs' => ({required Object name}) => '${name}\'s audio',
+			'shareAudio.strip.volume' => ({required Object name}) => 'Volume of ${name}\'s audio',
+			'shareAudio.strip.mute' => 'Mute',
+			'shareAudio.strip.unmute' => 'Unmute',
+			'shareAudio.island.mine' => ({required Object time}) => 'Sharing audio · ${time}',
+			'shareAudio.island.theirs' => ({required Object name}) => '${name} is sharing audio',
+			'shareAudio.mesh.mine' => 'You · sharing audio',
+			'shareAudio.mesh.theirs' => 'Sharing audio',
 			_ => null,
 		};
 	}

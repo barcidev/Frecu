@@ -660,5 +660,41 @@
       "w": "west",
       "nw": "northwest"
     }
+  },
+  "shareAudio": {
+    "button": "Share audio",
+    "stop": "Stop",
+    "failed": "Couldn't share the audio",
+    "started": "$name started sharing audio",
+    "sheet": {
+      "kicker": "For the whole frecu",
+      "title": "Share audio",
+      "message": "Your group hears what plays on your phone, like the browser or a video. Your voice stays the same, with the button.",
+      "shared": "Browser, videos, games and most apps",
+      "blocked": "Apps that block it, like Spotify or Netflix, arrive silent",
+      "notShared": "Calls, notifications and the voices of the frecu",
+      "start": "Share audio",
+      "permission": "Android will ask for permission every time",
+      "busyTitle": "$name is already sharing audio.",
+      "busyMessage": "When they're done, you can share yours."
+    },
+    "strip": {
+      "mine": "You're sharing audio",
+      "mineOne": "$time · 1 person",
+      "mineMany": "$time · $count people",
+      "ducked": "Lowered while someone talks",
+      "theirs": "$name's audio",
+      "volume": "Volume of $name's audio",
+      "mute": "Mute",
+      "unmute": "Unmute"
+    },
+    "island": {
+      "mine": "Sharing audio · $time",
+      "theirs": "$name is sharing audio"
+    },
+    "mesh": {
+      "mine": "You · sharing audio",
+      "theirs": "Sharing audio"
+    }
   }
 }

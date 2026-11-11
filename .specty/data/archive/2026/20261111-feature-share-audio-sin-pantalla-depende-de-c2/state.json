@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "20261111-feature-share-audio-sin-pantalla-depende-de-c2",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/feature-share-audio-sin-pantalla-depende-de-c2",
+  "baseCommit": "2737b58a3b50afab3c497f3f88dc8f833c3f84a7",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a6be3c8a89e1403a782b743661feec0c788bbaf7f4bccd5d46e86cae184a6b8d",
+    "at": "2026-11-11T19:04:56.082Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "14 archivos",
+      "2 módulos",
+      "5 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:8fa09df629720227acd528e3f6e9cb1e60436a1b837bb37bc102875c6eaf5004",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:42f1f83681fa46e277311a11142245512ee36080832064c6e785e0e13edec535",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:2f261a80f843ca2ea7cad4431eea2126c5b9e6ff3e234facc95d634b4e97b6d9",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:709e46905a3adc1374fdecaed87762d956029de144659d9b053d73370d73c1d8",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:3d909c5a7cdaa76fdd67ac6699869ad08a6731edc6d943c5ba006125c863d8b5",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "9b5a9e9c0621a515a4181ac91e0d5d90ab068070",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:04:56.493Z",
+      "doneAt": "2026-11-11T19:07:24.528Z",
+      "summary": "AudioShare (sharerId, mine, startedAt), contrato ShareAudioRepository y reglas puras sharedAudioVolume (silencio 0, volumen 0..1, 25 % mientras alguien habla) y fadeIn (lineal en 1 s), con sus pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "08db75d4008abf3926eed2ba02ebf3aee76f3cf4",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:07:24.855Z",
+      "doneAt": "2026-11-11T19:09:27.241Z",
+      "summary": "Canal frecu/share_audio con una sola suscripción a sus eventos (ice, level, stopped) y los datasources de captura y de recepción según el contrato de C3 y C6, con su prueba.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "da0abdff9e6770ae9f4a632ce98e5fa69d18f555",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:09:27.565Z",
+      "doneAt": "2026-11-11T19:13:07.368Z",
+      "summary": "ShareAudioRepositoryImpl: compartir con share_audio y una oferta de música por persona (también a quien llega), dejar de captar si otra persona comparte, detener (stop, stopped, cierre) y reconexión con setSending y reenvío al volver.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "8a6d176c69b9cebb7eb0afa8eeb8faa151a6f475",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:13:07.693Z",
+      "doneAt": "2026-11-11T19:14:07.901Z",
+      "summary": "Quien escucha responde la oferta de quien comparte con Opus de música, ignora a quien el anfitrión no dejó, aplica volumen, silencio, 25 % mientras alguien habla y entrada en 1 s, y quita el audio al detenerse o irse quien comparte.",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "baseCommit": "7d614322e6649415f85033f3373f4f6ad54cc547",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:14:08.226Z",
+      "doneAt": "2026-11-11T19:15:07.562Z",
+      "summary": "Provider shareAudioRepository (keepAlive) con los STUN y TURN de la voz vía el nuevo peerConnectionDataSource, y docs/audio.md con el audio compartido en Dart.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 15,
+    "T": 5,
+    "R": 4
+  },
+  "closingSubmittedAt": "2026-11-11T19:15:29.347Z"
+}
