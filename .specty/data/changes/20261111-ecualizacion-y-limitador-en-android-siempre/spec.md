@@ -50,7 +50,7 @@ En Android, la voz que sale del micrófono pasa siempre, después del procesado 
 
 ## Tareas
 
-- [ ] T1: Cadena nativa de Android con ecualización y limitador
+- [x] T1: Cadena nativa de Android con ecualización y limitador
   - files: android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt
   - ac: AC4
   - verify: flutter build apk --debug

@@ -6,6 +6,13 @@
   "branch": "feature/ecualizacion-y-limitador-en-android-siempre",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:14090f9c59a95e00e447316ed7abb372eae9e91c49fb33c814a58a2f7bddabb8",
+    "at": "2026-11-11T17:33:39.674Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ce0d439a90aa5911f0dd8811f62a0612816ab2ed",
+      "startedAt": "2026-11-11T17:33:40.480Z",
+      "doneAt": "2026-11-11T17:36:19.435Z",
+      "summary": "VoiceEq.kt: Biquad compartido y VoiceEq (campanas 300 Hz/3 kHz y limitador suave con tanh, escala de 16 bits). WindFilter.kt es la cadena viento opcional → VoiceEq; setEnabled la engancha (de nuevo si cambia el procesado) y solo conmuta el viento."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 4,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:14090f9c59a95e00e447316ed7abb372eae9e91c49fb33c814a58a2f7bddabb8",
-    "at": "2026-11-11T17:33:39.674Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
