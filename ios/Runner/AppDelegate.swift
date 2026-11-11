@@ -217,9 +217,11 @@ final class FrecuProximity: NSObject, FlutterStreamHandler {
   }
 }
 
-/// Filtro de viento por `frecu/wind_filter`: paso alto Butterworth de 4.º
-/// orden a 150 Hz sobre el micrófono, después del procesado de WebRTC. Quita
-/// el retumbo grave del viento y del motor sin tocar la voz.
+/// Cadena del micrófono por `frecu/wind_filter`, después del procesado de
+/// WebRTC: paso alto Butterworth de 4.º orden a 150 Hz contra el viento y el
+/// motor (solo si está encendido) y luego `VoiceEq`, que ecualiza la voz y la
+/// limita. `setEnabled` engancha la cadena la primera vez y desde ahí solo
+/// enciende o apaga el paso alto; la ecualización queda siempre activa.
 final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private static let shared = WindFilter()
   private static let cutoff = 150.0
@@ -228,8 +230,10 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
 
   private let lock = NSLock()
   private var sections: [Biquad] = []
+  private var eq: VoiceEq?
   private var sampleRate = 0.0
   private var enabled = false
+  private var attached = false
 
   static func install(messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(name: "frecu/wind_filter", binaryMessenger: messenger)
@@ -243,13 +247,17 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   }
 
   private func setEnabled(_ on: Bool) -> Bool {
-    guard on != enabled else { return true }
-    enabled = on
-    let adapter = AudioManager.sharedInstance().capturePostProcessingAdapter
-    if on {
-      adapter.addProcessing(self)
-    } else {
-      adapter.removeProcessing(self)
+    lock.lock()
+    if on != enabled {
+      enabled = on
+      // Al volver a encender, el paso alto arranca sin memoria vieja.
+      if on, sampleRate > 0 { sections = Self.highPasses(sampleRate) }
+    }
+    let attach = !attached
+    attached = true
+    lock.unlock()
+    if attach {
+      AudioManager.sharedInstance().capturePostProcessingAdapter.addProcessing(self)
     }
     return true
   }
@@ -264,13 +272,16 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
     // Cada tramo son 10 ms: la frecuencia sale de su largo.
     let rate = Double(audioBuffer.frames) * 100
     if rate != sampleRate { configureLocked(rate) }
-    guard !sections.isEmpty, audioBuffer.channels > 0 else { return }
+    guard var voice = eq, audioBuffer.channels > 0 else { return }
     let samples = audioBuffer.rawBuffer(forChannel: 0)
     for i in 0..<audioBuffer.frames {
       var x = Double(samples[i])
-      for s in 0..<sections.count { x = sections[s].next(x) }
-      samples[i] = Float(x)
+      if enabled {
+        for s in 0..<sections.count { x = sections[s].next(x) }
+      }
+      samples[i] = Float(voice.next(x))
     }
+    eq = voice
   }
 
   func audioProcessingRelease() {}
@@ -284,31 +295,93 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private func configureLocked(_ rate: Double) {
     guard rate > 0 else { return }
     sampleRate = rate
-    sections = Self.qs.map { Biquad.highPass(cutoff: Self.cutoff, sampleRate: rate, q: $0) }
+    sections = Self.highPasses(rate)
+    eq = VoiceEq(sampleRate: rate)
   }
 
-  /// Sección de segundo orden (forma directa I) del recetario de RBJ.
-  private struct Biquad {
-    let b0, b1, b2, a1, a2: Double
-    var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
+  private static func highPasses(_ rate: Double) -> [Biquad] {
+    qs.map { Biquad.highPass(cutoff: cutoff, sampleRate: rate, q: $0) }
+  }
+}
 
-    mutating func next(_ x: Double) -> Double {
-      let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
-      x2 = x1
-      x1 = x
-      y2 = y1
-      y1 = y
-      return y
-    }
+/// Ecualización de la voz que sale: corte de −2,5 dB a 300 Hz (Q 1) contra el
+/// sonido de caja, realce de +3,5 dB a 3 kHz (Q 0,9) para las consonantes y un
+/// limitador suave. Las muestras vienen a escala de 16 bits (±32768).
+fileprivate struct VoiceEq {
+  private static let fullScale = 32768.0
+  /// −3 dBFS.
+  private static let threshold = fullScale * pow(10, -3.0 / 20)
+  /// −0,3 dBFS.
+  private static let ceiling = fullScale * pow(10, -0.3 / 20)
 
-    static func highPass(cutoff: Double, sampleRate: Double, q: Double) -> Biquad {
-      let w0 = 2 * Double.pi * cutoff / sampleRate
-      let alpha = sin(w0) / (2 * q)
-      let c = cos(w0)
-      let a0 = 1 + alpha
-      return Biquad(
-        b0: (1 + c) / 2 / a0, b1: -(1 + c) / a0, b2: (1 + c) / 2 / a0,
-        a1: -2 * c / a0, a2: (1 - alpha) / a0)
-    }
+  private var boxCut: Biquad
+  private var presence: Biquad
+  private let attack: Double
+  private let release: Double
+  private var envelope = 0.0
+
+  init(sampleRate: Double) {
+    boxCut = Biquad.peaking(center: 300, sampleRate: sampleRate, q: 1, gainDb: -2.5)
+    presence = Biquad.peaking(center: 3000, sampleRate: sampleRate, q: 0.9, gainDb: 3.5)
+    attack = exp(-1 / (0.001 * sampleRate))
+    release = exp(-1 / (0.080 * sampleRate))
+  }
+
+  mutating func next(_ x: Double) -> Double {
+    let y = presence.next(boxCut.next(x))
+    return limit(y)
+  }
+
+  /// Envolvente de pico (ataque 1 ms, liberación 80 ms) que baja la ganancia
+  /// por encima del umbral; lo que aún lo pase antes de que la ganancia baje
+  /// se dobla con `tanh` hacia el techo, sin recorte duro.
+  private mutating func limit(_ x: Double) -> Double {
+    let level = abs(x)
+    let coef = level > envelope ? attack : release
+    envelope = coef * envelope + (1 - coef) * level
+    let gain = envelope > Self.threshold ? Self.threshold / envelope : 1
+    let y = x * gain
+    let magnitude = abs(y)
+    guard magnitude > Self.threshold else { return y }
+    let room = Self.ceiling - Self.threshold
+    let folded = Self.threshold + room * tanh((magnitude - Self.threshold) / room)
+    return y < 0 ? -folded : folded
+  }
+}
+
+/// Sección de segundo orden (forma directa I) del recetario de RBJ.
+fileprivate struct Biquad {
+  let b0, b1, b2, a1, a2: Double
+  var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
+
+  mutating func next(_ x: Double) -> Double {
+    let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+    x2 = x1
+    x1 = x
+    y2 = y1
+    y1 = y
+    return y
+  }
+
+  static func highPass(cutoff: Double, sampleRate: Double, q: Double) -> Biquad {
+    let w0 = 2 * Double.pi * cutoff / sampleRate
+    let alpha = sin(w0) / (2 * q)
+    let c = cos(w0)
+    let a0 = 1 + alpha
+    return Biquad(
+      b0: (1 + c) / 2 / a0, b1: -(1 + c) / a0, b2: (1 + c) / 2 / a0,
+      a1: -2 * c / a0, a2: (1 - alpha) / a0)
+  }
+
+  /// Campana: realza o corta `gainDb` alrededor de `center`.
+  static func peaking(center: Double, sampleRate: Double, q: Double, gainDb: Double) -> Biquad {
+    let a = pow(10, gainDb / 40)
+    let w0 = 2 * Double.pi * center / sampleRate
+    let alpha = sin(w0) / (2 * q)
+    let c = cos(w0)
+    let a0 = 1 + alpha / a
+    return Biquad(
+      b0: (1 + alpha * a) / a0, b1: -2 * c / a0, b2: (1 - alpha * a) / a0,
+      a1: -2 * c / a0, a2: (1 - alpha / a) / a0)
   }
 }

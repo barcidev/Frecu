@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
@@ -294,7 +295,7 @@ class PeerConnectionDataSource {
     return _enqueue(remotePeerId, (token) async {
       final pc = await _peerConnectionFor(remotePeerId, token);
       if (pc == null) return;
-      final offer = await pc.createOffer();
+      final offer = _tuned(await pc.createOffer());
       if (!token.isCurrent) return;
       await pc.setLocalDescription(offer);
       if (!token.isCurrent) return;
@@ -407,6 +408,14 @@ class PeerConnectionDataSource {
         RTCIceConnectionState.RTCIceConnectionStateCount => null,
       };
 
+  /// [description] con Opus a 48 kbps banda completa ([tuneOpus]): la que se
+  /// fija como local y se envía al par.
+  static RTCSessionDescription _tuned(RTCSessionDescription description) {
+    final sdp = description.sdp;
+    if (sdp == null) return description;
+    return RTCSessionDescription(tuneOpus(sdp), description.type);
+  }
+
   Future<void> _handleOffer(String from, String sdp, _PeerToken token) async {
     final pc = await _peerConnectionFor(from, token);
     if (pc == null) return;
@@ -415,7 +424,7 @@ class PeerConnectionDataSource {
     _hasRemoteDescription.add(from);
     await _flushPendingIce(from, pc);
 
-    final answer = await pc.createAnswer();
+    final answer = _tuned(await pc.createAnswer());
     if (!token.isCurrent) return;
     await pc.setLocalDescription(answer);
     if (!token.isCurrent) return;
