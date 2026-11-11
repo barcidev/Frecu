@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f5c652e9cdaf171fc6fd38030549f3935d7b2312",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:51:29.586Z",
       "doneAt": "2026-11-11T20:52:58.522Z",
-      "summary": "Sesión: holdDrop deja la caída tras el welcome en espera (reconnecting, suspended); resume() abre otro socket con join.peerId y avisa rejoined con sameId; sockets viejos ignorados; joinMessage con peerId opcional"
+      "summary": "Sesión: holdDrop deja la caída tras el welcome en espera (reconnecting, suspended); resume() abre otro socket con join.peerId y avisa rejoined con sameId; sockets viejos ignorados; joinMessage con peerId opcional",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ff9b054b26ced6ce243bdf07b92d4bcd7b53499b",
+      "startedAt": "2026-11-11T20:52:58.851Z",
+      "doneAt": "2026-11-11T20:53:59.962Z",
+      "summary": "wake.ts sin DOM: TabWatch pide Wake Lock a la vista, lo vuelve a pedir al volver, lo suelta al ocultar o terminar, avisa onReturn y expone away (oculta o 15 s tras volver); firstTabTip una vez por navegador"
     }
   },
   "pending": {

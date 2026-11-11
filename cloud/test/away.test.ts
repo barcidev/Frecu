@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Mesh, type IceServer, type PeerLike, type SessionDescription, type StreamLike, type TrackLike } from "../guest/mesh";
 import { joinMessage, type IceMessage, type SdpMessage } from "../guest/protocol";
 import { GuestSession, type Clock, type GuestSocket, type SessionEvent, type SocketEvents } from "../guest/session";
+import { RETURN_GRACE_MS, TabWatch, firstTabTip, type PageLike } from "../guest/wake";
 
 /* ---------- Dobles ---------- */
 
@@ -382,5 +383,136 @@ describe("AC6: una caída con la pestaña a la vista sigue siendo fuera del aire
     session.start();
     sockets[0].drop();
     expect(session.state.phase.kind).toBe("offAir");
+  });
+});
+
+/* ---------- T3: Wake Lock, vuelta a la pestaña y aviso de la primera vez ---------- */
+
+/** Página falsa: visibilidad y Wake Lock a mano. */
+class FakePage implements PageLike {
+  hiddenNow = false;
+  requests = 0;
+  released = 0;
+  deny = false;
+  private listeners = new Set<() => void>();
+  requestWakeLock?: () => Promise<{ release(): Promise<void> }> = async () => {
+    this.requests++;
+    if (this.deny) throw new Error("NotAllowedError");
+    return { release: async () => void this.released++ };
+  };
+  hidden(): boolean {
+    return this.hiddenNow;
+  }
+  onVisibility(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  set(hidden: boolean): void {
+    this.hiddenNow = hidden;
+    for (const fn of this.listeners) fn();
+  }
+  get listening(): number {
+    return this.listeners.size;
+  }
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+function watchSetup() {
+  const page = new FakePage();
+  const clock = new FakeClock();
+  const returns: number[] = [];
+  const watch = new TabWatch({ page, clock, onReturn: (ms) => returns.push(ms) });
+  return { page, clock, returns, watch };
+}
+
+describe("AC3: Wake Lock mientras está en la frecu", () => {
+  it("AC3: lo pide al empezar, lo vuelve a pedir al volver y lo suelta al terminar", async () => {
+    const { page, watch } = watchSetup();
+    watch.start();
+    await flush();
+    expect(page.requests).toBe(1);
+    page.set(true);
+    page.set(false);
+    await flush();
+    expect(page.requests).toBe(2);
+    watch.stop();
+    await flush();
+    expect(page.released).toBeGreaterThanOrEqual(1);
+    expect(page.listening).toBe(0);
+  });
+
+  it("AC3: con la pestaña oculta no lo pide hasta volver", async () => {
+    const { page, watch } = watchSetup();
+    page.hiddenNow = true;
+    watch.start();
+    await flush();
+    expect(page.requests).toBe(0);
+    page.set(false);
+    await flush();
+    expect(page.requests).toBe(1);
+  });
+
+  it("AC3: sin Wake Lock o si el navegador lo niega, sigue igual", async () => {
+    const { page, watch, returns } = watchSetup();
+    page.deny = true;
+    watch.start();
+    await flush();
+    page.set(true);
+    page.set(false);
+    await flush();
+    expect(returns).toHaveLength(1);
+
+    const bare = new FakePage();
+    bare.requestWakeLock = undefined;
+    const other = new TabWatch({ page: bare, clock: new FakeClock(), onReturn: () => undefined });
+    other.start();
+    bare.set(true);
+    bare.set(false);
+    other.stop();
+    expect(bare.requests).toBe(0);
+  });
+
+  it("AC3: al volver avisa cuánto estuvo fuera y away dura la gracia tras volver", () => {
+    const { page, clock, returns, watch } = watchSetup();
+    watch.start();
+    expect(watch.away).toBe(false);
+    page.set(true);
+    expect(watch.away).toBe(true);
+    clock.advance(40_000);
+    page.set(false);
+    expect(returns).toEqual([40_000]);
+    expect(watch.away).toBe(true);
+    clock.advance(RETURN_GRACE_MS);
+    expect(watch.away).toBe(false);
+  });
+
+  it("AC3: tras stop ya no avisa", () => {
+    const { page, returns, watch } = watchSetup();
+    watch.start();
+    watch.stop();
+    page.set(true);
+    page.set(false);
+    expect(returns).toEqual([]);
+  });
+});
+
+describe("AC4: aviso de la primera vez", () => {
+  it("AC4: toca una sola vez por navegador", () => {
+    const data = new Map<string, string>();
+    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+    expect(firstTabTip(storage)).toBe(true);
+    expect(firstTabTip(storage)).toBe(false);
+  });
+
+  it("AC4: sin almacenamiento, o si falla, lo muestra igual", () => {
+    expect(firstTabTip(null)).toBe(true);
+    const broken = {
+      getItem: (): string | null => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => undefined,
+    };
+    expect(firstTabTip(broken)).toBe(true);
   });
 });

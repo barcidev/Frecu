@@ -67,7 +67,7 @@ Quien niega el micrófono entra igual a escuchar, con la sala «Sin micrófono»
   - files: cloud/guest/protocol.ts, cloud/guest/session.ts, cloud/test/away.test.ts
   - ac: AC5, AC6
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T3: Wake Lock, vuelta a la pestaña y aviso de la primera vez
+- [x] T3: Wake Lock, vuelta a la pestaña y aviso de la primera vez
   - files: cloud/guest/wake.ts, cloud/test/away.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test
