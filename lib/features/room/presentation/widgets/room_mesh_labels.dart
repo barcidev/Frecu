@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:frecu/core/design/fr_theme.dart';
+import 'package:frecu/core/design/icons/fr_icon.dart';
+import 'package:frecu/core/design/icons/fr_icon_data.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
 
 /// Nombre de un lugar de la malla y, debajo, su leyenda en `labelS`.
@@ -14,6 +16,7 @@ class MeshLabel extends StatelessWidget {
     this.nameSpacing,
     this.caption,
     this.captionColor,
+    this.captionIcon,
     super.key,
   });
 
@@ -34,6 +37,9 @@ class MeshLabel extends StatelessWidget {
 
   /// Color de la leyenda.
   final Color? captionColor;
+
+  /// Ícono antes de la leyenda, en su color (el globo de «Navegador»).
+  final FrIconData? captionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -61,17 +67,28 @@ class MeshLabel extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: 3),
-          SizedBox(
-            height: 12,
-            child: Text(
-              caption,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: type.labelS.copyWith(color: captionColor),
-            ),
-          ),
+          SizedBox(height: 12, child: _caption(type.labelS, caption)),
         ],
+      ],
+    );
+  }
+
+  Widget _caption(TextStyle style, String caption) {
+    final text = Text(
+      caption,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style.copyWith(color: captionColor),
+    );
+    final icon = captionIcon;
+    if (icon == null) return text;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        FrIcon(icon, size: 12, color: captionColor),
+        const SizedBox(width: 3),
+        Flexible(child: text),
       ],
     );
   }

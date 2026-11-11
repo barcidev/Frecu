@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-participante-web-en-la-app-client-web-en-el",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/participante-web-en-la-app-client-web-en-el",
   "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
   "revision": 1,
@@ -43,12 +43,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a08152d1cdeb2ccd9670762de52b0753ae66d791",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:59:26.214Z",
       "doneAt": "2026-11-11T20:02:12.141Z",
-      "summary": "join con client opcional (JoinClient.web), Participant.web, el servidor marca web y no lo suma a la sucesión ni le pasa la frecu; mensajes de contrato en cloud/test/fixtures/protocolo/ con su prueba de Dart; protocolo.md; regenerado el hash desactualizado de SharedAudio"
+      "summary": "join con client opcional (JoinClient.web), Participant.web, el servidor marca web y no lo suma a la sucesión ni le pasa la frecu; mensajes de contrato en cloud/test/fixtures/protocolo/ con su prueba de Dart; protocolo.md; regenerado el hash desactualizado de SharedAudio",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/core/design/widgets/fr_toast.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "d8c456997bef7e9cc04b2f80a402ddf8012b3cef",
+      "startedAt": "2026-11-11T20:02:12.504Z",
+      "doneAt": "2026-11-11T20:07:26.611Z",
+      "summary": "«Navegador» con globo bajo el participante web (MeshCaption.browser, MeshLabel.captionIcon) y toast «<nombre> entró desde el navegador» en lugar de «se unió»; textos es/en; FrToast corta el texto largo con elipsis"
     }
   },
   "pending": {
@@ -59,6 +70,7 @@
     "A": 4,
     "AC": 5,
     "T": 2,
-    "R": 1
+    "R": 1,
+    "S": 1
   }
 }
