@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20261111-invitado-web",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/invitado-web",
+  "baseCommit": "39d8aa4cfabca4859e47184a64e66013f9b32eec",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:2b41500dc2c415c3d17c9343122ed22d3c71c917b3bed2e7776297496b4fc6a0",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:4c66476bf210ba2fe161ae59632c553622a11d010332307e34b2be366b84cce0",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:34ad90e641e86e37e5b90f409dafdb751d1fea4160b158a5c982b1dc866de89f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:edfd10b30559472668cb08a202dc8330a06fb05bcfe0eebfdacb8e873c87aceb",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:5af1a3afc2dcb6c6130da698b6bdec93317ae086da453ea8373b105d20a5526d",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:ccecbd66840ec57931be3bc32fccba0991855d87df51b8dabe835c6aba7a83f8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 12,
+    "C": 7,
+    "R": 5
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f0aa92b7cbb1e7594c9493b762e6943d2a372092630ef1e4fac0887e1fb58ddf",
+    "at": "2026-11-11T19:54:56.119Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
