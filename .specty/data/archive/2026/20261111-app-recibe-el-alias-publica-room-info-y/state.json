@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-app-recibe-el-alias-publica-room-info-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/app-recibe-el-alias-publica-room-info-y",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:c6703932f893e7066f2d10a16e934a6489f6bfa3b86fa9fd97285ca8ccc7df05",
@@ -71,12 +71,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8de856d2d3c153474b0563e3ef8bfa65031860a7",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:19:56.055Z",
       "doneAt": "2026-11-11T23:22:13.908Z",
-      "summary": "Llaves en el if de _link de invite_sheet.dart; flutter analyze sin avisos"
+      "summary": "Llaves en el if de _link de invite_sheet.dart; flutter analyze sin avisos",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -88,5 +88,6 @@
     "AC": 5,
     "T": 4,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T23:22:27.872Z"
 }

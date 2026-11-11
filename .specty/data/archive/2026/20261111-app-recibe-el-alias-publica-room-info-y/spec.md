@@ -80,3 +80,29 @@ El anfitrión de una frecu por internet recibe del Worker el alias de 6 caracter
 
 - R1: El alias puede llegar entre el `welcome` y que el estado tenga la frecu — `createRoom` toma también el alias que el repositorio ya tenga, y el seguimiento lo copia cuando llega después.
 - R2: Un traspaso por internet reinicia el relé y el alias vuelve a nulo hasta que el Worker lo manda otra vez — mientras tanto la hoja usa el enlace largo, que sigue sirviendo.
+
+## Cierre
+
+### Resumen
+
+El relé del anfitrión (`CloudRelayDataSource`) lee el sobre `alias` del Worker (validado con `CloudConfig.isAlias`), lo expone y lo olvida al parar, y publica `room_info` con el nombre y la nota del servidor al conectar y al reconectar (también tras tomar la frecu). `RoomRepositoryImpl` implementa la nueva interfaz `RoomAliasSource`, `Room` gana `alias` (fuera del JSON) y `RoomNotifier` lo sigue mientras dura la frecu por internet. La hoja de invitar comparte «Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>» y muestra `join.frecu.app/<alias>` bajo «Compartir enlace»; sin alias, el enlace largo y nada bajo el botón. Verificado con `flutter analyze` sin avisos y `flutter test` completo (1431 pruebas).
+
+### Desviaciones
+
+- No hizo falta tocar `strings.i18n.json` ni `strings_en.i18n.json`: `shareText` ya era «Únete a mi frecu «$name» en Frecu: $link» y su versión en inglés; basta con pasarle el enlace sin `https://`.
+- `CloudConfig` ganó también `visibleLink(uri)` (el enlace sin `https://`), usado al compartir y bajo el botón.
+- `RoomAliasSource` tiene además el getter `alias` (el lint `one_member_abstracts` pedía más de un miembro).
+- T4 (refactor) añadió llaves a un `if` de `_link` que `flutter analyze` marcaba.
+
+### Decisiones
+
+- El alias del relé no viaja en el JSON de `Room`: es del teléfono anfitrión y de esta sesión.
+- La hoja de invitar toma el alias de la frecu activa si es la misma frecu, así el enlace corto aparece aunque el alias llegue con la hoja abierta.
+- `room_info` omite `name` vacío y `n` nulo; el Worker trata ambos como opcionales.
+- Un alias mal formado se ignora y la app sigue con el enlace largo.
+
+### Pendientes
+
+- Probar en teléfonos reales con el Worker desplegado (C1): que llegue el alias, que el enlace corto se comparta y abra la frecu (depende también de C3).
+- Solo el anfitrión conoce el alias: quien invita desde un teléfono invitado sigue compartiendo el enlace largo.
+- `invite_sheet.dart` (651 líneas), `room_repository_impl.dart` (392) y `room_provider.dart` (334) pasan el aviso de tamaño de Specty; ya eran grandes antes de este cambio.
