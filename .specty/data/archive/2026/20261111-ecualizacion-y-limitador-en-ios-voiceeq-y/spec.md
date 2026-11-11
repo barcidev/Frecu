@@ -53,3 +53,23 @@ En iOS, la voz que sale del micrófono pasa siempre, después del procesado de W
 
 - R1: Con la escala equivocada el limitador aplastaría la voz — se basa en A1; con escala ±1 simplemente no actuaría.
 - R2: Sin `removeProcessing`, la cadena queda enganchada al salir — sin frecu no hay captura, igual que en Android.
+
+## Cierre
+
+### Resumen
+
+En iOS, `WindFilter` es ahora la cadena del micrófono en `capturePostProcessingAdapter`: paso alto del viento (solo si está encendido) → `VoiceEq` (campana −2,5 dB a 300 Hz Q 1, campana +3,5 dB a 3 kHz Q 0,9 y limitador suave con umbral −3 dBFS, techo −0,3 dBFS, ataque 1 ms, liberación 80 ms y doblez `tanh`, a escala ±32768). `setEnabled` engancha la cadena la primera vez, también con `false`, y desde ahí solo conmuta el paso alto. `Biquad` pasa a `fileprivate` con `peaking`. Compila con `flutter build ios --simulator --debug --no-codesign`.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Se mantiene el nombre `WindFilter` y el canal `frecu/wind_filter` para no tocar el contrato con Dart (C2).
+- Al volver a encender el paso alto se recrean sus secciones para que no arrastren memoria vieja.
+
+### Pendientes
+
+- AC4 a mano: oír la ecualización y el limitador en un iPhone real, con el viento encendido y apagado.
+- `AppDelegate.swift` pasa de 300 líneas (312): valorar sacar `WindFilter`, `VoiceEq` y `Biquad` a su propio archivo Swift (requiere añadirlo al proyecto de Xcode).
