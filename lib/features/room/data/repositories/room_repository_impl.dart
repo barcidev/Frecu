@@ -24,6 +24,7 @@ import 'package:frecu/features/room/domain/entities/room_note.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
+import 'package:frecu/features/room/domain/repositories/room_alias_source.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -40,7 +41,8 @@ part 'room_repository_takeover.dart';
 /// descarta. `watchParticipants` y `watchStatus` entregan primero el valor
 /// actual, así que una pantalla que se abre después del `welcome` no queda
 /// vacía.
-class RoomRepositoryImpl implements RoomRepository, RoomHandover {
+class RoomRepositoryImpl
+    implements RoomRepository, RoomHandover, RoomAliasSource {
   /// Constructor con inyección de datasources; los tiempos son
   /// configurables para pruebas.
   RoomRepositoryImpl({
@@ -90,8 +92,18 @@ class RoomRepositoryImpl implements RoomRepository, RoomHandover {
     _connectionStateSub = _client.connectionState.listen(
       _handleClientConnectionChange,
     );
+    _wireDataSources();
+  }
+
+  /// Avisos del servidor y del relé, y lo que el anfitrión publica para el
+  /// enlace corto: el nombre y la nota de su servidor, también tras tomar la
+  /// frecu.
+  void _wireDataSources() {
     _server.onRival = _onRival;
-    _relay.onOutranked = _onRelayOutranked;
+    _relay
+      ..onOutranked = _onRelayOutranked
+      ..roomInfo = () =>
+          (name: _server.roomName ?? _roomName, note: _server.note?.semitone);
   }
 
   final SignalingServerDataSource _server;
@@ -187,6 +199,12 @@ class RoomRepositoryImpl implements RoomRepository, RoomHandover {
 
   @override
   Stream<HostChange> watchHostChanges() => _takeover.watch();
+
+  @override
+  String? get alias => _relay.alias;
+
+  @override
+  Stream<String?> watchAlias() => currentThen(() => alias, _relay.aliasChanges);
 
   @override
   Stream<List<Participant>> watchParticipants() =>

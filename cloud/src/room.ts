@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { releaseAlias, reserveAlias } from "./alias";
 
 /** Tamaño máximo de un mensaje de texto, en bytes. */
 export const MAX_MESSAGE_BYTES = 64 * 1024;
@@ -18,6 +19,12 @@ export const HOST_GRACE_MS = 10 * 1000;
 /** Aviso a los invitados de que el anfitrión se cayó y empieza la gracia. */
 const HOST_LOST = JSON.stringify({ t: "host_lost" });
 
+/** Largo máximo del nombre público de la frecu (`room_info`). */
+export const ROOM_INFO_NAME_MAX = 60;
+
+/** Semitonos de la nota de la frecu (0–23 desde Do4), como `RoomNote`. */
+const NOTE_SEMITONES = 24;
+
 /** Turno: entero de 1 en adelante. */
 const TERM = /^[1-9][0-9]{0,8}$/;
 
@@ -26,6 +33,22 @@ const GUEST_TAG = "guest";
 const SECRET_KEY = "secretHash";
 const TERM_KEY = "term";
 const GRACE_KEY = "grace";
+const ROOM_ID_KEY = "roomId";
+const ALIAS_KEY = "alias";
+const INFO_KEY = "info";
+
+/** Lo que cualquiera con el alias puede ver de la frecu (sin el código). */
+export interface RoomInfo {
+  name?: string;
+  /** Semitonos de la nota (0–23 desde Do4). */
+  n?: number;
+}
+
+/** Datos públicos de la sala para `GET /a/<alias>`. */
+export interface PublicRoomInfo extends RoomInfo {
+  room: string;
+  alias?: string;
+}
 
 type Attachment =
   | { role: "host"; retired?: boolean; term?: number }
@@ -42,11 +65,25 @@ type Attachment =
  * El anfitrión que se conecta con su turno (`term`) admite traspaso: si se
  * cae, sus invitados esperan [HOST_GRACE_MS] a que otro con el mismo secreto
  * y un turno mayor tome la sala. Un turno menor que el vigente se rechaza.
+ *
+ * Mientras está al aire, la sala tiene un alias corto (`7KQ2X9`) reservado en
+ * el Durable Object `Alias`: se le manda al anfitrión al conectar (el mismo al
+ * reconectar o en un traspaso) y se libera cuando la frecu se cierra. El
+ * anfitrión publica el nombre y la nota con `room_info`, que no se reenvía.
  */
 export class Room extends DurableObject<Env> {
   /** Si la sala tiene un anfitrión conectado. */
   async hasHost(): Promise<boolean> {
     return this.currentHost() !== undefined;
+  }
+
+  /** El id, el alias y los datos públicos de la sala (`undefined` si no tiene id). */
+  async publicInfo(): Promise<PublicRoomInfo | undefined> {
+    const room = await this.ctx.storage.get<string>(ROOM_ID_KEY);
+    if (room === undefined) return undefined;
+    const alias = await this.ctx.storage.get<string>(ALIAS_KEY);
+    const info = (await this.ctx.storage.get<RoomInfo>(INFO_KEY)) ?? {};
+    return { room, ...(alias === undefined ? {} : { alias }), ...info };
   }
 
   override async fetch(request: Request): Promise<Response> {
@@ -77,7 +114,42 @@ export class Room extends DurableObject<Env> {
     server.serializeAttachment({ role: "host", term: claim.term } satisfies Attachment);
     await this.ctx.storage.delete(GRACE_KEY);
     await this.ctx.storage.deleteAlarm();
+    const alias = await this.ensureAlias(roomIdOf(request));
+    if (alias !== undefined) server.send(JSON.stringify({ t: "alias", alias }));
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /**
+   * El alias de la sala: el que ya tiene o uno nuevo reservado. Si la reserva
+   * falla, el anfitrión entra igual, sin alias.
+   */
+  private async ensureAlias(roomId: string): Promise<string | undefined> {
+    await this.ctx.storage.put(ROOM_ID_KEY, roomId);
+    const current = await this.ctx.storage.get<string>(ALIAS_KEY);
+    if (current !== undefined) return current;
+    try {
+      const alias = await reserveAlias(this.env.ALIAS, roomId);
+      if (alias !== undefined) await this.ctx.storage.put(ALIAS_KEY, alias);
+      else console.warn("Sin alias libre para la sala");
+      return alias;
+    } catch (e) {
+      console.error("No se pudo reservar el alias", e);
+      return undefined;
+    }
+  }
+
+  /** La frecu se cerró: libera su alias y olvida sus datos públicos. */
+  private async releaseAlias(): Promise<void> {
+    const alias = await this.ctx.storage.get<string>(ALIAS_KEY);
+    const roomId = await this.ctx.storage.get<string>(ROOM_ID_KEY);
+    await this.ctx.storage.delete([ALIAS_KEY, INFO_KEY]);
+    if (alias === undefined || roomId === undefined) return;
+    try {
+      await releaseAlias(this.env.ALIAS, alias, roomId);
+    } catch (e) {
+      // `GET /a/<alias>` lo libera al ver que la sala ya no lo reconoce.
+      console.error("No se pudo liberar el alias", e);
+    }
   }
 
   /** El primero reclama la sala con su secreto; otro secreto → 403. */
@@ -155,14 +227,17 @@ export class Room extends DurableObject<Env> {
     }
 
     if (att.retired) return;
-    let envelope: unknown;
-    try {
-      envelope = JSON.parse(message);
-    } catch {
+    await this.onHostEnvelope(parseEnvelope(message));
+  }
+
+  /** Un sobre del anfitrión: `room_info`, o `msg` / `close` hacia un invitado. */
+  private async onHostEnvelope(envelope: Record<string, unknown> | undefined): Promise<void> {
+    if (envelope === undefined) return;
+    const { t, c, d } = envelope;
+    if (t === "room_info") {
+      await this.ctx.storage.put(INFO_KEY, parseRoomInfo(envelope));
       return;
     }
-    if (typeof envelope !== "object" || envelope === null) return;
-    const { t, c, d } = envelope as Record<string, unknown>;
     if (typeof c !== "string") return;
     const guest = this.guestById(c);
     if (guest === undefined) return;
@@ -197,9 +272,11 @@ export class Room extends DurableObject<Env> {
       // Nadie tomó la sala en la gracia: se cierra como sin traspaso.
       await this.ctx.storage.delete(GRACE_KEY);
       this.closeAllGuests(1001, "El anfitrión no volvió");
+      await this.releaseAlias();
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
       return;
     }
+    await this.releaseAlias();
     await this.ctx.storage.deleteAll();
   }
 
@@ -216,6 +293,7 @@ export class Room extends DurableObject<Env> {
     ws.serializeAttachment({ ...att, retired: true } satisfies Attachment);
     if (att.term === undefined) {
       this.closeAllGuests(1001, "El anfitrión se desconectó");
+      await this.releaseAlias();
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
       return;
     }
@@ -286,6 +364,42 @@ function parseHostClaim(
     return new Response("Turno inválido", { status: 400 });
   }
   return { secret, term: term === null ? undefined : Number(term) };
+}
+
+/**
+ * Los datos públicos de un `room_info`: el nombre recortado (sin vacíos) y la
+ * nota si es un semitono válido. Lo demás se descarta.
+ */
+export function parseRoomInfo(message: Record<string, unknown>): RoomInfo {
+  const info: RoomInfo = {};
+  if (typeof message.name === "string") {
+    const name = Array.from(message.name.trim()).slice(0, ROOM_INFO_NAME_MAX).join("").trim();
+    if (name.length > 0) info.name = name;
+  }
+  const n = message.n;
+  if (typeof n === "number" && Number.isInteger(n) && n >= 0 && n < NOTE_SEMITONES) {
+    info.n = n;
+  }
+  return info;
+}
+
+/** El objeto JSON de [message], o `undefined` si no lo es. */
+function parseEnvelope(message: string): Record<string, unknown> | undefined {
+  try {
+    const envelope: unknown = JSON.parse(message);
+    if (typeof envelope === "object" && envelope !== null) {
+      return envelope as Record<string, unknown>;
+    }
+  } catch {
+    // No es JSON: se descarta.
+  }
+  return undefined;
+}
+
+/** El id de sala de la ruta `/rooms/<id>/host` (ya validado en el Worker). */
+function roomIdOf(request: Request): string {
+  const parts = new URL(request.url).pathname.split("/");
+  return parts[parts.length - 2];
 }
 
 function guestTag(c: string): string {

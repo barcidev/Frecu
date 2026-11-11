@@ -23,10 +23,16 @@ export const MENSAJES_QR = {
 
 const RUTA = /^\/j\/([0-9a-f]{32})\/?$/;
 const ID_INTERNET = /^[0-9a-f]{32}$/;
+/** Alias del enlace corto: 6 caracteres sin 0, O, 1, I ni L (en minúsculas también). */
+const ALIAS = '[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}';
+const RUTA_ALIAS = new RegExp(`^\\/(${ALIAS})\\/?$`, 'i');
+const ALIAS_SUELTO = new RegExp(`^(${ALIAS})(?:#(.*))?$`, 'is');
 
 /**
- * Lee el enlace de una invitación (`https://<host>/j/<id>#c=<código>&…`) o el
- * QR de la app (`frecu://join?…&c=<código>&x=<id>`, ver `BuildInviteQr`).
+ * Lee el enlace de una invitación (`https://<host>/j/<id>#c=<código>&…`), el
+ * enlace corto (`join.frecu.app/<alias>#<código>`), el alias suelto
+ * (`<alias>#<código>`) o el QR de la app (`frecu://join?…&c=<código>&x=<id>`,
+ * ver `BuildInviteQr`).
  * Devuelve `{ ok: true, destino }` con el enlace en UNIRSE_BASE, o
  * `{ ok: false, error }` con `vacio`, `no-es-invitacion`, `sin-codigo` o
  * `solo-red-local` (un QR de la app sin id de internet).
@@ -34,7 +40,9 @@ const ID_INTERNET = /^[0-9a-f]{32}$/;
 export function leerInvitacion(texto) {
   const s = String(texto ?? '').trim();
   if (!s) return { ok: false, error: 'vacio' };
-  return /^frecu:/i.test(s) ? leerQrDeLaApp(s) : leerEnlace(s);
+  if (/^frecu:/i.test(s)) return leerQrDeLaApp(s);
+  const suelto = ALIAS_SUELTO.exec(s);
+  return suelto ? destinoCorto(suelto[1], suelto[2] ?? '') : leerEnlace(s);
 }
 
 const NO_ES = { ok: false, error: 'no-es-invitacion' };
@@ -44,15 +52,31 @@ function comoUrl(s) {
   try { return new URL(s); } catch (e) { return null; }
 }
 
-/** Enlace https `/j/<id>#c=…`: el fragmento pasa tal cual. */
+/**
+ * Enlace https `/j/<id>#c=…` (el fragmento pasa tal cual) o enlace corto
+ * `/<alias>#<código>`.
+ */
 function leerEnlace(s) {
   const url = comoUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`);
-  const m = url && ['https:', 'http:'].includes(url.protocol) ? RUTA.exec(url.pathname) : null;
-  if (!m) return NO_ES;
+  const ruta = url && ['https:', 'http:'].includes(url.protocol) ? url.pathname : null;
   const i = s.indexOf('#');
   const fragmento = i < 0 ? '' : s.slice(i + 1);
+  const corto = ruta === null ? null : RUTA_ALIAS.exec(ruta);
+  if (corto) return destinoCorto(corto[1], fragmento);
+  const m = ruta === null ? null : RUTA.exec(ruta);
+  if (!m) return NO_ES;
   if (!new URLSearchParams(fragmento).get('c')) return { ok: false, error: 'sin-codigo' };
   return { ok: true, destino: `${UNIRSE_BASE}/j/${m[1]}#${fragmento}` };
+}
+
+/**
+ * `https://join.frecu.app/<ALIAS>#<código>`. El código son los dígitos del
+ * fragmento (`#4827`) o su `c` (`#c=4827`).
+ */
+function destinoCorto(alias, fragmento) {
+  const codigo = /^\d+$/.test(fragmento) ? fragmento : new URLSearchParams(fragmento).get('c') ?? '';
+  if (!/^\d+$/.test(codigo)) return { ok: false, error: 'sin-codigo' };
+  return { ok: true, destino: `${UNIRSE_BASE}/${alias.toUpperCase()}#${codigo}` };
 }
 
 /**

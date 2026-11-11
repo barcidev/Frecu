@@ -83,7 +83,10 @@ function hostPath(id: string, term?: number | string, secret = "mio"): string {
 async function connectHost(id: string, term?: number): Promise<TestSocket> {
   const res = await upgrade(hostPath(id, term));
   expect(res.status).toBe(101);
-  return new TestSocket(res.webSocket!);
+  const host = new TestSocket(res.webSocket!);
+  // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
+  expect((await host.nextJson()).t).toBe("alias");
+  return host;
 }
 
 /** Conecta un invitado y espera su `open` en [host]. */
