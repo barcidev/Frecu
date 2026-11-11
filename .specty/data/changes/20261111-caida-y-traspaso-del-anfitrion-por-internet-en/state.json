@@ -6,6 +6,13 @@
   "branch": "feature/caida-y-traspaso-del-anfitrion-por-internet-en",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:bf833b335ce9a7127498fcb5b61f42bb09168ad5ff92dc959e35f72f2a17d2c9",
+    "at": "2026-11-11T20:51:36.973Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 14,
@@ -34,7 +41,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "0d542ee562c964223a86fecf04b45aab9b50c6fb",
+      "startedAt": "2026-11-11T20:51:37.322Z",
+      "doneAt": "2026-11-11T20:54:28.488Z",
+      "summary": "InheritedRoom lleva webGuests (y webSeats): el anfitrión nuevo guarda el lugar (mismo id, web y remote) a los invitados web fuera de la sucesión y lastPeerNumber los cuenta; openServer y _takeOver los pasan desde los participantes. Prueba web_seat_test (traspaso y caída por internet)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -44,12 +61,5 @@
     "AC": 6,
     "T": 4,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:bf833b335ce9a7127498fcb5b61f42bb09168ad5ff92dc959e35f72f2a17d2c9",
-    "at": "2026-11-11T20:51:36.973Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

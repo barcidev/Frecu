@@ -64,7 +64,7 @@ Cuando el anfitrión de una frecu por internet pasa la frecu (`host_handover`) o
 
 ## Tareas
 
-- [ ] T1: Lugar del invitado web con el anfitrión nuevo (app)
+- [x] T1: Lugar del invitado web con el anfitrión nuevo (app)
   - files: lib/features/room/data/datasources/room_succession.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/repositories/room_reconnection.dart, lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/web_seat_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/web_seat_test.dart
