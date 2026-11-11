@@ -5,7 +5,7 @@
   "phase": "acceptance",
   "branch": "feature/sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:d7d83fc81e2b416c4cecceb0d6b92051fecc4aac750289bfc90d2c02bc86a196",
@@ -70,12 +70,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "97f151b4a09f7be91dfcb3f57237dd1e342b7611",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:54:00.496Z",
       "doneAt": "2026-11-11T21:00:00.297Z",
-      "summary": "Página: «Sin micrófono» vuelve a pedir el permiso y rehace los enlaces; isla «Solo escuchas»; Wake Lock; avisos de primera vez y de vuelta a la pestaña; al volver, resume con su peerId y rehace la voz caída. Revisado con wrangler dev a 375×812, claro y oscuro"
+      "summary": "Página: «Sin micrófono» vuelve a pedir el permiso y rehace los enlaces; isla «Solo escuchas»; Wake Lock; avisos de primera vez y de vuelta a la pestaña; al volver, resume con su peerId y rehace la voz caída. Revisado con wrangler dev a 375×812, claro y oscuro",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -87,5 +87,57 @@
     "AC": 8,
     "T": 4,
     "R": 3
+  },
+  "closingSubmittedAt": "2026-11-11T21:00:26.674Z",
+  "integration": {
+    "target": "develop",
+    "commit": "4ed48d67826447cb323fd60537c995fc66fca22b",
+    "reason": "conflicts",
+    "conflicts": [
+      "cloud/guest/call.ts",
+      "cloud/guest/protocol.ts",
+      "cloud/guest/session.ts"
+    ],
+    "paths": [
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioEq.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt",
+      "cloud/guest/call.ts",
+      "cloud/guest/handover.ts",
+      "cloud/guest/i18n.ts",
+      "cloud/guest/invitado.css",
+      "cloud/guest/mesh.ts",
+      "cloud/guest/protocol.ts",
+      "cloud/guest/session.ts",
+      "cloud/guest/ui/notice.ts",
+      "cloud/guest/ui/room.ts",
+      "cloud/guest/wake.ts",
+      "cloud/test/away.test.ts",
+      "cloud/test/failover.test.ts",
+      "docs/audio.md",
+      "docs/dominio.md",
+      "docs/plataforma.md",
+      "docs/protocolo.md",
+      "ios/Runner.xcodeproj/project.pbxproj",
+      "ios/Runner/AppDelegate.swift",
+      "ios/Runner/ShareAudioEq.swift",
+      "ios/Runner/ShareAudioReceiver.swift",
+      "lib/features/room/data/datasources/room_succession.dart",
+      "lib/features/room/data/datasources/signaling_server_datasource.dart",
+      "lib/features/room/data/repositories/room_reconnection.dart",
+      "lib/features/room/data/repositories/room_repository_takeover.dart",
+      "lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart",
+      "lib/features/share_audio/data/repositories/share_audio_repository_impl.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.freezed.dart",
+      "lib/features/share_audio/domain/usecases/shared_audio_tone.dart",
+      "lib/features/share_audio/presentation/providers/share_audio_provider.g.dart",
+      "test/features/room/data/web_seat_test.dart",
+      "test/features/share_audio/data/shared_audio_tone_channel_test.dart",
+      "test/features/share_audio/domain/shared_audio_tone_test.dart"
+    ],
+    "at": "2026-11-11T21:01:30.055Z"
   }
 }

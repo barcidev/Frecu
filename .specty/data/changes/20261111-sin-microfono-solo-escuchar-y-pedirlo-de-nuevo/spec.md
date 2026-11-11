@@ -81,3 +81,33 @@ Quien niega el micrófono entra igual a escuchar, con la sala «Sin micrófono»
 - R1: C5 también vuelve al socket con `join.peerId` (caída y traspaso) y toca `session.ts` — mitigación: cambios acotados (`holdDrop`, `suspended`, `resume`) que C5 puede reutilizar; los conflictos al fusionar se resuelven conservando los dos.
 - R2: Rehacer los enlaces al conceder el micrófono corta un instante la voz con cada persona — se acepta: la app no admite renegociar el mismo enlace (A1).
 - R3: Sin anfitrión real no se prueba aquí la vuelta de punta a punta — mitigación: dobles en las pruebas y un anfitrión simulado con `wrangler dev`; los teléfonos reales quedan para C7.
+
+## Cierre
+
+### Resumen
+
+- `mesh.ts`: el transceptor `recvonly` solo se suma al ofrecer; `setStream`, `renew` (rehace el enlace, o al llegar la `answer` si su `offer` está en curso) y `redo` (lo rehace siempre).
+- `session.ts` y `protocol.ts`: con `holdDrop`, una caída tras el `welcome` queda en espera (`reconnecting`, aviso `suspended`); `resume()` abre otro socket con `join.peerId` y avisa `rejoined` con `sameId` y `others`, conservando la hora de llegada; los avisos de sockets viejos se ignoran; rechazo, `404` o 5 s sin abrir terminan como antes.
+- `wake.ts` (sin DOM): `TabWatch` pide Wake Lock a la vista, lo vuelve a pedir al volver, lo suelta al ocultar o terminar, avisa `onReturn` y expone `away` (oculta o 15 s tras volver); `firstTabTip` una vez por navegador.
+- Página: «Sin micrófono» vuelve a pedir el permiso (si lo niega, «El navegador bloqueó el micrófono…»; si lo concede, `Talk` nuevo y cada enlace rehecho), isla «Solo escuchas · N/6» con el oído, aviso «Deja esta pestaña abierta…» la primera vez y «Estuviste fuera de la pestaña…» con «Con la app sigues con la pantalla apagada» al volver si cayó la señalización, un enlace o el micrófono (`ui/notice.ts`).
+- 27 pruebas nuevas en `cloud/test/away.test.ts`; `npm test` y `npm run typecheck` en verde.
+- Revisado con `wrangler dev` y un anfitrión simulado a 375 × 812, en claro y oscuro: «Sin micrófono», pista de bloqueo, conceder el micrófono (PTT habilitado), aviso de la primera vez (no vuelve a salir), su cierre, y ocultar la pestaña, cerrar el socket y volver: `join` con `peerId: "peer_4"`, `talk_state` reenviado y el aviso de vuelta; sin errores de CSP.
+
+### Desviaciones
+
+- Al conceder el micrófono, los enlaces ya desconectados se rehacen al momento (`redo`) en vez de esperar una `answer` que no llegará.
+- El aviso va a 46 px del borde (`.v-room.wr .echo`), sobre la cabecera como en el prototipo: la página no tiene la barra de estado del marco.
+
+### Decisiones
+
+- Sumar el micrófono es rehacer el enlace y no renegociarlo: la app cierra el enlace viejo ante una `offer` sobre uno negociado (`_ifForMe` con `renew`), y responde una `offer` `recvonly` con `sendonly` (A2 de la épica confirmado en `peer_connection_datasource.dart`).
+- La espera solo aplica fuera de la pestaña o 15 s tras volver; con la pestaña a la vista la caída sigue siendo «fuera del aire», y `host_lost`/`host_handover` quedan para C5. Los nombres (`reconnecting`, `rejoined`, `join` con `peerId`) siguen el diseño de C5 para fusionar sin choques.
+- Al volver con la sesión viva solo se rehacen los enlaces «reconectando» o «desconectados»; al volver a su lugar con el mismo id también los inexistentes, como dice el protocolo; con otro id se rehace toda la malla.
+
+- Al incorporar develop (C5 ya fusionado), la espera se montó sobre la vuelta de C5: `resume()` es un intento de su `retry` (`resumed`, sin pasos), `join` con `{ peerId, term }`, `rejoined` con `gone` y `relink` para los enlaces; un rechazo al volver de la pestaña termina con su motivo y el aviso de vuelta solo sale si la vuelta la pidió la pestaña. Las pruebas de `away.test.ts` se adaptaron a esa firma.
+
+### Pendientes
+
+- P274: la vuelta a la pestaña (AC7) vive en `call.ts` con DOM y no tiene prueba automática.
+- P272: comprobar con la app en teléfonos reales el enlace rehecho al conceder el micrófono y la vuelta con su mismo id (C7).
+- P273: `mesh.ts` pasa de 300 líneas; `tuneOpus` y `fetchIceServers` podrían ir aparte.

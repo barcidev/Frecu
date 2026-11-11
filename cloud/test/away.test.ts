@@ -242,7 +242,7 @@ function sessionSetup(o: { away?: boolean } = {}) {
 describe("AC5: join con su peerId", () => {
   it("AC5: joinMessage lleva el peerId solo si se lo dan", () => {
     expect(joinMessage("Sofi", "7788")).not.toHaveProperty("peerId");
-    expect(joinMessage("Sofi", "7788", "peer_3")).toMatchObject({ type: "join", client: "web", peerId: "peer_3" });
+    expect(joinMessage("Sofi", "7788", { peerId: "peer_3" })).toMatchObject({ type: "join", client: "web", peerId: "peer_3" });
   });
 });
 
@@ -284,7 +284,7 @@ describe("AC5: una caída fuera de la pestaña espera y vuelve con su mismo id",
     session.resume();
     last().open();
     last().receive({ ...WELCOME, participants: WELCOME.participants.slice(0, 3) });
-    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: true, others: ["peer_1", "peer_2"] });
+    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: true, others: ["peer_1", "peer_2"], gone: [] });
     expect(session.state.reconnecting).toBe(false);
     expect(session.state.peerId).toBe("peer_3");
     clock.advance(5_000);
@@ -302,7 +302,7 @@ describe("AC5: una caída fuera de la pestaña espera y vuelve con su mismo id",
       peerId: "peer_4",
       participants: [WELCOME.participants[0], { id: "peer_4", displayName: "Sofi", web: true }],
     });
-    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: false, others: ["peer_1"] });
+    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: false, others: ["peer_1"], gone: ["peer_2"] });
     expect(session.state.peerId).toBe("peer_4");
   });
 

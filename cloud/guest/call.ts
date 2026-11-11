@@ -4,6 +4,7 @@
  * con «Entrar a la frecu» y muestra a dónde llegó al terminar.
  */
 
+import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import type { Invite, StorageLike } from "./invite";
 import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
@@ -50,6 +51,8 @@ export class Call {
   private offerTo: string[] | null = null;
   private talk: Talk | null = null;
   private done = false;
+  /** Volvió a la pestaña con la señalización caída: el `rejoined` lo cuenta. */
+  private wasAway = false;
   /** Pidiendo el micrófono otra vez. */
   private asking = false;
   private micBlocked = false;
@@ -103,7 +106,7 @@ export class Call {
       case "suspended":
         return this.suspended();
       case "rejoined":
-        return this.rejoined(e.sameId, e.others);
+        return this.rejoined(e);
       case "peer_joined":
         return this.talk?.announce();
       case "peer_left":
@@ -201,15 +204,22 @@ export class Call {
 
   /** Cayó fuera de la pestaña: vuelve con su id ya, si está a la vista, o al volver. */
   private suspended(): void {
-    if (!this.page.hidden()) this.session.resume();
+    if (!this.page.hidden()) this.resume();
     this.refresh();
+  }
+
+  /** Vuelve a su lugar con su id si la sesión esperaba; devuelve si lo intentó. */
+  private resume(): boolean {
+    const resumed = this.session.resume();
+    if (resumed) this.wasAway = true;
+    return resumed;
   }
 
   /** Volvió: retoma la señalización, rehace la voz caída y lo cuenta si algo cayó. */
   private onReturn(): void {
     if (this.done) return;
     // Con la señalización caída, el aviso sale al volver a su lugar (`rejoined`).
-    if (this.session.resume() || this.session.state.reconnecting) return;
+    if (this.resume() || this.session.state.reconnecting) return;
     let fell = false;
     for (const [id, link] of this.links) {
       if (link !== "reconnecting" && link !== "disconnected") continue;
@@ -223,34 +233,33 @@ export class Call {
     if (fell) this.showAway();
   }
 
-  /** De vuelta en su lugar: con el mismo id rehace los enlaces caídos; con otro, toda la malla. */
-  private rejoined(sameId: boolean, others: string[]): void {
-    if (this.micEnded()) void this.recoverMic();
-    this.showAway();
-    if (!this.mesh) {
-      this.offerTo = others;
-      this.talk = this.newTalk();
-      return this.refresh();
+  /**
+   * De vuelta en su lugar, tras salir de la pestaña o con el anfitrión nuevo.
+   * Con su mismo id la voz con los demás no se corta: cierra solo los enlaces
+   * de quienes se fueron y rehace los caídos (`relink`). Con otro id rehace la
+   * malla como quien llega. Si volvía de fuera de la pestaña, lo cuenta.
+   */
+  private rejoined(e: Extract<SessionEvent, { type: "rejoined" }>): void {
+    if (this.wasAway) {
+      this.wasAway = false;
+      this.showAway();
+      if (this.micEnded()) void this.recoverMic();
     }
-    if (!sameId) {
-      this.mesh.closeAll();
-      this.audio.clear();
-      this.links.clear();
-      this.talk = this.newTalk();
-      this.buildMesh(others);
-      return this.refresh();
-    }
-    const present = new Set(others);
-    for (const id of [...this.links.keys()]) {
-      if (present.has(id)) continue;
-      this.mesh.close(id);
+    const { close, redo } = relink({ ...e, links: this.links });
+    for (const id of close) {
+      this.mesh?.close(id);
       this.audio.remove(id);
       this.links.delete(id);
     }
-    for (const id of others) {
-      const link = this.links.get(id);
-      if (link === undefined || link === "reconnecting" || link === "disconnected") void this.mesh.redo(id);
+    if (!this.mesh || !e.sameId) {
+      this.mesh?.closeAll();
+      this.talk = this.newTalk();
+      // Sin malla todavía, la arma `joined` al tener los servidores ICE.
+      if (this.mesh) this.buildMesh(redo);
+      else this.offerTo = redo;
+      return this.refresh();
     }
+    for (const id of redo) void this.mesh.redo(id);
     this.talk?.announce();
     this.refresh();
   }
@@ -286,6 +295,7 @@ export class Call {
       roomName: st.roomName ?? this.invite.roomName ?? this.ui.t.aFrecu,
       note: st.note ?? this.invite.note,
       participants: st.participants,
+      reconnecting: st.reconnecting,
       links: this.links,
       talk: this.talk?.state ?? null,
       keyboard: matchMedia("(hover: hover) and (pointer: fine)").matches,

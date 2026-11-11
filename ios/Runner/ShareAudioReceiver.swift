@@ -14,8 +14,9 @@ import WebRTC
 ///
 /// Métodos: `createAnswer {peerId, sdp, iceServers}` (devuelve la respuesta
 /// sin ajustar), `setLocalAnswer {peerId, sdp}` (ya ajustada por Dart),
-/// `addIce {peerId, candidate, sdpMid, sdpMLineIndex}`, `closePeer {peerId}` y
-/// `setVolume {volume}` (0..1, solo el audio compartido). Evento:
+/// `addIce {peerId, candidate, sdpMid, sdpMLineIndex}`, `closePeer {peerId}`,
+/// `setVolume {volume}` (0..1, solo el audio compartido) y
+/// `setTone {builtIn, headphones}` (curvas de `ShareAudioEq`). Evento:
 /// `{type: ice, peerId, candidate, sdpMid, sdpMLineIndex}`.
 final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
   private static let shared = ShareAudioReceiver()
@@ -54,6 +55,16 @@ final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
       result(nil)
     case "setVolume":
       device.volume = args.volume
+      result(nil)
+    case "setTone":
+      let map = call.arguments as? [String: Any]
+      guard let builtIn = ToneCurve.parse(map?["builtIn"]),
+        let headphones = ToneCurve.parse(map?["headphones"])
+      else {
+        result(FlutterError(code: "bad_args", message: "setTone", details: nil))
+        return
+      }
+      device.eq.setTone(builtIn: builtIn, headphones: headphones)
       result(nil)
     default:
       result(FlutterMethodNotImplemented)
@@ -263,10 +274,15 @@ private final class ReceiverLink: NSObject, RTCPeerConnectionDelegate {
 /// `RTCAudioDevice` de solo reproducción: pide a WebRTC tramos estéreo en
 /// Int16 intercalado a 48 kHz y los reproduce con un `AVAudioSourceNode` en un
 /// `AVAudioEngine` propio. No graba ni abre el micrófono, y no cambia la
-/// categoría de la sesión ni la activa: sale por la sesión de la voz.
+/// categoría de la sesión ni la activa: sale por la sesión de la voz. En el
+/// render, antes del nodo, `eq` aplica la curva de la salida real y el
+/// limitador; la salida se lee al crearlo y con cada cambio de ruta.
 private final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
   private static let sampleRate = 48_000.0
   private static let channels = 2
+
+  let eq = ShareAudioEq(sampleRate: StereoPlayoutDevice.sampleRate)
+  private var routeObserver: NSObjectProtocol?
 
   private let lock = NSLock()
   private var delegate: RTCAudioDeviceDelegate?
@@ -292,6 +308,20 @@ private final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
       lock.unlock()
       current?.volume = value
     }
+  }
+
+  override init() {
+    super.init()
+    eq.setOutput(SharedAudioOutput.current())
+    routeObserver = NotificationCenter.default.addObserver(
+      forName: AVAudioSession.routeChangeNotification,
+      object: nil,
+      queue: nil
+    ) { [weak self] _ in self?.eq.setOutput(SharedAudioOutput.current()) }
+  }
+
+  deinit {
+    if let routeObserver { NotificationCenter.default.removeObserver(routeObserver) }
   }
 
   var deviceInputSampleRate: Double { Self.sampleRate }
@@ -330,7 +360,7 @@ private final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
         channels: AVAudioChannelCount(Self.channels)
       )
     else { return false }
-    let renderer = PlayoutRenderer(getPlayoutData: delegate.getPlayoutData)
+    let renderer = PlayoutRenderer(getPlayoutData: delegate.getPlayoutData, eq: eq)
     let node = AVAudioSourceNode(format: format) { _, timestamp, frameCount, output in
       renderer.render(timestamp: timestamp, frames: frameCount, output: output)
     }
@@ -414,15 +444,18 @@ private final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
   }
 }
 
-/// Pide los tramos a WebRTC en el hilo de audio y los separa en los dos
-/// canales Float del nodo. El búfer de trabajo se reserva una sola vez.
+/// Pide los tramos a WebRTC en el hilo de audio, los separa en los dos
+/// canales Float del nodo y los pasa por `eq`. El búfer de trabajo se reserva
+/// una sola vez.
 private final class PlayoutRenderer {
   private static let maxFrames = 4096
   private let getPlayoutData: RTCAudioDeviceGetPlayoutDataBlock
+  private let eq: ShareAudioEq
   private let scratch: UnsafeMutablePointer<Int16>
 
-  init(getPlayoutData: @escaping RTCAudioDeviceGetPlayoutDataBlock) {
+  init(getPlayoutData: @escaping RTCAudioDeviceGetPlayoutDataBlock, eq: ShareAudioEq) {
     self.getPlayoutData = getPlayoutData
+    self.eq = eq
     scratch = .allocate(capacity: Self.maxFrames * 2)
     scratch.initialize(repeating: 0, count: Self.maxFrames * 2)
   }
@@ -464,6 +497,7 @@ private final class PlayoutRenderer {
           right[done + i] = 0
         }
       }
+      eq.process(left: left + done, right: right + done, frames: count)
       done += count
     }
     return noErr
