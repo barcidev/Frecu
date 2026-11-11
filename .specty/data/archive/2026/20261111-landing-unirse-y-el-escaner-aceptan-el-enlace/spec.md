@@ -42,3 +42,23 @@ La página /unirse de frecu.app y su escáner QR aceptan el enlace corto de la f
   - files: web/public/unirse.js, web/public/unirse.html, web/test/unirse.test.mjs
   - ac: AC7
   - verify: bash web/verificar.sh --deploy
+
+## Cierre
+
+### Resumen
+
+`leerInvitacion` (`web/public/unirse.js`), que usan /unirse y el escáner, acepta el enlace corto `join.frecu.app/<alias>#<código>` (cualquier host, con o sin `https://`, con `/` final) y el alias suelto `<alias>#<código>`, en mayúsculas o minúsculas, con `#4827` o `#c=4827`, y lleva a `https://join.frecu.app/<ALIAS>#<código>`. Sin código da «Al enlace le falta el código de la frecu.». El placeholder del campo pasa a `join.frecu.app/7KQ2X9#4827`. Siete pruebas `AC7` nuevas; las de antes pasan sin cambios y `bash web/verificar.sh --deploy` sale en verde.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- El alias sin `#` (`7KQ2X9`) cuenta como invitación sin código, no como «no es una invitación».
+- El código del enlace corto debe ser solo dígitos; del fragmento solo viaja el código (no `n` ni `name`).
+- El texto de ayuda de `unirse.html` no menciona el formato, así que no cambió.
+
+### Pendientes
+
+- Ninguno de este corte; probar en el navegador /unirse con un alias real cuando estén desplegados C1 y C3.
