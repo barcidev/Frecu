@@ -48,7 +48,7 @@ El sitio de `web/` queda listo para publicarse en `frecu.app` como Worker de Clo
 
 ## Tareas
 
-- [ ] T1: `wrangler.jsonc` de solo assets en `frecu.app`
+- [x] T1: `wrangler.jsonc` de solo assets en `frecu.app`
   - files: web/wrangler.jsonc
   - ac: AC5
   - verify: cd web && npx -y wrangler@4.160.0 deploy --dry-run

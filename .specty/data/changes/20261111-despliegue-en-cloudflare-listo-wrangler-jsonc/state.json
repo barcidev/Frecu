@@ -6,6 +6,13 @@
   "branch": "feature/despliegue-en-cloudflare-listo-wrangler-jsonc",
   "baseCommit": "7f626b4c2b364a073bdd09e844565611ca12c38b",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c825109fa1a4cbde35527a7449c4761d3f9162da33246a9276246b85803e163e",
+    "at": "2026-11-11T19:40:49.371Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4040bdf8168fbcaee36456da8351940a1f8253ab",
+      "startedAt": "2026-11-11T19:40:49.959Z",
+      "doneAt": "2026-11-11T19:41:40.130Z",
+      "summary": "web/wrangler.jsonc: Worker de solo assets frecu-web, compatibility_date 2026-11-01, assets ./public con not_found_handling 404-page (html_handling por defecto), dominio personalizado frecu.app; sin account_id. Dry-run de wrangler 4.160.0 pasa."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 6,
     "T": 4,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:c825109fa1a4cbde35527a7449c4761d3f9162da33246a9276246b85803e163e",
-    "at": "2026-11-11T19:40:49.371Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
