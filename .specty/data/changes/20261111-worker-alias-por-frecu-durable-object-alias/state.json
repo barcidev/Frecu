@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-worker-alias-por-frecu-durable-object-alias",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/worker-alias-por-frecu-durable-object-alias",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
   "revision": 1,
@@ -55,12 +55,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "59114ae0cca4552928b68d5b3bb28c131842cfa5",
+      "attempts": 1,
       "startedAt": "2026-11-11T22:56:09.723Z",
       "doneAt": "2026-11-11T23:01:35.369Z",
-      "summary": "Room reserva el alias al conectar el anfitrión (el mismo al reconectar o en traspaso), lo manda con {t:alias}, guarda room_info sin reenviarlo y libera el alias al cerrarse; fixtures alias.json y room_info.json"
+      "summary": "Room reserva el alias al conectar el anfitrión (el mismo al reconectar o en traspaso), lo manda con {t:alias}, guarda room_info sin reenviarlo y libera el alias al cerrarse; fixtures alias.json y room_info.json",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6e9072541dbd7768e453047677ba4d6a7bf66abc",
+      "startedAt": "2026-11-11T23:01:35.807Z",
+      "doneAt": "2026-11-11T23:05:23.033Z",
+      "summary": "GET /a/<alias> (JSON sin caché, 404 libre, 400 mal formado, libera alias huérfanos) y GET /<alias> con invitado.html, título y metas OG escapados vía HTMLRewriter; rutas del Worker separadas; README y protocolo documentados"
     }
   },
   "pending": {

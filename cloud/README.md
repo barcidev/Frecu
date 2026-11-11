@@ -13,18 +13,34 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
+| `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
+| `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
 | `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP: lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
 
 `<id>` son 32 caracteres hexadecimales en minúscula (128 bits); otro formato →
-`400`.
+`400`. `<alias>` son 6 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sin 0,
+O, 1, I ni L), elegidos al azar con `crypto.getRandomValues`.
+
+Alias: mientras la frecu está al aire, tiene uno reservado en el Durable Object
+`Alias` (uno por alias, `idFromName(alias)`, `src/alias.ts`). Se reserva al
+conectar el anfitrión, probando otro al azar si choca (hasta 8 veces); el
+anfitrión que reconecta o el sucesor de un traspaso reciben el mismo. Se libera
+cuando la frecu se cierra: al vencer la gracia sin sucesor, al caer un
+anfitrión sin turno o en la limpieza por inactividad.
 
 Sobres entre el Durable Object y el anfitrión (JSON de texto):
 
 - Al anfitrión: `{"t":"open","c":"…","k":"…"}` (nuevo invitado; `k` son los
   primeros 16 hex del SHA-256 de su IP), `{"t":"msg","c":"…","d":"…"}` (texto
   del invitado tal cual) y `{"t":"close","c":"…"}` (el invitado se fue).
+- Al anfitrión, al conectar: `{"t":"alias","alias":"7KQ2X9"}` (el alias de su
+  frecu; si no se pudo reservar, no llega).
 - Del anfitrión: `{"t":"msg","c":"…","d":"…"}` (se entrega `d` tal cual a ese
-  invitado) y `{"t":"close","c":"…"}` (se cierra a ese invitado).
+  invitado), `{"t":"close","c":"…"}` (se cierra a ese invitado) y
+  `{"t":"room_info","name":"…","n":16}` (datos públicos para `/a/<alias>` y la
+  vista previa; no se reenvía: el nombre se recorta a 60 caracteres y `n` vale
+  de 0 a 23, lo demás se descarta). Los mensajes de contrato están en
+  `test/fixtures/protocolo/alias.json` y `room_info.json`.
 
 Los invitados nunca se hablan entre sí. Si el anfitrión se desconecta sin
 turno (app anterior), se cierra a todos los invitados (código `1001`). Si se

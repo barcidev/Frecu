@@ -320,3 +320,150 @@ describe("AC3: datos públicos de la frecu con room_info", () => {
     expect(await roomStub(id).publicInfo()).toMatchObject({ name: "Ruta del domingo", n: 16 });
   });
 });
+
+/** Abre una frecu con alias y publica su nombre y su nota. */
+async function openRoom(
+  info: Record<string, unknown> = { name: "Ruta del domingo", n: 16 },
+): Promise<{ id: string; host: TestSocket; alias: string }> {
+  const id = newRoomId();
+  const { host, alias } = await connectHost(id, 1);
+  host.send({ t: "room_info", ...info });
+  await until(
+    async () => Object.keys((await roomStub(id).publicInfo()) ?? {}).length > 2,
+    "los datos públicos",
+  );
+  return { id, host, alias };
+}
+
+/** Un alias válido que ninguna sala tiene. */
+function unusedAlias(): string {
+  return randomAlias();
+}
+
+describe("AC3: GET /a/<alias>", () => {
+  it("AC3: responde el id de sala, el nombre y la nota, sin caché ni el código", async () => {
+    const { id, alias } = await openRoom();
+    const res = await worker().fetch(`${BASE}/a/${alias}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("application/json");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ room: id, name: "Ruta del domingo", n: 16 });
+  });
+
+  it("AC3: no importan las mayúsculas", async () => {
+    const { id, alias } = await openRoom();
+    const res = await worker().fetch(`${BASE}/a/${alias.toLowerCase()}`);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { room: string }).room).toBe(id);
+  });
+
+  it("AC3: sin room_info (app anterior) responde solo el id de sala", async () => {
+    const id = newRoomId();
+    const { alias } = await connectHost(id, 1);
+    const res = await worker().fetch(`${BASE}/a/${alias}`);
+    expect(await res.json()).toEqual({ room: id });
+  });
+
+  it("AC3: un alias que no existe responde 404 y uno mal formado, 400", async () => {
+    expect((await worker().fetch(`${BASE}/a/${unusedAlias()}`)).status).toBe(404);
+    for (const bad of ["7KQ2X", "OKQ2X9", "7KQ2X9A", "%3Cb%3E"]) {
+      expect((await worker().fetch(`${BASE}/a/${bad}`)).status).toBe(400);
+    }
+    const post = await worker().fetch(`${BASE}/a/${unusedAlias()}`, { method: "POST" });
+    expect(post.status).toBe(405);
+  });
+
+  it("AC3: un alias que la sala ya no reconoce responde 404 y queda libre", async () => {
+    const alias = unusedAlias();
+    // Reservado para una sala que nunca lo guardó.
+    expect(await aliasStub(alias).claim(newRoomId())).toBe(true);
+    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(404);
+    expect(await aliasStub(alias).roomId()).toBeNull();
+  });
+});
+
+describe("AC2: el alias de una frecu cerrada", () => {
+  it("AC2: tras cerrarse la frecu, GET /a/<alias> responde 404", async () => {
+    const { id, host, alias } = await openRoom();
+    host.ws.close(1000, "se fue");
+    await host.waitClosed();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    // En la gracia sigue al aire.
+    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(200);
+    await runDurableObjectAlarm(roomStub(id));
+    await waitReleased(alias);
+    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(404);
+  });
+});
+
+describe("AC4: GET /<alias> con vista previa", () => {
+  function meta(html: string, property: string): string | undefined {
+    const tag = html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`));
+    return tag?.[1];
+  }
+
+  it("AC4: sirve la página del invitado con og:title, og:description y og:image", async () => {
+    const { alias } = await openRoom();
+    const res = await worker().fetch(`${BASE}/${alias}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+    const html = await res.text();
+    expect(html).toContain('<main class="gw" id="app">');
+    expect(meta(html, "og:title")).toBe("Ruta del domingo · Mi₅");
+    expect(meta(html, "og:description")).toBe(
+      "Te invitaron a una frecu. Entra desde el navegador o con la app Frecu.",
+    );
+    expect(meta(html, "og:image")).toBe("https://frecu.app/og.png");
+    expect(html).toContain("<title>Ruta del domingo · Mi₅</title>");
+    // Ni el id de sala ni nada que no sea público.
+    expect(html).not.toMatch(/[0-9a-f]{32}/);
+  });
+
+  it("AC4: también en minúsculas", async () => {
+    const { alias } = await openRoom({ name: "Sur", n: 0 });
+    const html = await (await worker().fetch(`${BASE}/${alias.toLowerCase()}`)).text();
+    expect(meta(html, "og:title")).toBe("Sur · Do₄");
+  });
+
+  it("AC4: escapa el nombre en las metas y en el título", async () => {
+    const { alias } = await openRoom({ name: `"><script>alert(1)</script>&'`, n: 9 });
+    const html = await (await worker().fetch(`${BASE}/${alias}`)).text();
+    expect(html).not.toContain("<script>alert");
+    expect(meta(html, "og:title")).toBe(
+      "&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&amp;&#39; · La₄",
+    );
+    expect(html).toContain("<title>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&amp;&#39; · La₄</title>");
+  });
+
+  it("AC4: sin nota, el título es solo el nombre; sin datos, «Frecu»", async () => {
+    const named = await openRoom({ name: "Ruta" });
+    expect(meta(await (await worker().fetch(`${BASE}/${named.alias}`)).text(), "og:title")).toBe("Ruta");
+    const id = newRoomId();
+    const { alias } = await connectHost(id, 1);
+    expect(meta(await (await worker().fetch(`${BASE}/${alias}`)).text(), "og:title")).toBe("Frecu");
+  });
+
+  it("AC4: un alias que no existe sirve la página igual, con el título «Frecu»", async () => {
+    const res = await worker().fetch(`${BASE}/${unusedAlias()}`);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(meta(html, "og:title")).toBe("Frecu");
+    expect(meta(html, "og:description")).toBe(
+      "Te invitaron a una frecu. Entra desde el navegador o con la app Frecu.",
+    );
+    expect(meta(html, "og:image")).toBe("https://frecu.app/og.png");
+  });
+
+  it("AC4: HEAD responde sin cuerpo; otros métodos, 405; lo que no es alias, 404", async () => {
+    const alias = unusedAlias();
+    const head = await worker().fetch(`${BASE}/${alias}`, { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+    expect((await worker().fetch(`${BASE}/${alias}`, { method: "POST" })).status).toBe(405);
+    for (const other of ["7KQ2X", "OKQ2X9", "rooms", "a", "j"]) {
+      expect((await worker().fetch(`${BASE}/${other}`)).status).toBe(404);
+    }
+  });
+});

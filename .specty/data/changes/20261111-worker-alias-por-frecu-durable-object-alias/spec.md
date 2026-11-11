@@ -74,7 +74,7 @@ El Worker le da a cada frecu por internet un alias corto (`7KQ2X9`) mientras est
   - files: cloud/src/room.ts, cloud/test/alias.test.ts, cloud/test/worker.test.ts, cloud/test/handover.test.ts, cloud/test/fixtures/protocolo/alias.json, cloud/test/fixtures/protocolo/room_info.json
   - ac: AC1, AC2, AC3
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T3: Rutas `/a/<alias>` y `/<alias>` con vista previa, y su documentación
+- [x] T3: Rutas `/a/<alias>` y `/<alias>` con vista previa, y su documentación
   - files: cloud/src/index.ts, cloud/test/alias.test.ts, cloud/README.md, docs/protocolo.md
   - ac: AC2, AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test && npx wrangler deploy --dry-run
