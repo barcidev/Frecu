@@ -310,6 +310,7 @@ async function enterRoom(invite: Invite, name: string): Promise<void> {
       active = null;
       showEnd(app, phase, invite, name, note);
     },
+    copy: copyText,
   });
   active.start();
 }

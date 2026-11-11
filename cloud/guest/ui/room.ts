@@ -1,8 +1,10 @@
 /**
  * La sala del navegador: `webRoom()` de `docs/diseno/prototipo/invitado-web.js`
  * (la `roomView()` del prototipo sin selector de salida, con el botón de
- * hablar algo menor). Isla, cabecera, malla, nota, «Por internet», PTT o
- * «Abierto», botón de hablar, barra espaciadora y hoja de salir.
+ * hablar algo menor). Isla, cabecera («Mensajes», «Compartir enlace» y
+ * «Salir»), malla, nota, «Por internet», franja del audio compartido, PTT o
+ * «Abierto», botón de hablar, barra espaciadora, hojas de mensajes y de
+ * salir, alarma de SOS y avisos.
  *
  * Los lienzos `mesh` y `ptt` del motor leen su estado por referencia: la
  * sala cambia esos objetos en su sitio y solo vuelve a escribir la isla, las
@@ -12,8 +14,13 @@
 import type { Lang, Strings } from "../i18n";
 import { esc, noteFromSemitone } from "../invite";
 import type { LinkState } from "../mesh";
-import type { Participant } from "../protocol";
+import type { IslandEvent, SosAlert } from "../messages";
+import type { Participant, QuickKind } from "../protocol";
+import type { ShareView } from "../share";
 import type { TalkMode, TalkState } from "../talk";
+import { SosLayer, islandEvent } from "./messages";
+import { RoomSheets } from "./sheets";
+import { ShareStrip, addShareIcons, meshShareLabel, shareIsland, showToast } from "./strip";
 
 /* ---------- Globales del motor del prototipo (vendor/) ---------- */
 
@@ -52,6 +59,12 @@ export interface RoomModel {
   talk: TalkState | null;
   /** Si hay teclado (para la pista de la barra espaciadora). */
   keyboard: boolean;
+  /** Aviso de la isla: un mensaje rápido que llegó o que se envió. */
+  event: IslandEvent | null;
+  /** Quien comparte audio, con el volumen propio. */
+  share: ShareView | null;
+  /** El SOS sin atender más antiguo. */
+  sos: SosAlert | null;
 }
 
 export interface RoomHandlers {
@@ -62,6 +75,13 @@ export interface RoomHandlers {
   leave(): void;
   /** Cualquier toque en la sala (reintenta el audio que no suena). */
   poke(): void;
+  sendQuick(kind: QuickKind): void;
+  shareLink(): void;
+  /** Volumen del audio compartido (0..1). */
+  setShareVolume(volume: number): void;
+  toggleShareMute(): void;
+  /** Atiende el SOS de [peerId]; con [onMyWay] responde «Voy en camino». */
+  answerSos(peerId: string, onMyWay: boolean): void;
 }
 
 /* ---------- Malla: lugares y colores como la app ---------- */
@@ -140,7 +160,9 @@ export class RoomScreen {
   private readonly ptt: PttState = { mode: "ptt", dis: true, tx: false, muted: false, level: 0, levelFn: null, rx: null };
   private isleKey = "";
   private timer = 0;
-  private sheetOpen = false;
+  private readonly sheets: RoomSheets;
+  private strip: ShareStrip | null = null;
+  private sosLayer: SosLayer | null = null;
   private readonly cleanup: (() => void)[] = [];
 
   constructor(
@@ -148,15 +170,25 @@ export class RoomScreen {
     private readonly t: Strings,
     private readonly lang: Lang,
     private readonly handlers: RoomHandlers,
-  ) {}
+  ) {
+    this.sheets = new RoomSheets(root, t, handlers);
+  }
 
   /** Pinta la sala y engancha sus controles. */
   mount(model: RoomModel): void {
     this.model = model;
+    addShareIcons();
     this.syncNodes();
     this.syncPtt();
     this.root.innerHTML = this.view();
     hydrate(this.root);
+    const { handlers, t } = this;
+    this.strip = new ShareStrip(this.el<HTMLElement>("strip"), t, {
+      setVolume: (v) => handlers.setShareVolume(v),
+      toggleMute: () => handlers.toggleShareMute(),
+      started: (name, ck) => showToast(this.root, t.shareStarted(esc(name)), { sig: esc(name), color: ck }),
+    });
+    this.sosLayer = new SosLayer(this.el<HTMLElement>("sos"), t, (peerId, go) => handlers.answerSos(peerId, go));
     this.updateDynamic();
     this.bind();
     this.timer = window.setInterval(() => this.tick(), 1000);
@@ -174,7 +206,12 @@ export class RoomScreen {
   destroy(): void {
     clearInterval(this.timer);
     for (const fn of this.cleanup.splice(0)) fn();
-    this.root.querySelectorAll(".gw-sheet, .gw-scrim").forEach((n) => n.remove());
+    this.root.querySelectorAll(".gw-sheet, .gw-scrim, .gw-toast").forEach((n) => n.remove());
+  }
+
+  /** Aviso corto abajo, como «Enlace copiado». */
+  toast(text: string, icon: string): void {
+    showToast(this.root, text, { icon, low: true });
   }
 
   /* ---------- Vista ---------- */
@@ -193,14 +230,15 @@ export class RoomScreen {
       <div class="isle-wrap" data-gw="isle"></div>
       <div class="room-h">
         <div class="rl"><span class="rn"><b data-gw="name"></b><span class="t-label-s" data-gw="host"></span></span></div>
-        <div class="rr">${UI.ibtn("exit", { cls: "danger", attrs: 'type="button" data-gw="leave"', label: t.leave })}</div>
+        <div class="rr">${UI.ibtn("msg", { attrs: 'type="button" data-gw="msgs"', label: t.messages })}${UI.ibtn("share", { attrs: 'type="button" data-gw="sharelink"', label: t.shareLink })}${UI.ibtn("exit", { cls: "danger", attrs: 'type="button" data-gw="leave"', label: t.leave })}</div>
       </div>
       <div class="mesh"><canvas data-c="mesh" data-st="${st(this.mesh)}" aria-hidden="true"></canvas><div class="labels" data-gw="labels"></div>${this.noteChip()}<div class="net-tag">${I("globe", "s16")}<span class="t-label-s">${t.internet}</span></div></div>
+      <div data-gw="strip"></div>
       <div class="ctrls">${seg}</div>
       <div class="ptt-zone"><div class="ptt" data-ptt><canvas data-c="ptt" data-st="${st(this.ptt)}" aria-hidden="true"></canvas>
         <button type="button" class="ptt-core" data-gw="ptt" aria-label="${t.talk}"></button></div>
         <span class="ptt-hint t-label-s" data-gw="hint"></span></div>
-    </section>`;
+    </section><div data-gw="sos"></div>`;
   }
 
   private noteChip(): string {
@@ -220,6 +258,11 @@ export class RoomScreen {
     if (labels) labels.innerHTML = this.labels();
     this.renderPtt();
     this.renderSeg();
+    const msgs = this.el("msgs");
+    if (msgs) msgs.disabled = !model.joined;
+    const sharer = this.sharerOf();
+    this.strip?.render(model.share && sharer ? { ...sharer, ck: this.colorKey(sharer.id), view: model.share } : null);
+    this.sosLayer?.render(model.sos);
   }
 
   private renderIsle(): void {
@@ -244,16 +287,25 @@ export class RoomScreen {
     if (talk?.transmitting && talk.mode === "ptt") {
       return ["tx", `<i class="dot"></i><span class="t-label">${t.islandOnAir} · <span data-timer>00:00</span></span>`];
     }
+    if (model.event) return ["", islandEvent(t, model.event, (id) => this.colorKey(id))];
     const speaker = this.speaker();
     if (speaker) {
       const ck = this.colorKey(speaker.id);
       const name = esc(speaker.displayName);
       return ["", `${UI.sig(name, { size: 24, color: ck, mode: "speak", level: "voice" })}<span class="t-label" style="color:var(--${ck})">${t.islandReceiving(name)}</span>`];
     }
+    const sharer = this.sharerOf();
+    if (sharer) return ["", shareIsland(t, sharer.displayName, this.colorKey(sharer.id))];
     if (talk?.mode === "open") {
       return ["", `<i class="dot"></i><span class="t-label">${talk.muted ? t.islandMuted(count) : t.islandOpen(count)}</span>`];
     }
     return ["", `<i class="dot"></i><span class="t-label">${t.islandOnline(count)}</span>`];
+  }
+
+  /** Quien comparte audio, si sigue en la frecu. */
+  private sharerOf(): Participant | undefined {
+    const id = this.model.share?.sharerId;
+    return id === undefined ? undefined : this.model.participants.find((p) => p.id === id);
   }
 
   /** La primera persona (que no sea la propia) que está hablando. */
@@ -295,10 +347,11 @@ export class RoomScreen {
     return [cls, sub];
   }
 
-  /** «Tú», «Anfitrión», «Navegador» o «Por internet». */
+  /** «Tú», «Comparte audio», «Anfitrión», «Navegador» o «Por internet». */
   private baseLegend(n: MeshNode): string {
     const t = this.t;
     if (n.me) return t.you;
+    if (this.model.share?.sharerId === n.id) return meshShareLabel(t);
     if (n.host) return t.host;
     const p = this.model.participants.find((x) => x.id === n.id);
     if (p?.web) return t.browser;
@@ -431,7 +484,11 @@ export class RoomScreen {
       const b = (e.target as Element).closest<HTMLButtonElement>("button[data-i]");
       if (b && !b.disabled) this.handlers.setMode(b.dataset.i === "1" ? "open" : "ptt");
     });
-    this.el("leave")?.addEventListener("click", () => this.openSheet());
+    this.el("leave")?.addEventListener("click", () => this.sheets.leave());
+    this.el("msgs")?.addEventListener("click", () => {
+      if (this.model.joined) this.sheets.quick();
+    });
+    this.el("sharelink")?.addEventListener("click", () => this.handlers.shareLink());
     this.root.addEventListener("pointerdown", () => this.handlers.poke());
     this.bindKeys();
   }
@@ -461,7 +518,7 @@ export class RoomScreen {
   private bindKeys(): void {
     const typing = (e: KeyboardEvent) => (e.target as Element | null)?.closest?.("input, textarea, [contenteditable]");
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || typing(e) || this.sheetOpen) return;
+      if (e.code !== "Space" || typing(e) || this.sheets.open) return;
       e.preventDefault();
       if (!e.repeat && this.model.talk?.mode === "ptt") this.handlers.press();
     };
@@ -484,33 +541,6 @@ export class RoomScreen {
       () => window.removeEventListener("blur", away),
       () => document.removeEventListener("visibilitychange", hidden),
     );
-  }
-
-  /* ---------- Hoja de salir (`SH.leave` del prototipo) ---------- */
-
-  private openSheet(): void {
-    if (this.sheetOpen) return;
-    this.sheetOpen = true;
-    this.handlers.release();
-    const t = this.t;
-    this.root.insertAdjacentHTML(
-      "beforeend",
-      `<div class="scrim gw-scrim" data-gw="cancel"></div><div class="sheet gw-sheet" role="dialog" aria-modal="true" aria-labelledby="gw-leave-t"><span class="grab"></span>
-      <div class="gw-leave"><span class="pic">${I("exit", "s28")}</span>
-        <h3 id="gw-leave-t">${t.leaveTitle}</h3><p class="p-screen">${t.leaveBody}</p></div>
-      ${UI.btn(t.leaveConfirm, { v: "danger-solid", icon: "exit", attrs: 'type="button" data-gw="confirm"' })}
-      ${UI.btn(t.cancel, { v: "secondary", attrs: 'type="button" data-gw="cancel"' })}</div>`,
-    );
-    const sheet = this.root.querySelector<HTMLElement>(".gw-sheet");
-    if (sheet) hydrate(sheet);
-    this.root.querySelectorAll('[data-gw="cancel"]').forEach((n) => n.addEventListener("click", () => this.closeSheet()));
-    this.root.querySelector('[data-gw="confirm"]')?.addEventListener("click", () => this.handlers.leave());
-    this.root.querySelector<HTMLElement>('.gw-sheet [data-gw="confirm"]')?.focus();
-  }
-
-  private closeSheet(): void {
-    this.sheetOpen = false;
-    this.root.querySelectorAll(".gw-sheet, .gw-scrim").forEach((n) => n.remove());
   }
 
   /* ---------- Ayudas ---------- */

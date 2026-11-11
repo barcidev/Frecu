@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-mensajes-rapidos-sos-recibido-audio-compartido",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/mensajes-rapidos-sos-recibido-audio-compartido",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 1,
@@ -61,12 +61,23 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ade16d9f8827fcd833523b25d116e81e12e33d8d",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:53:18.513Z",
       "doneAt": "2026-11-11T20:56:31.806Z",
-      "summary": "share.ts: SharedAudio recibe el audio compartido en un enlace aparte (share_answer, share_ice, Opus de música), con volumen propio, silencio, atenuación al 25 % y entrada suave; mesh.ts expone tuneOpusWith; pruebas en share.test.ts"
+      "summary": "share.ts: SharedAudio recibe el audio compartido en un enlace aparte (share_answer, share_ice, Opus de música), con volumen propio, silencio, atenuación al 25 % y entrada suave; mesh.ts expone tuneOpusWith; pruebas en share.test.ts",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/ui/sheets.ts"
+      ],
+      "attempts": 1,
+      "baseCommit": "0b4d64dd64d3f495819039082b39ae160a52bf92",
+      "startedAt": "2026-11-11T20:56:32.162Z",
+      "doneAt": "2026-11-11T21:08:28.196Z",
+      "summary": "Cabecera con Mensajes y Compartir enlace, hojas (ui/sheets.ts), isla, alarma de SOS, franja con volumen y silencio, avisos y SharedAudioOut; revisado con wrangler dev y anfitrión simulado (audio real recvonly), claro y oscuro"
     }
   },
   "pending": {
@@ -77,6 +88,7 @@
     "A": 4,
     "AC": 7,
     "T": 4,
-    "R": 3
+    "R": 3,
+    "S": 1
   }
 }

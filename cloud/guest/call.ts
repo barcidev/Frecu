@@ -1,22 +1,28 @@
 /**
- * La llamada del invitado web: micrófono, sesión, TURN, malla, hablar y
- * sala, más el socket y las voces del navegador. `invitado.ts` la arranca
+ * La llamada del invitado web: micrófono, sesión, TURN, malla, hablar,
+ * mensajes rápidos, audio compartido y sala, más el socket, las voces y el
+ * audio compartido del navegador. `invitado.ts` la arranca
  * con «Entrar a la frecu» y muestra a dónde llegó al terminar.
  */
 
 import type { Lang, Strings } from "./i18n";
-import type { Invite } from "./invite";
+import { shareLink, type Invite } from "./invite";
 import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
-import type { IceMessage, SdpMessage } from "./protocol";
+import { Messages } from "./messages";
+import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
+import { SharedAudio } from "./share";
 import { Talk } from "./talk";
 import { RoomScreen, type RoomModel } from "./ui/room";
+import { SharedAudioOut } from "./ui/strip";
 
 /** Idioma, textos y qué hacer al terminar. */
 export interface CallUi {
   t: Strings;
   lang: Lang;
   onEnd(phase: Phase, note?: number): void;
+  /** Copia al portapapeles (con el respaldo de `execCommand`). */
+  copy(text: string): Promise<boolean>;
 }
 
 /** El micrófono con cancelación de eco, supresión de ruido y ganancia automática; `null` si no hay permiso. */
@@ -42,6 +48,9 @@ export class Call {
   private readonly early: (SdpMessage | IceMessage)[] = [];
   private mesh: Mesh | null = null;
   private talk: Talk | null = null;
+  private messages: Messages | null = null;
+  private share: SharedAudio | null = null;
+  private readonly sharedOut = SharedAudioOut.shared();
   private done = false;
 
   constructor(
@@ -65,7 +74,18 @@ export class Call {
       tap: () => this.talk?.tap(),
       setMode: (mode) => this.talk?.setMode(mode),
       leave: () => this.leave(),
-      poke: () => this.audio.retry(),
+      poke: () => {
+        this.audio.retry();
+        this.sharedOut.retry();
+      },
+      sendQuick: (kind) => this.messages?.send(kind),
+      shareLink: () => void this.shareLink(),
+      setShareVolume: (volume) => {
+        this.share?.setMuted(false);
+        this.share?.setVolume(volume);
+      },
+      toggleShareMute: () => this.share?.setMuted(!this.share.state?.muted),
+      answerSos: (peerId, onMyWay) => this.messages?.dismiss(peerId, onMyWay),
     });
   }
 
@@ -87,7 +107,10 @@ export class Call {
         return this.joined(e.others);
       case "peer_joined":
         return this.talk?.announce();
+      case "relay":
+        return this.relay(e.message);
       case "peer_left":
+        this.share?.peerLeft(e.peerId);
         this.mesh?.close(e.peerId);
         this.audio.remove(e.peerId);
         this.links.delete(e.peerId);
@@ -106,6 +129,25 @@ export class Call {
     const peerId = this.session.state.peerId ?? "";
     const track = this.stream?.getAudioTracks()[0] ?? null;
     this.talk = new Talk({ peerId, track, send: (m) => this.session.send(m), onChange: () => this.refresh() });
+    this.messages ??= new Messages({
+      peerId,
+      send: (m) => this.session.send(m),
+      nameOf: (id) => this.session.state.participants.find((p) => p.id === id)?.displayName,
+      vibrate: vibrate,
+      onChange: () => this.refresh(),
+    });
+    this.share ??= new SharedAudio({
+      localId: peerId,
+      iceServers: this.iceServers,
+      createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
+      send: (m) => this.session.send(m),
+      onStream: (stream) => {
+        if (stream) this.sharedOut.attach(stream as MediaStream | MediaStreamTrack);
+        else this.sharedOut.clear();
+      },
+      onLevel: (level) => this.sharedOut.setLevel(level),
+      onChange: () => this.refresh(),
+    });
     this.refresh();
     void this.iceServers.then((iceServers) => {
       if (this.done) return;
@@ -126,8 +168,31 @@ export class Call {
     });
   }
 
+  /** Mensajes rápidos y audio compartido, a sus módulos. */
+  private relay(message: RelayMessage): void {
+    if (message.type === "quick_message") this.messages?.receive(message);
+    else if (message.type !== "share_answer") void this.share?.handle(message);
+  }
+
+  /** «Compartir enlace»: la hoja del sistema o, sin ella, copiar con un aviso. */
+  private async shareLink(): Promise<void> {
+    const share = typeof navigator.share === "function" ? (data: ShareData) => navigator.share(data) : undefined;
+    const result = await shareLink(location.href, { share, copy: this.ui.copy });
+    if (this.done) return;
+    if (result === "copied") this.screen.toast(this.ui.t.copied, "check");
+    else if (result === "failed") this.screen.toast(this.ui.t.linkFailed, "alert");
+  }
+
+  /** Alguien habla (otra persona, o la propia en PTT): el audio compartido baja. */
+  private someoneSpeaking(): boolean {
+    const st = this.session.state;
+    const talk = this.talk?.state;
+    return st.participants.some((p) => p.isSpeaking && p.id !== st.peerId) || (talk?.mode === "ptt" && talk.transmitting);
+  }
+
   private refresh(): void {
     if (this.done) return;
+    this.share?.setSpeaking(this.someoneSpeaking());
     const phase = this.session.state.phase;
     if (phase.kind === "connecting" || phase.kind === "joined") this.screen.update(this.model());
     else this.end(phase);
@@ -145,6 +210,9 @@ export class Call {
       links: this.links,
       talk: this.talk?.state ?? null,
       keyboard: matchMedia("(hover: hover) and (pointer: fine)").matches,
+      event: this.messages?.event ?? null,
+      share: this.share?.state ?? null,
+      sos: this.messages?.alerts[0] ?? null,
     };
   }
 
@@ -152,10 +220,22 @@ export class Call {
   private end(phase: Phase): void {
     this.done = true;
     this.mesh?.closeAll();
+    this.messages?.dispose();
+    this.share?.close();
+    this.sharedOut.clear();
     this.stream?.getTracks().forEach((track) => track.stop());
     this.audio.clear();
     this.screen.destroy();
     this.ui.onEnd(phase, this.session.state.note ?? this.invite.note);
+  }
+}
+
+/** Vibra si el navegador puede (Safari no). */
+function vibrate(pattern: readonly number[]): void {
+  try {
+    navigator.vibrate?.([...pattern]);
+  } catch {
+    // Sin permiso para vibrar (p. ej. sin un toque previo): solo se ve.
   }
 }
 
@@ -195,8 +275,9 @@ export class AudioOut {
     document.body.appendChild(this.box);
   }
 
-  /** En el gesto: deja listos los `<audio>` para las 5 personas posibles. */
+  /** En el gesto: deja listos los `<audio>` para las 5 personas posibles y el del audio compartido. */
   unlock(): void {
+    SharedAudioOut.shared().unlock();
     while (this.spare.length + this.used.size < 5) {
       const el = document.createElement("audio");
       el.autoplay = true;

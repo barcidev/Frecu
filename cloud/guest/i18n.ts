@@ -4,6 +4,8 @@
  * (`lib/i18n/strings*.i18n.json`).
  */
 
+import type { QuickKind } from "./protocol";
+
 export type Lang = "es" | "en";
 
 const es = {
@@ -92,6 +94,40 @@ const es = {
   note: "Nota",
   download: "Descargar Frecu",
   close: "Cerrar",
+
+  /* Mensajes rápidos y SOS (slang: messages.*) */
+  messages: "Mensajes",
+  quickKicker: "Para toda la frecu",
+  quickTitle: "Mensajes rápidos",
+  quickBody: "Llegan al instante y vibran, aunque tengan la pantalla apagada.",
+  quick: {
+    behind: "Me quedé atrás",
+    stop: "Parada en la próxima",
+    fuel: "Necesito combustible",
+    ok: "Todo bien",
+    onMyWay: "Voy en camino",
+    sos: "SOS",
+  } as Record<QuickKind, string>,
+  sent: (text: string) => `Enviado · ${text}`,
+  received: (name: string, text: string) => `${name} · ${text}`,
+  sosKicker: "SOS",
+  sosTitle: (name: string) => `${name} necesita ayuda`,
+  sosBody: "Avisa al grupo si vas hacia allá. La alarma sigue hasta que la atiendas.",
+  sosOnMyWay: "Voy en camino",
+  sosDismiss: "Entendido",
+
+  /* Audio compartido (slang: shareAudio.*) */
+  shareStarted: (name: string) => `${name} empezó a compartir audio`,
+  shareIsland: (name: string) => `${name} comparte audio`,
+  shareMesh: "Comparte audio",
+  stripTheirs: (name: string) => `Audio de ${name}`,
+  stripVolume: (name: string) => `Volumen del audio de ${name}`,
+  stripMute: "Silenciar",
+  stripUnmute: "Activar",
+
+  /* «Compartir enlace» (slang: room.sheets.invite.internet.share) */
+  shareLink: "Compartir enlace",
+  linkFailed: "No se pudo copiar el enlace",
 };
 
 export type Strings = typeof es;
@@ -177,6 +213,37 @@ const en: Strings = {
   note: "Note",
   download: "Download Frecu",
   close: "Close",
+
+  messages: "Messages",
+  quickKicker: "For the whole frecu",
+  quickTitle: "Quick messages",
+  quickBody: "They arrive instantly and vibrate, even with the screen off.",
+  quick: {
+    behind: "I fell behind",
+    stop: "Stop at the next one",
+    fuel: "I need fuel",
+    ok: "All good",
+    onMyWay: "On my way",
+    sos: "SOS",
+  },
+  sent: (text: string) => `Sent · ${text}`,
+  received: (name: string, text: string) => `${name} · ${text}`,
+  sosKicker: "SOS",
+  sosTitle: (name: string) => `${name} needs help`,
+  sosBody: "Tell the group if you're heading there. The alarm continues until you answer.",
+  sosOnMyWay: "On my way",
+  sosDismiss: "Got it",
+
+  shareStarted: (name: string) => `${name} started sharing audio`,
+  shareIsland: (name: string) => `${name} is sharing audio`,
+  shareMesh: "Sharing audio",
+  stripTheirs: (name: string) => `${name}'s audio`,
+  stripVolume: (name: string) => `Volume of ${name}'s audio`,
+  stripMute: "Mute",
+  stripUnmute: "Unmute",
+
+  shareLink: "Share link",
+  linkFailed: "Couldn't copy the link",
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };

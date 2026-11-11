@@ -81,7 +81,7 @@ En la sala del navegador, el invitado web envía y recibe los mensajes rápidos 
   - files: cloud/guest/share.ts, cloud/guest/mesh.ts, cloud/test/share.test.ts
   - ac: AC4, AC5
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T4: Cabecera, hoja de mensajes, isla, alarma, franja y avisos en la sala del navegador
+- [x] T4: Cabecera, hoja de mensajes, isla, alarma, franja y avisos en la sala del navegador
   - files: cloud/guest/ui/messages.ts, cloud/guest/ui/strip.ts, cloud/guest/ui/room.ts, cloud/guest/call.ts, cloud/guest/i18n.ts, cloud/guest/invitado.css, cloud/guest/invitado.ts
   - ac: AC1, AC2, AC3, AC4, AC5, AC6, AC7
   - verify: cd cloud && npm run typecheck && npm test
