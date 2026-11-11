@@ -48,12 +48,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9b5a9e9c0621a515a4181ac91e0d5d90ab068070",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:04:56.493Z",
       "doneAt": "2026-11-11T19:07:24.528Z",
-      "summary": "AudioShare (sharerId, mine, startedAt), contrato ShareAudioRepository y reglas puras sharedAudioVolume (silencio 0, volumen 0..1, 25 % mientras alguien habla) y fadeIn (lineal en 1 s), con sus pruebas"
+      "summary": "AudioShare (sharerId, mine, startedAt), contrato ShareAudioRepository y reglas puras sharedAudioVolume (silencio 0, volumen 0..1, 25 % mientras alguien habla) y fadeIn (lineal en 1 s), con sus pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "08db75d4008abf3926eed2ba02ebf3aee76f3cf4",
+      "startedAt": "2026-11-11T19:07:24.855Z",
+      "doneAt": "2026-11-11T19:09:27.241Z",
+      "summary": "Canal frecu/share_audio con una sola suscripción a sus eventos (ice, level, stopped) y los datasources de captura y de recepción según el contrato de C3 y C6, con su prueba."
     }
   },
   "pending": {
