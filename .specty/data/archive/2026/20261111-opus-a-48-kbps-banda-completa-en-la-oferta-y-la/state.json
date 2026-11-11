@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "20261111-opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5a83637bff748c995864a1fad55445b36d5d56beba8bd1239205f163b453c8ca",
+    "at": "2026-11-11T17:33:17.152Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7cda23212290ec77061fbf278667e91c6d753c3603e1a62d3b7d3f2c1c5d6fba",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:65b8095c144ee1caa09355aafe5143aec4f15132ff75ef8186397a3913886565",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:0ad33393a5f1876d0050d724bff35ea9d5262a6097d236c267beb4319404dfbf",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "1d60c421f808fa8b433cfbfdab5d6aa10fff3a32",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:33:17.553Z",
+      "doneAt": "2026-11-11T17:35:39.101Z",
+      "summary": "tuneOpus fusiona maxaveragebitrate/maxplaybackrate=48000, useinbandfec=1 y stereo=0 en el fmtp de Opus (o lo añade tras su rtpmap), respeta CRLF/LF y es idempotente; 5 pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "b8a5c6cc0dc17e477da2a0bc77b2c9ff721d4824",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:35:39.436Z",
+      "doneAt": "2026-11-11T17:36:41.800Z",
+      "summary": "PeerConnectionDataSource pasa la oferta y la respuesta por tuneOpus antes de setLocalDescription y envía esa misma; prueba con mocks de oferta y respuesta",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "e330dc06e5716481aab6fca51744fbce006a146c",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:36:42.091Z",
+      "doneAt": "2026-11-11T17:36:57.007Z",
+      "summary": "docs/protocolo.md documenta Opus a 48 kbps banda completa con tuneOpus en la sección WebRTC",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 2,
+    "T": 3,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-11T17:37:04.378Z"
+}

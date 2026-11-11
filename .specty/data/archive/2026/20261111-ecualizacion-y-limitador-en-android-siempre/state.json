@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizacion-y-limitador-en-android-siempre",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/ecualizacion-y-limitador-en-android-siempre",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:14090f9c59a95e00e447316ed7abb372eae9e91c49fb33c814a58a2f7bddabb8",
+    "at": "2026-11-11T17:33:39.674Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5192ee4165b7452311ee379471dc44096749630d400bfd8b1422f97a661916ac",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ffdd275d49644da3c3eeb6532e8a0b74d9149828f0dc45a3e5043f1691d1e305",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:471d23d9319c82298d4ded5fe58c00ac4341db8d4821d4021ee87d57376c6525",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:31871c82b0c890902c9ade30b46e1e4a155f22094ecc0f92c46edcd17c82455a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "ce0d439a90aa5911f0dd8811f62a0612816ab2ed",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:33:40.480Z",
+      "doneAt": "2026-11-11T17:36:19.435Z",
+      "summary": "VoiceEq.kt: Biquad compartido y VoiceEq (campanas 300 Hz/3 kHz y limitador suave con tanh, escala de 16 bits). WindFilter.kt es la cadena viento opcional → VoiceEq; setEnabled la engancha (de nuevo si cambia el procesado) y solo conmuta el viento.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "2ca60a46673319fc4a682a5c49c04b8715c902be",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:36:19.748Z",
+      "doneAt": "2026-11-11T17:38:18.574Z",
+      "summary": "RoomWindFilter engancha la cadena al arrancar la voz con setEnabled(<preferencia>) aun con el viento apagado (espera a que carguen los Ajustes) y al salir solo apaga el viento si estaba encendido; prueba AC3 y docs del datasource.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "05274e7f250f239060c2e84458cac35991befa91",
+      "attempts": 1,
+      "startedAt": "2026-11-11T17:38:18.877Z",
+      "doneAt": "2026-11-11T17:38:37.500Z",
+      "summary": "docs/audio.md describe la cadena del micrófono: viento opcional, ecualización (300 Hz −2,5 dB, 3 kHz +3,5 dB) y limitador suave, y el contrato de setEnabled que la engancha siempre.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 3,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-11T17:38:46.374Z"
+}
