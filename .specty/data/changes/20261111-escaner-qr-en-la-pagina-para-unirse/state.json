@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "20261111-escaner-qr-en-la-pagina-para-unirse",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/escaner-qr-en-la-pagina-para-unirse",
+  "baseCommit": "c1a6cba1aacbad4b7dca48a8a03c06a738b0c279",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 15,
+    "adjust": 0,
+    "reasons": [
+      "13 archivos",
+      "5 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5f2ce76cb89424e397a0808d28847df8582681e68661ecb17bba92d86f59af7f",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:795a0d555d5bfc283f1d2584597c834f52b72a13a70f56ce96651baf45eb42fc",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:7742f614b1445998278edc3811a210e88e429290addbdbcacd1243b204d8982a",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:3eb6be5d055b8e9ee3d3b55ab70b06ab77a34eab559f48b15dd2ba3fa00804d0",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:cc3d242464a92dd48e15d20a883ac39c964cd1d149d8e622538aadb5599fe6ab",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:cb86c07e6a299a6389bfe7b61f8812039fc81ce2a24bf0653f83f6c7d2f383d3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 11,
+    "T": 5,
+    "R": 4
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7e1b5da0b5e8383b7effec51665a49a661d084b67a4af8879b69349f536dee35",
+    "at": "2026-11-11T21:18:11.410Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
