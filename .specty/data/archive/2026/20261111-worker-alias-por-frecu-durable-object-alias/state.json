@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-worker-alias-por-frecu-durable-object-alias",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/worker-alias-por-frecu-durable-object-alias",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:f9ad213843be61da8c2294eb78368381e870736424f8df94ebf8b5b8d09070c5",
@@ -64,12 +64,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6e9072541dbd7768e453047677ba4d6a7bf66abc",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:01:35.807Z",
       "doneAt": "2026-11-11T23:05:23.033Z",
-      "summary": "GET /a/<alias> (JSON sin caché, 404 libre, 400 mal formado, libera alias huérfanos) y GET /<alias> con invitado.html, título y metas OG escapados vía HTMLRewriter; rutas del Worker separadas; README y protocolo documentados"
+      "summary": "GET /a/<alias> (JSON sin caché, 404 libre, 400 mal formado, libera alias huérfanos) y GET /<alias> con invitado.html, título y metas OG escapados vía HTMLRewriter; rutas del Worker separadas; README y protocolo documentados",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -81,5 +81,6 @@
     "AC": 4,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T23:05:40.677Z"
 }

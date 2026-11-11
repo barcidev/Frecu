@@ -83,3 +83,26 @@ El Worker le da a cada frecu por internet un alias corto (`7KQ2X9`) mientras est
 
 - R1: Un alias reservado cuya sala nunca lo guardó (falla entre la reserva y el guardado) quedaría ocupado — `GET /a/<alias>` lo libera al ver que la sala no lo reconoce.
 - R2: Las pruebas que leen el primer mensaje del anfitrión ahora reciben antes el sobre `alias` — sus ayudantes `connectHost` lo consumen y lo comprueban.
+
+## Cierre
+
+### Resumen
+
+El Worker reserva para cada frecu por internet un alias de 6 caracteres en el Durable Object `Alias` (SQLite, binding `ALIAS`, migración `v2`), se lo manda al anfitrión con `{"t":"alias",…}` al conectar (el mismo al reconectar o en un traspaso) y lo libera al cerrarse la frecu. Guarda el `room_info` del anfitrión sin reenviarlo y sirve `GET /a/<alias>` (JSON sin caché) y `GET /<alias>` (página del invitado con título y metas OG escapados por `HTMLRewriter`). Fixtures `alias.json` y `room_info.json` para la prueba de Dart de C2. Verificado con `npm run typecheck`, `npm test` (211 pruebas) y `npx wrangler deploy --dry-run`.
+
+### Desviaciones
+
+- `webSocketMessage` de `Room` y el `fetch` del Worker se dividieron en funciones más pequeñas (`onHostEnvelope`, `parseEnvelope` y una tabla de rutas fijas) para cumplir el límite de complejidad de `specty check`. El comportamiento de las rutas existentes no cambia.
+- Se añadió el término «Alias» a `docs/dominio.md`.
+
+### Decisiones
+
+- El alias se reserva antes de responder el 101, así llega como primer mensaje del anfitrión; si la reserva falla, el anfitrión entra sin alias.
+- La vista previa usa los nombres de nota en español (`noteFromSemitone` y `esc` de `cloud/guest/invite.ts`), la octava en subíndice y `og:image` `https://frecu.app/og.png`. Sin datos, el título es «Frecu».
+- `GET /a/<alias>` omite `name` y `n` si el anfitrión no mandó `room_info` (app anterior) y libera el alias si la sala ya no lo reconoce.
+
+### Pendientes
+
+- Desplegar el Worker con la migración `v2` (lo decide el usuario).
+- C2 (app), C3 (invitado web) y C4 (landing) de la épica.
+- `dart format --set-exit-if-changed .` falla en develop en 4 archivos de Dart ajenos a este cambio; `specty check` sin `--changed` lo reporta.
