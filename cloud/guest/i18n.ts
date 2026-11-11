@@ -138,6 +138,8 @@ const es = {
   /* «Compartir enlace» (slang: room.sheets.invite.internet.share) */
   shareLink: "Compartir enlace",
   linkFailed: "No se pudo copiar el enlace",
+  /** El texto de la app al compartir el enlace corto (slang: room.sheets.invite.internet.shareText). */
+  shareText: (name: string, link: string) => `Únete a mi frecu «${name}» en Frecu: ${link}`,
 };
 
 export type Strings = typeof es;
@@ -263,6 +265,7 @@ const en: Strings = {
 
   shareLink: "Share link",
   linkFailed: "Couldn't copy the link",
+  shareText: (name: string, link: string) => `Join my frecu “${name}” on Frecu: ${link}`,
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };

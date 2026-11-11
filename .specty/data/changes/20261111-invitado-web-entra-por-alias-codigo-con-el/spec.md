@@ -51,7 +51,7 @@ Quien abre `join.frecu.app/7KQ2X9#4827` en el navegador entra a la frecu igual q
 
 ## Tareas
 
-- [ ] T1: Leer `/<alias>#<código>`, resolverlo con `/a/<alias>` y armar lo que se comparte
+- [x] T1: Leer `/<alias>#<código>`, resolverlo con `/a/<alias>` y armar lo que se comparte
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/test/guest-alias.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm test

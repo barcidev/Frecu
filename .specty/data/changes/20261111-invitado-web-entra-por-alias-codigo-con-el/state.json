@@ -6,6 +6,13 @@
   "branch": "feature/invitado-web-entra-por-alias-codigo-con-el",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:597f7c70c62708765500c41118b6279a298215bb8449843c2acff68f840ec645",
+    "at": "2026-11-11T23:10:18.631Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e7841ea20a4fdc2d186b14322b261d528694bfcb",
+      "startedAt": "2026-11-11T23:10:19.063Z",
+      "doneAt": "2026-11-11T23:11:55.725Z",
+      "summary": "invite.ts: parseLink lee /<alias>#<código>, resolveAlias pide /a/<alias> (Invite con room, nombre y nota, u offAir) y shareContent arma el texto de la app con el enlace corto; i18n shareText es/en; pruebas AC6 en guest-alias.test.ts."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:597f7c70c62708765500c41118b6279a298215bb8449843c2acff68f840ec645",
-    "at": "2026-11-11T23:10:18.631Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
