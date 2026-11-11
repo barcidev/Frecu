@@ -73,7 +73,7 @@ Deja lista la presentación del audio compartido que C8 monta en la pantalla de 
   - files: lib/features/share_audio/presentation/widgets/share_audio_sheet.dart, test/features/share_audio/presentation/share_audio_sheet_test.dart
   - ac: AC3, AC4
   - verify: flutter test test/features/share_audio
-- [ ] T3: Franjas propia y ajena del audio compartido
+- [x] T3: Franjas propia y ajena del audio compartido
   - files: lib/features/share_audio/presentation/widgets/shared_audio_strip.dart, test/features/share_audio/presentation/shared_audio_strip_test.dart
   - ac: AC9, AC10, AC11
   - verify: flutter test test/features/share_audio

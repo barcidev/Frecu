@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-provider-hoja-y-franjas-del-audio-compartido",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/provider-hoja-y-franjas-del-audio-compartido",
   "baseCommit": "ebbfd2dd0a9ca89730ac6e3e604e0743b483d371",
   "revision": 1,
@@ -51,12 +51,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6f31f2e778e11f2b67a86afec3dfa42659da0928",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:48:44.022Z",
       "doneAt": "2026-11-11T19:50:03.238Z",
-      "summary": "ShareAudioSheet.show(context, nameOf:) con RoomSheetHeader, lista de lo que se comparte y lo que no, botón Compartir audio con aviso del permiso, banner ocupado con el nombre y botón desactivado, banner de fallo, y Detener si ya comparte este teléfono; con pruebas"
+      "summary": "ShareAudioSheet.show(context, nameOf:) con RoomSheetHeader, lista de lo que se comparte y lo que no, botón Compartir audio con aviso del permiso, banner ocupado con el nombre y botón desactivado, banner de fallo, y Detener si ya comparte este teléfono; con pruebas",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d996228548482876ecd0c273fc5544394a4c1dce",
+      "startedAt": "2026-11-11T19:50:03.554Z",
+      "doneAt": "2026-11-11T19:52:15.970Z",
+      "summary": "SharedAudioStrip para C8 (nameOf, colorOf, ducked) con la franja propia (nivel, mm:ss · personas, Detener) y la ajena (firma, deslizador, Silenciar/Activar); con pruebas"
     }
   },
   "pending": {
