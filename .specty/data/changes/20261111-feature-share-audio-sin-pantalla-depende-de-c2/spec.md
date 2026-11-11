@@ -81,7 +81,7 @@ La frecu sabe compartir el audio del teléfono y oírlo, sin pantalla todavía: 
 
 ## Tareas
 
-- [ ] T1: Dominio: `AudioShare`, `ShareAudioRepository` y la regla del volumen
+- [x] T1: Dominio: `AudioShare`, `ShareAudioRepository` y la regla del volumen
   - files: lib/features/share_audio/domain/entities/audio_share.dart, lib/features/share_audio/domain/entities/audio_share.freezed.dart, lib/features/share_audio/domain/repositories/share_audio_repository.dart, lib/features/share_audio/domain/usecases/shared_audio_volume.dart, test/features/share_audio/domain/shared_audio_volume_test.dart
   - ac: AC11, AC12
   - verify: flutter test test/features/share_audio/domain/shared_audio_volume_test.dart

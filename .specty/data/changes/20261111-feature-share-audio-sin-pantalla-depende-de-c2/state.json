@@ -6,6 +6,13 @@
   "branch": "feature/feature-share-audio-sin-pantalla-depende-de-c2",
   "baseCommit": "2737b58a3b50afab3c497f3f88dc8f833c3f84a7",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a6be3c8a89e1403a782b743661feec0c788bbaf7f4bccd5d46e86cae184a6b8d",
+    "at": "2026-11-11T19:04:56.082Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 18,
@@ -38,7 +45,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9b5a9e9c0621a515a4181ac91e0d5d90ab068070",
+      "startedAt": "2026-11-11T19:04:56.493Z",
+      "doneAt": "2026-11-11T19:07:24.528Z",
+      "summary": "AudioShare (sharerId, mine, startedAt), contrato ShareAudioRepository y reglas puras sharedAudioVolume (silencio 0, volumen 0..1, 25 % mientras alguien habla) y fadeIn (lineal en 1 s), con sus pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -48,12 +65,5 @@
     "AC": 15,
     "T": 5,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a6be3c8a89e1403a782b743661feec0c788bbaf7f4bccd5d46e86cae184a6b8d",
-    "at": "2026-11-11T19:04:56.082Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
