@@ -73,7 +73,7 @@ En la sala del navegador, el invitado web envía y recibe los mensajes rápidos 
   - files: cloud/guest/protocol.ts, cloud/guest/session.ts, cloud/test/messages.test.ts
   - ac: AC1, AC2, AC4
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: Mensajes rápidos, SOS sin atender y «Compartir enlace» sin DOM
+- [x] T2: Mensajes rápidos, SOS sin atender y «Compartir enlace» sin DOM
   - files: cloud/guest/messages.ts, cloud/guest/invite.ts, cloud/test/messages.test.ts
   - ac: AC1, AC2, AC3, AC6
   - verify: cd cloud && npm run typecheck && npm test

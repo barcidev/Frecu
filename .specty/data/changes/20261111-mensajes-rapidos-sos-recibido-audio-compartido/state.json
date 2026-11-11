@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "cb0cb28d51f40f0b6e95317f731239dc026859d5",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:50:53.385Z",
       "doneAt": "2026-11-11T20:52:06.978Z",
-      "summary": "protocol.ts: tipos quick_message, share_audio, share_offer, share_answer y share_ice con QUICK_KINDS y decodeRelay (aparte de decode, que sigue descartándolos como pide el test de C3); session.ts: aviso relay con esos mensajes solo en la sala; pruebas en messages.test.ts"
+      "summary": "protocol.ts: tipos quick_message, share_audio, share_offer, share_answer y share_ice con QUICK_KINDS y decodeRelay (aparte de decode, que sigue descartándolos como pide el test de C3); session.ts: aviso relay con esos mensajes solo en la sala; pruebas en messages.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d82051e00641823c8a3c3cab9d425be1cf383f64",
+      "startedAt": "2026-11-11T20:52:07.287Z",
+      "doneAt": "2026-11-11T20:53:18.201Z",
+      "summary": "messages.ts: Messages (envío de predefinidos y onMyWay, aviso de la isla de 2,6 s, SOS sin atender uno por persona con recordatorio cada 5 s, vibración como HapticPattern, dispose); invite.ts: shareLink (hoja del sistema, copia si falta o falla, nada si se cancela); pruebas en messages.test.ts"
     }
   },
   "pending": {

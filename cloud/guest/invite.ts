@@ -134,3 +134,34 @@ const ESC: Record<string, string> = {
 export function esc(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ESC[c]);
 }
+
+/* ---------- «Compartir enlace» ---------- */
+
+/** La hoja para compartir del sistema (`navigator.share`) y la copia al portapapeles. */
+export interface ShareLinkDeps {
+  share?: (data: { url: string }) => Promise<void>;
+  copy(text: string): Promise<boolean>;
+}
+
+export type ShareLinkResult = "shared" | "cancelled" | "copied" | "failed";
+
+/**
+ * Comparte [url] (la de la página, con su `#c=…`) con la hoja del sistema.
+ * Si no la hay, o falla por algo que no sea cancelarla (`AbortError`), la
+ * copia al portapapeles.
+ */
+export async function shareLink(url: string, deps: ShareLinkDeps): Promise<ShareLinkResult> {
+  if (deps.share) {
+    try {
+      await deps.share({ url });
+      return "shared";
+    } catch (e) {
+      if ((e as { name?: unknown } | null)?.name === "AbortError") return "cancelled";
+    }
+  }
+  try {
+    return (await deps.copy(url)) ? "copied" : "failed";
+  } catch {
+    return "failed";
+  }
+}
