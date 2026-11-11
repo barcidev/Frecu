@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-seo-de-la-landing-de-frecu-app",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/seo-de-la-landing-de-frecu-app",
   "baseCommit": "689163ad0265064026fad6425c876a952f3d3bb4",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:3d97610078f713a04e43f440a1a1c47ad62b64dd3635e24e965c791c345e4999",
@@ -56,12 +56,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d5e0ed7a0e45bd664f2a6fd5e3f33761bfd9771b",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:11:42.550Z",
       "doneAt": "2026-11-11T20:12:18.452Z",
-      "summary": "La política suma «Este sitio web» / «This website» (sin cookies ni analítica; Cloudflare procesa IP y datos técnicos); privacidad.html con canonical /privacidad y OG básico, regenerada; README explica SEO, métricas y generar_og.py."
+      "summary": "La política suma «Este sitio web» / «This website» (sin cookies ni analítica; Cloudflare procesa IP y datos técnicos); privacidad.html con canonical /privacidad y OG básico, regenerada; README explica SEO, métricas y generar_og.py.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -73,5 +73,6 @@
     "AC": 7,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:12:43.128Z"
 }

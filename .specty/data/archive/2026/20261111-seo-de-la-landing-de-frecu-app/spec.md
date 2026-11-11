@@ -79,3 +79,28 @@ Antes de publicar `frecu.app`, la landing y la política quedan listas para busc
 
 - R1: la captura sale antes de que carguen las fuentes o el primer cuadro del canvas — `--virtual-time-budget` y revisar el PNG a ojo antes de darlo por bueno.
 - R2: `og.png` cambia de bytes en cada ejecución — `--comprobar` solo mira existencia y tamaño, no el contenido.
+
+## Cierre
+
+### Resumen
+
+`frecu.app` queda lista para buscadores y para compartirse. `web/generar_og.py` captura con Chrome sin interfaz la plantilla `web/og/og.html` (marca, kicker, «Todo tu grupo en la misma frecu.» con «misma frecu.» en lima y el teléfono con la frecu y el reparto de la landing sobre el dial) en `og.png` de 1200 × 630, revisada a ojo, y reduce el ícono a `apple-touch-icon.png` de 180 × 180. `index.html` lleva canonical, robots, Open Graph y Twitter completos, `apple-touch-icon`, descripciones sin «sin cuentas» (153 y 132 caracteres) y JSON-LD con `MobileApplication` y `WebSite`. Hay `robots.txt` y `sitemap.xml`, y `_headers` da un día de caché a las dos imágenes. La política suma «Este sitio web» / «This website» y su página lleva canonical `/privacidad` y OG básico. `verificar.sh` admite solo JSON-LD como script en línea (se vio rechazar un `<script>alert(1)</script>` y un JSON-LD roto) y suma el bloque «SEO»; `bash web/verificar.sh --deploy` pasa. Con `wrangler dev` (puerto 8811), `/robots.txt` sale `text/plain`, `/sitemap.xml` `application/xml` y `/og.png` y `/apple-touch-icon.png` `image/png` con `max-age=86400`; Chrome sin interfaz no registró errores de consola ni de CSP en `/` ni en `/privacidad`.
+
+### Desviaciones
+
+- La plantilla monta el teléfono en un script aparte, `web/og/og.js`, y copia el dibujante `lpdial` de `landing.js` (que no se puede cargar sin el resto de la landing).
+- La meta description de `privacidad.html` también decía «sin cuentas»; pasa a «sin analítica, sin publicidad y sin grabar audio».
+- `generar_og.py` sirve `web/` en 127.0.0.1 durante la captura en vez de abrir la plantilla como archivo, para que las fuentes carguen sin restricciones de `file://`.
+
+### Decisiones
+
+- Métricas: solo las analíticas de Cloudflare del lado del servidor; sin scripts, cookies ni servicios externos, y la CSP sin cambios.
+- `generar_og.py --comprobar` solo mira existencia y tamaño de los PNG: la captura no es idéntica byte a byte.
+- AC2, AC3, AC4 y AC6 se comprueban con `web/verificar.sh` y el generador (no hay suite de pruebas para `web/`); AC1, AC5 y AC7 se comprobaron a mano.
+- El aviso CWE-79 de `og.js` es el mismo patrón de `landing.js`: inserta HTML estático del prototipo, sin datos de quien visita.
+
+### Pendientes
+
+- Desplegar con `wrangler deploy` (lo hace la sesión principal con la confirmación del usuario).
+- P248: dar de alta el sitio en Google Search Console con el sitemap y probar la vista previa de `og.png`.
+- P235: la política aún no menciona el registro de la función Pro.
