@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "20261111-captura-y-recepcion-nativas-en-android-segunda",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
+  "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:ca0ee7cbfe14ad3c49278bafe795e955aa7928c08ce365e2ba62f5967079d709",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:5e30caf1a918f8b34c412639b37c8eba521d6865efafafcf83c2162aa840edfa",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:2300def933d81ca5fb9a196bc7a004d342605bc7eec21835c4a7106fa05222b4",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6de1eb943c922219e4ba1a9394912f08008bab44441f2bb9383d96917133677b",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:e782037a2f36df98331499e1d861e7d7cef09171ac4caa1720ba8b48ce1098a1",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 18,
+    "T": 4,
+    "R": 11
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:eb5d9df363fe24bf88b6d267c77c45078645db12c4dd73fa256a3c044792589d",
+    "at": "2026-11-11T18:50:48.698Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
