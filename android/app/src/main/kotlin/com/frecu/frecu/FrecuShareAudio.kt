@@ -47,7 +47,9 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * [AudioPlaybackCaptureConfiguration]. La fábrica de envío no abre el
  * micrófono (`setAudioRecordEnabled(false)`): su hilo de captura llama a
  * [JavaAudioDeviceModule.AudioBufferCallback] con el búfer en ceros, y ahí se
- * escriben 10 ms de la captura con una lectura bloqueante que marca el ritmo.
+ * escriben 10 ms de la captura (la capacidad del búfer: 1920 bytes en estéreo
+ * a 48 kHz) con una lectura bloqueante que marca el ritmo. En ese camino
+ * WebRTC pasa `bytes = 0`, así que el tamaño sale del búfer, no de `bytes`.
  * Sin procesado de voz (eco, ruido, ganancia, paso alto) ni la cadena de
  * [WindFilter]: estéreo a 48 kHz tal cual.
  *
@@ -332,8 +334,10 @@ object FrecuShareAudio {
 
     /**
      * Hilo de captura de WebRTC: escribe 10 ms de la captura sobre el búfer
-     * en ceros. La lectura bloqueante marca el ritmo; sin captura, espera
-     * 10 ms para no girar sin pausa.
+     * en ceros. Lee la capacidad del búfer, no `bytes`: sin la grabación de
+     * WebRTC llega en 0 y una lectura de 0 bytes nunca consumiría la captura.
+     * La lectura bloqueante marca el ritmo; sin captura, espera 10 ms para no
+     * girar sin pausa.
      */
     @Suppress("UNUSED_PARAMETER")
     private fun onCaptureBuffer(
@@ -355,7 +359,7 @@ object FrecuShareAudio {
             try {
                 val target = buffer.duplicate()
                 target.clear()
-                record.read(target, minOf(bytes, target.capacity()), AudioRecord.READ_BLOCKING)
+                record.read(target, target.capacity(), AudioRecord.READ_BLOCKING)
             } catch (e: Exception) {
                 0
             }

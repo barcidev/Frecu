@@ -16,6 +16,6 @@ Criterio: con el audio compartido activo y algo sonando (YouTube, Chrome), `onCa
 
 ## Tareas
 
-- [ ] T1: Leer la captura con la capacidad del búfer de WebRTC
+- [x] T1: Leer la captura con la capacidad del búfer de WebRTC
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - verify: flutter build apk --debug
