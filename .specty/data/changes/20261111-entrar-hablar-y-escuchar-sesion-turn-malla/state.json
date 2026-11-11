@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "20261111-entrar-hablar-y-escuchar-sesion-turn-malla",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/entrar-hablar-y-escuchar-sesion-turn-malla",
+  "baseCommit": "1bb5ff897cfafaa32268d2a9a475df4faceb78ee",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "15 archivos",
+      "6 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:146cb3afa94f86ede6ed87967771f08172d3f7e88781c5c7aaeb76386751648a",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:3840054dc3fe14f47618a62cffed7f032cb155eed5115c2617a864e68182e748",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:ea2b224eae7714d9216a9e59120fb5ddc11b838c22dbf2afdc0b994fe067a92f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:36742721ea6c3febb3efb4701ff1274db93ca1f31c6453e18f7e5e06c617035f",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:34085037b6dea3faa5191008a983e5b56f4a150edb35bb41add102f809452c6b",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:6225198a17631770e6b96a6b57b849c53d2a08553b3fd2af12e13bd0ddc3e181",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:56565c89b3ad2f318dcabbd9a8da4cf9359a916a5a525c37b341b747835455e1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 7,
+    "AC": 7,
+    "T": 6,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:949baca512b10daa4536f5ad50140507f1f5aa2fad0c10fd33c57a11ae7a6127",
+    "at": "2026-11-11T20:18:57.011Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
