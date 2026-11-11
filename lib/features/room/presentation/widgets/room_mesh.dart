@@ -34,6 +34,7 @@ class RoomMesh extends StatefulWidget {
     this.distances = const {},
     this.behind = const {},
     this.cutRemotes = false,
+    this.sharingPeerId,
     super.key,
   });
 
@@ -69,6 +70,10 @@ class RoomMesh extends StatefulWidget {
   /// Este teléfono está en una red sin internet: quienes entraron por
   /// internet y no conectan quedan «Sin audio».
   final bool cutRemotes;
+
+  /// Quién comparte audio: su leyenda tranquila pasa a «Comparte audio»
+  /// («Tú · compartes audio» si es la persona propia).
+  final String? sharingPeerId;
 
   @override
   State<RoomMesh> createState() => _RoomMeshState();
@@ -231,6 +236,8 @@ class _RoomMeshState extends State<RoomMesh> {
     final onAir =
         caption == MeshCaption.speaking || caption == MeshCaption.onAir;
     final color = meshNodeColor(colors, node);
+    final shared = _shareLabel(node, caption, center, colors);
+    if (shared != null) return [shared];
     return [
       _positionedLabel(
         key: onAir
@@ -256,6 +263,45 @@ class _RoomMeshState extends State<RoomMesh> {
       ),
     ];
   }
+
+  /// Etiqueta de quien comparte audio: «Comparte audio» (o «Tú · compartes
+  /// audio») con la nota, en la señal; nula si no comparte o si su
+  /// [caption] manda.
+  Widget? _shareLabel(
+    MeshNode node,
+    MeshCaption caption,
+    Offset center,
+    FrColors colors,
+  ) => node.id != widget.sharingPeerId || !_quiet(caption)
+      ? null
+      : _positionedLabel(
+          key: ValueKey('mesh_label_${node.id}'),
+          center: center,
+          top: 33,
+          child: MeshLabel(
+            name: node.name,
+            nameColor: colors.tx1,
+            nameWeight: FontWeight.w600,
+            caption:
+                (node.isMe ? t.shareAudio.mesh.mine : t.shareAudio.mesh.theirs)
+                    .toUpperCase(),
+            captionColor: colors.signalFg,
+            captionIcon: FrIcons.music,
+          ),
+        );
+
+  /// Leyendas que dan paso a la de compartir audio: hablar, silenciado y
+  /// los problemas de enlace siguen mandando.
+  static bool _quiet(MeshCaption caption) => switch (caption) {
+    MeshCaption.none ||
+    MeshCaption.you ||
+    MeshCaption.youHost ||
+    MeshCaption.host ||
+    MeshCaption.distance ||
+    MeshCaption.hostDistance ||
+    MeshCaption.internet => true,
+    _ => false,
+  };
 
   List<Widget> _freeSlot(int slot, Offset center, FrColors colors) => [
     _positionedLabel(

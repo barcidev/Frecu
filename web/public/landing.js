@@ -94,6 +94,12 @@ Object.assign(DRAW, {
     const S = surface(cv); if (!S) return; const k = S.w / 390;
     S.c.scale(k, k); drawMesh(S.c, 390, S.h / k, MESH, t);
   },
+  // Intro: el splash del motor (portadora → onda → firma) a 1,75× y quieto antes de su fundido
+  lpsplash(cv) {
+    const S = surface(cv); if (!S) return; const k = Intro.k;
+    const t = (performance.now() - Intro.t0) / 1000;
+    S.c.scale(k, k); drawSplash(S.c, S.w / k, S.h / k, Math.min(t * 1.75, 4.6), BRAND);
+  },
   // Firma de marca grande en el cierre
   lpbig(cv, t) {
     const S = surface(cv); if (!S) return; const { c, w, h } = S;
@@ -152,8 +158,39 @@ function bindChrome() {
   items.forEach((el, i) => { el.classList.add('lp-in'); el.style.transitionDelay = `${(i % 4) * 70}ms`; ob.observe(el); });
 }
 
+/* ---------- Intro de arranque ----------
+   Como frecu_intro.dart, acortada para web (~3 s): la portadora se pliega en la marca y
+   aparece «Frecu» con su lema. Se salta con un clic, una tecla, la rueda o al deslizar. */
+const SKIP = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'];
+const Intro = {
+  k: 1, t0: 0, el: null, timer: null, done: false,
+  start() {
+    const html = document.documentElement;
+    if (!html.classList.contains('lp-intro')) return; // tema.js decide (una vez por pestaña, sin movimiento reducido)
+    try { sessionStorage.setItem('frecu-intro', '1'); } catch (e) { /* sin almacenamiento */ }
+    Theme.refresh();
+    const el = this.el = document.createElement('div');
+    el.className = 'lp-intro-layer'; el.dataset.theme = 'dark'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<canvas data-c="lpsplash"></canvas><div class="lp-intro-mark"><b>Frecu</b><span>Voz de grupo. Sin internet.</span></div>';
+    this.k = Math.min(1.4, Math.max(1, Math.min(innerWidth, innerHeight) / 640));
+    el.style.setProperty('--k', this.k);
+    document.body.appendChild(el);
+    this.t0 = performance.now(); hydrate(el);
+    this.end = this.end.bind(this);
+    SKIP.forEach((ev) => addEventListener(ev, this.end, { passive: true }));
+    this.timer = setTimeout(this.end, 2450);
+  },
+  end() {
+    if (this.done) return; this.done = true; clearTimeout(this.timer);
+    SKIP.forEach((ev) => removeEventListener(ev, this.end));
+    const html = document.documentElement; html.classList.add('lp-intro-out');
+    setTimeout(() => { this.el.remove(); html.classList.remove('lp-intro', 'lp-intro-out'); }, 650);
+  },
+};
+
 /* ---------- Arranque ---------- */
 function boot() {
+  Intro.start();
   installSprings(); Theme.refresh();
   buildFeats(); updateNow(); setInterval(updateNow, 20000);
   Demo.init();

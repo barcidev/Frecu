@@ -11,8 +11,11 @@ import 'package:frecu/features/location/presentation/providers/location_provider
 import 'package:frecu/features/messages/presentation/providers/messages_provider.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
 import 'package:frecu/features/room/domain/entities/audio_route.dart';
+import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_note.dart';
+import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
+import 'package:frecu/features/room/presentation/pages/room_notification_scene.dart';
 import 'package:frecu/features/room/presentation/pages/room_state.dart';
 import 'package:frecu/features/room/presentation/providers/host_silence_provider.dart';
 import 'package:frecu/features/room/presentation/providers/reconnect_countdown_provider.dart';
@@ -22,101 +25,21 @@ import 'package:frecu/features/room/presentation/widgets/room_mesh_scene.dart';
 import 'package:frecu/features/room/presentation/widgets/room_notification_art.dart';
 import 'package:frecu/features/room/presentation/widgets/room_sheets.dart';
 import 'package:frecu/features/room/presentation/widgets/room_talk.dart';
+import 'package:frecu/features/share_audio/domain/entities/audio_share.dart';
+import 'package:frecu/features/share_audio/presentation/providers/share_audio_provider.dart';
+import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_clock.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
-/// SOS sin atender que muestra la tarjeta: de quién ([id], [name]) y, si
-/// las dos ubicaciones se comparten, hacia dónde ([where]).
-@immutable
-class RoomNotificationSos {
-  /// Crea el SOS.
-  const RoomNotificationSos({required this.id, required this.name, this.where});
-
-  /// Id en la frecu de quien pide ayuda.
-  final String id;
-
-  /// Su nombre.
-  final String name;
-
-  /// «120 m hacia el noreste», si se sabe.
-  final String? where;
-}
-
-/// Lo que va a mostrar la tarjeta de la frecu: el contenido sin la
-/// carátula, que se dibuja aparte ([art]).
-@immutable
-class RoomNotificationScene {
-  /// Crea la escena.
-  const RoomNotificationScene({
-    required this.title,
-    required this.subtitle,
-    required this.accent,
-    required this.buttons,
-    required this.art,
-    this.note,
-    this.tapInvites = false,
-  });
-
-  /// Título: la frecu o quién pide ayuda.
-  final String title;
-
-  /// Subtítulo: lo que dice la isla.
-  final String subtitle;
-
-  /// Color del estado.
-  final Color accent;
-
-  /// Botones, el del micrófono primero.
-  final List<RoomNotificationButton> buttons;
-
-  /// Carátula que dibujar.
-  final RoomNotificationArt art;
-
-  /// Nota de la frecu («Sol4»).
-  final String? note;
-
-  /// Tocar la tarjeta abre el QR.
-  final bool tapInvites;
-
-  /// El contenido para el servicio, con la carátula [png] ya dibujada.
-  RoomNotificationContent content(Uint8List? png) => RoomNotificationContent(
-    title: title,
-    subtitle: subtitle,
-    note: note,
-    accent: accent.toARGB32(),
-    art: png,
-    buttons: buttons,
-    tapInvites: tapInvites,
-  );
-
-  @override
-  bool operator ==(Object other) =>
-      other is RoomNotificationScene &&
-      other.title == title &&
-      other.subtitle == subtitle &&
-      other.accent == accent &&
-      listEquals(other.buttons, buttons) &&
-      other.art == art &&
-      other.note == note &&
-      other.tapInvites == tapInvites;
-
-  @override
-  int get hashCode => Object.hash(
-    title,
-    subtitle,
-    accent,
-    Object.hashAll(buttons),
-    art,
-    note,
-    tapInvites,
-  );
-}
+export 'package:frecu/features/room/presentation/pages/room_notification_scene.dart';
 
 /// Arma la tarjeta de la frecu [roomName] como la isla de estado: el
 /// subtítulo dice lo mismo que ella ([talk], [onAirFor], [retryIn], los
 /// [silentFor] segundos sin respuesta del anfitrión y el [event] pasajero),
 /// la carátula muestra la malla ([nodes]) con el brillo
 /// del estado y los botones son el micrófono, la salida de audio ([route])
-/// y salir. Un [sos] sin atender manda sobre todo.
+/// y salir. Un [sos] sin atender manda sobre todo. Con el audio compartido
+/// ([share]) el subtítulo dice lo mismo que la isla y, si es el propio, va
+/// «Detener» antes de salir.
 RoomNotificationScene roomNotificationScene({
   required String roomName,
   required RoomTalk talk,
@@ -130,9 +53,9 @@ RoomNotificationScene roomNotificationScene({
   int? silentFor,
   RoomIslandEvent? event,
   RoomNotificationSos? sos,
+  RoomIslandShare? share,
 }) {
   const c = FrColors.dark;
-  final copy = t.room.notification;
   final (subtitle, glow, intensity) = _look(
     talk: talk,
     roomName: roomName,
@@ -141,18 +64,12 @@ RoomNotificationScene roomNotificationScene({
     silentFor: silentFor,
     event: event,
     sos: sos,
+    share: share,
   );
 
-  // Como la cabecera: Sol4 en español, G4 en inglés.
-  final label = note == null
-      ? null
-      : '${t.room.noteNames[note.pitchClass]}${note.octave}';
+  final label = _noteLabel(note);
   return RoomNotificationScene(
-    title: sos != null
-        ? t.messages.sos.title(name: sos.name)
-        : roomName.isEmpty
-        ? copy.title
-        : roomName,
+    title: _title(roomName, sos),
     subtitle: subtitle,
     accent: glow,
     note: label,
@@ -163,6 +80,7 @@ RoomNotificationScene roomNotificationScene({
       host: host,
       bluetoothName: bluetoothName,
       sos: sos != null,
+      sharing: share?.mine ?? false,
     ),
     art: RoomNotificationArt(
       nodes: [for (final node in nodes) _artNode(node, sosFrom: sos?.id)],
@@ -174,6 +92,17 @@ RoomNotificationScene roomNotificationScene({
   );
 }
 
+/// Como la cabecera: Sol4 en español, G4 en inglés.
+String? _noteLabel(RoomNote? note) =>
+    note == null ? null : '${t.room.noteNames[note.pitchClass]}${note.octave}';
+
+/// La frecu o, con un SOS, quién pide ayuda.
+String _title(String roomName, RoomNotificationSos? sos) => sos != null
+    ? t.messages.sos.title(name: sos.name)
+    : roomName.isEmpty
+    ? t.room.notification.title
+    : roomName;
+
 /// Subtítulo, brillo e intensidad de la tarjeta, como la isla.
 (String, Color, double) _look({
   required RoomTalk talk,
@@ -183,6 +112,7 @@ RoomNotificationScene roomNotificationScene({
   int? silentFor,
   RoomIslandEvent? event,
   RoomNotificationSos? sos,
+  RoomIslandShare? share,
 }) {
   const c = FrColors.dark;
   final island = t.room.talk.island;
@@ -204,6 +134,12 @@ RoomNotificationScene roomNotificationScene({
     ),
     _ when talk.link == TalkLink.connecting => (island.connecting, c.tx3, .25),
     _ when event != null => (event.label, _eventColor(event), .45),
+    // Como la isla: el audio compartido en lugar de «En línea».
+    _ when share != null && RoomIslandShare.shownIn(talk.islandPhase) => (
+      share.label,
+      share.color ?? c.signal,
+      .45,
+    ),
     _ => _phaseLook(talk, onAirFor),
   };
 }
@@ -264,6 +200,7 @@ List<RoomNotificationButton> _buttons({
   required AudioRoute route,
   required bool host,
   required bool sos,
+  required bool sharing,
   String? bluetoothName,
 }) {
   final copy = t.room.notification;
@@ -272,23 +209,47 @@ List<RoomNotificationButton> _buttons({
     RoomNotificationIcon.exit,
     host ? copy.close : copy.leave,
   );
-  if (sos) {
-    return [
+  // «Detener» el audio compartido va antes de salir; con el SOS, al final.
+  final stop = [
+    if (sharing)
       RoomNotificationButton(
-        RoomNotificationAction.sosGo,
-        RoomNotificationIcon.check,
-        copy.sosGo,
+        RoomNotificationAction.stopShare,
+        RoomNotificationIcon.stop,
+        t.shareAudio.stop,
       ),
-      RoomNotificationButton(
-        RoomNotificationAction.sosAck,
-        RoomNotificationIcon.close,
-        copy.sosAck,
-      ),
-      leave,
-    ];
-  }
-  if (!talk.enabled) return [leave];
-  final (micIcon, micLabel) = switch (talk.mode) {
+  ];
+  if (sos) return [..._sosButtons, leave, ...stop];
+  if (!talk.enabled) return [...stop, leave];
+  return [
+    _micButton(talk),
+    RoomNotificationButton(RoomNotificationAction.route, switch (route) {
+      AudioRoute.speaker => RoomNotificationIcon.speaker,
+      AudioRoute.earpiece => RoomNotificationIcon.earpiece,
+      AudioRoute.bluetooth => RoomNotificationIcon.headset,
+    }, copy.route(route: audioRouteName(route, deviceName: bluetoothName))),
+    ...stop,
+    leave,
+  ];
+}
+
+/// «Voy en camino» y quitar el aviso del SOS.
+List<RoomNotificationButton> get _sosButtons => [
+  RoomNotificationButton(
+    RoomNotificationAction.sosGo,
+    RoomNotificationIcon.check,
+    t.room.notification.sosGo,
+  ),
+  RoomNotificationButton(
+    RoomNotificationAction.sosAck,
+    RoomNotificationIcon.close,
+    t.room.notification.sosAck,
+  ),
+];
+
+/// Micrófono: hablar y cortar, o silenciarse y activarlo.
+RoomNotificationButton _micButton(RoomTalk talk) {
+  final copy = t.room.notification;
+  final (icon, label) = switch (talk.mode) {
     TalkMode.pushToTalk when talk.talking => (
       RoomNotificationIcon.stop,
       copy.cut,
@@ -297,15 +258,7 @@ List<RoomNotificationButton> _buttons({
     TalkMode.openMic when talk.talking => (RoomNotificationIcon.mic, copy.mute),
     TalkMode.openMic => (RoomNotificationIcon.micOff, copy.unmute),
   };
-  return [
-    RoomNotificationButton(RoomNotificationAction.mic, micIcon, micLabel),
-    RoomNotificationButton(RoomNotificationAction.route, switch (route) {
-      AudioRoute.speaker => RoomNotificationIcon.speaker,
-      AudioRoute.earpiece => RoomNotificationIcon.earpiece,
-      AudioRoute.bluetooth => RoomNotificationIcon.headset,
-    }, copy.route(route: audioRouteName(route, deviceName: bluetoothName))),
-    leave,
-  ];
+  return RoomNotificationButton(RoomNotificationAction.mic, icon, label);
 }
 
 /// Dibuja la carátula de la tarjeta de la frecu; las pruebas lo reemplazan.
@@ -343,6 +296,9 @@ class RoomNotification {
   RoomNotificationScene? _scene;
   RoomNotificationScene? _sent;
 
+  /// Reloj del audio compartido propio: refresca el «mm:ss» cada segundo.
+  Timer? _shareClock;
+
   /// Envío pendiente y espera tras el último envío.
   Timer? _timer;
   Timer? _cooldown;
@@ -372,6 +328,7 @@ class RoomNotification {
     follow<Object?>(hostSilenceClockProvider);
     follow<Object?>(sosAlertsProvider);
     follow<Object?>(locationSharingProvider);
+    follow<Object?>(sharedAudioProvider);
     _refresh();
   }
 
@@ -390,6 +347,8 @@ class RoomNotification {
     _timer = null;
     _cooldown?.cancel();
     _cooldown = null;
+    _shareClock?.cancel();
+    _shareClock = null;
     for (final subscription in _subscriptions) {
       subscription.close();
     }
@@ -447,19 +406,7 @@ class RoomNotification {
       voice,
       silence,
     );
-    _slots = assignMeshSlots(
-      previous: _slots,
-      participants: participants,
-      localId: localId,
-    );
-    final nodes = buildMeshNodes(
-      participants: participants,
-      slots: _slots,
-      localId: localId,
-      speakingPeers: voice.speakingPeers,
-      localTalking: voice.selfSpeaking,
-      status: status,
-    );
+    final nodes = _nodesOf(participants, localId, voice, status);
     final talk = RoomTalk.from(
       status: status,
       mode: voice.talkMode,
@@ -481,8 +428,63 @@ class RoomNotification {
       silentFor: ref.read(hostSilenceClockProvider),
       event: _event,
       sos: _sos(ref, participants.map((p) => (p.id, p.displayName))),
+      share: _share(ref.read(sharedAudioProvider).share, participants),
     );
     _schedule();
+  }
+
+  /// Nodos de la malla con los lugares al día.
+  List<MeshNode?> _nodesOf(
+    List<Participant> participants,
+    String? localId,
+    VoiceState voice,
+    RoomStatus? status,
+  ) {
+    _slots = assignMeshSlots(
+      previous: _slots,
+      participants: participants,
+      localId: localId,
+    );
+    return buildMeshNodes(
+      participants: participants,
+      slots: _slots,
+      localId: localId,
+      speakingPeers: voice.speakingPeers,
+      localTalking: voice.selfSpeaking,
+      status: status,
+    );
+  }
+
+  /// El audio compartido como lo dice la isla; mientras es el propio, el
+  /// reloj refresca la tarjeta cada segundo.
+  RoomIslandShare? _share(AudioShare? share, List<Participant> people) {
+    final mine = share?.mine ?? false;
+    if (!mine) {
+      _shareClock?.cancel();
+      _shareClock = null;
+    } else {
+      _shareClock ??= Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => _refresh(),
+      );
+    }
+    if (share == null) return null;
+    if (mine) {
+      return RoomIslandShare.mine(
+        time: SharedAudioClock.format(
+          DateTime.now().difference(share.startedAt),
+        ),
+      );
+    }
+    final id = share.sharerId;
+    final name = people.where((p) => p.id == id).firstOrNull?.displayName ?? '';
+    return RoomIslandShare.theirs(
+      name: name,
+      color: meshNodeColor(
+        FrColors.dark,
+        MeshNode(id: id, name: name, slot: _slots[id] ?? 0),
+      ),
+    );
   }
 
   RoomNotificationSos? _sos(WidgetRef ref, Iterable<(String, String)> people) {

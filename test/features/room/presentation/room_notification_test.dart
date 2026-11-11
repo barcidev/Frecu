@@ -34,6 +34,7 @@ RoomNotificationScene _scene({
   RoomIslandEvent? event,
   RoomNotificationSos? sos,
   String? bluetoothName,
+  RoomIslandShare? share,
 }) {
   final nodes = _nodes(present);
   return roomNotificationScene(
@@ -56,6 +57,7 @@ RoomNotificationScene _scene({
     event: event,
     sos: sos,
     bluetoothName: bluetoothName,
+    share: share,
   );
 }
 
@@ -293,6 +295,123 @@ void main() {
         RoomNotificationIcon.headset,
         'Salida de audio: Sena 50S',
       ));
+    });
+  });
+
+  group('AC16: audio compartido', () {
+    const mine = RoomIslandShare.mine(time: '01:12');
+    final theirs = RoomIslandShare.theirs(name: 'Beto', color: c.p2);
+    const stop = (
+      RoomNotificationAction.stopShare,
+      RoomNotificationIcon.stop,
+      'Detener',
+    );
+
+    test('AC16: si este teléfono comparte, el subtítulo dice lo de la isla y '
+        '«Detener» va antes de salir', () {
+      final scene = _scene(share: mine);
+      expect(scene.subtitle, 'Compartes audio · 01:12');
+      expect(scene.accent, c.signal);
+      expect(_buttons(scene), [
+        (RoomNotificationAction.mic, RoomNotificationIcon.mic, 'Hablar'),
+        (
+          RoomNotificationAction.route,
+          RoomNotificationIcon.speaker,
+          'Salida de audio: Altavoz',
+        ),
+        stop,
+        (
+          RoomNotificationAction.leave,
+          RoomNotificationIcon.exit,
+          'Salir de la frecu',
+        ),
+      ]);
+    });
+
+    test('AC16: si comparte otra persona, «Beto comparte audio» en su color '
+        'y sin «Detener»', () {
+      final scene = _scene(share: theirs);
+      expect(scene.subtitle, 'Beto comparte audio');
+      expect(scene.accent, c.p2);
+      expect(
+        _buttons(scene).map((b) => b.$1),
+        isNot(contains(RoomNotificationAction.stopShare)),
+      );
+    });
+
+    test('AC16: al aire, quien habla y la reconexión siguen mandando en el '
+        'subtítulo, y «Detener» sigue', () {
+      final onAir = _scene(
+        talk: RoomTalk.from(
+          status: null,
+          mode: TalkMode.pushToTalk,
+          talking: true,
+          nodes: _nodes(const [_me, _andres]),
+        ),
+        present: const [_me, _andres],
+        onAirFor: const Duration(seconds: 4),
+        share: mine,
+      );
+      expect(onAir.subtitle, 'Al aire · 00:04');
+      expect(_buttons(onAir), contains(stop));
+
+      const speaking = MeshNode(id: 'b', name: 'Beto', slot: 1, speaking: true);
+      final receiving = _scene(
+        present: const [_me, _andres, speaking],
+        share: theirs,
+      );
+      expect(receiving.subtitle, 'Beto · hablando');
+
+      final reconnecting = _scene(
+        talk: const RoomTalk(
+          link: TalkLink.reconnecting,
+          mode: TalkMode.pushToTalk,
+          talking: false,
+          count: 3,
+        ),
+        retryIn: 4,
+        share: mine,
+      );
+      expect(reconnecting.subtitle, 'Reconectando · 4 s');
+      expect(_buttons(reconnecting).map((b) => b.$1), [
+        RoomNotificationAction.stopShare,
+        RoomNotificationAction.leave,
+      ]);
+    });
+
+    test('AC16: con un SOS, «Detener» va al final', () {
+      final scene = _scene(
+        sos: const RoomNotificationSos(id: 'a', name: 'Andrés'),
+        share: mine,
+      );
+      expect(_buttons(scene).map((b) => b.$1), [
+        RoomNotificationAction.sosGo,
+        RoomNotificationAction.sosAck,
+        RoomNotificationAction.leave,
+        RoomNotificationAction.stopShare,
+      ]);
+    });
+
+    test('AC16: sin audio compartido la tarjeta no cambia', () {
+      expect(
+        _buttons(_scene()).map((b) => b.$1),
+        isNot(contains(RoomNotificationAction.stopShare)),
+      );
+    });
+
+    test('AC17: en inglés el subtítulo y «Detener» salen en inglés', () async {
+      await LocaleSettings.setLocale(AppLocale.en);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.es));
+      final scene = _scene(share: mine);
+      expect(scene.subtitle, 'Sharing audio · 01:12');
+      expect(
+        _buttons(scene),
+        contains((
+          RoomNotificationAction.stopShare,
+          RoomNotificationIcon.stop,
+          'Stop',
+        )),
+      );
     });
   });
 
