@@ -60,12 +60,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "2a8a2b9bb849570f4522f6813049c84b525bacd3",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:02:14.472Z",
       "doneAt": "2026-11-11T20:03:26.551Z",
-      "summary": "invite.ts (parseInvite, appLink, noteFromSemitone, loadName/saveName, supportsVoice, esc) e i18n.ts (pickLang, textos es/en) con 15 pruebas en test/guest.test.ts"
+      "summary": "invite.ts (parseInvite, appLink, noteFromSemitone, loadName/saveName, supportsVoice, esc) e i18n.ts (pickLang, textos es/en) con 15 pruebas en test/guest.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/_headers"
+      ],
+      "attempts": 1,
+      "baseCommit": "0dd58afa720324969db18490359dec4651dfab0b",
+      "startedAt": "2026-11-11T20:03:26.852Z",
+      "doneAt": "2026-11-11T20:06:00.298Z",
+      "summary": "Página del invitado (invitado.html/css/ts) con la invitación y los avisos del prototipo, tema e idioma del sistema y enganche enterRoom para C3; npm run build arma build/public con esbuild y las copias de web/public; _headers de los assets"
     }
   },
   "pending": {

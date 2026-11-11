@@ -72,7 +72,7 @@ Quien abre el enlace de una frecu por internet (`/j/<id>#c=…`) ve la invitaci�
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/test/guest.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npx vitest run test/guest.test.ts && npx tsc --noEmit
-- [ ] T2: Página de invitación y su build con esbuild
+- [x] T2: Página de invitación y su build con esbuild
   - files: cloud/package.json, cloud/guest/tsconfig.json, cloud/guest/invitado.ts, cloud/guest/invitado.html, cloud/guest/invitado.css
   - ac: AC1, AC2
   - verify: cd cloud && npm run build && npm run typecheck
