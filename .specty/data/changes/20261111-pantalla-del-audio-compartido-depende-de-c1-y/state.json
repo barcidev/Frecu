@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261111-pantalla-del-audio-compartido-depende-de-c1-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/pantalla-del-audio-compartido-depende-de-c1-y",
+  "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4105604ac18bed4b9d2a11bb80c30469d5f747d1fd9eff857fe0b5cbb5492d58",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:04cad5fdf1d7f83bda233aa53cd9ff1594775f6c3e81331a8f4779ea65f4a276",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:261e15464f1796a8c3f9b4cbb13aea52215e752ea969d0c5ea676640cda5520b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 17,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d37702ff0839dfa0ea172a8ff5693437bf90b105d23eff71b7410e7d85103a98",
+    "at": "2026-11-11T19:36:42.105Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
