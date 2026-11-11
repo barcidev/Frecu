@@ -63,7 +63,7 @@ En Android, quien oye el audio que comparte otra persona lo oye ecualizado con l
   - files: android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - ac: AC5, AC6
   - verify: flutter build apk --debug
-- [ ] T3: Documentar la cadena de Android y `setTone`
+- [x] T3: Documentar la cadena de Android y `setTone`
   - files: docs/audio.md, docs/plataforma.md
   - ac: AC5, AC6
   - verify: flutter analyze

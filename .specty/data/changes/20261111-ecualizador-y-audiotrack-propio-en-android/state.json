@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-ecualizador-y-audiotrack-propio-en-android",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ecualizador-y-audiotrack-propio-en-android",
   "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
   "revision": 1,
@@ -51,12 +51,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "061cc1c4b7e1b1157745bf316bb30337880752b7",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:54:08.841Z",
       "doneAt": "2026-11-11T20:56:36.972Z",
-      "summary": "ShareAudioPlayer (AudioTrackSink → ShareAudioEq → AudioTrack propio de música sin bloquear, salida real y volumen); fábrica de recepción silenciada con un reproductor por pista; setTone en el canal."
+      "summary": "ShareAudioPlayer (AudioTrackSink → ShareAudioEq → AudioTrack propio de música sin bloquear, salida real y volumen); fábrica de recepción silenciada con un reproductor por pista; setTone en el canal.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "0615598c458771d918db83564fc7de65c16ec796",
+      "startedAt": "2026-11-11T20:56:37.287Z",
+      "doneAt": "2026-11-11T20:57:02.910Z",
+      "summary": "docs/audio.md describe la cadena de quien oye en Android (sumidero, fábrica silenciada, ecualizador, limitador, AudioTrack propio y salida real); docs/plataforma.md corrige la recepción y añade setTone al contrato."
     }
   },
   "pending": {
