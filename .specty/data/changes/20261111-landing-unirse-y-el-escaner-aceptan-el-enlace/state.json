@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261111-landing-unirse-y-el-escaner-aceptan-el-enlace",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/landing-unirse-y-el-escaner-aceptan-el-enlace",
+  "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:fa047448ba2d3e2d0ca4e5e2b26e1ad7976e78a86c99511171930fed7269a0ff",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:edf68d23d7a01f3d8f01874d74e90ba5e407d9f5865cb053919566e97d6c3cb9",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 7,
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5fbaa4f2a3017649cb4216828246589d78d9b066bd0a4428a05b709856a6455b",
+    "at": "2026-11-11T22:51:54.742Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
