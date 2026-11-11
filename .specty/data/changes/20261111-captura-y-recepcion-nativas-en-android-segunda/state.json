@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-captura-y-recepcion-nativas-en-android-segunda",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 3,
@@ -84,6 +84,15 @@
       "doneAt": "2026-11-11T18:59:17.966Z",
       "summary": "docs/plataforma.md documenta el contrato de frecu/share_audio, el permiso, la captura, el envío sin micrófono y la recepción estéreo; docs/tiendas.md suma el tipo mediaProjection y su video.",
       "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "16af3fa222bd0f3f38d49686e70de0d0d4058150",
+      "startedAt": "2026-11-11T19:10:38.739Z",
+      "doneAt": "2026-11-11T19:10:53.148Z",
+      "summary": "La prueba del manifiesto espera microphone|location|mediaProjection, el tipo que AC5 exige para el servicio"
     }
   },
   "pending": {

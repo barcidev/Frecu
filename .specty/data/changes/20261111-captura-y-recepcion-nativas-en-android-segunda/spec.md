@@ -89,7 +89,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
   - files: docs/plataforma.md, docs/tiendas.md
   - ac: AC5, AC8, AC18
   - verify: flutter analyze
-- [ ] T5: La prueba del manifiesto espera el tipo `mediaProjection` del servicio
+- [x] T5: La prueba del manifiesto espera el tipo `mediaProjection` del servicio
   - files: test/platform/platform_manifest_test.dart
   - ac: AC5
   - verify: flutter test test/platform/platform_manifest_test.dart
