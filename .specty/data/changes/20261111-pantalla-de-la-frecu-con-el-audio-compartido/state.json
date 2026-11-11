@@ -61,12 +61,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ec43b8f20608097c463dd155966f863fbd528075",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:04:14.205Z",
       "doneAt": "2026-11-11T20:06:34.550Z",
-      "summary": "La malla dice «Tú · compartes audio» o «Comparte audio» con el ícono de nota bajo el nombre de quien comparte (RoomMesh.sharingPeerId, MeshLabel.captionIcon); hablar y los problemas de enlace siguen mandando."
+      "summary": "La malla dice «Tú · compartes audio» o «Comparte audio» con el ícono de nota bajo el nombre de quien comparte (RoomMesh.sharingPeerId, MeshLabel.captionIcon); hablar y los problemas de enlace siguen mandando.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4e041e79f76dbad2dad79ef7e42517a375d5167d",
+      "startedAt": "2026-11-11T20:06:34.879Z",
+      "doneAt": "2026-11-11T20:09:24.744Z",
+      "summary": "La isla dice «Compartes audio · mm:ss» (StatusIsland.sharing con la nota, reloj SharedAudioClock) o «Ana comparte audio» con su firma (RoomIslandShare); al aire, alguien habla, eventos y reconexión siguen mandando."
     }
   },
   "pending": {

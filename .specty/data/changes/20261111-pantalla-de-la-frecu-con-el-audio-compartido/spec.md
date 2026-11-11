@@ -75,7 +75,7 @@ Monta en la pantalla de la frecu lo que C7 dejó listo, como en el prototipo apr
   - files: lib/features/room/presentation/widgets/room_mesh.dart, lib/features/room/presentation/widgets/room_mesh_labels.dart, lib/features/room/presentation/pages/room_page.dart, test/features/room/presentation/share_audio_ui_test.dart
   - ac: AC9, AC10, AC17
   - verify: flutter test test/features/room/presentation/share_audio_ui_test.dart test/features/room/presentation/room_mesh_test.dart
-- [ ] T3: La isla dice quién comparte audio
+- [x] T3: La isla dice quién comparte audio
   - files: lib/features/room/presentation/widgets/room_talk.dart, lib/core/design/widgets/status_island.dart, lib/features/room/presentation/pages/room_page.dart, test/features/room/presentation/share_audio_ui_test.dart
   - ac: AC9, AC10, AC17
   - verify: flutter test test/features/room/presentation/share_audio_ui_test.dart test/features/room/presentation/talk_flow_test.dart test/features/room/presentation/room_talk_test.dart

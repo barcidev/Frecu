@@ -58,6 +58,7 @@ import 'package:frecu/features/settings/presentation/providers/preferences_provi
 import 'package:frecu/features/settings/presentation/providers/vibration_provider.dart';
 import 'package:frecu/features/share_audio/presentation/providers/share_audio_provider.dart';
 import 'package:frecu/features/share_audio/presentation/widgets/share_audio_sheet.dart';
+import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_clock.dart';
 import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_strip.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
@@ -716,13 +717,36 @@ class _RoomPageState extends ConsumerState<RoomPage> {
   /// Isla de estado; solo ella se reconstruye con el reloj al aire y la
   /// cuenta atrás de la reconexión.
   Widget _island(RoomTalk talk) => Consumer(
-    builder: (context, ref, _) => RoomStatusIsland(
-      talk: talk,
-      onAirFor: ref.watch(onAirClockProvider),
-      event: _event,
-      retryIn: ref.watch(reconnectCountdownProvider),
-      silentFor: ref.watch(hostSilenceClockProvider),
-    ),
+    builder: (context, ref, _) {
+      final onAirFor = ref.watch(onAirClockProvider);
+      final retryIn = ref.watch(reconnectCountdownProvider);
+      final silentFor = ref.watch(hostSilenceClockProvider);
+      Widget island([RoomIslandShare? share]) => RoomStatusIsland(
+        talk: talk,
+        onAirFor: onAirFor,
+        event: _event,
+        retryIn: retryIn,
+        silentFor: silentFor,
+        share: share,
+      );
+      final share = ref.watch(
+        sharedAudioProvider.select((audio) => audio.share),
+      );
+      if (share == null) return island();
+      if (!share.mine) {
+        return island(
+          RoomIslandShare.theirs(
+            name: _nameOf(share.sharerId),
+            color: _colorOfId(share.sharerId),
+          ),
+        );
+      }
+      // El reloj del audio propio solo reconstruye la isla.
+      return SharedAudioClock(
+        startedAt: share.startedAt,
+        builder: (context, time) => island(RoomIslandShare.mine(time: time)),
+      );
+    },
   );
 
   /// Malla de la frecu con quién habla, sus etiquetas de abajo y, encima,

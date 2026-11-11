@@ -15,6 +15,7 @@ import 'package:frecu/app/router/app_router.gr.dart';
 import 'package:frecu/core/design/icons/fr_icon.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/widgets/fr_icon_button.dart';
+import 'package:frecu/core/design/widgets/status_island.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/room/domain/entities/audio_route.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
@@ -373,6 +374,53 @@ void main() {
 
       expect(find.text('SHARING AUDIO'), findsOneWidget);
       await settle(tester);
+    });
+  });
+
+  group('AC9 y AC10: isla', () {
+    String island(WidgetTester tester) =>
+        tester.widget<StatusIsland>(find.byType(StatusIsland)).label;
+
+    testWidgets('AC9: si este teléfono comparte, la isla dice «Compartes '
+        'audio · mm:ss»', (tester) async {
+      await enterRoom(tester);
+      expect(island(tester), isNot(startsWith('Compartes audio')));
+
+      await share(tester, 'peer_1');
+
+      expect(island(tester), matches(RegExp(r'^Compartes audio · 01:1[23]$')));
+    });
+
+    testWidgets('AC10: si Ana comparte, la isla dice «Ana comparte audio» y, '
+        'mientras habla, que habla', (tester) async {
+      await enterRoom(tester);
+
+      await share(tester, 'peer_2');
+      await settle(tester);
+      expect(island(tester), 'Ana comparte audio');
+
+      speaking.add({'peer_2'});
+      await tester.pump();
+      await tester.pump();
+      expect(island(tester), t.room.talk.island.receiving(name: 'Ana'));
+
+      speaking.add(const {});
+      await tester.pump();
+      await tester.pump();
+      expect(island(tester), 'Ana comparte audio');
+    });
+
+    testWidgets('AC17: en inglés la isla dice «Ana is sharing audio»', (
+      tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.es));
+      await enterRoom(tester);
+
+      await share(tester, 'peer_2');
+      await settle(tester);
+
+      expect(island(tester), 'Ana is sharing audio');
     });
   });
 
