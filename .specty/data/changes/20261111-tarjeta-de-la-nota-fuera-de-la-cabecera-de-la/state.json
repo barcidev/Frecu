@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261111-tarjeta-de-la-nota-fuera-de-la-cabecera-de-la",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/tarjeta-de-la-nota-fuera-de-la-cabecera-de-la",
+  "baseCommit": "2737b58a3b50afab3c497f3f88dc8f833c3f84a7",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:2ef981963392ad15c3985ab7c94b897dd5f4ec2745ccf8039e975ed3fb548053",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:96de5bc4afeff0b9e7f6c30b2f1e5b6d32e96fd6d2f1efe01756d32806e65187",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:b4b4bed865a393d5e9e84b600c7504699338331707b4844176ed093991b6df0b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 1,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:28950ae8dbfd2dc0dbfc505df92522116ad6ced3a1fdbf496ca5572799f85b2a",
+    "at": "2026-11-11T19:03:17.119Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
