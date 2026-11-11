@@ -6,6 +6,13 @@
   "branch": "feature/protocolo-del-audio-compartido-y-opus-de-musica",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8ad9759906b7008e2a4d2757c4626240c9424c4a2cf95b93dc5433eb04689fda",
+    "at": "2026-11-11T18:49:03.558Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 12,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b2675f00f2c103e813ae842bbb2a9a33a6ccaae6",
+      "startedAt": "2026-11-11T18:49:03.923Z",
+      "doneAt": "2026-11-11T18:52:57.861Z",
+      "summary": "Mensajes share_audio, share_offer, share_answer y share_ice (tipos propios, forma de los de voz); el servidor reparte share_audio a los demás y enruta los share_* a su destino con el id del socket; los switch exhaustivos los nombran sin hacer nada."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:8ad9759906b7008e2a4d2757c4626240c9424c4a2cf95b93dc5433eb04689fda",
-    "at": "2026-11-11T18:49:03.558Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

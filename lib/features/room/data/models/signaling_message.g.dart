@@ -200,6 +200,80 @@ Map<String, dynamic> _$SignalingPositionMessageToJson(
   'type': instance.type,
 };
 
+SignalingShareAudioMessage _$SignalingShareAudioMessageFromJson(
+  Map<String, dynamic> json,
+) => SignalingShareAudioMessage(
+  peerId: json['peerId'] as String,
+  active: json['active'] as bool,
+  type: json['type'] as String? ?? 'share_audio',
+);
+
+Map<String, dynamic> _$SignalingShareAudioMessageToJson(
+  SignalingShareAudioMessage instance,
+) => <String, dynamic>{
+  'peerId': instance.peerId,
+  'active': instance.active,
+  'type': instance.type,
+};
+
+SignalingShareOfferMessage _$SignalingShareOfferMessageFromJson(
+  Map<String, dynamic> json,
+) => SignalingShareOfferMessage(
+  from: json['from'] as String,
+  to: json['to'] as String,
+  sdp: json['sdp'] as String,
+  type: json['type'] as String? ?? 'share_offer',
+);
+
+Map<String, dynamic> _$SignalingShareOfferMessageToJson(
+  SignalingShareOfferMessage instance,
+) => <String, dynamic>{
+  'from': instance.from,
+  'to': instance.to,
+  'sdp': instance.sdp,
+  'type': instance.type,
+};
+
+SignalingShareAnswerMessage _$SignalingShareAnswerMessageFromJson(
+  Map<String, dynamic> json,
+) => SignalingShareAnswerMessage(
+  from: json['from'] as String,
+  to: json['to'] as String,
+  sdp: json['sdp'] as String,
+  type: json['type'] as String? ?? 'share_answer',
+);
+
+Map<String, dynamic> _$SignalingShareAnswerMessageToJson(
+  SignalingShareAnswerMessage instance,
+) => <String, dynamic>{
+  'from': instance.from,
+  'to': instance.to,
+  'sdp': instance.sdp,
+  'type': instance.type,
+};
+
+SignalingShareIceMessage _$SignalingShareIceMessageFromJson(
+  Map<String, dynamic> json,
+) => SignalingShareIceMessage(
+  from: json['from'] as String,
+  to: json['to'] as String,
+  candidate: json['candidate'] as String,
+  sdpMid: json['sdpMid'] as String?,
+  sdpMLineIndex: (json['sdpMLineIndex'] as num?)?.toInt(),
+  type: json['type'] as String? ?? 'share_ice',
+);
+
+Map<String, dynamic> _$SignalingShareIceMessageToJson(
+  SignalingShareIceMessage instance,
+) => <String, dynamic>{
+  'from': instance.from,
+  'to': instance.to,
+  'candidate': instance.candidate,
+  'sdpMid': instance.sdpMid,
+  'sdpMLineIndex': instance.sdpMLineIndex,
+  'type': instance.type,
+};
+
 SignalingPingMessage _$SignalingPingMessageFromJson(
   Map<String, dynamic> json,
 ) => SignalingPingMessage(

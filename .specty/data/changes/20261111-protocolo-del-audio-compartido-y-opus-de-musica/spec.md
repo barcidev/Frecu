@@ -65,7 +65,7 @@ La señalización aprende a llevar el audio compartido: quién comparte (`share_
 
 ## Tareas
 
-- [ ] T1: Mensajes del audio compartido y su enrutado con el id del socket
+- [x] T1: Mensajes del audio compartido y su enrutado con el id del socket
   - files: lib/features/room/data/models/signaling_message.dart, lib/features/room/data/models/signaling_message.freezed.dart, lib/features/room/data/models/signaling_message.g.dart, lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/repositories/room_repository_messages.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/datasources/peer_connection_signaling.dart, lib/features/room/data/datasources/host_probe.dart, test/features/room/data/share_audio_signaling_test.dart
   - ac: AC6, AC7
   - verify: flutter test test/features/room/data/share_audio_signaling_test.dart test/features/room/data/signaling_message_test.dart test/features/room/data/signaling_access_test.dart test/features/room/data/signaling_server_test.dart

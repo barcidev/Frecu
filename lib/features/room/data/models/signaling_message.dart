@@ -121,6 +121,51 @@ sealed class SignalingMessage with _$SignalingMessage {
     @Default('position') String type,
   }) = SignalingPositionMessage;
 
+  /// Quien comparte el audio de su teléfono lo avisa con [active] en `true`,
+  /// y con `false` al detenerlo. El anfitrión lo reenvía a todos menos a
+  /// quien lo envía, con [peerId] forzado al remitente, y deja compartir a
+  /// una persona a la vez: a otra que lo pida le devuelve el `share_audio`
+  /// vigente. Es aditivo: una app anterior lo descarta.
+  @FreezedUnionValue('share_audio')
+  const factory SignalingMessage.shareAudio({
+    required String peerId,
+    required bool active,
+    @Default('share_audio') String type,
+  }) = SignalingShareAudioMessage;
+
+  /// Oferta SDP del enlace del audio compartido, aparte del de la voz, de
+  /// quien comparte hacia otra persona (enrutada por el host). Tiene la forma
+  /// de `offer`. Es aditivo.
+  @FreezedUnionValue('share_offer')
+  const factory SignalingMessage.shareOffer({
+    required String from,
+    required String to,
+    required String sdp,
+    @Default('share_offer') String type,
+  }) = SignalingShareOfferMessage;
+
+  /// Respuesta SDP al `share_offer` (enrutada por el host). Tiene la forma
+  /// de `answer`. Es aditivo.
+  @FreezedUnionValue('share_answer')
+  const factory SignalingMessage.shareAnswer({
+    required String from,
+    required String to,
+    required String sdp,
+    @Default('share_answer') String type,
+  }) = SignalingShareAnswerMessage;
+
+  /// Candidato ICE del enlace del audio compartido. Tiene la forma de `ice`.
+  /// Es aditivo.
+  @FreezedUnionValue('share_ice')
+  const factory SignalingMessage.shareIce({
+    required String from,
+    required String to,
+    required String candidate,
+    String? sdpMid,
+    int? sdpMLineIndex,
+    @Default('share_ice') String type,
+  }) = SignalingShareIceMessage;
+
   /// Latido enviado para comprobar liveness.
   const factory SignalingMessage.ping({
     required int timestamp,
