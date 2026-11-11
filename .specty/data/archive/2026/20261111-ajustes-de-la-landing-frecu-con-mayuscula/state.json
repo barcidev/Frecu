@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-ajustes-de-la-landing-frecu-con-mayuscula",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ajustes-de-la-landing-frecu-con-mayuscula",
   "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:133a886cdbde672de2168f550cf65e555f4dd0e972f9e333f9eb1934f3352bdb",
@@ -64,12 +64,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "825302080a305a94bb26d9753708f68052fc0e92",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:34:30.843Z",
       "doneAt": "2026-11-11T20:36:35.476Z",
-      "summary": "Intro de arranque en la landing: tema.js la decide antes del primer pintado, landing.js dibuja el splash del motor a 1,75× con «Frecu» y su lema y la funde con el fundido de Portadora (~3 s); revisada en Chrome a 1440 y 375: salto, recarga, movimiento reducido, sin JS y día."
+      "summary": "Intro de arranque en la landing: tema.js la decide antes del primer pintado, landing.js dibuja el splash del motor a 1,75× con «Frecu» y su lema y la funde con el fundido de Portadora (~3 s); revisada en Chrome a 1440 y 375: salto, recarga, movimiento reducido, sin JS y día.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -81,5 +81,6 @@
     "AC": 10,
     "T": 3,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:36:56.265Z"
 }

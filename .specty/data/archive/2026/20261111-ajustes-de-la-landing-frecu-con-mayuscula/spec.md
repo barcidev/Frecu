@@ -84,3 +84,25 @@ En frecu.app la palabra de marca junto al logo pasa a «Frecu». La landing gana
 - R1: en 375 px la barra superior no cabe con un botón más — en teléfono el botón dice solo «Unirse» y se revisa la captura.
 - R2: si `landing.js` falla, el contenido quedaría oculto — `tema.js` quita `lp-intro` a los 4 s si la capa no existe.
 - R3: el desenfoque de `main` cuesta en equipos lentos — dura 600 ms y las clases se quitan al acabar.
+
+## Cierre
+
+### Resumen
+
+La palabra de marca junto al logo dice «Frecu» en la barra y el pie de la landing, en privacidad (regenerada), 404, `/unirse` y `og.png` (regenerada y revisada a ojo); el texto corrido sigue con «frecu». La landing lleva un botón secundario «Unirse a una frecu» («Unirse» en teléfono) junto a «Muy pronto» y otra acción igual bajo las tiendas, ambos a `/unirse`. `/unirse` (canonical, OG y sitemap) recibe el enlace, lo valida en el navegador con `leerInvitacion` de `unirse.js` (módulo, `UNIRSE_BASE = 'https://unirse.frecu.app'`) y hace `location.assign` a `https://unirse.frecu.app/j/<id>#<fragmento tal cual>`; si no sirve, muestra el banner `alert` con el mensaje de la app; «Pegar» aparece solo si existe `navigator.clipboard.readText`. 9 pruebas con `node --test` en `web/test/unirse.test.mjs`, que `verificar.sh` corre junto con los bloques «Marca» y «Unirse». La landing abre con la intro de la app (splash del motor a 1,75×, «Frecu» y «Voz de grupo. Sin internet.», siempre de noche) y se funde a los ~3 s con el fundido de Portadora. Verificado con `bash web/verificar.sh --deploy` y con `wrangler dev` (puerto 8823) en Chrome sin interfaz a 1440 y 375 px: la intro aparece y se va, se salta con tecla, clic y rueda, no vuelve al recargar, no sale con movimiento reducido ni sin JS, y es de noche aunque la página esté de día; los botones llevan a `/unirse`; `/unirse` muestra los dos errores y navega a `https://unirse.frecu.app/j/…#c=4821&n=Ruta%20del%20domingo` desde un enlace de workers.dev sin `https://`; sin errores de consola ni de CSP en `/`, `/unirse` y `/privacidad`.
+
+### Desviaciones
+
+- AC6 nombra `node --test web/test/`, pero Node 24 no acepta una carpeta: se corre `node --test web/test/*.test.mjs`.
+- `landing.css` suma reglas para 375 px que no estaban en el plan: «Muy pronto» sin salto de línea, huecos más cortos en la barra y, por debajo de 400 px, sin el punto de «Muy pronto» y con el botón de tema de 36 px, para que la barra quepa con el botón nuevo.
+
+### Decisiones
+
+- `unirse.js` es un módulo ES (`<script type="module">`, permitido por `script-src 'self'`) para que la prueba importe la misma función que usa la página.
+- El fragmento se copia del texto pegado, no de `URL.hash`, para no cambiar su codificación; el destino ignora la query del enlace pegado.
+- Los avisos CWE-79 de `unirse.js` y `landing.js` son plantillas constantes: el mensaje del banner entra con `textContent` y la capa de la intro no lleva datos de nadie.
+- El campo vacío muestra «Pega primero el enlace de la invitación.» (A3).
+
+### Pendientes
+
+- Ninguno de este cambio. El destino `https://unirse.frecu.app` funciona cuando la épica «Invitado web» despliegue su Worker en ese subdominio.
