@@ -66,7 +66,7 @@ En frecu.app la palabra de marca junto al logo pasa a «Frecu». La landing gana
 
 ## Tareas
 
-- [ ] T1: La marca dice «Frecu» en cabeceras, pies e imagen para compartir
+- [x] T1: La marca dice «Frecu» en cabeceras, pies e imagen para compartir
   - files: web/public/index.html, web/public/404.html, web/generar_privacidad.py, web/public/privacidad.html, web/og/og.html, web/public/og.png, web/public/apple-touch-icon.png
   - ac: AC1
   - verify: bash web/verificar.sh
