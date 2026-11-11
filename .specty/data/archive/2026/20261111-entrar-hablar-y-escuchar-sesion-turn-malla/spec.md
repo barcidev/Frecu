@@ -103,3 +103,32 @@ slice: C3
 - R1: Sin anfitrión real no se puede probar aquí la voz de punta a punta — mitigación: la sesión y la malla se prueban con dobles; la página se revisa hasta «Conectando» y «fuera del aire»; la voz real queda para C7.
 - R2: El motor del prototipo dibuja con estado mutable compartido y podría no reflejar un cambio — mitigación: la sala muta los mismos objetos que pasó a `st()` y las pruebas manuales cubren cada estado de la isla y el botón.
 - R3: La barra espaciadora puede repetir `keydown` o quedarse presionada si la pestaña pierde el foco — mitigación: se ignora `repeat`, y `blur` y `visibilitychange` sueltan el botón.
+
+## Cierre
+
+### Resumen
+
+- `cloud/guest/protocol.ts`, `session.ts`, `mesh.ts` y `talk.ts`, sin DOM: mensajes del invitado (`joinMessage`, `decode` con un lector por tipo), sesión con `join` web, fases, rechazos, fuera del aire, latido de 5/15 s, `leave` y `room_closed`; malla con un enlace por persona, cola por persona, ICE tempranos, `recvonly` sin micrófono, `tuneOpus` como la app y TURN con 5 s y STUN de respaldo; PTT y «Abierto» con `track.enabled` y `talk_state`.
+- `cloud/guest/call.ts` arma la llamada (micrófono, sesión, TURN, malla, hablar, un `<audio>` por persona); `ui/room.ts` dibuja la sala de `webRoom()` con el motor (isla, malla con los lugares y colores de la app, nota, «Por internet», PTT/Abierto, botón, barra espaciadora, hoja de salir) y `ui/closed.ts`, «Esta frecu no está al aire» y «Fin de la transmisión». `invitado.ts` suma los avisos de código incorrecto, frecu llena y versión.
+- Las pruebas de vitest leen los mensajes de contrato (P242) y prueban la sesión, la malla, TURN y hablar con un socket, un `RTCPeerConnection` y un reloj falsos (99 pruebas en `cloud/`).
+- `TURN_API`, `CLOUDFLARE_STUN` y las credenciales pasan a `src/turn.ts`: `wrangler dev` arranca (P244).
+- Revisada en el navegador con `wrangler dev` y un anfitrión simulado (375 × 812, claro y oscuro): «Conectando», sala con 4 personas, «Al aire» con la barra espaciadora, «Ana · hablando», «Abierto» y «Silencio», hoja de salir (envía `leave` y vuelve a la invitación), «Fin de la transmisión», los tres rechazos y «Esta frecu no está al aire»; ofertas e ICE salen hacia cada persona; sin errores de CSP.
+
+### Desviaciones
+
+- `cloud/guest/call.ts` se sumó en T6 (S1): `invitado.ts` pasaba de 500 líneas; la llamada, el audio y el socket del navegador viven aparte.
+- En el panel del navegador `getUserMedia` no responde: la revisión a mano usó un micrófono sintético (`AudioContext`) y, para los rechazos, uno negado. La voz real queda para C7.
+
+### Decisiones
+
+- Los módulos de lógica reciben socket, fábrica de `RTCPeerConnection` y reloj por parámetro; en el navegador, `RTCPeerConnection` se pasa a `PeerLike` con un `as unknown`, porque sus manejadores tipados con `this` no encajan con una interfaz mínima.
+- Un rechazo desconocido (`stale_term`) y una caída tras el `welcome` llevan a «fuera del aire» hasta C5.
+- Sin micrófono el invitado entra a escuchar con el botón apagado («Sin micrófono»); su pantalla propia es de C4.
+- La cabecera solo lleva «Salir»: «Mensajes» y «Compartir enlace» llegan con C6.
+- Los avisos de HTML sin escapar se revisaron: los nombres que llegan por la red pasan por `esc()` o `textContent`; la nota es un entero validado.
+
+### Pendientes
+
+- P258: en micrófono abierto el invitado web no detecta la voz y las animaciones usan la voz sintética del motor.
+- P259: «Descargar Frecu» abre `https://frecu.app/` hasta que haya enlaces a las tiendas.
+- Oír la voz de punta a punta entre el navegador y la app (C7).
