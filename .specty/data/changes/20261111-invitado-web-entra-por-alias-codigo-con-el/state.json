@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261111-invitado-web-entra-por-alias-codigo-con-el",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/invitado-web-entra-por-alias-codigo-con-el",
+  "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6c0fa99bf10303cb8179e6840a8bfc39ad293c301ef12aee3beb42b1c3727411",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:be1240451276bdad0f8b8e756e19765cee7537a8ca9bcbfa289a2747fecaade2",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:86a21f51ee1531d0e2ad32146917df36d7b2e9ee7c79bad4d98414a8afdf2b35",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:93804fd9067d7713860ad0bf72d7cd00f129bd8d26a2b0f1a067ae8141fe3a74",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:597f7c70c62708765500c41118b6279a298215bb8449843c2acff68f840ec645",
+    "at": "2026-11-11T23:10:18.631Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
