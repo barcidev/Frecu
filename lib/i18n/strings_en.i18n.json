@@ -260,6 +260,10 @@
       "failedMessage": "Turn your hotspot off if it's on and try again."
     },
     "noteNames": ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+    "noteChip": {
+      "hz": "$value Hz",
+      "label": "Note $note, $hz Hz"
+    },
     "mesh": {
       "you": "You",
       "youHost": "You · host",

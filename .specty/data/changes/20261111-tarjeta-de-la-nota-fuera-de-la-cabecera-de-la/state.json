@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-tarjeta-de-la-nota-fuera-de-la-cabecera-de-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/tarjeta-de-la-nota-fuera-de-la-cabecera-de-la",
   "baseCommit": "2737b58a3b50afab3c497f3f88dc8f833c3f84a7",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:28950ae8dbfd2dc0dbfc505df92522116ad6ced3a1fdbf496ca5572799f85b2a",
+    "at": "2026-11-11T19:03:17.119Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 10,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "79af644b318190edb9941d7a62ee68f7b9758a6a",
+      "startedAt": "2026-11-11T19:03:17.521Z",
+      "doneAt": "2026-11-11T19:05:27.203Z",
+      "summary": "RoomNoteChip vuelve en su archivo, con cadenas room.noteChip, en la esquina inferior izquierda de la malla (simétrica a «Por internet») solo con nota; las pruebas la comprueban fuera de RoomHeader, en es y en, y sin nota."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 3,
     "T": 1,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:28950ae8dbfd2dc0dbfc505df92522116ad6ced3a1fdbf496ca5572799f85b2a",
-    "at": "2026-11-11T19:03:17.119Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

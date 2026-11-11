@@ -50,7 +50,7 @@ La frecu activa vuelve a mostrar la tarjeta con la nota y sus Hz, pero ya no en 
 
 ## Tareas
 
-- [ ] T1: Tarjeta de la nota en la esquina inferior izquierda de la malla y sus pruebas
+- [x] T1: Tarjeta de la nota en la esquina inferior izquierda de la malla y sus pruebas
   - files: lib/features/room/presentation/widgets/room_note_chip.dart, lib/features/room/presentation/pages/room_page.dart, lib/features/room/presentation/widgets/room_header.dart, lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart, test/features/room/presentation/room_flow_test.dart, test/features/room/presentation/ip_join_note_test.dart, test/features/lobby/presentation/new_room_note_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/presentation/room_flow_test.dart test/features/room/presentation/ip_join_note_test.dart test/features/lobby/presentation/new_room_note_test.dart test/features/room/presentation/room_sheets_test.dart test/features/room/presentation/room_closure_test.dart

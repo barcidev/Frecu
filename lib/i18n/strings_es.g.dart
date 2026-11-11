@@ -192,6 +192,7 @@ class Translations$room$es {
 		'Si♭',
 		'Si',
 	];
+	late final Translations$room$noteChip$es noteChip = Translations$room$noteChip$es.internal(_root);
 	late final Translations$room$mesh$es mesh = Translations$room$mesh$es.internal(_root);
 	late final Translations$room$header$es header = Translations$room$header$es.internal(_root);
 	late final Translations$room$sheets$es sheets = Translations$room$sheets$es.internal(_root);
@@ -780,6 +781,21 @@ class Translations$room$network$es {
 
 	/// es: 'Apaga tu zona Wi-Fi si está encendida y vuelve a intentarlo.'
 	String get failedMessage => 'Apaga tu zona Wi-Fi si está encendida y vuelve a intentarlo.';
+}
+
+// Path: room.noteChip
+class Translations$room$noteChip$es {
+	Translations$room$noteChip$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: '$value Hz'
+	String hz({required Object value}) => '${value} Hz';
+
+	/// es: 'Nota $note, $hz Hz'
+	String label({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz';
 }
 
 // Path: room.mesh
@@ -2662,6 +2678,8 @@ extension on Translations {
 			'room.noteNames.9' => 'La',
 			'room.noteNames.10' => 'Si♭',
 			'room.noteNames.11' => 'Si',
+			'room.noteChip.hz' => ({required Object value}) => '${value} Hz',
+			'room.noteChip.label' => ({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz',
 			'room.mesh.you' => 'Tú',
 			'room.mesh.youHost' => 'Tú · anfitrión',
 			'room.mesh.onAir' => 'Al aire',
@@ -2930,10 +2948,10 @@ extension on Translations {
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
 			'messages.kinds.behind' => 'Me quedé atrás',
 			'messages.kinds.stop' => 'Parada en la próxima',
-			'messages.kinds.fuel' => 'Necesito combustible',
-			'messages.kinds.ok' => 'Todo bien',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.fuel' => 'Necesito combustible',
+			'messages.kinds.ok' => 'Todo bien',
 			'messages.kinds.onMyWay' => 'Voy en camino',
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Mantén para enviar SOS',
