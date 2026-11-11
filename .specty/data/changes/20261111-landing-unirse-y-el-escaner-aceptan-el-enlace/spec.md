@@ -38,7 +38,7 @@ La página /unirse de frecu.app y su escáner QR aceptan el enlace corto de la f
 
 ## Tareas
 
-- [ ] T1: /unirse y el escáner aceptan el enlace corto y el alias suelto
+- [x] T1: /unirse y el escáner aceptan el enlace corto y el alias suelto
   - files: web/public/unirse.js, web/public/unirse.html, web/test/unirse.test.mjs
   - ac: AC7
   - verify: bash web/verificar.sh --deploy

@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-landing-unirse-y-el-escaner-aceptan-el-enlace",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/landing-unirse-y-el-escaner-aceptan-el-enlace",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5fbaa4f2a3017649cb4216828246589d78d9b066bd0a4428a05b709856a6455b",
+    "at": "2026-11-11T22:51:54.742Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 3,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "92046d462a17d4d1b904deb11a951a956b060152",
+      "startedAt": "2026-11-11T22:51:55.346Z",
+      "doneAt": "2026-11-11T22:53:54.786Z",
+      "summary": "leerInvitacion acepta el enlace corto (/<alias>#<código>, cualquier host, con o sin https) y el alias suelto (<alias>#<código>), con #<dígitos> o #c=; lleva a https://join.frecu.app/<ALIAS>#<código>; sin código da sin-codigo; placeholder de unirse.html con el enlace corto; 7 pruebas AC7"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -33,12 +50,5 @@
     "A": 2,
     "AC": 7,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:5fbaa4f2a3017649cb4216828246589d78d9b066bd0a4428a05b709856a6455b",
-    "at": "2026-11-11T22:51:54.742Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
