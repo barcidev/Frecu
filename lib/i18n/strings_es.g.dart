@@ -51,6 +51,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$splash$es splash = Translations$splash$es.internal(_root);
 	late final Translations$messages$es messages = Translations$messages$es.internal(_root);
 	late final Translations$location$es location = Translations$location$es.internal(_root);
+	late final Translations$shareAudio$es shareAudio = Translations$shareAudio$es.internal(_root);
 }
 
 // Path: app
@@ -510,6 +511,32 @@ class Translations$location$es {
 
 	late final Translations$location$compass$es compass = Translations$location$compass$es.internal(_root);
 	late final Translations$location$compassLong$es compassLong = Translations$location$compassLong$es.internal(_root);
+}
+
+// Path: shareAudio
+class Translations$shareAudio$es {
+	Translations$shareAudio$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Compartir audio'
+	String get button => 'Compartir audio';
+
+	/// es: 'Detener'
+	String get stop => 'Detener';
+
+	/// es: 'No se pudo compartir el audio'
+	String get failed => 'No se pudo compartir el audio';
+
+	/// es: '$name empezó a compartir audio'
+	String started({required Object name}) => '${name} empezó a compartir audio';
+
+	late final Translations$shareAudio$sheet$es sheet = Translations$shareAudio$sheet$es.internal(_root);
+	late final Translations$shareAudio$strip$es strip = Translations$shareAudio$strip$es.internal(_root);
+	late final Translations$shareAudio$island$es island = Translations$shareAudio$island$es.internal(_root);
+	late final Translations$shareAudio$mesh$es mesh = Translations$shareAudio$mesh$es.internal(_root);
 }
 
 // Path: lobby.nfc
@@ -1469,6 +1496,108 @@ class Translations$location$compassLong$es {
 
 	/// es: 'noroeste'
 	String get nw => 'noroeste';
+}
+
+// Path: shareAudio.sheet
+class Translations$shareAudio$sheet$es {
+	Translations$shareAudio$sheet$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Para toda la frecu'
+	String get kicker => 'Para toda la frecu';
+
+	/// es: 'Compartir audio'
+	String get title => 'Compartir audio';
+
+	/// es: 'Tu grupo oye lo que suena en tu teléfono, como el navegador o un video. Tu voz sigue igual, con el botón.'
+	String get message => 'Tu grupo oye lo que suena en tu teléfono, como el navegador o un video. Tu voz sigue igual, con el botón.';
+
+	/// es: 'Navegador, videos, juegos y la mayoría de apps'
+	String get shared => 'Navegador, videos, juegos y la mayoría de apps';
+
+	/// es: 'Apps que lo bloquean, como Spotify o Netflix: llegan en silencio'
+	String get blocked => 'Apps que lo bloquean, como Spotify o Netflix: llegan en silencio';
+
+	/// es: 'Llamadas, notificaciones y las voces de la frecu'
+	String get notShared => 'Llamadas, notificaciones y las voces de la frecu';
+
+	/// es: 'Compartir audio'
+	String get start => 'Compartir audio';
+
+	/// es: 'Android te pedirá permiso cada vez'
+	String get permission => 'Android te pedirá permiso cada vez';
+
+	/// es: '$name ya está compartiendo audio.'
+	String busyTitle({required Object name}) => '${name} ya está compartiendo audio.';
+
+	/// es: 'Cuando termine podrás compartir el tuyo.'
+	String get busyMessage => 'Cuando termine podrás compartir el tuyo.';
+}
+
+// Path: shareAudio.strip
+class Translations$shareAudio$strip$es {
+	Translations$shareAudio$strip$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Compartes el audio'
+	String get mine => 'Compartes el audio';
+
+	/// es: '$time · 1 persona'
+	String mineOne({required Object time}) => '${time} · 1 persona';
+
+	/// es: '$time · $count personas'
+	String mineMany({required Object time, required Object count}) => '${time} · ${count} personas';
+
+	/// es: 'Baja mientras alguien habla'
+	String get ducked => 'Baja mientras alguien habla';
+
+	/// es: 'Audio de $name'
+	String theirs({required Object name}) => 'Audio de ${name}';
+
+	/// es: 'Volumen del audio de $name'
+	String volume({required Object name}) => 'Volumen del audio de ${name}';
+
+	/// es: 'Silenciar'
+	String get mute => 'Silenciar';
+
+	/// es: 'Activar'
+	String get unmute => 'Activar';
+}
+
+// Path: shareAudio.island
+class Translations$shareAudio$island$es {
+	Translations$shareAudio$island$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Compartes audio · $time'
+	String mine({required Object time}) => 'Compartes audio · ${time}';
+
+	/// es: '$name comparte audio'
+	String theirs({required Object name}) => '${name} comparte audio';
+}
+
+// Path: shareAudio.mesh
+class Translations$shareAudio$mesh$es {
+	Translations$shareAudio$mesh$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Tú · compartes audio'
+	String get mine => 'Tú · compartes audio';
+
+	/// es: 'Comparte audio'
+	String get theirs => 'Comparte audio';
 }
 
 // Path: lobby.join.bluetooth
@@ -2994,6 +3123,32 @@ extension on Translations {
 			'location.compassLong.sw' => 'suroeste',
 			'location.compassLong.w' => 'oeste',
 			'location.compassLong.nw' => 'noroeste',
+			'shareAudio.button' => 'Compartir audio',
+			'shareAudio.stop' => 'Detener',
+			'shareAudio.failed' => 'No se pudo compartir el audio',
+			'shareAudio.started' => ({required Object name}) => '${name} empezó a compartir audio',
+			'shareAudio.sheet.kicker' => 'Para toda la frecu',
+			'shareAudio.sheet.title' => 'Compartir audio',
+			'shareAudio.sheet.message' => 'Tu grupo oye lo que suena en tu teléfono, como el navegador o un video. Tu voz sigue igual, con el botón.',
+			'shareAudio.sheet.shared' => 'Navegador, videos, juegos y la mayoría de apps',
+			'shareAudio.sheet.blocked' => 'Apps que lo bloquean, como Spotify o Netflix: llegan en silencio',
+			'shareAudio.sheet.notShared' => 'Llamadas, notificaciones y las voces de la frecu',
+			'shareAudio.sheet.start' => 'Compartir audio',
+			'shareAudio.sheet.permission' => 'Android te pedirá permiso cada vez',
+			'shareAudio.sheet.busyTitle' => ({required Object name}) => '${name} ya está compartiendo audio.',
+			'shareAudio.sheet.busyMessage' => 'Cuando termine podrás compartir el tuyo.',
+			'shareAudio.strip.mine' => 'Compartes el audio',
+			'shareAudio.strip.mineOne' => ({required Object time}) => '${time} · 1 persona',
+			'shareAudio.strip.mineMany' => ({required Object time, required Object count}) => '${time} · ${count} personas',
+			'shareAudio.strip.ducked' => 'Baja mientras alguien habla',
+			'shareAudio.strip.theirs' => ({required Object name}) => 'Audio de ${name}',
+			'shareAudio.strip.volume' => ({required Object name}) => 'Volumen del audio de ${name}',
+			'shareAudio.strip.mute' => 'Silenciar',
+			'shareAudio.strip.unmute' => 'Activar',
+			'shareAudio.island.mine' => ({required Object time}) => 'Compartes audio · ${time}',
+			'shareAudio.island.theirs' => ({required Object name}) => '${name} comparte audio',
+			'shareAudio.mesh.mine' => 'Tú · compartes audio',
+			'shareAudio.mesh.theirs' => 'Comparte audio',
 			_ => null,
 		};
 	}

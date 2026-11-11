@@ -90,7 +90,7 @@ Deja listos en el sistema de diseño y en slang las piezas que usará la pantall
   - files: lib/core/design/icons/fr_icons.dart, lib/core/design/widgets/fr_icon_button.dart, test/core/design/share_audio_icons_test.dart
   - ac: AC17
   - verify: flutter test test/core/design
-- [ ] T2: Textos `shareAudio` en español y en inglés
+- [x] T2: Textos `shareAudio` en español y en inglés
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart, test/i18n/share_audio_strings_test.dart
   - ac: AC17
   - verify: flutter test test/i18n test/core/design
