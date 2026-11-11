@@ -41,7 +41,7 @@ La política de privacidad y la landing de `frecu.app` publican los datos reales
 
 ## Tareas
 
-- [ ] T1: Datos de contacto en la política y la landing, sin marcadores por llenar
+- [x] T1: Datos de contacto en la política y la landing, sin marcadores por llenar
   - files: docs/privacidad.md, web/generar_privacidad.py, web/public/privacidad.html, web/public/index.html, web/verificar.sh
   - ac: AC1, AC2, AC3
   - verify: bash web/verificar.sh --deploy

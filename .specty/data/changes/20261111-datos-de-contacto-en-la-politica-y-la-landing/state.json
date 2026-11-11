@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-datos-de-contacto-en-la-politica-y-la-landing",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/datos-de-contacto-en-la-politica-y-la-landing",
   "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:fc71f0a35f8d547dbf67056491f47cd6b0ea0199de38bbd9b8152fef3b71adf4",
+    "at": "2026-11-11T19:57:07.199Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6067bf7b9dc5640c8531f714f4ba0c40b6dc0bf4",
+      "startedAt": "2026-11-11T19:57:07.577Z",
+      "doneAt": "2026-11-11T19:57:49.023Z",
+      "summary": "Política y landing con Jorge Palacio Barcinilla y contacto@frecu.app (correos como mailto:, privacidad.html regenerada); verificar.sh falla si un html de public/ tiene class=\"todo\" o [correo de contacto]."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 3,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:fc71f0a35f8d547dbf67056491f47cd6b0ea0199de38bbd9b8152fef3b71adf4",
-    "at": "2026-11-11T19:57:07.199Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
