@@ -68,7 +68,7 @@ Quien abre el enlace de una frecu por internet (`/j/<id>#c=…`) ve la invitaci�
 
 ## Tareas
 
-- [ ] T1: Lógica del invitado: enlace, nota, nombre recordado, soporte, escape e idioma
+- [x] T1: Lógica del invitado: enlace, nota, nombre recordado, soporte, escape e idioma
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/test/guest.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npx vitest run test/guest.test.ts && npx tsc --noEmit

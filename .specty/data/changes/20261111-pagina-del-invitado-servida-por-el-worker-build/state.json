@@ -6,6 +6,13 @@
   "branch": "feature/pagina-del-invitado-servida-por-el-worker-build",
   "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d107342a46a669f2174bd85d7716735f05215ab14786404de3aaa78e22a3d1ae",
+    "at": "2026-11-11T20:02:14.122Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 18,
@@ -50,7 +57,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "2a8a2b9bb849570f4522f6813049c84b525bacd3",
+      "startedAt": "2026-11-11T20:02:14.472Z",
+      "doneAt": "2026-11-11T20:03:26.551Z",
+      "summary": "invite.ts (parseInvite, appLink, noteFromSemitone, loadName/saveName, supportsVoice, esc) e i18n.ts (pickLang, textos es/en) con 15 pruebas en test/guest.test.ts"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -60,12 +77,5 @@
     "AC": 2,
     "T": 4,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:d107342a46a669f2174bd85d7716735f05215ab14786404de3aaa78e22a3d1ae",
-    "at": "2026-11-11T20:02:14.122Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
