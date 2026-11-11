@@ -18,3 +18,9 @@ Al publicar el Worker `frecu-cloud` con `workers_dev = true`, Wrangler 4 avisa d
 - [x] T1: Desactivar las Preview URLs en wrangler.toml y documentarlo
   - files: cloud/wrangler.toml, cloud/README.md
   - verify: cd cloud && grep -Eq '^preview_urls = false' wrangler.toml && npm run typecheck && npm test && out=$(npx wrangler deploy --dry-run 2>&1) && ! printf '%s' "$out" | grep -q preview_urls
+
+## Cierre
+
+### Resumen
+
+preview_urls = false en la raíz de cloud/wrangler.toml, junto a workers_dev = true, con su comentario; el README de cloud lo explica en el despliegue. El ensayo de wrangler ya no muestra el aviso de Preview URLs

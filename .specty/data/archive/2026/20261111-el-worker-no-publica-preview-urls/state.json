@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-el-worker-no-publica-preview-urls",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/el-worker-no-publica-preview-urls",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
   "revision": 2,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e08fbdc6bec60b448b1c5889dc36bb85febc3878",
+      "attempts": 1,
       "startedAt": "2026-11-11T22:51:31.357Z",
       "doneAt": "2026-11-11T22:51:57.071Z",
-      "summary": "preview_urls = false en la raíz de cloud/wrangler.toml, junto a workers_dev = true, con su comentario; el README de cloud lo explica en el despliegue. El ensayo de wrangler ya no muestra el aviso de Preview URLs"
+      "summary": "preview_urls = false en la raíz de cloud/wrangler.toml, junto a workers_dev = true, con su comentario; el README de cloud lo explica en el despliegue. El ensayo de wrangler ya no muestra el aviso de Preview URLs",
+      "scopeExtra": []
     }
   },
   "pending": {
