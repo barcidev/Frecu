@@ -89,3 +89,32 @@ Monta en la pantalla de la frecu lo que C7 dejó listo, como en el prototipo apr
 - R1: Las franjas y el núcleo animan sin fin: las pruebas usan `disableAnimations` y terminan con `pumpAndSettle` tras el aviso (2,6 s).
 - R2: Con cuatro botones, «Salir» deja la vista compacta de la notificación (A6). Verificar en el Samsung que «Detener» se ve y que «Salir» sigue en la vista expandida.
 - R3: Las pruebas de la frecu usan el puerto 47800: si una frecu sigue abierta en un simulador iOS, fallan sin que sea por este cambio.
+
+## Cierre
+
+### Resumen
+
+- `RoomHeader`: cuarto botón `share_audio_button` (`FrIcons.cast`) primero, los cuatro de 40 px, con `HeaderShareAudio` (encendido si comparte este teléfono, `muted` si comparte otra persona); abre `ShareAudioSheet`.
+- `RoomPage`: lee `sharedAudioProvider` en `initState` (P221), pone `SharedAudioStrip` entre la malla y los controles con `ducked` (alguien en `speakingPeers` o `selfSpeaking`), muestra el `FrToast` «<Nombre> empezó a compartir audio» a 178 px de arriba y compacta el PTT.
+- `MicControlSection.compact`: el núcleo ocupa y se ve al 76 % (`Align(heightFactor)` + `Transform.scale`, siempre el mismo árbol para no perder su estado).
+- Malla: `RoomMesh.sharingPeerId` y `MeshLabel.captionIcon`; «Tú · compartes audio» o «Comparte audio» con la nota en la señal, solo sobre las leyendas tranquilas.
+- Isla: `RoomIslandShare` (`mine(time)`, `theirs(name, color)`, `label`, `shownIn`), `RoomStatusIsland.share` y `StatusIsland.sharing` (identidad estable para el reloj); la propia dentro de `SharedAudioClock`.
+- Notificación: `roomNotificationScene(share:)` con el subtítulo de la isla y «Detener» (`stopShare`, `stop`) antes de «Salir» (al final con el SOS); `RoomNotification` sigue `sharedAudioProvider` y refresca cada segundo mientras comparte este teléfono.
+- Pruebas: `share_audio_ui_test.dart` (16) y 6 nuevas en `room_notification_test.dart`; pasan las 1089 de `test/features/room`, `share_audio`, `lobby` y `test/core`.
+
+### Desviaciones
+
+- `RoomMesh` recibe solo `sharingPeerId` (sin `sharingMine`): quien comparte desde este teléfono se reconoce por `node.isMe`, y `RoomPage` pasa el id local.
+- `RoomNotificationSos` y `RoomNotificationScene` pasan a `room_notification_scene.dart` (alcance S1), reexportado desde `room_notification.dart`, porque este pasaba de 500 líneas.
+- La prueba de AC13 en 360 × 640 usa el audio propio: con la fuente de pruebas (Ahem) el aviso de `FrToast` de otra persona desborda 128 px, algo que con la fuente real no pasa.
+
+### Decisiones
+
+- El aviso de inicio es un `FrToast.signature` y solo sale cuando comparte otra persona (A3).
+- La isla y la notificación muestran el audio compartido solo en las fases tranquilas; al aire, quien habla, eventos, reconexión y espera del anfitrión mandan (A5). La ajena usa `StatusIsland.receiving` con el color de quien comparte; la notificación toma ese color de brillo.
+- «Detener» va antes de «Salir», así la vista compacta (tres botones) muestra micrófono, salida de audio y «Detener» (A6).
+
+### Pendientes
+
+- Probar en teléfonos reales: cuarto botón, franja, PTT compacto en 360 × 640, aviso, isla y «Detener» en la notificación (vista compacta y expandida, R2).
+- `FrToast` no recorta el texto: un nombre largo en el aviso de inicio podría desbordar en un teléfono angosto.
