@@ -6,6 +6,13 @@
   "branch": "feature/ecualizador-y-audiotrack-propio-en-android",
   "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6ea50ce2d9e8772e93774e7747b9acb1ef8b25ef97a26aea4d025d36d83aaba8",
+    "at": "2026-11-11T20:52:14.450Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "42b1efd1514680d18234a7f5679ac48bd7b9c06f",
+      "startedAt": "2026-11-11T20:52:14.860Z",
+      "doneAt": "2026-11-11T20:54:08.507Z",
+      "summary": "Biquad RBJ con estantes, tune() que conserva el estado y fábrica por tipo; SoftLimiter compartido (VoiceEq con los mismos valores); ShareAudioEq.kt con ShareTone.parse, curvas por salida, transición de 50 ms y limitador estéreo enlazado (−3/−1 dBFS)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 6,
     "T": 3,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:6ea50ce2d9e8772e93774e7747b9acb1ef8b25ef97a26aea4d025d36d83aaba8",
-    "at": "2026-11-11T20:52:14.450Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

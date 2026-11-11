@@ -55,7 +55,7 @@ En Android, quien oye el audio que comparte otra persona lo oye ecualizado con l
 
 ## Tareas
 
-- [ ] T1: Biquads con estantes, `SoftLimiter` y ecualizador estéreo
+- [x] T1: Biquads con estantes, `SoftLimiter` y ecualizador estéreo
   - files: android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioEq.kt
   - ac: AC5, AC6
   - verify: flutter build apk --debug
