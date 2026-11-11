@@ -273,6 +273,8 @@
       "weak": "Señal débil",
       "internet": "Por internet",
       "noAudio": "Sin audio",
+      "browser": "Navegador",
+      "browserJoined": "$name entró desde el navegador",
       "free": "Libre",
       "invite": "Invitar"
     },

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:frecu/core/design/fr_theme.dart';
+import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/motion/reduced_motion.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
 import 'package:frecu/core/design/widgets/signal_signature.dart';
@@ -242,6 +243,7 @@ class _RoomMeshState extends State<RoomMesh> {
           nameColor: onAir ? color : colors.tx1,
           nameWeight: FontWeight.w600,
           caption: _captionText(caption, node).toUpperCase(),
+          captionIcon: caption == MeshCaption.browser ? FrIcons.globe : null,
           captionColor:
               caption == MeshCaption.reconnecting ||
                   caption == MeshCaption.weak ||
@@ -316,5 +318,6 @@ class _RoomMeshState extends State<RoomMesh> {
     ),
     MeshCaption.internet => t.room.mesh.internet,
     MeshCaption.noAudio => t.room.mesh.noAudio,
+    MeshCaption.browser => t.room.mesh.browser,
   };
 }

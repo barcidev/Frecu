@@ -78,7 +78,7 @@ JSON con discriminador `type`, modelados como una unión `freezed` con `@Freezed
 
 | type | Dirección | Contenido |
 |---|---|---|
-| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso o una reconexión), `term` (opcional: el turno de la sucesión que conoce) |
+| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso o una reconexión), `term` (opcional: el turno de la sucesión que conoce), `client` (opcional: `web` si entra desde el navegador; la app no lo manda) |
 | `welcome` | host → cliente | peerId asignado, lista de participantes, nota opcional (`note`), nombre de la frecu opcional (`roomName`) |
 | `rejected` | host → cliente | reason (`roomFull`, `invalidAccessCode`, `versionMismatch`, `stale_term`) |
 | `peer_joined` | host → todos | participante |
@@ -203,5 +203,6 @@ Una frecu puede abrirse también por internet, sin servidor propio: un Worker de
 - **Red en Android:** al unirse por internet, la app suelta cualquier Wi-Fi a la que se haya atado (`release`), porque una red sin internet no llega a la nube.
 - **Frecus mezcladas:** la voz entre un invitado local y uno por internet conecta si el local tiene salida a internet (Wi-Fi con internet o la zona Wi-Fi del iPhone). En la red de Frecu de Android (sin internet) no hay ruta: queda para una fase con reenvío por el anfitrión.
 - **Quién entró por internet:** cada participante lleva `remote` (aditivo, `v=1`; sin él vale `false`), que pone el anfitrión según por dónde llegó. La frecu muestra «Por internet» bajo su nombre y, a quien está en la red de la frecu sin internet, «Sin audio» y un aviso para quienes no conectan.
+- **Invitado desde el navegador:** su `join` lleva `client: "web"` (aditivo, `v=1`; la app no lo manda) y el anfitrión pone `web: true` en su participante (en `welcome`, `peer_joined` y la lista), además de `remote`. No entra en la sucesión: no está en los `members` de `room_state`, no se sugiere para recibir la frecu, no se le espera en el plan de caída y `handOver` hacia él se niega. La app muestra «Navegador» con un globo bajo su nombre y el aviso «<nombre> entró desde el navegador». Una app anterior ignora los dos campos y lo ve como un invitado por internet más. Los mensajes de contrato de `cloud/test/fixtures/protocolo/` fijan este formato para la app (Dart) y el invitado web (TypeScript).
 - **Pendiente de esta fase:** registro y tope de 30 min gratis, y reinicio de ICE al cambiar entre Wi-Fi y datos (hoy la voz se rehace al reconectar la señalización). Un enlace abre la pantalla de escaneo con la frecu encontrada (no una hoja en el inicio, como dibuja el prototipo).
 

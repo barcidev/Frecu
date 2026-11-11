@@ -273,6 +273,8 @@
       "weak": "Weak signal",
       "internet": "Over the internet",
       "noAudio": "No audio",
+      "browser": "Browser",
+      "browserJoined": "$name joined from a browser",
       "free": "Free",
       "invite": "Invite"
     },

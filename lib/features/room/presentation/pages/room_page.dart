@@ -11,6 +11,7 @@ import 'package:frecu/core/design/motion/reduced_motion.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
 import 'package:frecu/core/design/widgets/fr_banner.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
+import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/haptics/haptics.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/location/presentation/location_labels.dart';
@@ -445,6 +446,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     ];
     if (joined.isNotEmpty) {
       final person = joined.last;
+      if (person.web) return _showWebJoined(person);
       final slots = assignMeshSlots(
         previous: _slots,
         participants: after,
@@ -464,6 +466,19 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     } else if (left.isNotEmpty) {
       _showEvent(RoomIslandEvent.left(name: left.last.displayName));
     }
+  }
+
+  /// «X entró desde el navegador», con el globo, en lugar de «X se unió»:
+  /// quien entra sin la app no oye con la pantalla apagada.
+  void _showWebJoined(Participant person) {
+    if (!mounted || _closure != null) return;
+    showFrToast(
+      context,
+      FrToast.drawn(
+        icon: FrIcons.globe,
+        message: t.room.mesh.browserJoined(name: person.displayName),
+      ),
+    );
   }
 
   void _showEvent(RoomIslandEvent event) {

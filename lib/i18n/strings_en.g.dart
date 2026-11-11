@@ -490,6 +490,8 @@ class _Translations$room$mesh$en extends Translations$room$mesh$es {
 	@override String get weak => 'Weak signal';
 	@override String get internet => 'Over the internet';
 	@override String get noAudio => 'No audio';
+	@override String get browser => 'Browser';
+	@override String browserJoined({required Object name}) => '${name} joined from a browser';
 	@override String get free => 'Free';
 	@override String get invite => 'Invite';
 }
@@ -1676,6 +1678,8 @@ extension on TranslationsEn {
 			'room.mesh.weak' => 'Weak signal',
 			'room.mesh.internet' => 'Over the internet',
 			'room.mesh.noAudio' => 'No audio',
+			'room.mesh.browser' => 'Browser',
+			'room.mesh.browserJoined' => ({required Object name}) => '${name} joined from a browser',
 			'room.mesh.free' => 'Free',
 			'room.mesh.invite' => 'Invite',
 			'room.header.youAreHost' => 'You\'re the host',
@@ -1934,10 +1938,10 @@ extension on TranslationsEn {
 			'messages.kicker' => 'For the whole frecu',
 			'messages.title' => 'Quick messages',
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
-			'messages.kinds.behind' => 'I fell behind',
-			'messages.kinds.stop' => 'Stop at the next one',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.behind' => 'I fell behind',
+			'messages.kinds.stop' => 'Stop at the next one',
 			'messages.kinds.fuel' => 'I need fuel',
 			'messages.kinds.ok' => 'All good',
 			'messages.kinds.onMyWay' => 'On my way',

@@ -1,0 +1,36 @@
+/* ==========================================================================
+   FRECU · Invitado web — marco de página y reglas propias de la invitación
+   (las de `docs/diseno/prototipo/invitado-web.html`). Lo demás sale de
+   vendor/base.css, ui.css y screens.css, copias del prototipo.
+   ========================================================================== */
+
+/* Marco: la pantalla del teléfono es la página; en computador, una columna centrada. */
+html, body { min-height: 100%; }
+body { overscroll-behavior-y: none; }
+.gw { position: relative; z-index: 1; padding: 0; max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+.gw .view {
+  position: relative; inset: auto; flex: 1; min-height: 100vh; min-height: 100dvh; overflow: visible;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* El dock queda abajo y no tapa el campo en pantallas bajas: va al final del flujo y se pega al borde. */
+.gw .dock {
+  position: sticky; bottom: 0; margin-top: auto;
+  padding-bottom: max(30px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+}
+.gw .btn { width: 100%; }
+a.btn { text-decoration: none; }
+
+/* Invitación */
+.v-wjoin .ch-hero { margin-top: 2px; }
+.wj-copy { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.wj-copy .h-screen { overflow-wrap: anywhere; }
+.wj-body { margin-top: 20px; padding-bottom: 24px; }
+.wj-name { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: end; }
+.wj-name canvas.sig { margin-bottom: 2px; }
+.wj-help { display: block; margin: 8px 0 0 64px; }
+.wj-foot { text-align: center; margin: 2px 0 0; }
+
+@media (min-width: 560px) {
+  .gw .view { box-shadow: 1px 0 0 var(--line-1), -1px 0 0 var(--line-1); }
+}
+.wj-link { margin-top: 12px; }

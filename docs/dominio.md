@@ -3,6 +3,7 @@
 - **Frecu** (`Room`): Sala de voz activa.
 - **Anfitrión** (`Host`): Teléfono que crea la frecu y corre el servidor de señalización. También es participante.
 - **Participante** (`Participant` / `Peer`): Cualquier teléfono dentro de la frecu, incluido el anfitrión.
+- **Invitado web** (`Participant.web`): Participante que entra desde el navegador, sin la app, siempre por internet (`join` con `client: "web"`). No entra en la sucesión: nunca recibe la frecu ni se le espera en una caída. La app muestra «Navegador» bajo su nombre.
 - **PTT** (`pushToTalk`): Push-to-talk: el micrófono solo transmite mientras se mantiene presionado el botón.
 - **Micrófono abierto** (`openMic`): El micrófono transmite de forma continua.
 - **Código de acceso** (`accessCode`): PIN de 4 dígitos que protege la frecu de desconocidos en la misma red.

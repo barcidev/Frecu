@@ -13,7 +13,7 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
-| `GET /j/<id>` | Página para abrir una invitación: lee `#c=…&n=…&name=…` y ofrece «Abrir en Frecu» hacia `frecu://join?x=<id>&c=…`. |
+| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP: lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
 
 `<id>` son 32 caracteres hexadecimales en minúscula (128 bits); otro formato →
 `400`.
@@ -39,12 +39,28 @@ binarios cierran al invitado (`1009` / `1003`). Una sala sin anfitrión durante
 El código de la frecu viaja en el fragmento de `/j/<id>#c=…`: el navegador no
 lo manda al servidor, así que no llega a los registros del Worker.
 
-## Desarrollo
+## Página del invitado web
+
+Quien abre el enlace de una frecu por internet entra desde el navegador
+(prototipo `docs/diseno/prototipo/invitado-web.html`). Es TypeScript sin
+framework de UI:
+
+- `guest/`: el código (`invitado.ts`, `invite.ts`, `i18n.ts`), su HTML, su CSS
+  y `_headers` (CSP y caché de los assets).
+- `npm run build` arma `build/public/` (no se versiona): copia lo de `guest/`,
+  copia de `../web/public/` el motor del prototipo (`vendor/`), las fuentes
+  (`fonts/`, con su licencia OFL), `fuentes.css` y `favicon.svg`, y empaqueta
+  `guest/invitado.ts` con esbuild (el que trae wrangler). `wrangler dev` y
+  `wrangler deploy` lo corren solos (`[build]` en `wrangler.toml`).
+- `wrangler.toml` sirve `build/public/` como assets; `/rooms/*` y `/j/*` pasan
+  siempre por el Worker, que valida el id y responde `invitado.html` con
+  `script-src 'self'` (sin scripts en línea) y nada de terceros.
+
 
 ```bash
 npm install
-npm test          # pruebas en el runtime de Workers (Miniflare)
-npm run typecheck
+npm test          # build y pruebas en el runtime de Workers (Miniflare)
+npm run typecheck # Worker e invitado (guest/tsconfig.json)
 npm run dev       # Worker local en http://localhost:8787
 ```
 
