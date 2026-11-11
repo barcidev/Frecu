@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-pantalla-del-audio-compartido-depende-de-c1-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/pantalla-del-audio-compartido-depende-de-c1-y",
   "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:d37702ff0839dfa0ea172a8ff5693437bf90b105d23eff71b7410e7d85103a98",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4cf3324722934a5f23766be67ee0746c4e3fc1e1",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:38:58.105Z",
       "doneAt": "2026-11-11T19:40:13.208Z",
-      "summary": "Espacio shareAudio en slang es y en (button, stop, failed, started, sheet.*, strip.*, island.*, mesh.*) con los textos del prototipo; regenerado con dart run slang; prueba share_audio_strings_test.dart"
+      "summary": "Espacio shareAudio en slang es y en (button, stop, failed, started, sheet.*, strip.*, island.*, mesh.*) con los textos del prototipo; regenerado con dart run slang; prueba share_audio_strings_test.dart",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 17,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:40:22.963Z"
 }

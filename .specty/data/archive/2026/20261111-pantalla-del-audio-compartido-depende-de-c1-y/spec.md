@@ -98,3 +98,24 @@ Deja listos en el sistema de diseño y en slang las piezas que usará la pantall
 ## Riesgos
 
 - R1: Si C7 o C8 necesitan otro texto o cambian una clave, tienen que tocar `lib/i18n` (A2). Mitigación: la tabla cubre todos los textos del prototipo y de los criterios de la épica, con su uso previsto.
+
+## Cierre
+
+### Resumen
+
+Piezas del audio compartido listas para C7 y C8, sin uso en pantalla todavía. `FrIcons.cast`, `music`, `stop` y `volOff` con los trazos de `compartir-audio.js`, fuera de `FrIcons.values`. `FrIconButtonVariant.muted` dibuja el ícono en `tx3` a opacidad plena y sigue respondiendo. El espacio `shareAudio` de slang en español y en inglés tiene 26 textos: `button`, `stop`, `failed`, `started`, `sheet.{kicker, title, message, shared, blocked, notShared, start, permission, busyTitle, busyMessage}`, `strip.{mine, mineOne, mineMany, ducked, theirs, volume, mute, unmute}`, `island.{mine, theirs}` y `mesh.{mine, theirs}`. Pruebas: `share_audio_icons_test.dart` y `share_audio_strings_test.dart`.
+
+### Desviaciones
+
+- La primera versión de la spec abarcaba toda la pantalla y `propose` la rechazó (4 módulos, XL). La épica se ajustó (revisión 3): este corte quedó en íconos y textos, y la pantalla pasó a C7 (provider, hoja y franjas) y C8 (pantalla de la frecu y notificación).
+- El color del ícono de `FrIconButton` pasó a un método `_foreground` para que `_body` no supere las 50 líneas.
+
+### Decisiones
+
+- Los JSON de slang se editaron añadiendo el bloque al final, sin reformatear el resto del archivo.
+- La prueba de textos carga el inglés una vez con `setLocale` (es diferido) antes de usar `setLocaleSync`.
+- Las cantidades van en `mineOne` y `mineMany` (como `networkOne` y `networkMany`), sin plurales de slang.
+
+### Pendientes
+
+- C7 y C8 usan estas claves e íconos; si les falta un texto, lo suman ellos en `lib/i18n`.
