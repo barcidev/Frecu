@@ -93,7 +93,7 @@ slice: C3
   - files: cloud/guest/talk.ts, cloud/test/session.test.ts
   - ac: AC3
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T6: Sala, avisos, fuera del aire y fin en la página
+- [x] T6: Sala, avisos, fuera del aire y fin en la página
   - files: cloud/guest/ui/room.ts, cloud/guest/ui/closed.ts, cloud/guest/invitado.ts, cloud/guest/i18n.ts, cloud/guest/invitado.css
   - ac: AC1, AC3, AC4, AC5, AC7
   - verify: cd cloud && npm run typecheck && npm test

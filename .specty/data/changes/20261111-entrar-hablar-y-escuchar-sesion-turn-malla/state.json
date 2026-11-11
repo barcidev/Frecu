@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-entrar-hablar-y-escuchar-sesion-turn-malla",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/entrar-hablar-y-escuchar-sesion-turn-malla",
   "baseCommit": "1bb5ff897cfafaa32268d2a9a475df4faceb78ee",
   "revision": 1,
@@ -91,12 +91,23 @@
     },
     "T5": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a3ec331da1700475cc20b0b4e8abf6af65f1f0de",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:28:29.519Z",
       "doneAt": "2026-11-11T20:29:20.277Z",
-      "summary": "cloud/guest/talk.ts: Talk con PTT (press/release), Abierto con silencio (tap), cambio de modo, track.enabled y talk_state solo al cambiar, announce para quien entra y sin micrófono inactivo."
+      "summary": "cloud/guest/talk.ts: Talk con PTT (press/release), Abierto con silencio (tap), cambio de modo, track.enabled y talk_state solo al cambiar, announce para quien entra y sin micrófono inactivo.",
+      "scopeExtra": []
+    },
+    "T6": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/call.ts"
+      ],
+      "attempts": 1,
+      "baseCommit": "07da3ef62a0b1a366908864c6610104d0877887b",
+      "startedAt": "2026-11-11T20:29:20.592Z",
+      "doneAt": "2026-11-11T20:40:48.844Z",
+      "summary": "Sala (ui/room.ts), fuera del aire y fin (ui/closed.ts), la llamada con sesión, TURN, malla, Talk y <audio> (call.ts), avisos de rechazo (invitado.ts), textos es/en sin brand y estilos. Revisada en el navegador con un anfitrión simulado."
     }
   },
   "pending": {
@@ -107,6 +118,7 @@
     "A": 7,
     "AC": 7,
     "T": 6,
-    "R": 3
+    "R": 3,
+    "S": 1
   }
 }
