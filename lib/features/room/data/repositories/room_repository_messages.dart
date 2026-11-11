@@ -220,6 +220,7 @@ extension _Messages on RoomRepositoryImpl {
       createdAt: DateTime.now(),
       note: note,
       internetId: _internetId,
+      alias: _relay.alias,
       hostOwnsNetwork: participants.any((p) => p.isHost && p.ownsNetwork),
     );
 

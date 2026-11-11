@@ -19,6 +19,7 @@ import 'package:frecu/features/room/domain/entities/room_note.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
+import 'package:frecu/features/room/domain/repositories/room_alias_source.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
@@ -141,8 +142,14 @@ RoomNotifierProvider get roomNotifierProvider => roomProvider;
 /// Gestor del ciclo de vida y estado de la sala activa.
 @Riverpod(keepAlive: true)
 class RoomNotifier extends _$RoomNotifier {
+  /// Sigue el alias de la frecu por internet que da el punto de encuentro.
+  StreamSubscription<String?>? _alias;
+
   @override
-  Room? build() => null;
+  Room? build() {
+    ref.onDispose(_stopFollowingAlias);
+    return null;
+  }
 
   /// Crea una nueva frecu como anfitrión.
   ///
@@ -184,6 +191,7 @@ class RoomNotifier extends _$RoomNotifier {
           hosting: true,
         );
         state = room;
+        _followAlias(repository);
         unawaited(_joinVoice(repository, voice, room));
         return Result.success(room);
       case FailureResult():
@@ -252,6 +260,9 @@ class RoomNotifier extends _$RoomNotifier {
       case Success(:final data):
         final room = data.copyWith(note: data.note ?? note);
         state = room;
+        // Si este teléfono toma la frecu, el punto de encuentro le da el
+        // alias.
+        _followAlias(repository);
         unawaited(_joinVoice(repository, voice, room));
         return Result.success(room);
       case FailureResult():
@@ -274,6 +285,7 @@ class RoomNotifier extends _$RoomNotifier {
       result = Result.failure(Failure.unexpected(error: error));
     }
     if (ref.mounted) {
+      _stopFollowingAlias();
       state = null;
       _releaseNetwork();
     }
@@ -288,9 +300,30 @@ class RoomNotifier extends _$RoomNotifier {
     final result = await handover.handOver(peerId);
     if (result.isFailure || !ref.mounted) return result;
     _leaveVoice();
+    _stopFollowingAlias();
     state = null;
     _releaseNetwork();
     return result;
+  }
+
+  /// Copia en la frecu por internet el alias que da el punto de encuentro a
+  /// [repository] (si lo da), para el enlace corto, mientras dure la frecu.
+  void _followAlias(RoomRepository repository) {
+    _stopFollowingAlias();
+    if (repository case final RoomAliasSource source) {
+      _alias = source.watchAlias().listen(_useAlias);
+    }
+  }
+
+  void _useAlias(String? alias) {
+    final room = state;
+    if (room == null || room.internetId == null || room.alias == alias) return;
+    state = room.copyWith(alias: alias);
+  }
+
+  void _stopFollowingAlias() {
+    unawaited(_alias?.cancel());
+    _alias = null;
   }
 
   /// Otra persona (o este teléfono) lleva ahora la frecu: la invitación

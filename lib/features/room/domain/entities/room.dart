@@ -30,6 +30,11 @@ sealed class Room with _$Room {
     /// QR y en el enlace para invitar.
     String? internetId,
 
+    /// Alias de la frecu por internet que dio el punto de encuentro
+    /// (`7KQ2X9`), para el enlace corto. Lo recibe el anfitrión y solo vale
+    /// en este teléfono: no viaja en JSON.
+    @JsonKey(includeFromJson: false, includeToJson: false) String? alias,
+
     /// Si este teléfono la creó (es el anfitrión). Solo vale en este
     /// teléfono: no viaja en JSON.
     @JsonKey(includeFromJson: false, includeToJson: false)

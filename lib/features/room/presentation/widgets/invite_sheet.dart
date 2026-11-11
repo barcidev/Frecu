@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/design/fr_theme.dart';
 import 'package:frecu/core/design/icons/fr_icon.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
@@ -55,15 +56,7 @@ class InviteSheet extends ConsumerWidget {
         internetId: room.internetId,
       ),
     );
-    final internetId = room.internetId;
-    final cloud = ref.watch(cloudConfigProvider);
-    final link = internetId == null || !cloud.isEnabled
-        ? null
-        : cloud.inviteLink(internetId, {
-            'c': room.accessCode,
-            if (room.note case final note?) 'n': note.semitone.toString(),
-            if (room.name.trim().isNotEmpty) 'name': room.name.trim(),
-          });
+    final (:link, :short) = _link(ref);
     final net = copy.internet;
     return SingleChildScrollView(
       child: FrSheet(
@@ -83,7 +76,7 @@ class InviteSheet extends ConsumerWidget {
           Center(child: InviteQr(data: uri)),
           _InviteFacts(room: room, internet: link != null),
           if (link != null)
-            InviteShareLink(link: link, roomName: room.name)
+            InviteShareLink(link: link, roomName: room.name, short: short)
           else ...[
             if (wifi != null) InviteNetwork(wifi: wifi),
             if (nfc) InviteNfc(invite: uri),
@@ -97,17 +90,45 @@ class InviteSheet extends ConsumerWidget {
       ),
     );
   }
+
+  /// Enlace https de una frecu por internet, si hay punto de encuentro: el
+  /// corto si ya tiene alias (puede llegar con la hoja abierta: el de la
+  /// frecu activa); si no, el largo de siempre.
+  ({Uri? link, bool short}) _link(WidgetRef ref) {
+    final internetId = room.internetId;
+    final cloud = ref.watch(cloudConfigProvider);
+    if (internetId == null || !cloud.isEnabled) {
+      return (link: null, short: false);
+    }
+    final live = ref.watch(roomProvider);
+    final alias =
+        (live?.internetId == internetId ? live?.alias : null) ?? room.alias;
+    if (alias != null) {
+      return (link: cloud.shortInviteLink(alias, room.accessCode), short: true);
+    }
+    final link = cloud.inviteLink(internetId, {
+      'c': room.accessCode,
+      if (room.note case final note?) 'n': note.semitone.toString(),
+      if (room.name.trim().isNotEmpty) 'name': room.name.trim(),
+    });
+    return (link: link, short: false);
+  }
 }
 
 /// «Compartir enlace» (`.share-box` del prototipo): abre la hoja de
 /// compartir del sistema con el enlace https de la frecu, que sirve desde
-/// cualquier lugar y ya lleva el código. El enlace no se muestra en
-/// pantalla: solo viaja al compartir.
+/// cualquier lugar y ya lleva el código.
+///
+/// El enlace corto (`join.frecu.app/7KQ2X9#4827`) viaja sin `https://` y se
+/// lee bajo el botón sin el código (`.share-link`). El largo no se muestra:
+/// solo viaja al compartir.
 class InviteShareLink extends ConsumerWidget {
-  /// Crea el recuadro con el [link] de la frecu [roomName].
+  /// Crea el recuadro con el [link] de la frecu [roomName]; [short] si es el
+  /// enlace corto del alias.
   const InviteShareLink({
     required this.link,
     required this.roomName,
+    this.short = false,
     super.key,
   });
 
@@ -117,12 +138,18 @@ class InviteShareLink extends ConsumerWidget {
   /// Nombre de la frecu, para el texto que se comparte.
   final String roomName;
 
+  /// Si [link] es el enlace corto del alias.
+  final bool short;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final fr = context.fr;
     final copy = t.room.sheets.invite.internet;
+    final shared = short ? CloudConfig.visibleLink(link) : link.toString();
     return Column(
       key: const Key('invite_share'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
         FrButton.drawn(
           key: const Key('invite_share_button'),
@@ -131,10 +158,30 @@ class InviteShareLink extends ConsumerWidget {
           expand: true,
           onPressed: () => unawaited(
             ref.read(shareTextProvider)(
-              copy.shareText(name: roomName, link: link.toString()),
+              copy.shareText(name: roomName, link: shared),
             ),
           ),
         ),
+        if (short)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              FrIcon(FrIcons.link, size: 16, color: fr.colors.tx3),
+              Flexible(
+                child: Text(
+                  CloudConfig.visibleLink(link.removeFragment()),
+                  key: const Key('invite_short_link'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: fr.type.labelS.copyWith(
+                    color: fr.colors.tx3,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }
