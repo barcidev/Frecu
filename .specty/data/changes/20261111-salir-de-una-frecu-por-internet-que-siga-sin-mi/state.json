@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-salir-de-una-frecu-por-internet-que-siga-sin-mi",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/salir-de-una-frecu-por-internet-que-siga-sin-mi",
+  "baseCommit": "524fab24338451653c9d3db54882fc8649a83862",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:e9ca752c77aa41c9f3b3fef62574220fd289d398f53e12528f7673dcf1082d28",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:99f012eff65c24a69d38f5522cef5a58ed0854fff68eb8ded855b59936324b2c",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:aa9916e186ccbf77fa12a9c4448c7b594b850d75d6b9568777e2ee05ec5651f9",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 1,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:221ab10eb726d70241c617ea2a2543d5976feece075dd88a8ebe736bc1e4b304",
+    "at": "2026-11-11T23:25:23.438Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
