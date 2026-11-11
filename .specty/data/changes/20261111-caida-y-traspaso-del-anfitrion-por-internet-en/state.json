@@ -44,12 +44,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0d542ee562c964223a86fecf04b45aab9b50c6fb",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:51:37.322Z",
       "doneAt": "2026-11-11T20:54:28.488Z",
-      "summary": "InheritedRoom lleva webGuests (y webSeats): el anfitrión nuevo guarda el lugar (mismo id, web y remote) a los invitados web fuera de la sucesión y lastPeerNumber los cuenta; openServer y _takeOver los pasan desde los participantes. Prueba web_seat_test (traspaso y caída por internet)."
+      "summary": "InheritedRoom lleva webGuests (y webSeats): el anfitrión nuevo guarda el lugar (mismo id, web y remote) a los invitados web fuera de la sucesión y lastPeerNumber los cuenta; openServer y _takeOver los pasan desde los participantes. Prueba web_seat_test (traspaso y caída por internet).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "85133bf2bdb94186e37013e0abce11e6acaa9cbc",
+      "startedAt": "2026-11-11T20:54:28.836Z",
+      "doneAt": "2026-11-11T20:57:11.828Z",
+      "summary": "protocol.ts lee room_state y host_handover y el join de vuelta lleva peerId y term; handover.ts arma las esperas; session.ts, al caer con traspaso, reintenta con un socket nuevo por paso, marca reconnecting y emite rejoined."
     }
   },
   "pending": {

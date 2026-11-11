@@ -35,6 +35,10 @@ export interface JoinMessage {
   accessCode: string;
   protocolVersion: number;
   client: typeof WEB_CLIENT;
+  /** Al volver tras una caída o un traspaso: su id, para recuperar su lugar. */
+  peerId?: string;
+  /** Al volver: el turno de la sucesión que conoce. */
+  term?: number;
 }
 
 export interface SdpMessage {
@@ -80,7 +84,11 @@ export type IncomingMessage =
   | { type: "pong"; timestamp: number }
   | { type: "room_closed"; reason: string }
   /** Sobre de la nube `{"t":"host_lost"}`: el anfitrión por internet se cayó. */
-  | { type: "host_lost" };
+  | { type: "host_lost" }
+  /** Sucesión de la frecu: turno, si hay traspaso y los ids en orden. */
+  | { type: "room_state"; term: number; handover: boolean; members: string[] }
+  /** El anfitrión pasa la frecu a [to] con el turno [term] y sale. */
+  | { type: "host_handover"; to: string; term: number };
 
 /** Lo que el invitado web envía. */
 export type OutgoingMessage =
@@ -91,15 +99,25 @@ export type OutgoingMessage =
   | { type: "ping"; timestamp: number }
   | { type: "leave" };
 
-/** `join` del invitado web: nombre, código, versión y `client: "web"`. */
-export function joinMessage(displayName: string, accessCode: string): JoinMessage {
-  return {
+/**
+ * `join` del invitado web: nombre, código, versión y `client: "web"`. Al
+ * volver ([rejoin]) lleva también su `peerId` y el `term` que conoce.
+ */
+export function joinMessage(
+  displayName: string,
+  accessCode: string,
+  rejoin?: { peerId: string; term?: number },
+): JoinMessage {
+  const join: JoinMessage = {
     type: "join",
     displayName,
     accessCode,
     protocolVersion: PROTOCOL_VERSION,
     client: WEB_CLIENT,
   };
+  if (rejoin) join.peerId = rejoin.peerId;
+  if (rejoin?.term !== undefined) join.term = rejoin.term;
+  return join;
 }
 
 /** Texto JSON del mensaje, para el socket. */
@@ -131,6 +149,9 @@ type Reader = (raw: Raw) => IncomingMessage | null;
 /** Un lector por cada tipo que el invitado atiende. */
 const READERS: Record<string, Reader> = {
   welcome: readWelcome,
+  room_state: readRoomState,
+  host_handover: (raw) =>
+    isString(raw.to) && typeof raw.term === "number" ? { type: "host_handover", to: raw.to, term: raw.term } : null,
   rejected: (raw) => (isString(raw.reason) ? { type: "rejected", reason: raw.reason } : null),
   room_closed: (raw) => (isString(raw.reason) ? { type: "room_closed", reason: raw.reason } : null),
   peer_joined: (raw) => {
@@ -158,6 +179,18 @@ function readWelcome(raw: Raw): IncomingMessage | null {
   if (isSemitone(raw.note)) msg.note = raw.note;
   if (isString(raw.roomName) && raw.roomName.trim()) msg.roomName = raw.roomName;
   return msg;
+}
+
+/** `room_state`: del estado solo el turno, el traspaso y los ids de la sucesión. */
+function readRoomState(raw: Raw): IncomingMessage | null {
+  const state = raw.state;
+  if (!isObject(state) || typeof state.term !== "number" || !Array.isArray(state.members)) return null;
+  const members: string[] = [];
+  for (const member of state.members) {
+    if (!isObject(member) || !isString(member.id)) return null;
+    members.push(member.id);
+  }
+  return { type: "room_state", term: state.term, handover: state.handover === true, members };
 }
 
 function isSemitone(value: unknown): value is number {

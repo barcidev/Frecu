@@ -68,7 +68,7 @@ Cuando el anfitrión de una frecu por internet pasa la frecu (`host_handover`) o
   - files: lib/features/room/data/datasources/room_succession.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/repositories/room_reconnection.dart, lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/web_seat_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/web_seat_test.dart
-- [ ] T2: Mensajes y plan de caída del invitado web
+- [x] T2: Mensajes y plan de caída del invitado web
   - files: cloud/guest/protocol.ts, cloud/guest/handover.ts, cloud/guest/session.ts, cloud/test/failover.test.ts
   - ac: AC1, AC2, AC6
   - verify: cd cloud && npm test && npm run typecheck
