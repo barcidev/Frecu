@@ -59,3 +59,23 @@ La cabecera de la frecu deja de mostrar la tarjeta de la nota y sus Hz, en todos
 
 - R1: T1 cambia pruebas ya aprobadas (`room_flow_test.dart`, `ip_join_note_test.dart` y `new_room_note_test.dart`) porque se quita la tarjeta que buscan. El usuario tiene que desbloquearlas.
 - R2: Las pruebas de la frecu usan el puerto 47800: si una frecu sigue abierta en un simulador iOS, fallan sin que sea por este cambio.
+
+## Cierre
+
+### Resumen
+
+- La cabecera de la frecu ya no muestra la tarjeta de la nota ni sus Hz, en todos los teléfonos: queda el nombre de la frecu con la línea del anfitrión y los tres botones (Mensajes, Invitar, Salir). Se borró `RoomNoteChip`; `RoomNoteName` sigue en la hoja de invitar y en la frecu cerrada.
+- Se quitaron de slang (es y en) `room.header.hz` y `room.header.note`, que solo usaba la tarjeta.
+- `room_flow_test.dart`, `ip_join_note_test.dart` y `new_room_note_test.dart` comprueban AC1: con nota (Mi4 en es, F♯5 en en, La5 por IP, Mi4 y Mi5 al abrir) y sin nota, la cabecera no tiene Hz ni la etiqueta «Nota …», y sí el nombre y el anfitrión. La nota sigue llegando a la frecu activa. Pasan las cinco pruebas de la verificación (37) y `flutter analyze` sin avisos.
+
+### Desviaciones
+
+- Ninguna respecto al plan. Las aserciones que buscaban la tarjeta («330 HZ», «Mi», «4», la etiqueta «Nota Mi4, 330 Hz» y las de F♯5) se cambiaron por sus contrarias: es lo que pide AC1, no un debilitamiento.
+
+### Decisiones
+
+- La prueba de unión por IP se llama «AC1 y AC2» porque sigue comprobando su AC2 anterior (la frecu activa lleva la nota del anfitrión) y ahora también AC1; su cabecera de comentario dice ya «lleva» en vez de «muestra en la cabecera».
+
+### Pendientes
+
+- Ver en teléfonos reales que el nombre de la frecu se lee completo sin la tarjeta (se probará junto con C5, cuando llegue el cuarto botón).
