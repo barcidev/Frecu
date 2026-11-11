@@ -86,7 +86,7 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
   - files: web/public/unirse.html, web/public/unirse.js, web/public/escaner.js, web/public/landing.css
   - ac: AC1, AC2, AC3, AC4, AC8, AC11
   - verify: bash web/verificar.sh
-- [ ] T4: Cámara permitida solo en `/unirse` y comprobada en `verificar.sh`
+- [x] T4: Cámara permitida solo en `/unirse` y comprobada en `verificar.sh`
   - files: web/public/_headers, web/verificar.sh, web/README.md
   - ac: AC9
   - verify: bash web/verificar.sh --deploy

@@ -69,14 +69,23 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [
-        "web/test/escaner.test.mjs"
-      ],
-      "attempts": 1,
       "baseCommit": "85889e498ed9baa9be10b44e71b213a27fa8f18e",
+      "attempts": 1,
       "startedAt": "2026-11-11T21:40:52.726Z",
       "doneAt": "2026-11-11T21:44:34.805Z",
-      "summary": "«Escanear QR» es la acción principal de /unirse; escaner.js abre el escáner de la app sobre la cámara trasera, lee con BarcodeDetector o jsQR, muestra «Frecu encontrada» y apaga la cámara al cerrar. Probado en Chrome sin interfaz con video falso."
+      "summary": "«Escanear QR» es la acción principal de /unirse; escaner.js abre el escáner de la app sobre la cámara trasera, lee con BarcodeDetector o jsQR, muestra «Frecu encontrada» y apaga la cámara al cerrar. Probado en Chrome sin interfaz con video falso.",
+      "scopeExtra": [
+        "web/test/escaner.test.mjs"
+      ]
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d180975c59c0cf1dcfa276e09f432393fb10af2a",
+      "startedAt": "2026-11-11T21:44:35.113Z",
+      "doneAt": "2026-11-11T21:48:37.354Z",
+      "summary": "_headers permite la cámara al propio sitio solo en /unirse (quita la Permissions-Policy heredada y la pone con camera=(self)) y da un día de caché a /vendor-qr/*; verificar.sh comprueba jsQR, su LICENSE y la cabecera; comprobado con curl en wrangler dev."
     }
   },
   "pending": {

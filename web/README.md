@@ -3,7 +3,8 @@
 Página pública de Frecu (landing, `/unirse`, política de privacidad y 404) con el sistema de diseño Portadora. Es un Worker de Cloudflare de solo assets, `frecu-web`, que sirve `public/` en el dominio `frecu.app`. No usa servicios de terceros: fuentes, scripts y estilos salen del propio sitio.
 
 - `public/`: lo que se publica. `vendor/` son copias del prototipo de `docs/diseno/`; `fonts/` lleva cada fuente con su licencia OFL.
-- `public/_headers`: CSP, cabeceras de seguridad y caché (fuentes un año e inmutables; HTML, CSS y JS 5 minutos).
+- `public/_headers`: CSP, cabeceras de seguridad y caché (fuentes un año e inmutables; HTML, CSS y JS 5 minutos). La `Permissions-Policy` niega la cámara en todo el sitio salvo en `/unirse` (`camera=(self)`, para el escáner).
+- `public/vendor-qr/`: jsQR 1.4.0 (Apache-2.0, con su `LICENSE`), copia literal de `dist/jsQR.js` de npm; no se edita.
 - `wrangler.jsonc`: nombre, carpeta de assets, página 404 y dominio personalizado.
 
 Los comandos se ejecutan dentro de `web/`, con wrangler 4.160.0 (la versión de `cloud/`).
@@ -27,6 +28,12 @@ La landing (`index.html`, con `data-intro` en `<html>`) abre con la intro de la 
 ```sh
 node --test test/*.test.mjs
 ```
+
+### Escanear el QR
+
+La acción principal de `/unirse` es «Escanear QR»: `public/escaner.js` (módulo, cargado al tocar el botón) abre a pantalla completa el escáner de la app (`.v-scan`, `.reticle`, `.scan-card` de `vendor/screens.css`), siempre de noche, sobre la cámara trasera (`getUserMedia` con `facingMode: 'environment'`). Lee unas 9 veces por segundo un cuadro reducido a 640 px con `BarcodeDetector` (`qr_code`) o, si el navegador no lo trae (Safari en iPhone, Firefox), con `vendor-qr/jsQR.js`, que se carga solo entonces. Acepta el enlace `https://…/j/<id>#c=…` y la URI de la app `frecu://join?…&x=<id>&c=…` (de esta solo pasan `c`, `n` y `name`); un `frecu://join` sin `x` es de red local y se avisa que se use la app. Al cerrar, al entrar o al salir de la página se detienen los tracks de la cámara. La imagen no se guarda ni se envía.
+
+Para actualizar jsQR: `npm pack jsqr@<versión>`, compara su sha512 con `npm view jsqr@<versión> dist.integrity`, copia `package/dist/jsQR.js` y `package/LICENSE` a `public/vendor-qr/` y actualiza el sha256 de `test/escaner.test.mjs`.
 
 ## Regenerar la política de privacidad
 
@@ -55,7 +62,7 @@ Revisa el PNG a ojo después de regenerarlo: la captura no se compara byte a byt
 ## Verificar
 
 ```sh
-bash verificar.sh            # archivos, rutas, fuentes, scripts en línea, páginas, SEO, marca, /unirse (node --test) y despliegue
+bash verificar.sh            # archivos, rutas, fuentes, scripts en línea, páginas, SEO, marca, /unirse (node --test), escáner QR y despliegue
 bash verificar.sh --deploy   # además, wrangler deploy --dry-run
 ```
 

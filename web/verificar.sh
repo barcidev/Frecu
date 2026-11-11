@@ -18,7 +18,7 @@ ok() { printf '  ok  %s\n' "$1"; }
 mal() { printf '  MAL %s\n' "$1"; fallos=$((fallos + 1)); }
 
 echo "Archivos"
-for f in index.html landing.css landing.js tema.js favicon.svg unirse.html unirse.js \
+for f in index.html landing.css landing.js tema.js favicon.svg unirse.html unirse.js escaner.js \
   vendor/base.css vendor/ui.css vendor/screens.css \
   vendor/engine.js vendor/components.js vendor/screens.js; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
@@ -133,6 +133,40 @@ if command -v node >/dev/null 2>&1; then
 else
   mal "falta node para correr test/*.test.mjs"
 fi
+
+echo "Escáner QR"
+# /unirse lee el QR con BarcodeDetector o, si no hay, con jsQR (Apache-2.0) servido desde vendor-qr/.
+for f in vendor-qr/jsQR.js vendor-qr/LICENSE; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+if grep -q 'Apache License' "$PUB/vendor-qr/LICENSE" 2>/dev/null; then ok "vendor-qr/LICENSE es la Apache-2.0"; else mal "vendor-qr/LICENSE no es la Apache-2.0 de jsQR"; fi
+# La cámara: negada en todo el sitio (/*) y permitida al propio sitio solo en /unirse, quitando antes la heredada.
+if camara=$(python3 - "$PUB/_headers" 2>&1 <<'PY2'
+import re, sys
+reglas, ruta = {}, None
+for linea in open(sys.argv[1], encoding='utf-8'):
+    if not linea.strip() or linea.lstrip().startswith('#'):
+        continue
+    if not linea[0].isspace():
+        ruta = linea.strip(); reglas[ruta] = []
+    elif ruta:
+        reglas[ruta].append(linea.strip())
+def politica(ruta):
+    return [l for l in reglas.get(ruta, []) if l.startswith('Permissions-Policy:')]
+todas = politica('/*')
+if len(todas) != 1 or 'camera=()' not in todas[0]:
+    sys.exit('/* debe negar la cámara con camera=()')
+unirse = politica('/unirse')
+if '! Permissions-Policy' not in reglas.get('/unirse', []) or len(unirse) != 1 or 'camera=(self)' not in unirse[0]:
+    sys.exit('/unirse debe quitar la Permissions-Policy heredada y ponerla con camera=(self)')
+otras = [r for r in reglas if r != '/unirse' and any('camera=(self)' in l for l in politica(r))]
+if otras:
+    sys.exit('la cámara solo se permite en /unirse, no en: ' + ' '.join(otras))
+if not any(l.startswith('Cache-Control:') for l in reglas.get('/vendor-qr/*', [])):
+    sys.exit('/vendor-qr/* sin su Cache-Control')
+print('cámara solo en /unirse (camera=(self)); /vendor-qr/* con caché')
+PY2
+); then ok "_headers: $camara"; else mal "_headers: $(echo "$camara" | tail -1)"; fi
 
 echo "Despliegue"
 # AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.
