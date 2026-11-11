@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-fuentes-propias-archivo-martian-mono-y-doto-en",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/fuentes-propias-archivo-martian-mono-y-doto-en",
   "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:0b0b179f256b6ae73f65b514bea79bd1868865b13c87656335be472a8d8a31a2",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "cdd388ba24e6dca4bd521a323668c4f8088fa8b5",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:34:12.902Z",
       "doneAt": "2026-11-11T19:35:17.502Z",
-      "summary": "verificar.sh tiene el bloque «Fuentes» tras «Rutas»: sin fonts.googleapis.com ni fonts.gstatic.com en web/public, los tres woff2 con su OFL y las tres familias en fuentes.css."
+      "summary": "verificar.sh tiene el bloque «Fuentes» tras «Rutas»: sin fonts.googleapis.com ni fonts.gstatic.com en web/public, los tres woff2 con su OFL y las tres familias en fuentes.css.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 2,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:35:27.966Z"
 }

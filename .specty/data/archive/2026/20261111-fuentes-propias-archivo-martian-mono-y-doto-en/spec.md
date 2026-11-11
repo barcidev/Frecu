@@ -60,3 +60,31 @@ La landing de `web/public` deja de pedir fuentes a Google: Archivo, Martian Mono
 ## Riesgos
 
 - R1: Un rango de `font-stretch` o `font-weight` que no coincida con el eje haría que el navegador sintetice o recorte el ancho — los rangos salen de los ejes reales del `fvar` y AC2 se revisa con una captura en Chrome.
+
+## Cierre
+
+### Resumen
+
+- Archivo, Martian Mono y Doto se sirven desde `web/public/fonts/<familia>/` en woff2, cada una con su `OFL.txt` al lado. Pesan 185 KB, 62 KB y 9 KB (antes 643 KB, 145 KB y 446 KB en ttf).
+- Los woff2 conservan todos los glifos y ejes del ttf; solo pierden la tabla `DSIG`, que woff2 no lleva.
+- `web/public/fuentes.css` declara las tres familias con `font-display: swap` y los rangos de sus ejes reales:
+  - Archivo: peso 100–900 y ancho 62–125 %;
+  - Martian Mono: peso 100–800 y ancho 75–112.5 %;
+  - Doto: peso 100–900.
+- `index.html` ya no pide nada a Google Fonts: precarga Archivo y enlaza `fuentes.css` antes de `vendor/base.css`.
+- `web/verificar.sh` tiene un bloque «Fuentes» tras «Rutas». Comprueba que no haya Google Fonts, que estén los tres woff2 con su OFL y que `fuentes.css` declare las tres familias. Se probó también con una copia rota: marcó los tres fallos.
+- AC2 se revisó a mano en Chrome sin interfaz, servido con `python3 -m http.server`. Las 15 peticiones de la página fueron al propio sitio con 200, y ninguna a fonts.googleapis.com ni a fonts.gstatic.com. En la captura se ven el titular en Archivo ancho, las etiquetas en Martian Mono y los numerales en Doto.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- `ROND` de Doto no se declara en `@font-face`: lo fija `vendor/base.css` con `font-variation-settings`.
+- Solo se precarga Archivo, la fuente del héroe; Martian Mono y Doto cargan con `swap`.
+- AC2 lo comprueban `web/verificar.sh` y la revisión en Chrome, no un test de Flutter, igual que AC1 en C1.
+
+### Pendientes
+
+- La caché larga e inmutable de `fonts/` la pone C4 en `_headers`.
