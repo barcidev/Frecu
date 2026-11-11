@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "20261111-ajustes-de-la-landing-frecu-con-mayuscula",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/ajustes-de-la-landing-frecu-con-mayuscula",
+  "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "13 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:da0b5432f7a38f0abd0bc7922670e0c32048972cdbf92dece69e3913d09509f0",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:bf42d57a9bf1b2080c6fe055d87198a84aa6d16b3a64a6facf477cc61c51cd09",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:894b3bc2cecf7724ad40713ce863fb0e91d4416beca87e46fc6ef45ca577d228",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:5ec781986ae5fb8705073e6aeb214c95998097f5594253053ba1c2a6004f9ae3",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:53e465784831555bd3d929fdc3838c6a61ac19391e9249ec20a88a0eb0790ec4",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 10,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:133a886cdbde672de2168f550cf65e555f4dd0e972f9e333f9eb1934f3352bdb",
+    "at": "2026-11-11T20:30:15.135Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
