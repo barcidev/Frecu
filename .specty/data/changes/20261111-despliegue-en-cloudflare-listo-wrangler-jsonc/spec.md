@@ -52,7 +52,7 @@ El sitio de `web/` queda listo para publicarse en `frecu.app` como Worker de Clo
   - files: web/wrangler.jsonc
   - ac: AC5
   - verify: cd web && npx -y wrangler@4.160.0 deploy --dry-run
-- [ ] T2: `_headers` con CSP, cabeceras de seguridad y caché
+- [x] T2: `_headers` con CSP, cabeceras de seguridad y caché
   - files: web/public/_headers
   - ac: AC6
   - verify: bash web/verificar.sh

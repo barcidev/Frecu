@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4040bdf8168fbcaee36456da8351940a1f8253ab",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:40:49.959Z",
       "doneAt": "2026-11-11T19:41:40.130Z",
-      "summary": "web/wrangler.jsonc: Worker de solo assets frecu-web, compatibility_date 2026-11-01, assets ./public con not_found_handling 404-page (html_handling por defecto), dominio personalizado frecu.app; sin account_id. Dry-run de wrangler 4.160.0 pasa."
+      "summary": "web/wrangler.jsonc: Worker de solo assets frecu-web, compatibility_date 2026-11-01, assets ./public con not_found_handling 404-page (html_handling por defecto), dominio personalizado frecu.app; sin account_id. Dry-run de wrangler 4.160.0 pasa.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "477a685039510b8f100b755741f8d738bc3073c9",
+      "startedAt": "2026-11-11T19:41:40.455Z",
+      "doneAt": "2026-11-11T19:42:26.829Z",
+      "summary": "web/public/_headers con CSP, cabeceras de seguridad y caché de 300 s; /fonts/* con un año inmutable. Comprobado con wrangler dev y curl (/, /privacidad, CSS, JS, fuentes, 404) y en Chrome sin interfaz sin violaciones de CSP."
     }
   },
   "pending": {
