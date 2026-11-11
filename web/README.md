@@ -23,7 +23,7 @@ La landing (`index.html`, con `data-intro` en `<html>`) abre con la intro de la 
 
 ## Unirse desde el navegador
 
-`public/unirse.html` (`/unirse`) recibe el enlace de una invitación (`https://<host>/j/<id>#c=<código>&…`), lo valida en el navegador con `public/unirse.js` y lleva al invitado web en `UNIRSE_BASE` (`https://unirse.frecu.app`), con el fragmento tal cual: el código no se manda a ningún servidor. La validación es la función pura `leerInvitacion`, probada sin dependencias:
+`public/unirse.html` (`/unirse`) recibe el enlace de una invitación (`https://<host>/j/<id>#c=<código>&…`), lo valida en el navegador con `public/unirse.js` y lleva al invitado web en `UNIRSE_BASE` (`https://join.frecu.app`), con el fragmento tal cual: el código no se manda a ningún servidor. La validación es la función pura `leerInvitacion`, probada sin dependencias:
 
 ```sh
 node --test test/*.test.mjs

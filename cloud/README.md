@@ -96,7 +96,11 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    npx wrangler deploy
    ```
 
-   Wrangler imprime la URL, del estilo `https://frecu-cloud.<tu-subdominio>.workers.dev`.
+   El Worker se sirve en `https://join.frecu.app`: `routes` en `wrangler.toml`
+   lo declara como dominio personalizado (`custom_domain = true`) y Cloudflare
+   crea el DNS y el certificado al publicar, si la zona `frecu.app` está en la
+   misma cuenta. Sigue también en `https://frecu-cloud.<tu-subdominio>.workers.dev`
+   (la URL que imprime Wrangler) para las versiones de la app compiladas con ella.
    El Durable Object usa SQLite, que está incluido en el plan gratis.
 
 ## Pasar la URL a la app
@@ -105,7 +109,8 @@ La app toma la URL al compilar; sin ella el modo internet queda apagado y solo
 funciona la red local:
 
 ```bash
-flutter run --dart-define=FRECU_CLOUD_URL=https://frecu-cloud.<tu-subdominio>.workers.dev
+flutter run --dart-define=FRECU_CLOUD_URL=https://join.frecu.app
 ```
 
-Lo mismo para `flutter build apk` / `flutter build ipa`.
+Lo mismo para `flutter build apk` / `flutter build ipa`. Las versiones ya
+compiladas con la URL de workers.dev siguen funcionando: es el mismo Worker.

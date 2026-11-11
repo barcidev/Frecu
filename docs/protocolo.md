@@ -191,7 +191,7 @@ Una persona comparte con la frecu lo que suena en su teléfono, en un enlace Web
 
 ## Modo internet
 
-Una frecu puede abrirse también por internet, sin servidor propio: un Worker de Cloudflare con un Durable Object por frecu (código en `cloud/`). Solo existe si la app se compila con `--dart-define=FRECU_CLOUD_URL=https://…` (`CloudConfig`); sin ella, todo sigue local.
+Una frecu puede abrirse también por internet, sin servidor propio: un Worker de Cloudflare con un Durable Object por frecu (código en `cloud/`). Solo existe si la app se compila con `--dart-define=FRECU_CLOUD_URL=https://join.frecu.app` (`CloudConfig`; el Worker sigue también en workers.dev para las versiones anteriores); sin ella, todo sigue local.
 
 - **El anfitrión sigue siendo la autoridad.** Levanta su servidor local como siempre (también acepta a los cercanos) y además abre un relé (`CloudRelayDataSource`) a `wss://<worker>/rooms/<id>/host?secret=<s>`. `<id>` son 128 bits en hexadecimal (`CloudConfig.newRoomId`) y `<s>` un secreto nuevo por frecu: el primero que llega reclama la sala.
 - **Los invitados por internet** se conectan a `wss://<worker>/rooms/<id>/guest` y hablan el mismo protocolo JSON de este documento (`v=1`), con el mismo `SignalingClientDataSource`.

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "20261111-invitado-web-en-join-frecu-app",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/invitado-web-en-join-frecu-app",
+  "baseCommit": "0afbe1f493c17c8f4983707125742672e26f666e",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c9e8bdcc5121a7b5204a87b8023136379937fa5605bffbf445364af6bddf3f5e",
+    "at": "2026-11-11T22:28:11.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:50317e2a9aa0d2ca49f2886eacda5541522e2c103d66f0ffc03a52b7b00cdaa4",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:1dd950dc6c3255a078ac1ab8888717b36eb7188789b855d93d8b9bcfadd38c1e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d2168c3f743685022a640280b974f1e3d676cb55659403cc1e4b1fc4c834da95",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "92262f452bcea6a10a7436341b6ea9b44ad3be31",
+      "attempts": 1,
+      "startedAt": "2026-11-11T22:28:12.023Z",
+      "doneAt": "2026-11-11T22:28:35.092Z",
+      "summary": "UNIRSE_BASE y el placeholder de /unirse apuntan a https://join.frecu.app; pruebas y README de web/ actualizados",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "9661c5d47a0422731ef94334fd5ec2aa2cccebef",
+      "attempts": 1,
+      "startedAt": "2026-11-11T22:28:35.445Z",
+      "doneAt": "2026-11-11T22:29:08.139Z",
+      "summary": "wrangler.toml declara join.frecu.app como dominio personalizado (routes en la raíz); cloud/README.md y docs/protocolo.md usan FRECU_CLOUD_URL=https://join.frecu.app y explican que sigue en workers.dev; dry-run sin avisos",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-11T22:29:22.618Z"
+}
