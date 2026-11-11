@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-app-recibe-el-alias-publica-room-info-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/app-recibe-el-alias-publica-room-info-y",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
   "revision": 2,
@@ -68,6 +68,15 @@
       "doneAt": "2026-11-11T23:19:24.477Z",
       "summary": "RoomNotifier sigue el alias del repositorio en la frecu por internet; la hoja de invitar comparte join.frecu.app/<alias>#<código> sin https:// y lo muestra bajo el botón; sin alias, el enlace largo; pruebas AC5 en es y en",
       "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8de856d2d3c153474b0563e3ef8bfa65031860a7",
+      "startedAt": "2026-11-11T23:19:56.055Z",
+      "doneAt": "2026-11-11T23:22:13.908Z",
+      "summary": "Llaves en el if de _link de invite_sheet.dart; flutter analyze sin avisos"
     }
   },
   "pending": {

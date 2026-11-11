@@ -97,8 +97,9 @@ class InviteSheet extends ConsumerWidget {
   ({Uri? link, bool short}) _link(WidgetRef ref) {
     final internetId = room.internetId;
     final cloud = ref.watch(cloudConfigProvider);
-    if (internetId == null || !cloud.isEnabled)
+    if (internetId == null || !cloud.isEnabled) {
       return (link: null, short: false);
+    }
     final live = ref.watch(roomProvider);
     final alias =
         (live?.internetId == internetId ? live?.alias : null) ?? room.alias;

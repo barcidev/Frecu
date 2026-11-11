@@ -70,7 +70,7 @@ El anfitrión de una frecu por internet recibe del Worker el alias de 6 caracter
   - files: lib/features/room/presentation/providers/room_provider.dart, lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_short_link_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/presentation/invite_short_link_test.dart test/features/room/presentation/internet_room_ui_test.dart test/features/room/presentation/room_sheets_test.dart
-- [ ] T4: Llaves en el `if` de `_link` de la hoja de invitar (aviso `curly_braces_in_flow_control_structures`)
+- [x] T4: Llaves en el `if` de `_link` de la hoja de invitar (aviso `curly_braces_in_flow_control_structures`)
   - files: lib/features/room/presentation/widgets/invite_sheet.dart
   - ac: —
   - verify: flutter analyze lib/features/room/presentation/widgets/invite_sheet.dart
