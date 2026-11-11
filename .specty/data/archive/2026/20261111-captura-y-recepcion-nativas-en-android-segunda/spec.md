@@ -104,3 +104,30 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
 - R9: La música que suena por el altavoz de quien escucha no entra en la referencia de eco de la voz. Mitigación de la épica (aviso de audífonos y bajada al 25 %); verificar en teléfonos.
 - R10: `USAGE_MEDIA` sigue el volumen de multimedia y, con `MODE_IN_COMMUNICATION`, algunos teléfonos lo mandan por otra ruta. Verificar en el Samsung con altavoz, auricular y Bluetooth.
 - R11: Sin permiso de micrófono, Android no deja crear la captura de reproducción: `start` devuelve `false`.
+
+## Cierre
+
+### Resumen
+
+Android ya capta y recibe el audio compartido por el canal `frecu/share_audio` con el contrato de la épica. `FrecuShareAudio.kt` pide el permiso, sube `FrecuRoomService` a `mediaProjection`, capta medios y juegos (sin el audio de Frecu) y envía con una fábrica propia sin micrófono ni procesado de voz. `ShareAudioReceiver.kt` recibe con una fábrica de solo recepción en estéreo de música. El botón `stopShare` de la tarjeta lo atiende lo nativo. Compila (`flutter build apk --debug`); AC5, AC8 y AC18 quedan para verificar en teléfonos.
+
+### Desviaciones
+
+- T5 (ajuste): al incorporar develop falló la prueba aprobada `platform_manifest_test.dart`, que esperaba `microphone|location`; con permiso del usuario ahora espera `microphone|location|mediaProjection`, como exige AC5.
+
+- `FrecuShareAudio.kt` pasaba de 500 líneas: la recepción va en `ShareAudioReceiver.kt` y las piezas comunes de los enlaces (SDP, observador, ICE, inicialización) en `ShareAudioLinks.kt` (solicitud de alcance S1).
+- Para no pasar del límite de complejidad, `_onAction` de `room_notification.dart` saca el SOS a `_dismissSos` y junta `leave` con `stopShare` en un solo `case`.
+- No se añadió prueba de Dart para `stopShare`: `foreground_service_datasource_test.dart` es una prueba aprobada fuera del alcance.
+
+### Decisiones
+
+- `start` devuelve `false` también cuando falla (sin servicio, sin el tipo `mediaProjection` o sin permiso de micrófono), no solo al cancelar; así el contrato sigue siendo un bool.
+- `stop` llamado desde Dart no emite `stopped`; sí lo emiten el `onStop` de la proyección, el botón `stopShare` y el fin del servicio.
+- El nivel (`level`) es el RMS de la captura de −60 a 0 dBFS llevado a 0..1, cada 100 ms.
+- El volumen se aplica con `AudioTrack.setVolume` sobre la pista recibida (ganancia de esa pista, sin tocar las voces).
+- Si WebRTC no estaba inicializado, `ShareAudioLinks` lo inicializa sin pruebas de campo.
+
+### Pendientes
+
+- Verificar en el Samsung AC5 (diálogo, cancelar, aceptar, `stopped` al detener desde Android o la tarjeta), AC8 (voz de quien comparte intacta en PTT y abierto, CPU y ritmo 10 min, `getStats` estéreo ≈ 96 kbps) y AC18 (estéreo real y misma salida que la voz con altavoz, auricular y Bluetooth).
+- Grabar el video de Google Play del tipo `mediaProjection`.
