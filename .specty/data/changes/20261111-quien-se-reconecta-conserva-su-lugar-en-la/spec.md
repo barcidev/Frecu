@@ -72,7 +72,7 @@ Hoy, quien pierde el socket con el anfitrión y se reconecta de forma normal vue
   - files: lib/features/room/data/repositories/room_repository_reconnection.dart, lib/features/room/data/repositories/room_repository_messages.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC5, AC6
   - verify: flutter test test/features/room/data/seat_hold_test.dart
-- [ ] T3: La voz rehace solo los enlaces caídos al volver con el mismo id
+- [x] T3: La voz rehace solo los enlaces caídos al volver con el mismo id
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/seat_return_voice_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/data/seat_return_voice_test.dart

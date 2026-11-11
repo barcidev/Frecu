@@ -139,6 +139,10 @@ class VoiceRepositoryImpl implements VoiceRepository {
   /// El micrófono abierto se cortó al perder al anfitrión.
   bool _resumeOpenMic = false;
 
+  /// Se perdió el socket con el anfitrión: el próximo `welcome` con el
+  /// mismo id es una vuelta y rehace los enlaces caídos.
+  bool _dropped = false;
+
   /// Si la frecu admite traspaso y quién la lleva.
   final VoiceHandover _handover = VoiceHandover();
 
@@ -243,6 +247,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     _meshPeerId = null;
     _audio = null;
     _resumeOpenMic = false;
+    _dropped = false;
     _handover.reset();
     if (_isTalking) {
       _isTalking = false;
@@ -528,6 +533,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
 
   void _handleConnectionChange(bool connected) {
     if (connected || _meshPeerId == null) return;
+    _dropped = true;
     if (_handover.keepsVoice) {
       // Con traspaso la malla entre invitados no depende del anfitrión: la
       // voz sigue y solo él deja de verse hablando.
@@ -592,11 +598,15 @@ class VoiceRepositoryImpl implements VoiceRepository {
   void _handleWelcome(String peerId, List<Participant> participants) {
     final previous = _meshPeerId;
     _dropHost(_handover.onWelcome(participants, localId: previous));
-    // De vuelta a su mismo lugar (traspaso): la malla sigue como está.
+    // De vuelta a su mismo lugar (traspaso o lugar guardado): la malla
+    // sigue y solo se rehacen los enlaces caídos.
     if (peerId == previous) {
+      if (_dropped) _relink(peerId, participants);
+      _dropped = false;
       unawaited(_resume());
       return;
     }
+    _dropped = false;
     // Al reconectar, el id viejo propio puede seguir en la lista un rato:
     // no se le ofrece.
     unawaited(
@@ -609,6 +619,24 @@ class VoiceRepositoryImpl implements VoiceRepository {
         ],
       ),
     );
+  }
+
+  /// Al volver como [peerId] a su mismo lugar, vuelve a ofrecer a quien de
+  /// [participants] no tiene enlace o lo tiene caído (reconectando o
+  /// desconectado); los enlaces vivos siguen sin renegociar.
+  void _relink(String peerId, List<Participant> participants) {
+    final links = _peerConnection.links;
+    for (final participant in participants) {
+      final id = participant.id;
+      if (id == peerId) continue;
+      final link = links[id];
+      if (link == PeerConnectionState.connected ||
+          link == PeerConnectionState.connecting) {
+        continue;
+      }
+      _peerConnection.closePeer(id);
+      unawaited(_peerConnection.connectToPeer(id));
+    }
   }
 
   /// Cambió quien lleva la frecu: se cierra solo el enlace con [host], el

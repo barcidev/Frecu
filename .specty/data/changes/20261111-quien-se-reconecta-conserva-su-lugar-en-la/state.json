@@ -53,12 +53,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "696b8433c06c8ef6bcacdfa98f22dd735f09a5c6",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:10:21.972Z",
       "doneAt": "2026-11-11T17:11:52.115Z",
-      "summary": "Al reconectar, el invitado manda su id en join.peerId para volver a su lugar guardado, y al salir a propósito envía leave antes de cerrar el socket"
+      "summary": "Al reconectar, el invitado manda su id en join.peerId para volver a su lugar guardado, y al salir a propósito envía leave antes de cerrar el socket",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_signaling.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "d09cd2ae63fd1b0111721c7a96e8133718ba2973",
+      "startedAt": "2026-11-11T17:11:52.400Z",
+      "doneAt": "2026-11-11T17:15:21.198Z",
+      "summary": "Al volver con su mismo id tras perder el socket, la voz rehace solo los enlaces caídos o inexistentes y conserva los vivos; una offer sobre un enlace ya negociado cierra el viejo antes de encolarse y se responde con uno nuevo"
     }
   },
   "pending": {

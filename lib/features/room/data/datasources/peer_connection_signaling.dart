@@ -9,6 +9,7 @@ extension _Signaling on PeerConnectionDataSource {
       to,
       from,
       (token) => _handleOffer(from, sdp, token),
+      renew: true,
     ),
     SignalingAnswerMessage(:final from, :final to, :final sdp) => _ifForMe(
       msg,
@@ -51,14 +52,19 @@ extension _Signaling on PeerConnectionDataSource {
   };
 
   /// Encola [task] tras lo pendiente de [from] si [msg] va dirigido a este
-  /// teléfono ([to]).
+  /// teléfono ([to]). Con [renew] (una `offer`), si el enlace con [from] ya
+  /// estaba negociado, [from] lo rehízo al volver: se cierra el viejo antes
+  /// de encolar, y lo que llegue después va al nuevo.
   void _ifForMe(
     SignalingMessage msg,
     String to,
     String from,
-    Future<void> Function(_PeerToken token) task,
-  ) {
-    if (_isForMe(msg, to)) unawaited(_enqueue(from, task));
+    Future<void> Function(_PeerToken token) task, {
+    bool renew = false,
+  }) {
+    if (!_isForMe(msg, to)) return;
+    if (renew && _hasRemoteDescription.contains(from)) _closePeer(from);
+    unawaited(_enqueue(from, task));
   }
 
   /// Si el mensaje va dirigido al id local; sin id aún (antes de la
