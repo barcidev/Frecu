@@ -65,7 +65,7 @@ Deja lista la presentación del audio compartido que C8 monta en la pantalla de 
 
 ## Tareas
 
-- [ ] T1: Provider `SharedAudio`, disponibilidad y reloj «mm:ss»
+- [x] T1: Provider `SharedAudio`, disponibilidad y reloj «mm:ss»
   - files: lib/features/share_audio/presentation/providers/share_audio_provider.dart, lib/features/share_audio/presentation/providers/share_audio_provider.g.dart, lib/features/share_audio/presentation/providers/share_audio_provider.freezed.dart, lib/features/share_audio/presentation/widgets/shared_audio_clock.dart, test/features/share_audio/presentation/share_audio_fake_repository.dart, test/features/share_audio/presentation/shared_audio_provider_test.dart
   - ac: AC9, AC11, AC19
   - verify: flutter test test/features/share_audio

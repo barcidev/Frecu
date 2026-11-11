@@ -6,6 +6,13 @@
   "branch": "feature/provider-hoja-y-franjas-del-audio-compartido",
   "baseCommit": "ebbfd2dd0a9ca89730ac6e3e604e0743b483d371",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:37e2d6d46b401a5fbf0522a9452065a89a995809772f2ca5f4d468c22b33e1a4",
+    "at": "2026-11-11T19:46:06.419Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "95597e79b6c1aa6bb4109da3df919e7e6481aaa7",
+      "startedAt": "2026-11-11T19:46:06.767Z",
+      "doneAt": "2026-11-11T19:48:43.680Z",
+      "summary": "Provider SharedAudio (keepAlive) con estado freezed, shareAudioAvailableProvider (Android/iOS), ShareAudioOutcome, setVolume/toggleMuted y SharedAudioClock «mm:ss», con repositorio falso y pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 19,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:37e2d6d46b401a5fbf0522a9452065a89a995809772f2ca5f4d468c22b33e1a4",
-    "at": "2026-11-11T19:46:06.419Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
