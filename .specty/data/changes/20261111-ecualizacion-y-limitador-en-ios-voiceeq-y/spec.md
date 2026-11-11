@@ -44,7 +44,7 @@ En iOS, la voz que sale del micrófono pasa siempre, después del procesado de W
 
 ## Tareas
 
-- [ ] T1: Cadena del micrófono en iOS con `VoiceEq`, campana y limitador
+- [x] T1: Cadena del micrófono en iOS con `VoiceEq`, campana y limitador
   - files: ios/Runner/AppDelegate.swift
   - ac: AC4
   - verify: flutter build ios --simulator --debug --no-codesign
