@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizar-el-audio-compartido-con-firma-tipo",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/ecualizar-el-audio-compartido-con-firma-tipo",
+  "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a788bc6658d884857ff51052ad06f90ff5fa3eb6e796cb246b26b0e4789ba85a",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:b21e7b60af70342c2fa91ed17e1632038f24b1e56c085e8d7650c6637bb9e3db",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:f4238a6ec8e2317acd472f905374ea9dfebaabe22affe17621cf3b49cc300afe",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:e8c06cc7d169e8ac9317b2b23194fe6e26df426e43b09ad3a707faeadc1cca88",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:f6cf7f1bbbe4bd51573dd62d23862a76c3756486187058191a08ecf7abc15b91",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:f68fe78e2c436e2278238a2dcc7997a7c4fd04d4f6fff847d0b8585109661f36",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:89b5dd97ef62b31b66ee804e0e19158d3db05a19e555c0c6a8b36331cc337766",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 7,
+    "AC": 6,
+    "C": 3,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:bedb7dd8881b4b32c1ea3c4e1567bf813cee0fffe1b1a7558b06dcc2c1aec3a3",
+    "at": "2026-11-11T20:38:41.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
