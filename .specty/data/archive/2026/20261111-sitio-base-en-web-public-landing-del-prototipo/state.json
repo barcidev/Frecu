@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-sitio-base-en-web-public-landing-del-prototipo",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/sitio-base-en-web-public-landing-del-prototipo",
   "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:65d29baf506bd41dcc6a77d766dcafac807664f2a069b2a23334a1e4418f6d0e",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "eb70f9ebcc6ee77d7b613a2e7465b160381912d8",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:29:06.543Z",
       "doneAt": "2026-11-11T19:29:22.225Z",
-      "summary": "web/verificar.sh comprueba los archivos del sitio, que nada apunte a ../prototipo y que no haya scripts ni manejadores en línea; sale con 1 si algo falla y funciona desde cualquier carpeta"
+      "summary": "web/verificar.sh comprueba los archivos del sitio, que nada apunte a ../prototipo y que no haya scripts ni manejadores en línea; sale con 1 si algo falla y funciona desde cualquier carpeta",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 1,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:29:41.982Z"
 }

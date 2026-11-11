@@ -65,3 +65,30 @@ El sitio público de Frecu nace en `web/public/` como copia fiel del prototipo a
 ## Riesgos
 
 - R1: Una ruta olvidada a `../prototipo/` rompería estilos o el motor al servir `web/public` sola — `verificar.sh` lo busca en todo `web/public` y AC1 se revisa con un servidor HTTP sobre esa carpeta.
+
+## Cierre
+
+### Resumen
+
+- La landing aprobada está en `web/public/`: `index.html`, `landing.css`, `landing.js` y `favicon.svg`, copiados del prototipo de `docs/diseno/landing/`.
+- Los seis archivos de Portadora están copiados en `web/public/vendor/`: base.css, ui.css, screens.css, engine.js, components.js y screens.js. Son la versión con la tarjeta de la nota en la malla (`.note-chip`) y la ubicación arriba a la izquierda (`.geo-tag`).
+- El tema guardado o el del sistema se aplica desde `tema.js`, antes de pintar y sin scripts en línea.
+- `web/verificar.sh` comprueba:
+  - los archivos;
+  - que nada apunte a `../prototipo`;
+  - que no haya scripts ni manejadores en línea.
+- AC1 se revisó a mano en Chrome, servido por HTTP: 11 peticiones con 200 y sin errores en consola. Se vieron el héroe animado, los pasos, la nota, las funciones con «Pro», la privacidad, el reparto Jorge, Yiris, Leo, Milagros, Aldair y Sandra, y el cambio de tema.
+
+### Desviaciones
+
+- `web/public/vendor/engine.js` (616 líneas) superaba el límite de 500 de `max-lines`. Por decisión del usuario, `.specty/data/config.yaml` excluye `web/public/vendor/**` con `lines.exclude`.
+
+### Decisiones
+
+- Las copias de `vendor/` son literales: no se dividen ni se reformatean, para poder compararlas con el prototipo.
+- En C1 las fuentes siguen saliendo de Google Fonts. C2 las cambia por fuentes propias.
+- Los avisos CWE-79 de `landing.js` (`innerHTML` en las líneas 34, 126 y 132) no aplican. Esas líneas solo insertan plantillas fijas del prototipo y datos calculados en la página, como la hora o la nota. No hay entrada de la persona ni datos de la URL.
+
+### Pendientes
+
+- C2: fuentes propias. C3: privacidad y 404. C4: Cloudflare y despliegue.
