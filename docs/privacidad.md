@@ -47,6 +47,10 @@ Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del
 - No usamos analítica, publicidad ni rastreo.
 - No guardamos nada en la nube: en la red local la voz va cifrada (WebRTC, DTLS-SRTP) directo entre los teléfonos, y por internet solo pasa por Cloudflare mientras la frecu está abierta.
 
+## Este sitio web
+
+frecu.app no usa cookies, ni scripts de analítica, ni servicios de terceros: las fuentes, los estilos y los scripts salen del propio sitio. Cloudflare, que lo sirve, procesa tu dirección IP y datos técnicos de cada visita (como el navegador y la página pedida) para entregarte la página y para estadísticas agregadas de tráfico.
+
 ## Menores
 
 Frecu no está dirigida a menores de 13 años y no recoge datos de nadie.
@@ -107,6 +111,10 @@ You can delete them by uninstalling the app or clearing its data in your phone's
 - No audio recording.
 - No analytics, advertising or tracking.
 - Nothing stored in the cloud: on a local network, voice travels encrypted (WebRTC, DTLS-SRTP) directly between the phones, and over the internet it only passes through Cloudflare while the frecu is open.
+
+## This website
+
+frecu.app uses no cookies, analytics scripts or third-party services: fonts, styles and scripts are served by the site itself. Cloudflare, which serves it, processes your IP address and technical data from each visit (such as your browser and the page requested) to deliver the page and for aggregate traffic statistics.
 
 ## Children
 

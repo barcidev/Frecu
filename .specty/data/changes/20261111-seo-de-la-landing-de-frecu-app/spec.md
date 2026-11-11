@@ -70,7 +70,7 @@ Antes de publicar `frecu.app`, la landing y la política quedan listas para busc
   - files: web/public/index.html, web/public/robots.txt, web/public/sitemap.xml, web/public/_headers, web/verificar.sh
   - ac: AC2, AC3, AC5, AC6, AC7
   - verify: bash web/verificar.sh
-- [ ] T3: La política explica el sitio web y lleva su canonical
+- [x] T3: La política explica el sitio web y lleva su canonical
   - files: docs/privacidad.md, web/generar_privacidad.py, web/public/privacidad.html, web/README.md
   - ac: AC4, AC6
   - verify: bash web/verificar.sh --deploy

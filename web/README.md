@@ -24,10 +24,26 @@ Sirve el sitio en local aplicando `_headers` y la página 404, igual que en Clou
 python3 generar_privacidad.py
 ```
 
+## SEO y métricas
+
+- `public/index.html` lleva canonical, Open Graph, Twitter y datos estructurados JSON-LD (`<script type="application/ld+json">`, el único `<script>` sin `src` permitido: no se ejecuta). `public/robots.txt` y `public/sitemap.xml` anuncian `/` y `/privacidad`; actualiza su `lastmod` al cambiar una página.
+- Métricas: solo las analíticas que Cloudflare da del lado del servidor. El sitio no lleva scripts de analítica, cookies ni servicios externos, y la CSP no se toca por esto.
+
+## Regenerar la imagen para compartir
+
+`public/og.png` (1200 × 630) sale de la plantilla `og/og.html`, que usa las fuentes, los estilos y el motor del sitio; `public/apple-touch-icon.png` (180 × 180), de `docs/marca/frecu-icono-512.png`. Necesita macOS con Google Chrome:
+
+```sh
+python3 generar_og.py              # reescribe las dos imágenes
+python3 generar_og.py --comprobar  # solo revisa que existan y su tamaño
+```
+
+Revisa el PNG a ojo después de regenerarlo: la captura no se compara byte a byte.
+
 ## Verificar
 
 ```sh
-bash verificar.sh            # archivos, rutas, fuentes, scripts en línea, páginas y despliegue
+bash verificar.sh            # archivos, rutas, fuentes, scripts en línea, páginas, SEO y despliegue
 bash verificar.sh --deploy   # además, wrangler deploy --dry-run
 ```
 

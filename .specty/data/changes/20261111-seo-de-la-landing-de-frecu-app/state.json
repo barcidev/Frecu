@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-seo-de-la-landing-de-frecu-app",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/seo-de-la-landing-de-frecu-app",
   "baseCommit": "689163ad0265064026fad6425c876a952f3d3bb4",
   "revision": 2,
@@ -47,12 +47,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "69f054c71c7480ec88533d225e9dc80f0d431c4c",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:09:18.601Z",
       "doneAt": "2026-11-11T20:11:42.141Z",
-      "summary": "index.html con canonical, robots, OG y Twitter completos, apple-touch-icon, descripciones sin «sin cuentas» y JSON-LD (MobileApplication y WebSite); robots.txt, sitemap.xml, caché de un día para og.png y el ícono; verificar.sh admite JSON-LD y suma el bloque SEO."
+      "summary": "index.html con canonical, robots, OG y Twitter completos, apple-touch-icon, descripciones sin «sin cuentas» y JSON-LD (MobileApplication y WebSite); robots.txt, sitemap.xml, caché de un día para og.png y el ícono; verificar.sh admite JSON-LD y suma el bloque SEO.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d5e0ed7a0e45bd664f2a6fd5e3f33761bfd9771b",
+      "startedAt": "2026-11-11T20:11:42.550Z",
+      "doneAt": "2026-11-11T20:12:18.452Z",
+      "summary": "La política suma «Este sitio web» / «This website» (sin cookies ni analítica; Cloudflare procesa IP y datos técnicos); privacidad.html con canonical /privacidad y OG básico, regenerada; README explica SEO, métricas y generar_og.py."
     }
   },
   "pending": {

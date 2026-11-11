@@ -83,9 +83,18 @@ def generar() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Política de privacidad · Frecu</title>
-<meta name="description" content="Cómo trata Frecu tus datos: sin cuentas, sin analítica y sin grabar audio.">
+<meta name="description" content="Cómo trata Frecu tus datos: sin analítica, sin publicidad y sin grabar audio.">
+<link rel="canonical" href="https://frecu.app/privacidad">
 <meta name="theme-color" content="#060708">
+<meta property="og:site_name" content="Frecu">
+<meta property="og:locale" content="es_CO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://frecu.app/privacidad">
+<meta property="og:title" content="Política de privacidad · Frecu">
+<meta property="og:description" content="Cómo trata Frecu tus datos: sin analítica, sin publicidad y sin grabar audio.">
+<meta property="og:image" content="https://frecu.app/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="tema.js"></script>
 <link rel="stylesheet" href="fuentes.css">
 <link rel="stylesheet" href="vendor/base.css">
