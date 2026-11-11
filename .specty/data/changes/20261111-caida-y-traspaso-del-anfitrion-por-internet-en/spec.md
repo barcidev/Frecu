@@ -76,7 +76,7 @@ Cuando el anfitrión de una frecu por internet pasa la frecu (`host_handover`) o
   - files: cloud/guest/call.ts, cloud/guest/ui/room.ts, cloud/guest/handover.ts, cloud/test/failover.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm test && npm run typecheck
-- [ ] T4: Protocolo
+- [x] T4: Protocolo
   - files: docs/protocolo.md
   - ac: AC5
   - verify: flutter analyze

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-caida-y-traspaso-del-anfitrion-por-internet-en",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/caida-y-traspaso-del-anfitrion-por-internet-en",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 1,
@@ -62,12 +62,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5b4f5d29383c134123e84bba7e7dd8e617b6aed7",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:57:12.147Z",
       "doneAt": "2026-11-11T20:59:19.338Z",
-      "summary": "handover.ts suma relink; call.ts, al volver con su id, cierra solo a quien se fue, rehace los enlaces caídos y reenvía talk_state (con otro id rehace la malla); la sala muestra «Reconectando» en la isla y la cabecera."
+      "summary": "handover.ts suma relink; call.ts, al volver con su id, cierra solo a quien se fue, rehace los enlaces caídos y reenvía talk_state (con otro id rehace la malla); la sala muestra «Reconectando» en la isla y la cabecera.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "389cb626d50c1958a9d0973e6aa95ac7de9d20a5",
+      "startedAt": "2026-11-11T20:59:19.669Z",
+      "doneAt": "2026-11-11T20:59:35.802Z",
+      "summary": "docs/protocolo.md: el anfitrión nuevo guarda el lugar al invitado web y este sigue el plan de caída sin tomarla, volviendo al mismo socket con su id y su turno."
     }
   },
   "pending": {
