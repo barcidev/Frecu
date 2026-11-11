@@ -52,7 +52,7 @@ La landing de `web/public` deja de pedir fuentes a Google: Archivo, Martian Mono
   - files: web/public/fonts/archivo/Archivo.woff2, web/public/fonts/archivo/OFL.txt, web/public/fonts/martianmono/MartianMono.woff2, web/public/fonts/martianmono/OFL.txt, web/public/fonts/doto/Doto.woff2, web/public/fonts/doto/OFL.txt, web/public/fuentes.css, web/public/index.html
   - ac: AC2
   - verify: test -f web/public/fonts/archivo/Archivo.woff2 && test -f web/public/fonts/doto/Doto.woff2 && test -f web/public/fonts/martianmono/MartianMono.woff2 && grep -q 'fuentes.css' web/public/index.html && ! grep -rq 'fonts.googleapis.com' web/public
-- [ ] T2: `web/verificar.sh` comprueba que no hay Google Fonts y que están las fuentes, sus OFL y las tres familias en `fuentes.css`
+- [x] T2: `web/verificar.sh` comprueba que no hay Google Fonts y que están las fuentes, sus OFL y las tres familias en `fuentes.css`
   - files: web/verificar.sh
   - ac: AC2
   - verify: bash web/verificar.sh

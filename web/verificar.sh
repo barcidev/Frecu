@@ -23,6 +23,26 @@ else
   ok "nada apunta a ../prototipo"
 fi
 
+echo "Fuentes"
+# AC2: las fuentes salen del propio sitio (fonts/), con su licencia OFL al lado; nada de Google Fonts.
+if grep -rqE 'fonts\.(googleapis|gstatic)\.com' "$PUB"; then
+  mal "hay referencias a Google Fonts: $(grep -rlE 'fonts\.(googleapis|gstatic)\.com' "$PUB" | tr '\n' ' ')"
+else
+  ok "nada pide fonts.googleapis.com ni fonts.gstatic.com"
+fi
+for f in fonts/archivo/Archivo.woff2 fonts/archivo/OFL.txt \
+  fonts/martianmono/MartianMono.woff2 fonts/martianmono/OFL.txt \
+  fonts/doto/Doto.woff2 fonts/doto/OFL.txt; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+for familia in 'Archivo' 'Martian Mono' 'Doto'; do
+  if grep -q "font-family: '$familia';" "$PUB/fuentes.css" 2>/dev/null; then
+    ok "fuentes.css declara '$familia'"
+  else
+    mal "fuentes.css no declara '$familia'"
+  fi
+done
+
 echo "Scripts en línea"
 # Todo <script> de los html debe cargar un archivo (src=): la CSP no permite scripts en línea.
 en_linea=$(grep -Hn '<script' "$PUB"/*.html 2>/dev/null | grep -v 'src=' || true)
