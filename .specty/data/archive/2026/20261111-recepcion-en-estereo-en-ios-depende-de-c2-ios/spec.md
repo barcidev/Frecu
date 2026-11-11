@@ -89,3 +89,26 @@ En iPhone, quien está en una frecu oye en estéreo y con calidad de música el 
 - R11: La sesión de la voz es `playAndRecord` con Bluetooth de llamada (HFP): en audífonos Bluetooth la salida es mono y de banda estrecha, y en el auricular también es mono. El estéreo solo llega donde la ruta es estéreo (cable, y el altavoz en los iPhone que lo hagan estéreo en llamada). Lograrlo en Bluetooth exigiría A2DP y cambiar la sesión de la voz, fuera de alcance.
 - R9: La música por el altavoz no entra en la referencia de la cancelación de eco de la voz, porque sale por otra fábrica; con micrófono abierto y altavoz puede volver a los demás. Mitigación de la épica: aviso de audífonos y bajada al 25 % (C4).
 - R12: `getPlayoutData` debe llamarse siempre desde el mismo hilo hasta un `notifyAudioOutputInterrupted`; tras reiniciar el motor el hilo cambia, por eso se avisa antes de volver a arrancar.
+
+## Cierre
+
+### Resumen
+
+iOS recibe el audio compartido por el canal `frecu/share_audio` con una segunda `RTCPeerConnectionFactory` nativa de solo recepción (`ShareAudioReceiver.swift`). Su `RTCAudioDevice` (`StereoPlayoutDevice`) declara 48 kHz y dos canales, pide los tramos a WebRTC con `getPlayoutData` y los reproduce con un `AVAudioSourceNode` en un `AVAudioEngine` propio, sin grabar ni tocar la sesión de la voz. `AppDelegate` lo instala con el registrador `FrecuShareAudio` y el archivo entra en el proyecto de Xcode. Compila con `flutter build ios --simulator --debug`; `docs/audio.md` lo documenta.
+
+### Desviaciones
+
+- Ninguna respecto a esta spec. Respecto al diseño de la épica, el método de recepción se llama `createAnswer` (no `receiveOffer`), como fija el contrato del canal acordado con C3 y C4.
+
+### Decisiones
+
+- Se usa `AVAudioSourceNode` (tira de WebRTC al ritmo del motor) en vez de `AVAudioPlayerNode`, para no programar búferes ni acumular latencia.
+- El volumen es el `volume` del nodo fuente; la entrada en 1 s y la bajada al 25 % las hace Dart (C4) con `setVolume`.
+- La reproducción la arranca y la detiene el propio módulo de WebRTC (al haber o no enlaces de recepción); `closePeer` solo cierra el enlace.
+- Los `addIce` que llegan antes de la oferta remota se guardan por enlace y se aplican al ponerla.
+
+### Pendientes
+
+- Oír en un iPhone real el audio compartido desde el Samsung: estéreo con una prueba de canales izquierdo y derecho distintos, por altavoz, cable y Bluetooth; que la voz no cambie y que el volumen solo mueva el audio compartido (AC10, AC11, AC18, AC19, AC20).
+- Comprobar si la unidad VPIO de la voz baja el audio compartido (R6); si es así, configurar su `OtherAudioDuckingConfiguration` sería otro cambio.
+- En Bluetooth (HFP) y por el auricular suena en mono (R11); el estéreo por Bluetooth exigiría A2DP y cambiar la sesión de la voz.
