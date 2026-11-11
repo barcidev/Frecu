@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "20261111-worker-alias-por-frecu-durable-object-alias",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/worker-alias-por-frecu-durable-object-alias",
+  "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "10 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a623aee0f4094fff3dce5ca9b1a803030a6785daceb9959854cae01bc6a09120",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ec1f04fc075de054d24499b49c679b60699484a4610a17c2d068adbdf5017e49",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:8a6e06a0215d2b1818dc2f179e8cb5c31baec4456ad9ba5c0d414fbd23dff98f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:1e0db4606b7f2f68653c5b1e4537177d733ada31789d1faded6b697ffa95a9a2",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:6d3cf083b6aeb148c6fa35e3437ed8957331417a8a4c155ba24ca7840686ee73",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 4,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f9ad213843be61da8c2294eb78368381e870736424f8df94ebf8b5b8d09070c5",
+    "at": "2026-11-11T22:54:09.233Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
