@@ -6,6 +6,13 @@
   "branch": "feature/pantalla-del-audio-compartido-depende-de-c1-y",
   "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d37702ff0839dfa0ea172a8ff5693437bf90b105d23eff71b7410e7d85103a98",
+    "at": "2026-11-11T19:36:42.105Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7554a583c8f59b0047e17b0894266377494472aa",
+      "startedAt": "2026-11-11T19:36:43.147Z",
+      "doneAt": "2026-11-11T19:38:57.808Z",
+      "summary": "FrIcons.cast, music, stop y volOff con los trazos de compartir-audio.js (fuera de values) y FrIconButtonVariant.muted (ícono en tx3, responde); prueba share_audio_icons_test.dart"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 17,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:d37702ff0839dfa0ea172a8ff5693437bf90b105d23eff71b7410e7d85103a98",
-    "at": "2026-11-11T19:36:42.105Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

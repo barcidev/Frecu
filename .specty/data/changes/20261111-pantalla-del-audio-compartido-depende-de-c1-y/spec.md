@@ -86,7 +86,7 @@ Deja listos en el sistema de diseño y en slang las piezas que usará la pantall
 
 ## Tareas
 
-- [ ] T1: Íconos `cast`, `music`, `stop` y `volOff` y botón apagado
+- [x] T1: Íconos `cast`, `music`, `stop` y `volOff` y botón apagado
   - files: lib/core/design/icons/fr_icons.dart, lib/core/design/widgets/fr_icon_button.dart, test/core/design/share_audio_icons_test.dart
   - ac: AC17
   - verify: flutter test test/core/design
