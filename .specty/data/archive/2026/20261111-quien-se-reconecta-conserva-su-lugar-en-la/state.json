@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-quien-se-reconecta-conserva-su-lugar-en-la",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/quien-se-reconecta-conserva-su-lugar-en-la",
   "baseCommit": "962acef09a31fcf89da28496b1cff47de0a744b5",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:d80e90a8ce2fa0f9c6ad64aa3f6fb6e3221f6381bb01ef9fa2de0c78b28a45f7",
@@ -73,12 +73,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "2de1423791371ed9f5d7811a9ee82d683832ff9e",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:15:21.520Z",
       "doneAt": "2026-11-11T17:15:46.011Z",
-      "summary": "docs/protocolo.md documenta leave, el lugar guardado 30 s y la reconexión con el mismo id; docs/audio.md, que al volver con el mismo id solo se rehacen los enlaces caídos"
+      "summary": "docs/protocolo.md documenta leave, el lugar guardado 30 s y la reconexión con el mismo id; docs/audio.md, que al volver con el mismo id solo se rehacen los enlaces caídos",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -90,5 +90,6 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T17:16:10.168Z"
 }

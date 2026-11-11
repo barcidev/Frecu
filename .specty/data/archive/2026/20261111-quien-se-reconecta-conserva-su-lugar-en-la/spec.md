@@ -86,3 +86,30 @@ Hoy, quien pierde el socket con el anfitrión y se reconecta de forma normal vue
 - R1: con `seatHold` en cero en pruebas, las pruebas existentes no ven la espera. Las nuevas fijan `seatHold` a mano.
 - R2: una frecu abierta en un simulador iOS ocupa el puerto 47800 y tumba `room_repository_test.dart`: hay que cerrarla antes de verificar.
 - R3: rehacer un enlace que el otro lado aún cree vivo deja de tolerar la renegociación. Hoy no se usa (A3).
+
+## Cierre
+
+### Resumen
+
+- Antes, quien perdía el socket salía al instante. Ahora el anfitrión le guarda el lugar 30 s (`NetworkConstants.seatHold`): sigue en la lista y en su puesto de la sucesión, sin `peer_left`. Si vuelve con un `join` con su `peerId`, el código y el mismo nombre, recupera su id, su puesto y su hora de llegada, sin `peer_joined`. Si el anfitrión aún no había notado la caída, se cierra el socket viejo. Si no vuelve en 30 s, sale como antes.
+- Al reconectar, el invitado manda su id en `join.peerId`.
+- Mensaje nuevo `leave` (cliente → anfitrión, aditivo): al salir a propósito, el invitado lo envía antes de cerrar el socket y el anfitrión lo saca al instante.
+- Voz: al volver con el mismo id tras una caída, solo rehace los enlaces caídos o inexistentes y conserva los vivos. Una `offer` sobre un enlace ya negociado cierra el viejo antes de encolarse y se responde con uno nuevo.
+- Verificado: `flutter analyze` sin avisos y `flutter test` completo en verde (1280 pruebas), con 13 nuevas en `seat_hold_test.dart` y `seat_return_voice_test.dart`, sin tocar ninguna existente.
+
+### Desviaciones
+
+- Se añadió al alcance `lib/features/room/presentation/providers/room_provider.g.dart` (T1). build_runner regeneró su hash y el check `generated` lo exige.
+- Se añadió al alcance `lib/features/room/data/datasources/peer_connection_signaling.dart` (T3). La `offer` que rehace un enlace cierra el viejo al llegar, antes de encolar sus candidatos ICE: si se cerrara dentro de la cola, esos candidatos se descartarían.
+- La voz solo rehace enlaces si antes se perdió el socket (`_dropped`). Así, un `welcome` que llega mientras se entra a la malla no duplica las ofertas: lo cubre la prueba F1 de `voice_mesh_test.dart`.
+- `docs/dominio.md` recibe el término «Lugar guardado».
+
+### Decisiones
+
+- `seatHold` vale `Duration.zero` por defecto en pruebas, como `watchdogInterval`. Con cero, el servidor se comporta como antes, así que las pruebas existentes siguen igual.
+- El lugar se guarda solo a invitados: el anfitrión, y quien ocupa un lugar heredado aún vacío, salen como antes.
+- En `_routeFrom`, `ping` y `leave` van a `_control` para no superar la complejidad máxima.
+
+### Pendientes
+
+- Probar en teléfonos reales una caída de Wi-Fi corta: que la persona vuelva a su puesto y que la voz se rehaga con quien tenía el enlace caído.
