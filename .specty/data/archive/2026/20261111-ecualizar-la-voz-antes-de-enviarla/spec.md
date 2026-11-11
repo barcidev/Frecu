@@ -58,3 +58,29 @@ La voz que sale de cada teléfono se ecualiza siempre antes de enviarse, para qu
 - R3: Un SDP reescrito mal haría fallar la negociación — función pura con pruebas, solo toca líneas de Opus, e idempotente.
 - R5: C2 y C3 van en paralelo — no comparten archivos: C2 toca Android, Dart y docs; C3 solo `AppDelegate.swift`, y respeta el mismo contrato de `setEnabled` descrito en Diseño.
 - R4: La prueba de AC3 vive en `room_session_test.dart`, que usa el puerto 47800 en otras pruebas del repo — si falla por un simulador con una frecu abierta, no es este cambio.
+
+## Cierre
+
+### Resumen
+
+La voz que sale de cada teléfono pasa siempre, después del procesado de WebRTC, por una cadena nativa: paso alto del viento (opcional) → corte de −2,5 dB a 300 Hz → realce de +3,5 dB a 3 kHz → limitador suave a −0,3 dBFS. Está en Android (`VoiceEq.kt`, `WindFilter.kt`, C2) y en iOS (`AppDelegate.swift`, C3). Opus pide banda completa a 48 kbps con FEC en la oferta y la respuesta (`tuneOpus`, C1). Sin UI nueva.
+
+### Desviaciones
+
+- El cambio empezó como estándar y pasó a épica de 3 cortes porque tocaba 3 módulos (Dart, Android, iOS).
+- C2: `RoomWindFilter` espera a que carguen los Ajustes antes de la primera llamada a `setEnabled`, para no encender el viento un instante cuando está apagado; si no cargan, el viento va encendido.
+- C1 añadió `opus_negotiation_test.dart`, además de las pruebas de `tuneOpus`.
+
+### Decisiones
+
+- Ecualización siempre activa y sin interruptor (decisión del usuario).
+- Un solo procesador nativo por plataforma para fijar el orden; `setEnabled` del canal `frecu/wind_filter` engancha la cadena y solo enciende o apaga el viento.
+- Limitador en escala de 16 bits (±32768), la de los ganchos de captura de flutter_webrtc.
+
+### Pendientes
+
+- P201: oír la ecualización y el limitador en un iPhone real.
+- P202: valorar sacar la cadena de iOS a su propio archivo Swift.
+- P203: comprobar con `getStats` en teléfonos reales que ambas direcciones van a ~48 kbps.
+- P204: oír la curva y el limitador en teléfonos Android reales.
+- P205: partir `room_session_test.dart`, que pasa de 1000 líneas.

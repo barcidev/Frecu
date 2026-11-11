@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-ecualizar-la-voz-antes-de-enviarla",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/ecualizar-la-voz-antes-de-enviarla",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6cac072e50ebf601c87eac14d1072d5e5be7c6e481bbdd38675ce512fd8b1e7c",
+    "at": "2026-11-11T17:31:18.130Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -43,11 +50,5 @@
     "C": 3,
     "R": 5
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:6cac072e50ebf601c87eac14d1072d5e5be7c6e481bbdd38675ce512fd8b1e7c",
-    "at": "2026-11-11T17:31:18.130Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-11T17:41:24.698Z"
 }
