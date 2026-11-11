@@ -36,6 +36,11 @@ enum RoomNotificationAction {
 
   /// La persona tocó la tarjeta para invitar: abrir el QR.
   invite,
+
+  /// Detener el audio compartido. Lo atiende el servicio nativo, que detiene
+  /// la captura y avisa con `stopped` por `frecu/share_audio/events`; no
+  /// llega a [ForegroundServiceDataSource.actions].
+  stopShare,
 }
 
 /// Íconos de los botones; el servicio nativo tiene un dibujable para cada
@@ -275,7 +280,7 @@ class ForegroundServiceDataSource {
   void handleAction(String id) {
     if (!_isRunning) return;
     final action = RoomNotificationAction.values.asNameMap()[id];
-    if (action == null) return;
+    if (action == null || action == RoomNotificationAction.stopShare) return;
     if (action == RoomNotificationAction.leave) {
       _leaveRequests.add(++_leaveCount);
     } else {

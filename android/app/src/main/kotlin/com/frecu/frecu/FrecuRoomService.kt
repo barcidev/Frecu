@@ -35,6 +35,10 @@ import io.flutter.plugin.common.MethodChannel
  * La app manda todo ya traducido y dibujado: `start` con el nombre del canal
  * de notificaciones y el contenido, `update` con el contenido nuevo,
  * `setLocation` y `stop`.
+ *
+ * Mientras se comparte el audio del teléfono ([FrecuShareAudio]), el servicio
+ * lleva también el tipo `mediaProjection` ([setMediaProjection]), y el botón
+ * `stopShare` de la tarjeta lo atiende lo nativo ([onStopShare]), sin Dart.
  */
 class FrecuRoomService : Service() {
     companion object {
@@ -54,9 +58,31 @@ class FrecuRoomService : Service() {
         private var appContext: Context? = null
         private var content: RoomContent? = null
         private var location = false
+        private var mediaProjection = false
         private var channelName = "Frecu"
         private var channelDescription = ""
         private var instance: FrecuRoomService? = null
+
+        /** Id del botón «Detener» del audio compartido. */
+        private const val STOP_SHARE = "stopShare"
+
+        /**
+         * Detiene el audio compartido: el botón `stopShare` de la tarjeta y
+         * el fin de la frecu. Lo pone [FrecuShareAudio].
+         */
+        var onStopShare: (() -> Unit)? = null
+
+        /**
+         * Suma o quita el tipo `mediaProjection` y vuelve a pasar a primer
+         * plano. Va en el hilo principal, después de que la persona aceptó
+         * compartir y antes de `getMediaProjection` (Android 14 lo exige).
+         * Devuelve si el servicio quedó con ese tipo (o sin él, al quitarlo).
+         */
+        fun setMediaProjection(active: Boolean): Boolean {
+            mediaProjection = active
+            val service = instance ?: return !active
+            return service.promote() == active
+        }
 
         fun install(context: Context, messenger: BinaryMessenger) {
             val app = context.applicationContext
@@ -122,12 +148,20 @@ class FrecuRoomService : Service() {
         }
 
         private fun stop(context: Context) {
+            // Sin frecu no se comparte: la captura se va con el servicio.
+            if (mediaProjection) onStopShare?.invoke()
             content = null
             location = false
+            mediaProjection = false
             context.stopService(Intent(context, FrecuRoomService::class.java))
         }
 
         private fun dispatch(id: String) {
+            if (id == STOP_SHARE) {
+                // Lo nativo lo detiene y avisa a la app con `stopped`.
+                main.post { onStopShare?.invoke() }
+                return
+            }
             val channel = methods
             if (channel == null) {
                 // Sin la app no hay a quién avisar: «Salir» al menos se va.
@@ -187,32 +221,43 @@ class FrecuRoomService : Service() {
 
     /**
      * Pasa (o vuelve a pasar) a primer plano con los tipos de ahora:
-     * micrófono y, mientras se comparte, ubicación. Si Android no deja la
-     * ubicación, sigue solo con el micrófono.
+     * micrófono y, mientras se comparten, ubicación y audio del teléfono
+     * (`mediaProjection`). Si Android no deja la ubicación, sigue sin ella;
+     * si tampoco deja la proyección, solo con el micrófono. Devuelve si quedó
+     * con el tipo `mediaProjection`.
      */
-    private fun promote() {
+    private fun promote(): Boolean {
         val notification = build()
-        try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types(location))
-        } catch (e: Exception) {
-            Log.w(TAG, "Foreground with location refused; microphone only", e)
+        val attempts = listOf(
+            types(location, mediaProjection),
+            types(false, mediaProjection),
+            types(false, false),
+        ).distinct()
+        for (types in attempts) {
             try {
-                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types(false))
-            } catch (e2: Exception) {
-                Log.e(TAG, "Could not start the room service in the foreground", e2)
-                stopSelf()
-                return
+                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types)
+                showInPlayer()
+                return hasProjection(types)
+            } catch (e: Exception) {
+                Log.w(TAG, "Foreground with types $types refused", e)
             }
         }
-        showInPlayer()
+        Log.e(TAG, "Could not start the room service in the foreground")
+        stopSelf()
+        return false
     }
 
-    private fun types(withLocation: Boolean): Int {
+    private fun types(withLocation: Boolean, withProjection: Boolean): Int {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return 0
         var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         if (withLocation) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        if (withProjection) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         return types
     }
+
+    private fun hasProjection(types: Int): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            (types and ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) != 0
 
     /** Cambia lo que se ve sin volver a pasar a primer plano. */
     private fun render() {

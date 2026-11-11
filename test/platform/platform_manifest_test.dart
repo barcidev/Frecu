@@ -58,9 +58,11 @@ void main() {
       // de reproductor.
       expect(content.contains('android:name=".FrecuRoomService"'), isTrue);
       expect(
-        // Micrófono siempre; ubicación solo mientras se comparte (la app
-        // elige los tipos al arrancar el servicio).
-        content.contains('android:foregroundServiceType="microphone|location"'),
+        // Micrófono siempre; ubicación y proyección (audio compartido) solo
+        // mientras se usan (la app elige los tipos al arrancar el servicio).
+        content.contains(
+          'android:foregroundServiceType="microphone|location|mediaProjection"',
+        ),
         isTrue,
       );
     });

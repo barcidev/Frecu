@@ -137,6 +137,7 @@ class _Translations$room$en extends Translations$room$es {
 		'B♭',
 		'B',
 	];
+	@override late final _Translations$room$noteChip$en noteChip = _Translations$room$noteChip$en._(_root);
 	@override late final _Translations$room$mesh$en mesh = _Translations$room$mesh$en._(_root);
 	@override late final _Translations$room$header$en header = _Translations$room$header$en._(_root);
 	@override late final _Translations$room$sheets$en sheets = _Translations$room$sheets$en._(_root);
@@ -443,6 +444,17 @@ class _Translations$room$network$en extends Translations$room$network$es {
 	@override String get recreating => 'Creating the network…';
 	@override String get failedTitle => 'The network couldn\'t be created.';
 	@override String get failedMessage => 'Turn your hotspot off if it\'s on and try again.';
+}
+
+// Path: room.noteChip
+class _Translations$room$noteChip$en extends Translations$room$noteChip$es {
+	_Translations$room$noteChip$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String hz({required Object value}) => '${value} Hz';
+	@override String label({required Object note, required Object hz}) => 'Note ${note}, ${hz} Hz';
 }
 
 // Path: room.mesh
@@ -1578,6 +1590,8 @@ extension on TranslationsEn {
 			'room.noteNames.9' => 'A',
 			'room.noteNames.10' => 'B♭',
 			'room.noteNames.11' => 'B',
+			'room.noteChip.hz' => ({required Object value}) => '${value} Hz',
+			'room.noteChip.label' => ({required Object note, required Object hz}) => 'Note ${note}, ${hz} Hz',
 			'room.mesh.you' => 'You',
 			'room.mesh.youHost' => 'You · host',
 			'room.mesh.onAir' => 'On air',
@@ -1846,10 +1860,10 @@ extension on TranslationsEn {
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
 			'messages.kinds.behind' => 'I fell behind',
 			'messages.kinds.stop' => 'Stop at the next one',
-			'messages.kinds.fuel' => 'I need fuel',
-			'messages.kinds.ok' => 'All good',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.fuel' => 'I need fuel',
+			'messages.kinds.ok' => 'All good',
 			'messages.kinds.onMyWay' => 'On my way',
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Hold to send SOS',

@@ -9,7 +9,8 @@ import 'package:frecu/i18n/strings.g.dart';
 
 /// Cabecera de la frecu activa (`.room-h` del prototipo): el nombre de la
 /// frecu con su anfitrión y los botones de mensajes, invitar y salir. La nota
-/// no va aquí: la muestran la hoja de invitar y la frecu cerrada.
+/// no va aquí, para no quitarle ancho al título: la muestra `RoomNoteChip` en
+/// la esquina inferior izquierda de la malla.
 class RoomHeader extends StatelessWidget {
   /// Crea la cabecera de [room].
   const RoomHeader({

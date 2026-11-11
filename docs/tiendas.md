@@ -7,6 +7,7 @@ Lista de lo que piden Google Play y App Store por las funciones de la V1, con lo
 Frecu no tiene cuentas. En la red local nada va a internet ni al desarrollador. En una frecu **por internet**, la señalización (nombre, código, mensajes rápidos, estado de habla, ubicación si se comparte) pasa por el punto de encuentro en Cloudflare sin guardarse, y la voz cifrada puede pasar por un relé TURN de Cloudflare. Lo que sale del teléfono va a otros teléfonos de la misma frecu, por la red local, Bluetooth, NFC o el punto de encuentro, y solo por una acción del usuario:
 
 - **Voz:** en directo, cifrada (WebRTC, DTLS-SRTP), sin grabarse.
+- **Audio del teléfono** (solo Android, con «Compartir audio» y el permiso de Android cada vez): en directo y cifrado como la voz, sin grabarse.
 - **Nombre visible**, mensajes rápidos y SOS: por la señalización local.
 - **Ubicación precisa:** solo con «Compartir mi ubicación», a los teléfonos de la frecu, sin guardarse.
 - **Invitación** (red, clave y código de la frecu): por el QR, por Bluetooth tras escribir el código, por NFC al acercar los teléfonos, o grabada en una etiqueta.
@@ -15,10 +16,11 @@ La política de privacidad está en `docs/privacidad.md`: hay que publicarla en 
 
 ## Google Play
 
-- **Seguridad de los datos:** Frecu no recoge datos para su desarrollador. Por el modo internet, declarar que **Nombre**, **Ubicación precisa** (opcional) y **Audio (voz)** se transfieren a un proveedor de servicios (Cloudflare) cifrados en tránsito, sin guardarse, solo para que la frecu funcione. Si el formulario cuenta como «compartir» lo que va de un usuario a otro, declarar **Ubicación precisa** (opcional, la activa el usuario, no se guarda) y **Nombre** (visible para los demás de la frecu).
+- **Seguridad de los datos:** Frecu no recoge datos para su desarrollador. Por el modo internet, declarar que **Nombre**, **Ubicación precisa** (opcional) y **Audio (voz y, si se comparte, el audio del teléfono)** se transfieren a un proveedor de servicios (Cloudflare) cifrados en tránsito, sin guardarse, solo para que la frecu funcione. Si el formulario cuenta como «compartir» lo que va de un usuario a otro, declarar **Ubicación precisa** (opcional, la activa el usuario, no se guarda) y **Nombre** (visible para los demás de la frecu).
 - **Servicio en primer plano** (formulario de permisos, con un video corto por tipo):
   - `microphone`: mantener la voz de la frecu con la pantalla apagada.
   - `location`: solo mientras el usuario comparte su ubicación con la frecu.
+  - `mediaProjection`: solo mientras el usuario comparte con la frecu el audio de su teléfono (Android 10+), tras aceptar el diálogo de Android en cada ocasión. Solo se capta audio de medios y juegos, no la pantalla.
   - No se usa `connectedDevice`: anunciar por Bluetooth no lo exige.
 - **Ubicación:** solo en primer plano (`ACCESS_FINE_LOCATION`, sin `ACCESS_BACKGROUND_LOCATION`), con el servicio en primer plano de tipo `location` mientras se comparte. No hace falta la declaración de ubicación en segundo plano.
 - **Permisos que no piden formulario:** Bluetooth (`BLUETOOTH_SCAN` con `neverForLocation`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`), `NEARBY_WIFI_DEVICES` (`neverForLocation`), NFC, cámara, notificaciones.
@@ -41,6 +43,6 @@ La política de privacidad está en `docs/privacidad.md`: hay que publicarla en 
 ## Pendiente antes de enviar
 
 - Publicar la política de privacidad en una URL y ponerla en las dos fichas.
-- Grabar los videos del servicio en primer plano (micrófono y ubicación) y de la ubicación en segundo plano en iOS.
+- Grabar los videos del servicio en primer plano (micrófono, ubicación y `mediaProjection` al compartir el audio) y de la ubicación en segundo plano en iOS.
 - Probar con otro teléfono: invitado por Bluetooth, leer un Android que hace de etiqueta (desde Android y desde iPhone) y grabar una etiqueta física.
 - Crear la clave de subida de Android y activar las capacidades en el App ID.
