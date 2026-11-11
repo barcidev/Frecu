@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "20261111-cabecera-sin-la-tarjeta-de-la-nota-room-header",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/cabecera-sin-la-tarjeta-de-la-nota-room-header",
+  "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:faff3e195b5258aaafbc5d48a12e957d38cd3e5d1d3197415b520923d8c6dead",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:1d6c504d2cbb708dc6af1a323150d4278500ab3eb2014870ff364d9e724c120b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 1,
+    "T": 1,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8524be4a411877b90c417eb731a7869f47c00ce6181b1c7182c7d588a21a101f",
+    "at": "2026-11-11T18:47:36.651Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
