@@ -62,3 +62,30 @@ Frecu tiene una página pública en `frecu.app`, fiel al sistema de diseño Port
 - R1: Las fuentes variables completas pesan (≈1,2 MB en ttf) — se sirven en woff2 si hay fonttools, con caché larga e inmutable.
 - R2: La CSP podría bloquear algo del motor (canvas, `data:` del grano en `base.css`) — `img-src` permite `data:` y se revisa la consola con `wrangler dev`.
 - R3: El dry-run de wrangler necesita descargarlo con `npx` — se usa la versión 4.160.0, la misma de `cloud/`.
+
+## Cierre
+
+### Resumen
+
+- La landing de Frecu está en `web/`, lista para Cloudflare. Es un Worker de solo assets, `frecu-web`, con dominio personalizado en `frecu.app`.
+- Es fiel al prototipo aprobado: pinta pantallas reales de la app con el motor de Portadora, copiado en `web/public/vendor/`. El reparto es Jorge, Yiris, Leo, Milagros, Aldair y Sandra, y la función por internet aparece como Pro con registro.
+- Sirve sus propias fuentes en woff2 con su OFL, sin Google Fonts. No tiene scripts en línea y lleva una CSP estricta en `_headers`.
+- Incluye la política de privacidad generada desde `docs/privacidad.md` y una página 404.
+- `web/verificar.sh --deploy` comprueba todo y corre el dry-run de wrangler. Además se revisó con `wrangler dev` en el navegador: no hubo errores de consola ni violaciones de CSP, y `/no-existe` responde 404.
+
+### Desviaciones
+
+- Al proponerla como un solo cambio era demasiado grande (24 archivos), así que se convirtió en épica de 4 cortes.
+- `engine.js` (616 líneas) superaba `max-lines`. El usuario eligió excluir `web/public/vendor/**`, pero Specty no deja editar la configuración a un agente: queda pendiente P223.
+- wrangler se invoca como `npx wrangler@4.160.0` porque `web/` no tiene package.json.
+
+### Decisiones
+
+- `vendor/` son copias literales del prototipo. Si el prototipo cambia, hay que volver a copiarlas.
+- Las fuentes y los recursos se sirven desde el propio sitio, por coherencia con «sin rastreo».
+
+### Pendientes
+
+- Desplegar con `cd web && npx wrangler@4.160.0 deploy` (P233). El usuario pidió esperar a tener su nombre y su correo para la política (P230).
+- `docs/privacidad.md` aún no menciona el registro de la función Pro por internet.
+- El kicker de privacidad y de la 404 sale sin su trazo lima, porque esas páginas no cargan `vendor/screens.css`.

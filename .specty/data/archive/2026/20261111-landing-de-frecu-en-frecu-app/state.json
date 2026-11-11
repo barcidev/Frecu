@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-landing-de-frecu-en-frecu-app",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/landing-de-frecu-en-frecu-app",
   "baseCommit": "1b496fa1191ce4767f3267692be161aed3d69e0b",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:409684f002ba82e58a4f7ff861e8fb8eadf62328b830f7ed92364bb2c3eea23e",
+    "at": "2026-11-11T19:20:51.669Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -43,11 +50,5 @@
     "C": 4,
     "R": 3
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:409684f002ba82e58a4f7ff861e8fb8eadf62328b830f7ed92364bb2c3eea23e",
-    "at": "2026-11-11T19:20:51.669Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-11T19:45:42.068Z"
 }
