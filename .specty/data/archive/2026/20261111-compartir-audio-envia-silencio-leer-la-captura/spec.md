@@ -19,3 +19,9 @@ Criterio: con el audio compartido activo y algo sonando (YouTube, Chrome), `onCa
 - [x] T1: Leer la captura con la capacidad del búfer de WebRTC
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - verify: flutter build apk --debug
+
+## Cierre
+
+### Resumen
+
+onCaptureBuffer lee target.capacity() (10 ms) en vez de minOf(bytes, capacity), porque WebRTC pasa bytes = 0; KDoc actualizado. Sin pruebas de Kotlin en el repo: verificación manual en teléfono real.
