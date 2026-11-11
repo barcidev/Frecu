@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-politica-de-privacidad-generada-desde-docs",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/politica-de-privacidad-generada-desde-docs",
+  "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5e574cb3ab064103dfcc4c7e5eb3e2abde86505b5a3ce3f7733fcb0ab92ec5df",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:d308b6afb61b6bdf1d10beeb2970322dd4d79058cb6d9e306169a8b12ddd1c6c",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:db4d87c0f0134f24cb6028064ab304bbb44a890167f87a48d01bd0239168d55d",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 3,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:49a79550026e8444d3dab2173690e4d06a768dbe674e9109a18d5f7b50b704f0",
+    "at": "2026-11-11T19:33:55.088Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
