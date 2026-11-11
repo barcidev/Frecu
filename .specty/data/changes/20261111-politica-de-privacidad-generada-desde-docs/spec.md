@@ -46,7 +46,7 @@ slice: C3
 
 ## Tareas
 
-- [ ] T1: Generador de la política y `privacidad.html` generado
+- [x] T1: Generador de la política y `privacidad.html` generado
   - files: web/generar_privacidad.py, web/public/privacidad.html
   - ac: AC3
   - verify: python3 web/generar_privacidad.py --comprobar && bash web/verificar.sh

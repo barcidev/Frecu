@@ -6,6 +6,13 @@
   "branch": "feature/politica-de-privacidad-generada-desde-docs",
   "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:49a79550026e8444d3dab2173690e4d06a768dbe674e9109a18d5f7b50b704f0",
+    "at": "2026-11-11T19:33:55.088Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ff1a8f3bb493c4ed0015c1d37b26496714a999e6",
+      "startedAt": "2026-11-11T19:33:55.641Z",
+      "doneAt": "2026-11-11T19:34:20.786Z",
+      "summary": "web/generar_privacidad.py adapta el generador del prototipo (fuentes.css, vendor/base.css, landing.css, tema.js; sin Google Fonts ni script en línea; --comprobar) y genera web/public/privacidad.html"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 4,
     "T": 3,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:49a79550026e8444d3dab2173690e4d06a768dbe674e9109a18d5f7b50b704f0",
-    "at": "2026-11-11T19:33:55.088Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
