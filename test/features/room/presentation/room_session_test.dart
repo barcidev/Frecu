@@ -1178,6 +1178,30 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('AC3: con el viento apagado en Ajustes, la cadena del '
+        'micrófono se engancha igual al arrancar la voz y salir no la '
+        'vuelve a tocar', (tester) async {
+      await tester.runAsync(
+        () => SharedPreferencesAsync().setString(
+          PreferencesRepositoryImpl.windFilterKey,
+          'false',
+        ),
+      );
+      addTearDown(
+        () => tester.runAsync(
+          () => SharedPreferencesAsync().remove(
+            PreferencesRepositoryImpl.windFilterKey,
+          ),
+        ),
+      );
+      final router = await enter(tester);
+      expect(windFilter, [false]);
+
+      router.popUntilRoot();
+      await tester.pumpAndSettle();
+      expect(windFilter, [false]);
+    });
+
     testWidgets('Invitar por Bluetooth: el anfitrión anuncia cuando conoce '
         'la red de la frecu, con la nueva si cambia, y deja de anunciar al '
         'salir', (tester) async {

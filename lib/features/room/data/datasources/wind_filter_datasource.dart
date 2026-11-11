@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 
-/// Filtro de viento nativo por el canal `frecu/wind_filter`: un paso alto de
-/// 4.º orden a 150 Hz sobre el micrófono, después del procesado de WebRTC.
+/// Cadena nativa del micrófono por el canal `frecu/wind_filter`, después del
+/// procesado de WebRTC: el filtro de viento (paso alto de 4.º orden a 150 Hz,
+/// opcional) y la ecualización con limitador (siempre).
 class WindFilterDataSource {
   /// Crea la fuente; [invoke] reemplaza al canal en pruebas.
   WindFilterDataSource({
@@ -16,7 +17,8 @@ class WindFilterDataSource {
   static Future<Object?> _channelInvoke(String method, Object? arguments) =>
       _methods.invokeMethod<Object?>(method, arguments);
 
-  /// Engancha o quita el filtro; devuelve si quedó como se pidió (falla si
+  /// Engancha la cadena si aún no lo está y enciende o apaga solo el viento
+  /// (la ecualización sigue); devuelve si quedó como se pidió (falla si
   /// WebRTC aún no arrancó o sin la parte nativa).
   Future<bool> setEnabled({required bool enabled}) async {
     try {

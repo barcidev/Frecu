@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ce0d439a90aa5911f0dd8811f62a0612816ab2ed",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:33:40.480Z",
       "doneAt": "2026-11-11T17:36:19.435Z",
-      "summary": "VoiceEq.kt: Biquad compartido y VoiceEq (campanas 300 Hz/3 kHz y limitador suave con tanh, escala de 16 bits). WindFilter.kt es la cadena viento opcional → VoiceEq; setEnabled la engancha (de nuevo si cambia el procesado) y solo conmuta el viento."
+      "summary": "VoiceEq.kt: Biquad compartido y VoiceEq (campanas 300 Hz/3 kHz y limitador suave con tanh, escala de 16 bits). WindFilter.kt es la cadena viento opcional → VoiceEq; setEnabled la engancha (de nuevo si cambia el procesado) y solo conmuta el viento.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "2ca60a46673319fc4a682a5c49c04b8715c902be",
+      "startedAt": "2026-11-11T17:36:19.748Z",
+      "doneAt": "2026-11-11T17:38:18.574Z",
+      "summary": "RoomWindFilter engancha la cadena al arrancar la voz con setEnabled(<preferencia>) aun con el viento apagado (espera a que carguen los Ajustes) y al salir solo apaga el viento si estaba encendido; prueba AC3 y docs del datasource."
     }
   },
   "pending": {

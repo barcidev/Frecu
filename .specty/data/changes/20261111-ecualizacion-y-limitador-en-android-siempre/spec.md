@@ -54,7 +54,7 @@ En Android, la voz que sale del micrófono pasa siempre, después del procesado 
   - files: android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt
   - ac: AC4
   - verify: flutter build apk --debug
-- [ ] T2: La frecu engancha la cadena siempre y el viento es opcional
+- [x] T2: La frecu engancha la cadena siempre y el viento es opcional
   - files: lib/features/room/presentation/pages/room_wind_filter.dart, lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/presentation/room_session_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/presentation/room_session_test.dart test/features/room/data/wind_filter_datasource_test.dart
