@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frecu · Compartir audio — Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Doto:wght,ROND@100..900,0..100&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  .rf { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 32px 140px; }
+  .rf-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0 0; }
+  .rf-top .wordmark canvas { width: 26px; height: 26px; }
+  .rf-theme { display: flex; gap: 6px; }
+  .rf-theme button { padding: 8px 12px; border-radius: 10px; font: 500 12px/1 var(--f-mono); color: var(--tx-2); box-shadow: inset 0 0 0 1px var(--line-1); }
+  .rf-theme button.on { color: var(--tx-1); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rf .sec { padding-top: 56px; }
+  .rf-dec { max-width: 860px; }
+  .rf-dec li { font-size: 15px; }
+
+  /* Cabecera con cuatro botones (opción A) */
+  .room-h .rr.sa-rr { gap: 4px; }
+  .room-h .rr.sa-rr .ibtn { width: 40px; height: 40px; }
+  .room-h .rn b { font-size: 18px; }
+  /* Con la franja, el botón de hablar se compacta para caber */
+  .v-room.sa-compact .ptt { transform: scale(.76); margin: -30px 0 -26px; }
+  .v-room.sa-compact .ptt-zone { padding-top: 0; }
+  .ibtn.sa-on { color: var(--signal-fg); background: rgba(var(--signal-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .45); }
+  .ibtn.sa-off { color: var(--tx-3); }
+
+  .sa-sub { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--signal-fg); }
+  .nl .sa-sub .ic { flex: none; width: 12px; height: 12px; }
+  .sa-sep { padding: 10px 2px 0; }
+
+  /* Hoja */
+  .sa-list { display: flex; flex-direction: column; gap: 10px; padding: 2px 2px 4px; }
+  .sa-li { display: flex; gap: 10px; align-items: flex-start; font: 400 14px/1.4 var(--f-ui); color: var(--tx-2); }
+  .sa-li .ic { flex: none; margin-top: 2px; }
+  .sa-li.ok .ic { color: var(--signal-fg); }
+  .sa-li.no .ic { color: var(--tx-3); }
+
+  /* Diálogo del sistema (Material, no Frecu) */
+  .sa-sys-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); }
+  .sa-sys { position: absolute; left: 28px; right: 28px; top: 50%; transform: translateY(-50%); z-index: 41; padding: 24px 24px 18px; border-radius: 28px; background: #2b2d31; color: #e6e1e5; font-family: Roboto, system-ui, sans-serif; text-align: center; }
+  .sa-sys-ic { display: inline-flex; color: #a8c7fa; }
+  .sa-sys h4 { margin: 14px 0 12px; font: 400 21px/1.3 Roboto, system-ui, sans-serif; }
+  .sa-sys p { margin: 0; font: 400 14px/1.45 Roboto, system-ui, sans-serif; color: #c4c7c5; text-align: left; }
+  .sa-sys-acts { display: flex; justify-content: flex-end; gap: 22px; margin-top: 22px; font: 500 14px/1 Roboto, system-ui, sans-serif; color: #a8c7fa; }
+  .sa-sys-acts .on { padding: 10px 18px; margin: -10px 0; border-radius: 20px; background: #a8c7fa; color: #062e6f; }
+  .sa-sys em { display: block; margin-top: 18px; font-style: normal; color: #8e918f; }
+
+  /* Franja de audio compartido, sobre los controles */
+  .sa-strip { display: flex; align-items: center; gap: 12px; margin: 18px 14px 8px; padding: 8px 8px 8px 12px; min-height: 56px; border-radius: 18px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 var(--spec); flex: none; }
+  .sa-strip.mine { box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .4), inset 0 1px 0 var(--spec); background: linear-gradient(rgba(var(--signal-rgb), .07), rgba(var(--signal-rgb), .07)), var(--bg-1); }
+  .sa-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .sa-txt b { font: 620 14.5px/1.15 var(--f-ui); font-stretch: 104%; }
+  .sa-txt .t-label-s { color: var(--tx-3); }
+  .sa-strip .btn-s { flex: none; }
+  .sa-eq { display: flex; align-items: center; gap: 2px; width: 46px; height: 28px; flex: none; color: var(--signal-fg); }
+  .sa-eq i { flex: 1; height: 100%; border-radius: 2px; background: currentColor; transform-origin: center; animation: sa-eq 900ms ease-in-out var(--d) infinite alternate; }
+  .sa-strip.duck .sa-eq i { animation-name: sa-eq-low; opacity: .5; }
+  @keyframes sa-eq { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+  @keyframes sa-eq-low { from { transform: scaleY(.08); } to { transform: scaleY(.35); } }
+  .sa-vol { display: flex; align-items: center; height: 14px; }
+  .sa-track { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
+  .sa-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--p2); }
+  .sa-knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--tx-1); box-shadow: var(--shadow-pop); }
+  .sa-strip.muted .sa-txt b { color: var(--tx-3); }
+  .sa-strip.duck .sa-fill { opacity: .5; }
+
+  .sa-toast { position: absolute; left: 0; right: 0; top: 178px; z-index: 30; display: flex; justify-content: center; padding: 0 16px; }
+  @media (max-width: 720px) { .rf { padding: 0 16px 96px; } }
+</style>
+</head>
+<body>
+<main class="rf">
+  <div class="rf-top">
+    <span class="wordmark"><canvas data-c="brand"></canvas>frecu</span>
+    <div class="rf-theme"><button class="on" data-theme-set="dark">Noche</button><button data-theme-set="light">Día</button></div>
+  </div>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">AUD</span><h2 class="sec-t">Compartir el audio del teléfono</h2>
+      <p class="sec-d">Una persona con Android comparte con su frecu lo que suena en su teléfono, por ejemplo el navegador. Las demás lo oyen debajo de las voces, en Android y en iPhone.</p></div>
+    <ol class="stepsl rf-dec">
+      <li><span><b>Botón en la cabecera.</b> Un cuarto botón junto a Mensajes, Invitar y Salir. Para que el nombre de la frecu se lea completo, se quita la tarjeta de la nota y los Hz de la cabecera, en todos los teléfonos.</span></li>
+      <li><span><b>Solo Android 10 o más.</b> En iPhone y en Android anteriores no aparece la opción, porque el sistema no deja captar el audio de otras apps. Todos pueden escuchar.</span></li>
+      <li><span><b>Qué se comparte.</b> El audio de medios y juegos: navegador, videos y la mayoría de apps. Las apps que lo bloquean (Spotify, Netflix y otras con DRM) llegan en silencio. Las llamadas, las notificaciones y las voces de la frecu no se comparten.</span></li>
+      <li><span><b>Permiso cada vez.</b> Android muestra su diálogo de grabación o transmisión al empezar, y su propio aviso mientras dure.</span></li>
+      <li><span><b>Una persona a la vez.</b> Mientras alguien comparte, el botón se apaga para los demás y dice quién comparte.</span></li>
+      <li><span><b>Botón de hablar compacto.</b> Mientras haya audio compartido, la franja ocupa su lugar y el botón de hablar se achica para que todo quepa en la pantalla.</span></li>
+      <li><span><b>Pista aparte.</b> El audio viaja en su propia pista, sin el procesado de voz (eco, ruido, ecualización), con calidad de música: Opus estéreo a unos 96 kbps. La voz sigue igual, con PTT o micrófono abierto.</span></li>
+      <li><span><b>Las voces mandan.</b> Mientras alguien habla, el audio compartido baja en todos los teléfonos para que se entienda, y vuelve al terminar.</span></li>
+      <li><span><b>Volumen propio.</b> Quien escucha sube, baja o silencia el audio compartido sin afectar las voces y sin avisar a nadie.</span></li>
+      <li><span><b>Cuándo se detiene.</b> Con «Detener», desde la notificación, desde el aviso de Android, al salir de la frecu o si se cierra. Mientras reconecta no se envía.</span></li>
+    </ol>
+  </section>
+
+  <div id="gallery"></div>
+</main>
+<script src="engine.js"></script>
+<script src="components.js"></script>
+<script src="screens.js"></script>
+<script src="compartir-audio.js"></script>
+</body>
+</html>
