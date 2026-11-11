@@ -70,7 +70,7 @@ La app reconoce a quien entra desde el navegador: el anfitrión lo marca `web` a
 
 ## Tareas
 
-- [ ] T1: `client: "web"` en el `join`, `web` en el participante, fuera de la sucesión y mensajes de contrato
+- [x] T1: `client: "web"` en el `join`, `web` en el participante, fuera de la sucesión y mensajes de contrato
   - files: lib/features/room/domain/entities/participant.dart, lib/features/room/domain/entities/participant.freezed.dart, lib/features/room/domain/entities/participant.g.dart, lib/features/room/data/models/signaling_message.dart, lib/features/room/data/models/signaling_message.freezed.dart, lib/features/room/data/models/signaling_message.g.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, cloud/test/fixtures/protocolo/join_web.json, cloud/test/fixtures/protocolo/join_app.json, cloud/test/fixtures/protocolo/welcome_web.json, cloud/test/fixtures/protocolo/peer_joined_web.json, test/features/room/data/web_participant_test.dart, test/features/room/data/protocol_contract_test.dart, docs/protocolo.md
   - ac: AC1, AC2, AC5
   - verify: flutter test test/features/room/data/web_participant_test.dart test/features/room/data/protocol_contract_test.dart test/features/room/data/room_succession_test.dart test/features/room/data/signaling_message_test.dart

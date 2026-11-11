@@ -40,6 +40,11 @@ sealed class Participant with _$Participant {
     /// anfitrión; una app anterior no lo manda y vale `false`.
     @Default(false) bool ownsNetwork,
 
+    /// Entró desde el navegador (el invitado web): no entra en la sucesión,
+    /// así que nunca recibe la frecu. Lo pone el anfitrión según el `client`
+    /// de su `join`; una app anterior no lo manda y vale `false`.
+    @Default(false) bool web,
+
     /// Calidad del enlace de voz que mide este teléfono; es local, así que
     /// no viaja en la señalización.
     @JsonKey(includeFromJson: false, includeToJson: false)
