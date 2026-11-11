@@ -148,3 +148,77 @@ test('AC3: resumenFrecu saca el nombre y la nota del destino para la tarjeta', (
   assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}#c=1&n=x`), { nombre: '', nota: '' });
   assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/j/${ID}`), { nombre: '', nota: '' });
 });
+
+test('AC7: el enlace corto join.frecu.app/<alias>#<código> lleva a join.frecu.app/<ALIAS>#<código>', () => {
+  for (const t of [
+    'https://join.frecu.app/7KQ2X9#4827',
+    'join.frecu.app/7KQ2X9#4827',
+    'join.frecu.app/7kq2x9#4827',
+    'https://join.frecu.app/7KQ2X9/#4827',
+    'https://join.frecu.app/7KQ2X9?utm=x#4827',
+    '  JOIN.FRECU.APP/7kq2X9#4827  ',
+    'https://frecu-cloud.cuenta.workers.dev/7KQ2X9#4827',
+    'http://localhost:8787/7kq2x9#4827',
+  ]) {
+    assert.deepEqual(leerInvitacion(t), { ok: true, destino: `${UNIRSE_BASE}/7KQ2X9#4827` }, t);
+  }
+});
+
+test('AC7: el alias suelto <alias>#<código> lleva a join.frecu.app/<ALIAS>#<código>', () => {
+  for (const t of ['7KQ2X9#4827', '7kq2x9#4827', '  7Kq2x9#4827 ']) {
+    assert.deepEqual(leerInvitacion(t), { ok: true, destino: `${UNIRSE_BASE}/7KQ2X9#4827` }, t);
+  }
+});
+
+test('AC7: acepta el código como #c=<código>', () => {
+  assert.equal(leerInvitacion('7KQ2X9#c=4827').destino, `${UNIRSE_BASE}/7KQ2X9#4827`);
+  assert.equal(leerInvitacion('join.frecu.app/7kq2x9#c=4827').destino, `${UNIRSE_BASE}/7KQ2X9#4827`);
+  assert.equal(leerInvitacion('https://join.frecu.app/7KQ2X9#c=4827&n=9').destino, `${UNIRSE_BASE}/7KQ2X9#4827`);
+});
+
+test('AC7: el alias sin código le falta el código de la frecu', () => {
+  for (const t of [
+    '7KQ2X9',
+    '7KQ2X9#',
+    '7KQ2X9#c=',
+    '7KQ2X9#abcd',
+    'join.frecu.app/7KQ2X9',
+    'https://join.frecu.app/7KQ2X9#',
+    'https://join.frecu.app/7KQ2X9?c=4827',
+  ]) {
+    assert.deepEqual(leerInvitacion(t), { ok: false, error: 'sin-codigo' }, t);
+  }
+  assert.equal(MENSAJES['sin-codigo'], 'Al enlace le falta el código de la frecu.');
+});
+
+test('AC7: lo que no es un alias de 6 caracteres del alfabeto no es una invitación', () => {
+  for (const t of [
+    'https://frecu.app/unirse#4827',
+    'https://join.frecu.app/unirse#4827',
+    'unirse#4827',
+    'https://join.frecu.app/7KQ2X#4827',
+    'https://join.frecu.app/7KQ2X9A#4827',
+    'https://join.frecu.app/7KQ2X0#4827',
+    'https://join.frecu.app/7KQ2XO#4827',
+    'https://join.frecu.app/7KQ2X1#4827',
+    'https://join.frecu.app/7KQ2XI#4827',
+    'https://join.frecu.app/7KQ2XL#4827',
+    'https://join.frecu.app/a/7KQ2X9#4827',
+    'https://join.frecu.app/7KQ2X9/extra#4827',
+    'ftp://join.frecu.app/7KQ2X9#4827',
+    '7KQ2X#4827',
+    '7KQ2X9A#4827',
+    '7KQ 2X9#4827',
+  ]) {
+    assert.deepEqual(leerInvitacion(t), { ok: false, error: 'no-es-invitacion' }, t);
+  }
+});
+
+test('AC7: /j/<id> sigue siendo el enlace largo y frecu://join sigue sirviendo', () => {
+  assert.equal(leerInvitacion(`join.frecu.app/j/${ID}#c=4827`).destino, `${UNIRSE_BASE}/j/${ID}#c=4827`);
+  assert.equal(leerInvitacion(`frecu://join?c=4827&x=${ID}`).destino, `${UNIRSE_BASE}/j/${ID}#c=4827`);
+});
+
+test('AC7: la tarjeta del escáner no inventa nombre ni nota con el enlace corto', () => {
+  assert.deepEqual(resumenFrecu(`${UNIRSE_BASE}/7KQ2X9#4827`), { nombre: '', nota: '' });
+});

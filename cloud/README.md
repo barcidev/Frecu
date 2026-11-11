@@ -119,6 +119,8 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    (la URL que imprime Wrangler) para las versiones de la app compiladas con ella:
    `workers_dev = true` en `wrangler.toml` la mantiene, porque sin esa línea
    Wrangler 4 la desactiva al publicar con `routes`.
+   `preview_urls = false` desactiva las Preview URLs (direcciones públicas por
+   versión en workers.dev), que Frecu no usa.
    El Durable Object usa SQLite, que está incluido en el plan gratis.
 
 ## Pasar la URL a la app

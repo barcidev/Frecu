@@ -14,6 +14,11 @@ routes = [ { pattern = "join.frecu.app", custom_domain = true } ]
 # con `routes` y esas versiones reciben 404.
 workers_dev = true
 
+# Sin Preview URLs: serían direcciones públicas por versión en workers.dev que
+# Frecu no usa. Hoy Cloudflare no las genera para Workers con Durable Objects,
+# pero así queda explícito y Wrangler no las activa por defecto.
+preview_urls = false
+
 # Página del invitado web: `npm run build` arma build/public (guest/ más las
 # copias del motor y las fuentes de web/public) antes de `wrangler dev` y
 # `wrangler deploy`.
