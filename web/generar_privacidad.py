@@ -6,7 +6,8 @@ Uso, desde la raíz del repositorio:
     python3 web/generar_privacidad.py --comprobar  # sale con 1 si no está al día
 
 Las notas para quien edita (citas «>») no se publican. Los datos por completar
-entre corchetes se resaltan para que no se publiquen sin llenar.
+entre corchetes se resaltan para que no se publiquen sin llenar. Los correos del
+texto salen como enlaces mailto:.
 """
 import html
 import re
@@ -23,6 +24,7 @@ def inline(t: str) -> str:
     t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
     t = re.sub(r'`(.+?)`', r'<code>\1</code>', t)
     t = re.sub(r'\[([^\]]+)\](?!\()', r'<span class="todo">[\1]</span>', t)
+    t = re.sub(r'(?<![\w.@/:-])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)', r'<a href="mailto:\1">\1</a>', t)
     return t
 
 

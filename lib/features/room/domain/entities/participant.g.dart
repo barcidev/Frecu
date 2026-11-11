@@ -20,6 +20,7 @@ _Participant _$ParticipantFromJson(Map<String, dynamic> json) => _Participant(
       PeerConnectionState.connected,
   remote: json['remote'] as bool? ?? false,
   ownsNetwork: json['ownsNetwork'] as bool? ?? false,
+  web: json['web'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ParticipantToJson(
@@ -33,6 +34,7 @@ Map<String, dynamic> _$ParticipantToJson(
   'connectionState': _$PeerConnectionStateEnumMap[instance.connectionState]!,
   'remote': instance.remote,
   'ownsNetwork': instance.ownsNetwork,
+  'web': instance.web,
 };
 
 const _$PeerConnectionStateEnumMap = {

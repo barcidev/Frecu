@@ -94,6 +94,7 @@ class MeshNode {
     this.level = 0,
     this.remote = false,
     this.noAudio = false,
+    this.web = false,
   });
 
   /// Id del participante.
@@ -140,29 +141,14 @@ class MeshNode {
   /// ruta de voz con esa persona.
   final bool noAudio;
 
+  /// Entró desde el navegador.
+  final bool web;
+
   /// Se le oye: habla, no está silenciado y su enlace está bien.
   bool get onAir => speaking && !muted && link == MeshLink.ok;
 
-  @override
-  bool operator ==(Object other) =>
-      other is MeshNode &&
-      other.id == id &&
-      other.name == name &&
-      other.slot == slot &&
-      other.isMe == isMe &&
-      other.isHost == isHost &&
-      other.speaking == speaking &&
-      other.muted == muted &&
-      other.link == link &&
-      other.weak == weak &&
-      other.distance == distance &&
-      other.behind == behind &&
-      other.level == level &&
-      other.remote == remote &&
-      other.noAudio == noAudio;
-
-  @override
-  int get hashCode => Object.hash(
+  /// Todos los campos, para comparar y resumir el nodo.
+  Object get _fields => (
     id,
     name,
     slot,
@@ -177,7 +163,15 @@ class MeshNode {
     level,
     remote,
     noAudio,
+    web,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MeshNode && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
 }
 
 /// Los 6 lugares de la malla (nulos los libres) con quién es quién, quién
@@ -230,6 +224,7 @@ List<MeshNode?> buildMeshNodes({
       remote: participant.remote,
       noAudio:
           cutRemotes && !isMe && participant.remote && link == MeshLink.off,
+      web: participant.web,
     );
   }
   return nodes;
@@ -288,23 +283,41 @@ enum MeshCaption {
 
   /// «Sin audio»: entró por internet y este teléfono no tiene cómo oírlo.
   noAudio,
+
+  /// «Navegador», con un globo: entró desde el navegador, sin la app.
+  browser,
 }
 
 /// Leyenda de [node]: el enlace manda sobre el silencio, el silencio sobre
 /// la señal débil, la señal débil sobre el habla y el habla sobre el papel.
 MeshCaption meshCaption(MeshNode node) {
+  final alert = _alertCaption(node);
+  if (alert != null) return alert;
+  if (node.onAir) return node.isMe ? MeshCaption.onAir : MeshCaption.speaking;
+  return _roleCaption(node);
+}
+
+/// Leyenda del enlace, el silencio, la falta de audio, quedarse atrás o la
+/// señal débil, si la hay.
+MeshCaption? _alertCaption(MeshNode node) {
   if (node.link == MeshLink.link) return MeshCaption.connecting;
   if (node.link == MeshLink.rec) return MeshCaption.reconnecting;
   if (node.muted) return MeshCaption.muted;
   if (node.noAudio) return MeshCaption.noAudio;
-  if (node.behind && node.link == MeshLink.ok) return MeshCaption.behind;
-  if (node.weak && node.link == MeshLink.ok) return MeshCaption.weak;
-  if (node.onAir) return node.isMe ? MeshCaption.onAir : MeshCaption.speaking;
+  if (node.link != MeshLink.ok) return null;
+  if (node.behind) return MeshCaption.behind;
+  return node.weak ? MeshCaption.weak : null;
+}
+
+/// Leyenda del papel: la propia, la distancia, el anfitrión, el navegador o
+/// internet.
+MeshCaption _roleCaption(MeshNode node) {
   if (node.isMe) return node.isHost ? MeshCaption.youHost : MeshCaption.you;
   if (node.distance != null) {
     return node.isHost ? MeshCaption.hostDistance : MeshCaption.distance;
   }
   if (node.isHost) return MeshCaption.host;
+  if (node.web) return MeshCaption.browser;
   return node.remote ? MeshCaption.internet : MeshCaption.none;
 }
 
