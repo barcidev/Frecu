@@ -58,7 +58,7 @@ En Android, la voz que sale del micrófono pasa siempre, después del procesado 
   - files: lib/features/room/presentation/pages/room_wind_filter.dart, lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/presentation/room_session_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/presentation/room_session_test.dart test/features/room/data/wind_filter_datasource_test.dart
-- [ ] T3: Documentar la cadena del micrófono
+- [x] T3: Documentar la cadena del micrófono
   - files: docs/audio.md
   - ac: AC3, AC4
   - verify: flutter analyze

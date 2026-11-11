@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-ecualizacion-y-limitador-en-android-siempre",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ecualizacion-y-limitador-en-android-siempre",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
   "revision": 1,
@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "2ca60a46673319fc4a682a5c49c04b8715c902be",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:36:19.748Z",
       "doneAt": "2026-11-11T17:38:18.574Z",
-      "summary": "RoomWindFilter engancha la cadena al arrancar la voz con setEnabled(<preferencia>) aun con el viento apagado (espera a que carguen los Ajustes) y al salir solo apaga el viento si estaba encendido; prueba AC3 y docs del datasource."
+      "summary": "RoomWindFilter engancha la cadena al arrancar la voz con setEnabled(<preferencia>) aun con el viento apagado (espera a que carguen los Ajustes) y al salir solo apaga el viento si estaba encendido; prueba AC3 y docs del datasource.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "05274e7f250f239060c2e84458cac35991befa91",
+      "startedAt": "2026-11-11T17:38:18.877Z",
+      "doneAt": "2026-11-11T17:38:37.500Z",
+      "summary": "docs/audio.md describe la cadena del micrófono: viento opcional, ecualización (300 Hz −2,5 dB, 3 kHz +3,5 dB) y limitador suave, y el contrato de setEnabled que la engancha siempre."
     }
   },
   "pending": {
