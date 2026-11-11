@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # Comprobaciones del sitio de frecu.app (web/public). Sale con 1 si algo falla.
-# Uso, desde la raíz del repositorio o desde web/:  bash web/verificar.sh
+# Uso, desde la raíz del repositorio o desde web/:  bash web/verificar.sh [--deploy]
+#   --deploy  corre además `wrangler deploy --dry-run` (necesita red para npx).
 # Cada corte de la épica añade aquí sus comprobaciones.
 set -u
+deploy=0
+for arg in "$@"; do
+  case "$arg" in
+    --deploy) deploy=1 ;;
+    *) echo "opción desconocida: $arg (uso: bash web/verificar.sh [--deploy])"; exit 2 ;;
+  esac
+done
 cd "$(dirname "$0")" || exit 1
 PUB=public
 fallos=0
@@ -60,6 +68,40 @@ if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
   ok "privacidad.html al día con docs/privacidad.md"
 else
   mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
+fi
+
+echo "Despliegue"
+# AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.
+for f in wrangler.jsonc "$PUB/_headers"; do
+  if [ -f "$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+if [ -f wrangler.jsonc ]; then
+  for patron in '"name": "frecu-web"' '"directory": "./public"' '"not_found_handling": "404-page"' \
+    '"pattern": "frecu.app"' '"custom_domain": true'; do
+    if grep -qF "$patron" wrangler.jsonc; then ok "wrangler.jsonc: $patron"; else mal "wrangler.jsonc sin $patron"; fi
+  done
+  if grep -q '"account_id"' wrangler.jsonc; then mal "wrangler.jsonc no debe llevar account_id"; fi
+fi
+if [ -f "$PUB/_headers" ]; then
+  for patron in "script-src 'self';" "font-src 'self';" "connect-src 'self';" "frame-ancestors 'none'" \
+    'X-Content-Type-Options: nosniff' 'Referrer-Policy:' 'Permissions-Policy:' 'X-Frame-Options: DENY' \
+    '/fonts/*' 'immutable'; do
+    if grep -qF "$patron" "$PUB/_headers"; then ok "_headers: $patron"; else mal "_headers sin $patron"; fi
+  done
+  if grep -E '^[[:space:]]*Content-Security-Policy:' "$PUB/_headers" | grep -qE "script-src[^;]*'unsafe-inline'"; then
+    mal "_headers: script-src no debe permitir 'unsafe-inline'"
+  fi
+fi
+if [ "$deploy" -eq 1 ]; then
+  # WRANGLER permite usar otro binario (p. ej. el de cloud/node_modules/.bin/wrangler).
+  wrangler_cmd=${WRANGLER:-npx -y wrangler@4.160.0}
+  if salida=$($wrangler_cmd deploy --dry-run 2>&1); then
+    ok "wrangler deploy --dry-run"
+  else
+    mal "wrangler deploy --dry-run falló:"; echo "$salida" | tail -20
+  fi
+else
+  echo "  --  dry-run de wrangler omitido (usa --deploy)"
 fi
 
 echo
