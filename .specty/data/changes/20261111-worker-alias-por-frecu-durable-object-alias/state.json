@@ -46,12 +46,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4e16fb43bbd1c5fc6ae23e6f900d82bd35eca5e6",
+      "attempts": 1,
       "startedAt": "2026-11-11T22:54:09.663Z",
       "doneAt": "2026-11-11T22:56:09.387Z",
-      "summary": "Durable Object Alias (SQLite) con claim/release/roomId, randomAlias sin sesgo, normalizeAlias y reserveAlias con reintentos; binding ALIAS y migración v2; tipos regenerados; pruebas AC1"
+      "summary": "Durable Object Alias (SQLite) con claim/release/roomId, randomAlias sin sesgo, normalizeAlias y reserveAlias con reintentos; binding ALIAS y migración v2; tipos regenerados; pruebas AC1",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "59114ae0cca4552928b68d5b3bb28c131842cfa5",
+      "startedAt": "2026-11-11T22:56:09.723Z",
+      "doneAt": "2026-11-11T23:01:35.369Z",
+      "summary": "Room reserva el alias al conectar el anfitrión (el mismo al reconectar o en traspaso), lo manda con {t:alias}, guarda room_info sin reenviarlo y libera el alias al cerrarse; fixtures alias.json y room_info.json"
     }
   },
   "pending": {

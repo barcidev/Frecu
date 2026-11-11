@@ -70,7 +70,7 @@ El Worker le da a cada frecu por internet un alias corto (`7KQ2X9`) mientras est
   - files: cloud/src/alias.ts, cloud/src/index.ts, cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/test/alias.test.ts
   - ac: AC1
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: La sala reserva y manda el alias, guarda `room_info` y libera el alias al cerrar
+- [x] T2: La sala reserva y manda el alias, guarda `room_info` y libera el alias al cerrar
   - files: cloud/src/room.ts, cloud/test/alias.test.ts, cloud/test/worker.test.ts, cloud/test/handover.test.ts, cloud/test/fixtures/protocolo/alias.json, cloud/test/fixtures/protocolo/room_info.json
   - ac: AC1, AC2, AC3
   - verify: cd cloud && npm run typecheck && npm test

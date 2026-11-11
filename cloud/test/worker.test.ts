@@ -85,7 +85,10 @@ async function upgrade(
 async function connectHost(id: string, secret = "secreto"): Promise<TestSocket> {
   const res = await upgrade(`/rooms/${id}/host?secret=${secret}`);
   expect(res.status).toBe(101);
-  return new TestSocket(res.webSocket!);
+  const host = new TestSocket(res.webSocket!);
+  // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
+  expect((await host.nextJson()).t).toBe("alias");
+  return host;
 }
 
 async function connectGuest(
