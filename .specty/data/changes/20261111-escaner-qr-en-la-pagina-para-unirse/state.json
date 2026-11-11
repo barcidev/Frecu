@@ -51,12 +51,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6b76682a94bfa26f2858b93b5e7ff0a2492011e1",
+      "attempts": 1,
       "startedAt": "2026-11-11T21:18:11.749Z",
       "doneAt": "2026-11-11T21:19:14.930Z",
-      "summary": "leerInvitacion acepta frecu://join (x 32 hex + c → UNIRSE_BASE/j/<x>#c&n&name codificados; sin x → solo-red-local; no reenvía h/p/r/ws/wk), MENSAJES_QR y resumenFrecu (nombre y nota) con 9 pruebas nuevas"
+      "summary": "leerInvitacion acepta frecu://join (x 32 hex + c → UNIRSE_BASE/j/<x>#c&n&name codificados; sin x → solo-red-local; no reenvía h/p/r/ws/wk), MENSAJES_QR y resumenFrecu (nombre y nota) con 9 pruebas nuevas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "0f768911714039a44eafc0976299c0afd1bd77d2",
+      "startedAt": "2026-11-11T21:19:15.231Z",
+      "doneAt": "2026-11-11T21:40:52.415Z",
+      "summary": "jsQR 1.4.0 (dist/jsQR.js de npm, integridad sha512 igual a npm view) en web/public/vendor-qr con su LICENSE Apache-2.0; prueba de node que comprueba su sha256 y decodifica un QR frecu://join (matriz generada con qrcode 1.5.4, corrección H) hasta su destino"
     }
   },
   "pending": {

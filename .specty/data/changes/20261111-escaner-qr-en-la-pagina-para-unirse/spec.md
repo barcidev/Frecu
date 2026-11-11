@@ -78,7 +78,7 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
   - files: web/public/unirse.js, web/test/unirse.test.mjs
   - ac: AC5, AC6
   - verify: node --test web/test/unirse.test.mjs
-- [ ] T2: jsQR servido desde el sitio, con su licencia y su prueba de decodificación
+- [x] T2: jsQR servido desde el sitio, con su licencia y su prueba de decodificación
   - files: web/public/vendor-qr/jsQR.js, web/public/vendor-qr/LICENSE, web/test/escaner.test.mjs, web/test/qr-invitacion.txt
   - ac: AC7
   - verify: node --test web/test/escaner.test.mjs
