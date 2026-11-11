@@ -59,3 +59,22 @@ La frecu activa vuelve a mostrar la tarjeta con la nota y sus Hz, pero ya no en 
 
 - R1: En pantallas pequeñas la tarjeta podría pisar el nodo inferior de la malla — va a la misma altura que «Por internet», que ya convive con la malla.
 - R2: `ip_join_note_test` usa la red real (puerto 47800): un simulador iOS con una frecu abierta lo hace fallar sin culpa del cambio — cerrarla antes de verificar.
+
+## Cierre
+
+### Resumen
+
+La tarjeta de la nota (`RoomNoteChip`, Hz arriba y nota en Doto abajo) vuelve a la frecu activa, ahora en su propio archivo y en la esquina inferior izquierda del área de la malla (`Positioned(left: 18, bottom: 4)`), simétrica a «Por internet»; la cabecera conserva todo su ancho para el título. Solo aparece si la frecu tiene nota. Cadenas nuevas `room.noteChip.hz` y `room.noteChip.label` en es y en.
+
+### Desviaciones
+
+- Las dos etiquetas de abajo (nota e «Por internet») salieron de `_meshArea` a `_bottomTags` en `room_page.dart`, porque `_meshArea` superaba el máximo de 50 líneas de `specty check`.
+
+### Decisiones
+
+- Las cadenas van en `room.noteChip` y no en `room.header`, porque la tarjeta ya no está en la cabecera.
+- Las pruebas ubican la tarjeta entre la cabecera y los controles, a la izquierda y por debajo del centro de la malla, y nunca dentro de `RoomHeader`.
+
+### Pendientes
+
+- Ver la tarjeta en teléfonos reales, sobre todo en pantallas pequeñas donde podría acercarse al nodo inferior de la malla.
