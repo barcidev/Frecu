@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261111-protocolo-del-audio-compartido-y-opus-de-musica",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/protocolo-del-audio-compartido-y-opus-de-musica",
+  "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:eb13040bf8a023c26fdda49cc79e2dc4a655e9f27e925b4117c082c9d4bd72f2",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:dc2cbda77d13c5a9d60ec254b5b83f5e1c284831fc7d912299160efdfbd2683b",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:57dabac1a1cd97a38bfb489c1be4c0d0393c0fd327b2ab8a46cf72825f69b311",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 7,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8ad9759906b7008e2a4d2757c4626240c9424c4a2cf95b93dc5433eb04689fda",
+    "at": "2026-11-11T18:49:03.558Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
