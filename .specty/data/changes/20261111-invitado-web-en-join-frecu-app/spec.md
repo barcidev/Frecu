@@ -45,7 +45,7 @@ La página del invitado web (Worker `frecu-cloud` de `cloud/`) pasa a servirse e
 
 ## Tareas
 
-- [ ] T1: La landing lleva al invitado a join.frecu.app
+- [x] T1: La landing lleva al invitado a join.frecu.app
   - files: web/public/unirse.js, web/public/unirse.html, web/test/unirse.test.mjs, web/README.md
   - ac: AC1, AC2, AC3
   - verify: bash web/verificar.sh

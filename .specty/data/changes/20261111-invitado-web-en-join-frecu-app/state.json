@@ -6,6 +6,13 @@
   "branch": "feature/invitado-web-en-join-frecu-app",
   "baseCommit": "0afbe1f493c17c8f4983707125742672e26f666e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c9e8bdcc5121a7b5204a87b8023136379937fa5605bffbf445364af6bddf3f5e",
+    "at": "2026-11-11T22:28:11.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "92262f452bcea6a10a7436341b6ea9b44ad3be31",
+      "startedAt": "2026-11-11T22:28:12.023Z",
+      "doneAt": "2026-11-11T22:28:35.092Z",
+      "summary": "UNIRSE_BASE y el placeholder de /unirse apuntan a https://join.frecu.app; pruebas y README de web/ actualizados"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:c9e8bdcc5121a7b5204a87b8023136379937fa5605bffbf445364af6bddf3f5e",
-    "at": "2026-11-11T22:28:11.603Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /** Donde vive el invitado web (Worker de la épica «Invitado web»). */
-export const UNIRSE_BASE = 'https://unirse.frecu.app';
+export const UNIRSE_BASE = 'https://join.frecu.app';
 
 export const MENSAJES = {
   vacio: 'Pega primero el enlace de la invitación.',
