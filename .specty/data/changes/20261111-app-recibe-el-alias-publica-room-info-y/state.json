@@ -2,24 +2,25 @@
   "schema": 1,
   "id": "20261111-app-recibe-el-alias-publica-room-info-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "implementing",
   "branch": "feature/app-recibe-el-alias-publica-room-info-y",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
-  "revision": 1,
+  "revision": 2,
   "approved": {
-    "revision": 1,
-    "hash": "sha256:39e5e0b5b8424186b5de3dbb8ee73c588097892b4ba4f25b81f9e05d3118bdbd",
-    "at": "2026-11-11T23:11:51.840Z",
+    "revision": 2,
+    "hash": "sha256:c6703932f893e7066f2d10a16e934a6489f6bfa3b86fa9fd97285ca8ccc7df05",
+    "at": "2026-11-11T23:19:55.597Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
   "size": {
     "level": "L",
-    "score": 13,
+    "score": 14,
     "adjust": 0,
     "reasons": [
       "11 archivos",
-      "2 módulos"
+      "2 módulos",
+      "4 tareas"
     ]
   },
   "items": {
@@ -61,12 +62,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "7d00c5223b4d66afabe1a42ec26cbda763ba6ad6",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:16:22.120Z",
       "doneAt": "2026-11-11T23:19:24.477Z",
-      "summary": "RoomNotifier sigue el alias del repositorio en la frecu por internet; la hoja de invitar comparte join.frecu.app/<alias>#<código> sin https:// y lo muestra bajo el botón; sin alias, el enlace largo; pruebas AC5 en es y en"
+      "summary": "RoomNotifier sigue el alias del repositorio en la frecu por internet; la hoja de invitar comparte join.frecu.app/<alias>#<código> sin https:// y lo muestra bajo el botón; sin alias, el enlace largo; pruebas AC5 en es y en",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -76,7 +77,7 @@
   "maxIds": {
     "A": 4,
     "AC": 5,
-    "T": 3,
+    "T": 4,
     "R": 2
   }
 }
