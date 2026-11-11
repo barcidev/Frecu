@@ -45,3 +45,22 @@ La política de privacidad y la landing de `frecu.app` publican los datos reales
   - files: docs/privacidad.md, web/generar_privacidad.py, web/public/privacidad.html, web/public/index.html, web/verificar.sh
   - ac: AC1, AC2, AC3
   - verify: bash web/verificar.sh --deploy
+
+## Cierre
+
+### Resumen
+
+La política (`docs/privacidad.md` y `web/public/privacidad.html`) publica como responsable a Jorge Palacio Barcinilla con `contacto@frecu.app`, fecha del 11 de noviembre de 2026 y edad mínima de 13 años, en español e inglés. `generar_privacidad.py` convierte los correos del texto en enlaces `mailto:`. El pie de la landing enlaza a `mailto:contacto@frecu.app`. `web/verificar.sh` falla si algún html de `public/` lleva `class="todo"` o `[correo de contacto]`; se vio fallar con la página vieja y `bash web/verificar.sh --deploy` pasa, con el dry-run de wrangler 4.160.0.
+
+### Desviaciones
+
+- Se pidió como quick, pero son 4 archivos de código (máximo 3), así que la spec pasó a `kind: standard`.
+- El parche de datos ya llenaba los 8 marcadores; no hizo falta editarlos aparte.
+
+### Decisiones
+
+- AC1–AC3 se comprueban con `web/verificar.sh` (no hay suite de pruebas para `web/`); no hay tests con su id.
+
+### Pendientes
+
+- Desplegar el sitio con `wrangler deploy` (lo hace la sesión principal con la confirmación del usuario).
