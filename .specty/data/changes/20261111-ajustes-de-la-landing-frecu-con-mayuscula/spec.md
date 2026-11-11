@@ -70,7 +70,7 @@ En frecu.app la palabra de marca junto al logo pasa a «Frecu». La landing gana
   - files: web/public/index.html, web/public/404.html, web/generar_privacidad.py, web/public/privacidad.html, web/og/og.html, web/public/og.png, web/public/apple-touch-icon.png
   - ac: AC1
   - verify: bash web/verificar.sh
-- [ ] T2: Página `/unirse` con su validación probada y botones desde la landing
+- [x] T2: Página `/unirse` con su validación probada y botones desde la landing
   - files: web/public/unirse.html, web/public/unirse.js, web/test/unirse.test.mjs, web/public/index.html, web/public/landing.css, web/public/sitemap.xml, web/verificar.sh, web/README.md
   - ac: AC2, AC3, AC4, AC5, AC6
   - verify: bash web/verificar.sh

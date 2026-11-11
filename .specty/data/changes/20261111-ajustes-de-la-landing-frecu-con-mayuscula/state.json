@@ -46,12 +46,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a4d1b4d5739ddba25280753fd932861d2f6860e8",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:30:15.749Z",
       "doneAt": "2026-11-11T20:30:33.516Z",
-      "summary": "Marca «Frecu» en cabecera y pie de la landing, privacidad (regenerada) y 404, y en la plantilla og; og.png y apple-touch-icon.png regenerados y og.png revisada a ojo."
+      "summary": "Marca «Frecu» en cabecera y pie de la landing, privacidad (regenerada) y 404, y en la plantilla og; og.png y apple-touch-icon.png regenerados y og.png revisada a ojo.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "a5973f8fc649cd6e51261f75f69f9aea99401a92",
+      "startedAt": "2026-11-11T20:30:33.861Z",
+      "doneAt": "2026-11-11T20:34:30.525Z",
+      "summary": "Página /unirse (unirse.js con UNIRSE_BASE y leerInvitacion, 9 pruebas con node --test web/test/*.test.mjs) y botón «Unirse a una frecu» en la barra y el héroe; revisada en Chrome a 1440 y 375: errores, redirección y sin errores de CSP."
     }
   },
   "pending": {

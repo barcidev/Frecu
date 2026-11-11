@@ -32,6 +32,11 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-cta-s { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--signal); color: var(--signal-ink); font: 650 14px/1 var(--f-ui); font-stretch: 108%; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px -10px rgba(var(--signal-rgb), .6); }
 .lp-cta-s .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-ink); animation: lp-blink 1.6s var(--e-inout) infinite; }
 @keyframes lp-blink { 50% { opacity: .25; } }
+/* Botón secundario de la app (FrButton secondary): unirse a una frecu */
+.lp-cta-2 { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--bg-2); color: var(--tx-1); font: 650 14px/1 var(--f-ui); font-stretch: 108%; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 var(--spec); transition: background var(--t-quick), box-shadow var(--t-quick); }
+.lp-cta-2:hover { background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-3), inset 0 1px 0 var(--spec); }
+.lp-cta-2 svg { color: var(--signal-fg); flex: none; }
+.lp-cta-2.lg { height: 52px; padding: 0 20px 0 16px; border-radius: 16px; font-size: 16px; gap: 10px; }
 
 /* ---------- Teléfono escalado ---------- */
 .lp-phone { --s: .7; width: calc(390px * var(--s)); height: calc(844px * var(--s)); position: relative; flex: none; }
@@ -49,6 +54,8 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-store small { color: var(--signal-fg); }
 .lp-store b { font: 680 18px/1 var(--f-ui); font-stretch: 112%; letter-spacing: -.01em; }
 .lp-store svg { color: var(--tx-2); width: 24px; height: 24px; }
+.lp-join { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lp-join > span { color: var(--tx-3); font: 400 14px/1.4 var(--f-ui); }
 .lp-meta { margin-top: 40px; display: flex; gap: 0; border-top: 1px solid var(--line-1); }
 .lp-meta div { flex: 1; padding: 18px 18px 0 0; display: flex; flex-direction: column; gap: 10px; }
 .lp-meta div + div { padding-left: 18px; border-left: 1px solid var(--line-1); }
@@ -167,6 +174,21 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-prose .lp-upd { color: var(--tx-3); }
 
 /* ---------- Responsive ---------- */
+/* ---------- /unirse ---------- */
+.lp-join-page .lp-join-lead { font-size: 18px; max-width: 560px; }
+.lp-join-form { margin-top: 36px; padding: 24px; border-radius: 24px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-1), inset 0 1px 0 var(--spec); display: flex; flex-direction: column; gap: 16px; }
+.lp-join-form .field-l { color: var(--tx-2); }
+.lp-join-form input:focus-visible { outline: none; } /* el anillo lo pone .field-box */
+.lp-join-acts { display: flex; gap: 10px; justify-content: flex-end; }
+.lp-join-aviso:empty { display: none; }
+.lp-join-aviso .banner { animation: lp-aviso 320ms var(--e-out); }
+@keyframes lp-aviso { from { opacity: 0; transform: translateY(-6px); } }
+.lp-join-noscript { margin: 0; color: var(--tx-3); font-size: 14px; }
+.lp-join-tips { list-style: none; padding: 0 !important; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.lp-join-tips li { display: flex; gap: 12px; align-items: flex-start; margin: 0; }
+.lp-join-tips svg { color: var(--signal-fg); margin-top: 4px; flex: none; }
+.lp-join-tips b { color: var(--tx-1); font-weight: 600; }
+
 @media (max-width: 1080px) {
   .lp-hero h1 { font-size: 62px; }
   .lp-feat-wrap { grid-template-columns: 1fr; }
@@ -190,6 +212,12 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
   .lp-wrap { padding: 0 16px; }
   .lp-top-in { height: 64px; gap: 12px; }
   .lp-cta-s { padding: 0 12px; font-size: 13px; }
+  .lp-cta-2 { padding: 0 12px; font-size: 13px; }
+  .lp-top-r .lp-cta-2 svg, .lp-hide-s { display: none; }
+  .lp-top-r { gap: 6px; }
+  .lp-cta-s { white-space: nowrap; }
+  .lp-join-form { padding: 18px 16px; }
+  .lp-join-acts .btn { flex: 1; }
   .lp-hero h1 { font-size: 46px; }
   .lp-hero-copy > p { font-size: 17px; }
   .lp-store { flex: 1; min-width: 150px; }
@@ -212,6 +240,11 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
   .lp-foot > div > span { margin-left: 0; width: 100%; }
   .lp-prose { padding: 40px 16px 96px; }
   .lp-prose h1 { font-size: 38px; }
+}
+@media (max-width: 400px) {
+  .lp-cta-s .dot { display: none; }
+  .lp-top-in { gap: 8px; }
+  .lp-theme { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-ticker-in { animation: none; }
