@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizacion-y-limitador-en-ios-voiceeq-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/ecualizacion-y-limitador-en-ios-voiceeq-y",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 1,
+    "adjust": 0,
+    "reasons": [
+      "1 archivo"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:730d772e7d81d32987e44cf6b94c9c22f4e2c2bfa982fad2ca7dddddd1cd537f",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:af05d917894d716562f56012ad76bae8acbdc8f4aef38596246e13be723afdf8",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:0bc6b0f52093388c320d661b1c4e46febb777365351c35c30701b80ecad5c6a5",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 1,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:97a68b7f32534e3249e7da521a808cacf1d68fb49a366c8bfd5bd1482cd2130b",
+    "at": "2026-11-11T17:32:46.674Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
