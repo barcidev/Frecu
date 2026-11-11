@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-provider-hoja-y-franjas-del-audio-compartido",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/provider-hoja-y-franjas-del-audio-compartido",
   "baseCommit": "ebbfd2dd0a9ca89730ac6e3e604e0743b483d371",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:37e2d6d46b401a5fbf0522a9452065a89a995809772f2ca5f4d468c22b33e1a4",
@@ -60,12 +60,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d996228548482876ecd0c273fc5544394a4c1dce",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:50:03.554Z",
       "doneAt": "2026-11-11T19:52:15.970Z",
-      "summary": "SharedAudioStrip para C8 (nameOf, colorOf, ducked) con la franja propia (nivel, mm:ss · personas, Detener) y la ajena (firma, deslizador, Silenciar/Activar); con pruebas"
+      "summary": "SharedAudioStrip para C8 (nameOf, colorOf, ducked) con la franja propia (nivel, mm:ss · personas, Detener) y la ajena (firma, deslizador, Silenciar/Activar); con pruebas",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -77,5 +77,6 @@
     "AC": 19,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:52:30.321Z"
 }

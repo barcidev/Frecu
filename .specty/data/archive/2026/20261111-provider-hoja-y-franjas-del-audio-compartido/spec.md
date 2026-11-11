@@ -82,3 +82,30 @@ Deja lista la presentación del audio compartido que C8 monta en la pantalla de 
 
 - R1: Las barras y la firma animan con `FrLoop`: con `pumpAndSettle` las pruebas no terminarían. Mitigación: las pruebas de las franjas desactivan las animaciones (`disableAnimations`) o usan `pump`.
 - R2: C8 depende de esta API (`sharedAudioProvider`, `ShareAudioSheet.show`, `SharedAudioStrip`, `SharedAudioClock`). Si cambia, C8 debe ajustarse; queda descrita en Diseño.
+
+## Cierre
+
+### Resumen
+
+- `share_audio_provider.dart`: `shareAudioAvailableProvider` (Android o iOS), `SharedAudioState` (freezed, con `mine`, `theirs` y `shownVolume`), `ShareAudioOutcome` y `SharedAudio` (`keepAlive`), que escucha al repositorio desde que se lee y no lo crea fuera de Android e iOS.
+- `SharedAudioClock`: `format(Duration)` en «mm:ss» y el widget que avanza cada segundo.
+- `ShareAudioSheet.show(context, nameOf:)`: hoja libre, ocupada (banner con el nombre y botón desactivado) y con fallo.
+- `SharedAudioStrip(nameOf:, colorOf:, ducked:)` con `OwnSharedAudioStrip` y `PeerSharedAudioStrip`.
+- Pruebas en `test/features/share_audio/presentation/` con un repositorio falso, sin canal nativo.
+
+### Desviaciones
+
+- La hoja, si este teléfono ya comparte, ofrece «Detener» en lugar de «Compartir audio» (cubierto por una prueba de AC9).
+- El aviso de fallo usa `FrIcons.cast` en el banner de alerta.
+
+### Decisiones
+
+- El nombre y el color de quien comparte los da C8 (`nameOf`, `colorOf`): la hoja y las franjas no leen la frecu.
+- `ducked` lo pasa C8 a la franja; el provider no repite la regla de la bajada del repositorio.
+- Mover el deslizador con el audio silenciado lo activa (A3).
+- `shared_audio_strip.dart` queda en 340 líneas: las dos franjas comparten caja, texto, deslizador y barras; no se parte.
+
+### Pendientes
+
+- C8: leer `sharedAudioProvider` en `RoomPage.initState` (P221), mostrar el botón con `state.supported` y apagado con `state.theirs`, abrir `ShareAudioSheet.show`, poner `SharedAudioStrip` con `ducked`, y usar `SharedAudioClock` en la isla y la notificación.
+- Ver la hoja y las franjas en teléfonos reales.
