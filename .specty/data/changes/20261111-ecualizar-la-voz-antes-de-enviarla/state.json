@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizar-la-voz-antes-de-enviarla",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/ecualizar-la-voz-antes-de-enviarla",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0e13fc0e361a4b44f8ecaf2eea1136fd5b9a90540d9140d4af42cb6b23a753e3",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:d809c9d00e7a99c3fdc3fb88def4d95a9aa012f6fd7786133b842927542b7ee8",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:86cceb06684dcc2225ded478b5378e8c70a8f570ef3cb761a311684a8dbaaf1c",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:f2a15ac30770b845f93e2f2c0c7eaa32a6bf899eddaf94733de262dabc05b001",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "C": 3,
+    "R": 5
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6cac072e50ebf601c87eac14d1072d5e5be7c6e481bbdd38675ce512fd8b1e7c",
+    "at": "2026-11-11T17:31:18.130Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
