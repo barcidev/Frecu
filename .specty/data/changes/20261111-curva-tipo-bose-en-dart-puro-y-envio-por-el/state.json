@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261111-curva-tipo-bose-en-dart-puro-y-envio-por-el",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/curva-tipo-bose-en-dart-puro-y-envio-por-el",
+  "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:67c29090494b7cd338b1ac2589ba39fa15eed7f4a8cf1e04653b4d55ffb44b75",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:a99ce8dac51451991e1ab5f14b978477ecd33fc661e1975209d67dd46a08ae40",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:b74a876e758bfb012a4675d3d6c03ef0aabd52062036b25e0197f500865d915b",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:d93a4ed068ed911d96d855bd9c2e200c71f31f35825ee46cb044c98d6669bda3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:795f7c1bc46f2812704c6c50cde943b1952f611f31fc4d22a50e306aa24d4744",
+    "at": "2026-11-11T20:40:54.186Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
