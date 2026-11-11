@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-politica-de-privacidad-generada-desde-docs",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/politica-de-privacidad-generada-desde-docs",
   "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
   "revision": 1,
@@ -47,12 +47,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a549e833e435b5c63bcd31acbe4eb92c3b91560f",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:34:21.099Z",
       "doneAt": "2026-11-11T19:35:16.175Z",
-      "summary": "web/public/404.html: cabecera y pie de la privacidad, kicker «Error 404», titular «Fuera de rango.», una línea y enlace a /; rutas absolutas; revisada en noche, día y 375 px"
+      "summary": "web/public/404.html: cabecera y pie de la privacidad, kicker «Error 404», titular «Fuera de rango.», una línea y enlace a /; rutas absolutas; revisada en noche, día y 375 px",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "892c981bef814064be89c39f0719f061f10bb1ca",
+      "startedAt": "2026-11-11T19:35:16.467Z",
+      "doneAt": "2026-11-11T19:37:02.586Z",
+      "summary": "Bloque «Páginas» al final de web/verificar.sh: existen privacidad.html y 404.html, sin <script> sin src, y generar_privacidad.py --comprobar pasa; probado también con una copia rota"
     }
   },
   "pending": {

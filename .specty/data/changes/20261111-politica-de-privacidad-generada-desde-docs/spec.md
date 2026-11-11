@@ -54,7 +54,7 @@ slice: C3
   - files: web/public/404.html
   - ac: AC4
   - verify: bash web/verificar.sh
-- [ ] T3: Bloque «Páginas» en `web/verificar.sh`
+- [x] T3: Bloque «Páginas» en `web/verificar.sh`
   - files: web/verificar.sh
   - ac: AC3, AC4
   - verify: bash web/verificar.sh

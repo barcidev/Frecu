@@ -30,6 +30,18 @@ if [ -n "$en_linea" ]; then mal "scripts en línea:"; echo "$en_linea"; else ok 
 manejadores=$(grep -HnE '\son[a-z]+="' "$PUB"/*.html 2>/dev/null || true)
 if [ -n "$manejadores" ]; then mal "manejadores en línea (onclick=…):"; echo "$manejadores"; else ok "ningún manejador en línea"; fi
 
+echo "Páginas"
+for f in privacidad.html 404.html; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+  if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -qv 'src='; then mal "$f tiene un <script> sin src"; fi
+done
+# La privacidad registrada debe ser lo que genera docs/privacidad.md (no la reescribe).
+if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
+  ok "privacidad.html al día con docs/privacidad.md"
+else
+  mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
+fi
+
 echo
 if [ "$fallos" -gt 0 ]; then echo "$fallos comprobaciones fallaron"; exit 1; fi
 echo "Todo en orden"
