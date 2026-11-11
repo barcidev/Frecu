@@ -44,7 +44,7 @@ En una frecu por internet, el anfitrión que sale ve «¿Qué pasa con la frecu?
 
 ## Tareas
 
-- [ ] T1: Ofrecer «Que siga sin mí» al salir de una frecu por internet, también desde la cabecera
+- [x] T1: Ofrecer «Que siga sin mí» al salir de una frecu por internet, también desde la cabecera
   - files: lib/features/room/presentation/pages/room_page.dart, test/features/room/presentation/leave_internet_ui_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter test test/features/room/presentation/leave_internet_ui_test.dart test/features/room/presentation/room_handover_ui_test.dart test/features/room/presentation/share_audio_ui_test.dart

@@ -22,7 +22,6 @@ import 'package:frecu/features/room/domain/entities/audio_route.dart';
 import 'package:frecu/features/room/domain/entities/link_quality.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room.dart';
-import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
@@ -235,15 +234,14 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     await _leave(host: host);
   }
 
-  /// Quienes pueden recibir una frecu local con traspaso (en una Wi-Fi que
-  /// no crea el teléfono del anfitrión), en orden de sucesión; nulo si no se
-  /// puede pasar.
+  /// Quienes pueden recibir una frecu con traspaso (por internet, o local en
+  /// una Wi-Fi que no crea el teléfono del anfitrión), en orden de sucesión;
+  /// nulo si no se puede pasar. Quien entró desde el navegador no está en la
+  /// sucesión: con solo ellos, la frecu se cierra.
   List<RoomMember>? get _heirs {
     final room = ref.read(roomNotifierProvider);
     final succession = ref.read(roomHandoverProvider)?.succession;
-    if (room == null || room.reach != RoomReach.local || !room.handover) {
-      return null;
-    }
+    if (room == null || !room.handover) return null;
     if (succession == null || !succession.handover) return null;
     final localId = ref.read(roomRepositoryProvider).localParticipantId;
     final members = [
