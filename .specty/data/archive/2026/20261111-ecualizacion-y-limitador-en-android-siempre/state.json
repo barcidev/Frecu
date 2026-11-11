@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-ecualizacion-y-limitador-en-android-siempre",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ecualizacion-y-limitador-en-android-siempre",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:14090f9c59a95e00e447316ed7abb372eae9e91c49fb33c814a58a2f7bddabb8",
@@ -61,12 +61,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "05274e7f250f239060c2e84458cac35991befa91",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:38:18.877Z",
       "doneAt": "2026-11-11T17:38:37.500Z",
-      "summary": "docs/audio.md describe la cadena del micrófono: viento opcional, ecualización (300 Hz −2,5 dB, 3 kHz +3,5 dB) y limitador suave, y el contrato de setEnabled que la engancha siempre."
+      "summary": "docs/audio.md describe la cadena del micrófono: viento opcional, ecualización (300 Hz −2,5 dB, 3 kHz +3,5 dB) y limitador suave, y el contrato de setEnabled que la engancha siempre.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -78,5 +78,6 @@
     "AC": 4,
     "T": 3,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T17:38:46.374Z"
 }

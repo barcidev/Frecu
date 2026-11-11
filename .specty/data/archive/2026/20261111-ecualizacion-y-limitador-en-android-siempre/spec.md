@@ -68,3 +68,24 @@ En Android, la voz que sale del micrófono pasa siempre, después del procesado 
 - R1: Con la escala equivocada el limitador aplastaría la voz — se basa en A1; con escala ±1 simplemente no actuaría.
 - R2: Un realce demasiado marcado suena metálico — ≤ 3,5 dB y sin ganancia de compensación; se ajusta tras oírlo en teléfonos reales.
 - R3: `room_session_test.dart` usa el puerto 47800 en otras pruebas del repo — si falla por un simulador con una frecu abierta, no es este cambio.
+
+## Cierre
+
+### Resumen
+
+En Android la voz del micrófono pasa siempre, tras el procesado de WebRTC, por la cadena viento opcional → `VoiceEq` (campanas de −2,5 dB a 300 Hz y +3,5 dB a 3 kHz y limitador suave con `tanh`, en escala de 16 bits). `RoomWindFilter` engancha la cadena al arrancar la voz con `setEnabled(<preferencia>)` también con el viento apagado, y al salir solo apaga el viento. El APK de depuración compila; las pruebas de la frecu y del canal pasan, con la de AC3.
+
+### Desviaciones
+
+- `RoomWindFilter` espera a que carguen los Ajustes antes de la primera llamada (supuesto A4), para no encender el viento un instante si está apagado; si fallan al cargar, el viento va encendido.
+- `Biquad` deja pasar la señal si la frecuencia no cabe bajo Nyquist, para no inestabilizarse con muestreos bajos.
+
+### Decisiones
+
+- El enganche se recuerda con una referencia débil al `capturePostProcessing`: si el plugin crea otro, `setEnabled` vuelve a añadir la cadena.
+- Al encender el viento de nuevo se reinician los estados de su paso alto.
+
+### Pendientes
+
+- Oír la curva y el limitador en teléfonos Android reales (AC4, prueba manual).
+- `room_session_test.dart` supera las 1000 líneas de código; dividirlo por responsabilidades queda fuera de este corte.
