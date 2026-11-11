@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-despliegue-en-cloudflare-listo-wrangler-jsonc",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/despliegue-en-cloudflare-listo-wrangler-jsonc",
+  "baseCommit": "7f626b4c2b364a073bdd09e844565611ca12c38b",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7767737f8365de97c377b0e3aa835e8225585d3272e1764e61f6aebe9c74ad03",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f0aae1b59c2a0dffe390f765af043f796ea4790bee40ea35cfd371bbaea5afa4",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:244c21450062d5eb5e76195a1521a5d35c0b46f3aebeb4d59a72365b6f7dc19f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4cf24b5554f46d53da4d052130483cf616ecf52cc7851f175fe032f94e96e161",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c825109fa1a4cbde35527a7449c4761d3f9162da33246a9276246b85803e163e",
+    "at": "2026-11-11T19:40:49.371Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
