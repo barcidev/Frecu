@@ -69,3 +69,24 @@ El sitio de `web/` queda listo para publicarse en `frecu.app` como Worker de Clo
 
 - R1: La CSP podría bloquear algo del motor (canvas, `data:` del grano de `base.css`, estilos `style=`) — `img-src` permite `data:`, `style-src` permite `'unsafe-inline'` y se revisa la consola de Chrome con `wrangler dev`.
 - R2: Con fuentes inmutables, cambiar un woff2 sin cambiar su nombre deja la versión vieja en caché un año — el README lo advierte: renombrar el archivo al cambiarlo.
+
+## Cierre
+
+### Resumen
+
+`web/wrangler.jsonc` define el Worker de solo assets `frecu-web` (`compatibility_date` 2026-11-01, `./public`, `not_found_handling: 404-page`, dominio personalizado `frecu.app`, sin `account_id`); `wrangler deploy --dry-run` con wrangler 4.160.0 pasa. `web/public/_headers` pone en todo el sitio la CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` y caché de 300 s, y en `/fonts/*` un año inmutable. `web/verificar.sh` suma el bloque «Despliegue» y la opción `--deploy` (sale con 1 si el dry-run falla). `web/README.md` explica previsualizar, regenerar la privacidad, verificar y desplegar. Comprobado con `wrangler dev` y curl: cabeceras en `/`, `/privacidad`, CSS, JS y `/fonts/archivo/Archivo.woff2`; `/privacidad.html` redirige a `/privacidad`; `/no-existe` da 404 con `404.html`; `/_headers` no se publica. Chrome sin interfaz no registra violaciones de CSP en `/`, `/privacidad` ni `/no-existe` (un control con violación sí se registra) y la landing se pinta con sus scripts.
+
+### Desviaciones
+
+- El README y `verificar.sh` usan `npx wrangler@4.160.0` (fijada, la de `cloud/`) en vez de `npx wrangler` a secas, porque `web/` no tiene `package.json`.
+
+### Decisiones
+
+- `html_handling` no se declara: su valor por defecto (`auto-trailing-slash`) sirve `/privacidad` desde `privacidad.html` y redirige `/privacidad.html` a `/privacidad`.
+- `/fonts/*` quita con `! Cache-Control` la caché corta heredada de `/*` antes de poner la larga, para no mandar dos valores.
+- `verificar.sh --deploy` admite la variable `WRANGLER` para usar otro binario (p. ej. el de `cloud/node_modules/.bin/wrangler`).
+
+### Pendientes
+
+- Desplegar `frecu-web` (`cd web && npx wrangler@4.160.0 deploy`) con la sesión de Cloudflare en la cuenta de `frecu.app` y confirmar el dominio personalizado y las cabeceras en producción; lo decide la persona.
+- AC5 no tiene una prueba con su id: lo cubre el bloque «Despliegue» de `web/verificar.sh --deploy`.
