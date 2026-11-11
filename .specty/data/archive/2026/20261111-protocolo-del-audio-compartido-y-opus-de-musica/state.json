@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-protocolo-del-audio-compartido-y-opus-de-musica",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/protocolo-del-audio-compartido-y-opus-de-musica",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:8ad9759906b7008e2a4d2757c4626240c9424c4a2cf95b93dc5433eb04689fda",
@@ -66,12 +66,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "91671bfd7ba315fe494abb46c1f38b2f103f98eb",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:56:14.810Z",
       "doneAt": "2026-11-11T18:56:35.730Z",
-      "summary": "docs/protocolo.md documenta share_audio, share_offer, share_answer y share_ice en la tabla y en su sección: una persona a la vez, enlace aparte y tuneOpusMusic."
+      "summary": "docs/protocolo.md documenta share_audio, share_offer, share_answer y share_ice en la tabla y en su sección: una persona a la vez, enlace aparte y tuneOpusMusic.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -83,5 +83,6 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T18:56:46.936Z"
 }

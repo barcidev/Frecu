@@ -87,3 +87,26 @@ La señalización aprende a llevar el audio compartido: quién comparte (`share_
 - R1: Si A2 fuera falso, el audio compartido llegaría en mono o a menos bitrate, pero conectaría igual. Se verifica en teléfonos reales con `getStats` (C3, C6).
 - R2: Tras un traspaso, dos personas podrían compartir a la vez hasta que quien compartía reenvíe su `share_audio` (A3). Queda anotado para C4: reenviarlo también al volver a la frecu.
 - R3: Las pruebas de señalización usan sockets locales: si una frecu sigue abierta en un simulador iOS en el 47800, las de la frecu pueden fallar sin culpa del cambio.
+
+## Cierre
+
+### Resumen
+
+`signaling_message.dart` suma `share_audio` (`peerId`, `active`), `share_offer`, `share_answer` y `share_ice` (con los campos de `offer`, `answer` e `ice`), aditivos en `v=1`. El servidor enruta los `share_*` solo a su destino y reparte `share_audio` a los demás, siempre con el id del socket, y arbitra que comparta una persona a la vez: a otra que lo pide le devuelve el `share_audio` vigente. `opus_sdp.dart` suma `opusMusicParams` y `tuneOpusMusic`. Documentado en `docs/protocolo.md`.
+
+### Desviaciones
+
+- El enrutado se partió en `_routeDirect` (a una persona) y `_routeToOthers` (a todos menos quien envía) para que `_routeFrom` no pasara de 50 líneas; `_routeFrom` sigue nombrando cada mensaje.
+- El arbitraje tuvo su propia tarea y su propia prueba (`share_audio_arbitration_test.dart`), para que T1 no tocara más archivos.
+
+### Decisiones
+
+- Un `active: false` de quien no comparte se ignora y no se reparte.
+- Quien comparte sigue compartiendo mientras se le guarda el lugar al reconectar; sale del arbitraje con `peer_left`, `leave`, el fin del lugar guardado o al parar el servidor.
+- El anfitrión no avisa `share_audio` `active: false` cuando sale quien comparte: los demás lo quitan con el `peer_left`.
+- `tuneOpus` y `tuneOpusMusic` comparten la fusión del fmtp (`_tune`); la salida de `tuneOpus` no cambia.
+
+### Pendientes
+
+- C4 debería reenviar el `share_audio` de quien comparte también al volver a la frecu (`welcome` tras reconexión o traspaso), para que un nuevo anfitrión lo sepa (supuesto A3).
+- Verificar en teléfonos reales con `getStats` que el audio compartido va en estéreo a ~96 kbps (supuesto A2, cortes C3 y C6).
