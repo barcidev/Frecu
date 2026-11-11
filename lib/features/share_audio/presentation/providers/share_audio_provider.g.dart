@@ -112,7 +112,7 @@ final class SharedAudioProvider
   }
 }
 
-String _$sharedAudioHash() => r'5a9fa49ca7bfb6b58a34ae9cbdfc992fb9c1ef96';
+String _$sharedAudioHash() => r'615a8586676de93487b86ca8be28456b0b415c73';
 
 /// Audio compartido de la frecu activa: quién comparte, el nivel y las
 /// personas que lo oyen, y el volumen propio del audio ajeno.

@@ -16,7 +16,9 @@ import 'package:frecu/features/share_audio/data/datasources/share_audio_capture_
 import 'package:frecu/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart';
 import 'package:frecu/features/share_audio/data/models/share_audio_event.dart';
 import 'package:frecu/features/share_audio/domain/entities/audio_share.dart';
+import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
 import 'package:frecu/features/share_audio/domain/repositories/share_audio_repository.dart';
+import 'package:frecu/features/share_audio/domain/usecases/shared_audio_tone.dart';
 import 'package:frecu/features/share_audio/domain/usecases/shared_audio_volume.dart';
 
 /// Cada cuánto se sube el volumen durante la entrada suave.
@@ -122,6 +124,10 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   DateTime? _fadeStart;
   Timer? _fadeTimer;
   double? _applied;
+
+  /// Volumen elegido con el que se envió la última curva al enlace de
+  /// recepción actual.
+  double? _toneVolume;
 
   @override
   Future<bool> isSupported() => _capture.supported();
@@ -288,6 +294,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       await _receiver.setLocalAnswer(from, answer);
       if (epoch != _receiveEpoch) return;
       _startFade();
+      _applyTone();
       _markReady(from);
       if (_signaling.isConnected) {
         _signaling.send(
@@ -308,6 +315,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     _fadeTimer = null;
     _fadeStart = null;
     _applied = null;
+    _toneVolume = null;
     if (peerId == null) return;
     _forgetIce(peerId);
     unawaited(_quietly(() => _receiver.closePeer(peerId)));
@@ -325,6 +333,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   Future<void> setVolume(double volume) async {
     _volume = volume.clamp(0.0, 1.0);
     _applyVolume();
+    _applyTone();
   }
 
   @override
@@ -368,6 +377,22 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     _applied = level;
     unawaited(_quietly(() => _receiver.setVolume(level)));
   }
+
+  /// Envía las curvas del altavoz y de audífonos para el volumen elegido
+  /// mientras se oye a otra persona; solo cuando cambia ese volumen, no con
+  /// el silencio, la bajada al hablar ni la entrada suave.
+  void _applyTone() {
+    final v = _volume;
+    if (_receiving == null || _fadeStart == null || v == _toneVolume) return;
+    _toneVolume = v;
+    unawaited(_quietly(() => _sendTone(v)));
+  }
+
+  /// Las dos curvas para el volumen elegido [v].
+  Future<void> _sendTone(double v) => _receiver.setTone(
+    builtIn: sharedAudioTone(v, output: SharedAudioOutput.builtIn),
+    headphones: sharedAudioTone(v, output: SharedAudioOutput.headphones),
+  );
 
   // ---- Candidatos ----
 

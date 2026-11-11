@@ -191,6 +191,7 @@ object FrecuShareAudio {
                 receiver?.setVolume(call.argument<Number>("volume")?.toDouble() ?: 1.0)
                 result.success(null)
             }
+            "setTone" -> setTone(call, result)
             "addIce" -> {
                 addIce(peerId, call)
                 result.success(null)
@@ -464,6 +465,18 @@ object FrecuShareAudio {
         } else {
             connection.setRemoteDescription(observer, description)
         }
+    }
+
+    /** Las curvas `{builtIn, headphones}` del audio compartido en quien oye. */
+    private fun setTone(call: MethodCall, result: MethodChannel.Result) {
+        val builtIn = ShareTone.parse(call.argument<Any>("builtIn"))
+        val headphones = ShareTone.parse(call.argument<Any>("headphones"))
+        if (builtIn == null || headphones == null) {
+            result.error("tone", "Could not read the shared audio tone", null)
+            return
+        }
+        receiver?.setTone(builtIn, headphones)
+        result.success(null)
     }
 
     private fun addIce(peerId: String?, call: MethodCall) {
