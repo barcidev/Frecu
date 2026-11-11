@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "20261111-fuentes-propias-archivo-martian-mono-y-doto-en",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/fuentes-propias-archivo-martian-mono-y-doto-en",
+  "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0b0b179f256b6ae73f65b514bea79bd1868865b13c87656335be472a8d8a31a2",
+    "at": "2026-11-11T19:33:34.291Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1fc1e856aa11d91b536f0e6bd51a57a39bcb2a588127a9266c7453ebf437c6b3",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:4b2aca1e59de421ca8b9edcf746e8b7233e5fff144d7f0ba33ff9cfe13bec0d1",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:260ef9712b997a3cbedf30dd78c390357adc079735312b8672da318e25c44fb3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "d6a7bff450da3d097a2efbefdd10a1f298301784",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:33:34.685Z",
+      "doneAt": "2026-11-11T19:34:12.597Z",
+      "summary": "Las tres fuentes en woff2 con su OFL en web/public/fonts/; fuentes.css con @font-face según los ejes reales (Archivo ancho 62–125 %); index.html sin Google Fonts, precarga Archivo y enlaza fuentes.css antes de vendor/base.css.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "cdd388ba24e6dca4bd521a323668c4f8088fa8b5",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:34:12.902Z",
+      "doneAt": "2026-11-11T19:35:17.502Z",
+      "summary": "verificar.sh tiene el bloque «Fuentes» tras «Rutas»: sin fonts.googleapis.com ni fonts.gstatic.com en web/public, los tres woff2 con su OFL y las tres familias en fuentes.css.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 2,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-11T19:35:27.966Z"
+}

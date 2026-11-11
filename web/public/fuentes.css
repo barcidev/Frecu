@@ -1,0 +1,29 @@
+/* Fuentes propias de frecu.app: variables, en woff2, con su licencia OFL al lado (fonts/<familia>/OFL.txt).
+   Los nombres coinciden con --f-ui, --f-mono y --f-dot de vendor/base.css.
+   Los rangos salen de los ejes de cada fuente; el eje ROND de Doto lo fija base.css con font-variation-settings. */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('fonts/archivo/Archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('fonts/martianmono/MartianMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Doto';
+  src: url('fonts/doto/Doto.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
