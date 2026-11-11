@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "20261111-captura-y-recepcion-nativas-en-android-segunda",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
+  "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
+  "revision": 4,
+  "approved": {
+    "revision": 3,
+    "hash": "sha256:90a30788384172a2b0575afd142edba27f422f6a9cb7b7438b9c0912030ac74a",
+    "at": "2026-11-11T19:10:38.306Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 11,
+    "adjust": 0,
+    "reasons": [
+      "7 archivos",
+      "2 módulos",
+      "5 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:ca0ee7cbfe14ad3c49278bafe795e955aa7928c08ce365e2ba62f5967079d709",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:5e30caf1a918f8b34c412639b37c8eba521d6865efafafcf83c2162aa840edfa",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:2300def933d81ca5fb9a196bc7a004d342605bc7eec21835c4a7106fa05222b4",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6de1eb943c922219e4ba1a9394912f08008bab44441f2bb9383d96917133677b",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:e782037a2f36df98331499e1d861e7d7cef09171ac4caa1720ba8b48ce1098a1",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "b5a0330e54db9949be077f92cedb6a2ef7345ee8",
+      "attempts": 1,
+      "startedAt": "2026-11-11T18:50:49.181Z",
+      "doneAt": "2026-11-11T18:52:48.482Z",
+      "summary": "El servicio suma el tipo mediaProjection con setMediaProjection y atiende stopShare en nativo; manifiesto con su permiso y tipo; RoomNotificationAction.stopShare no llega a actions.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "06cde60c36a57a1f41090f499961ba6a7f2f3e10",
+      "attempts": 1,
+      "startedAt": "2026-11-11T18:52:48.818Z",
+      "doneAt": "2026-11-11T18:56:16.459Z",
+      "summary": "FrecuShareAudio.kt pide el permiso, sube el servicio a mediaProjection, capta medios y juegos y envía con una fábrica propia sin micrófono ni procesado; MainActivity lo instala.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "4a196a3edc8816d1411dea46b8cda01e8a0fbc65",
+      "attempts": 1,
+      "startedAt": "2026-11-11T18:56:16.791Z",
+      "doneAt": "2026-11-11T18:58:40.469Z",
+      "summary": "ShareAudioReceiver.kt recibe con una fábrica de solo recepción en estéreo de música a 48 kHz y setVolume como ganancia; las piezas comunes de los enlaces pasan a ShareAudioLinks.kt.",
+      "scopeExtra": [
+        "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
+        "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioLinks.kt"
+      ]
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "0d70d8caf55202b93c30672836ae4f15ae4f7019",
+      "attempts": 1,
+      "startedAt": "2026-11-11T18:58:40.787Z",
+      "doneAt": "2026-11-11T18:59:17.966Z",
+      "summary": "docs/plataforma.md documenta el contrato de frecu/share_audio, el permiso, la captura, el envío sin micrófono y la recepción estéreo; docs/tiendas.md suma el tipo mediaProjection y su video.",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "baseCommit": "16af3fa222bd0f3f38d49686e70de0d0d4058150",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:10:38.739Z",
+      "doneAt": "2026-11-11T19:10:53.148Z",
+      "summary": "La prueba del manifiesto espera microphone|location|mediaProjection, el tipo que AC5 exige para el servicio",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 18,
+    "T": 5,
+    "R": 11,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-11T19:11:03.084Z"
+}

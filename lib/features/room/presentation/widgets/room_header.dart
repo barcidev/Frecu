@@ -7,9 +7,23 @@ import 'package:frecu/features/room/domain/entities/room.dart';
 import 'package:frecu/features/room/domain/entities/room_note.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
-/// Cabecera de la frecu activa (`.room-h` del prototipo): el chip con la
-/// nota y sus Hz, el nombre de la frecu con su anfitrión y los botones de
-/// invitar y salir.
+/// Cómo se ve el botón «Compartir audio» de la cabecera.
+enum HeaderShareAudio {
+  /// Nadie comparte.
+  idle,
+
+  /// Este teléfono comparte: encendido con la señal.
+  mine,
+
+  /// Comparte otra persona: apagado, pero sigue abriendo la hoja.
+  theirs,
+}
+
+/// Cabecera de la frecu activa (`.room-h` del prototipo): el nombre de la
+/// frecu con su anfitrión y los botones de compartir audio (si el teléfono
+/// puede), mensajes, invitar y salir. La nota no va aquí, para no quitarle
+/// ancho al título: la muestra `RoomNoteChip` en la esquina inferior
+/// izquierda de la malla.
 class RoomHeader extends StatelessWidget {
   /// Crea la cabecera de [room].
   const RoomHeader({
@@ -19,6 +33,8 @@ class RoomHeader extends StatelessWidget {
     required this.onInvite,
     required this.onLeave,
     this.onMessages,
+    this.onShareAudio,
+    this.shareAudio = HeaderShareAudio.idle,
     super.key,
   });
 
@@ -40,9 +56,15 @@ class RoomHeader extends StatelessWidget {
   /// Abre los mensajes rápidos; nulo sin frecu.
   final VoidCallback? onMessages;
 
+  /// Abre la hoja «Compartir audio»; nulo si el teléfono no puede compartir
+  /// (iPhone, Android 9 o menos), y entonces no hay cuarto botón.
+  final VoidCallback? onShareAudio;
+
+  /// Cómo se ve el botón «Compartir audio».
+  final HeaderShareAudio shareAudio;
+
   @override
   Widget build(BuildContext context) {
-    final note = room?.note;
     // Sin nombre (anfitrión de una versión anterior), el título genérico.
     final name = room?.name ?? '';
     return SizedBox(
@@ -51,10 +73,6 @@ class RoomHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
         child: Row(
           children: [
-            if (note != null) ...[
-              RoomNoteChip(note: note),
-              const SizedBox(width: 12),
-            ],
             Expanded(
               child: _RoomTitle(
                 name: name.isEmpty ? t.room.title : name,
@@ -83,20 +101,37 @@ class RoomHeader extends StatelessWidget {
   }
 
   Widget _buttons() {
+    final onShareAudio = this.onShareAudio;
+    // Con el cuarto botón, los cuatro son de 40 px y van más juntos.
+    final compact = onShareAudio != null;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 6,
+      spacing: compact ? 4 : 6,
       children: [
+        if (onShareAudio != null)
+          FrIconButton.drawn(
+            key: const Key('share_audio_button'),
+            icon: FrIcons.cast,
+            semanticLabel: t.shareAudio.button,
+            selected: shareAudio == HeaderShareAudio.mine,
+            variant: shareAudio == HeaderShareAudio.theirs
+                ? FrIconButtonVariant.muted
+                : FrIconButtonVariant.filled,
+            compact: true,
+            onPressed: onShareAudio,
+          ),
         FrIconButton.drawn(
           key: const Key('messages_button'),
           icon: FrIcons.msg,
           semanticLabel: t.messages.button,
+          compact: compact,
           onPressed: onMessages,
         ),
         FrIconButton.drawn(
           key: const Key('invite_button'),
           icon: FrIcons.qr,
           semanticLabel: t.room.header.invite,
+          compact: compact,
           onPressed: onInvite,
         ),
         FrIconButton.drawn(
@@ -104,6 +139,7 @@ class RoomHeader extends StatelessWidget {
           icon: FrIcons.exit,
           semanticLabel: t.room.leave,
           variant: FrIconButtonVariant.danger,
+          compact: compact,
           onPressed: onLeave,
         ),
       ],
@@ -150,69 +186,6 @@ class _RoomTitle extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Chip de la nota de la frecu (`.room-h .chip`): sus Hz arriba y la nota
-/// en Doto con la alteración arriba y la octava abajo.
-class RoomNoteChip extends StatelessWidget {
-  /// Crea el chip de [note].
-  const RoomNoteChip({required this.note, super.key});
-
-  /// Nota de la frecu.
-  final RoomNote note;
-
-  @override
-  Widget build(BuildContext context) {
-    final fr = context.fr;
-    final name = t.room.noteNames[note.pitchClass];
-    final hz = '${note.hz.round()}';
-    return Semantics(
-      container: true,
-      excludeSemantics: true,
-      label: t.room.header.note(note: '$name${note.octave}', hz: hz),
-      child: Container(
-        key: const Key('room_note_chip'),
-        width: 64,
-        height: 50,
-        padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
-        decoration: BoxDecoration(
-          color: fr.colors.bg0,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: fr.colors.line2),
-        ),
-        // Filo de luz arriba (`inset 0 1px 0 var(--spec)`).
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [fr.colors.spec, fr.colors.spec.withValues(alpha: 0)],
-            stops: const [0, 0.06],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 1,
-              left: 0,
-              child: Text(
-                t.room.header.hz(value: hz).toUpperCase(),
-                style: fr.type.labelS.copyWith(color: fr.colors.tx3),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.bottomLeft,
-                child: RoomNoteName(note: note),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -268,7 +241,7 @@ class RoomNoteName extends StatelessWidget {
           padding: const EdgeInsets.only(left: 2, bottom: 1),
           child: Text(
             '$octave',
-            // `.note sub`: 9,5 px, y 8 px en el chip de la cabecera.
+            // `.note sub`: 9,5 px, y 8 px en las notas pequeñas.
             style: fr.type.labelS.copyWith(
               fontSize: size > 22 ? 9.5 : 8,
               height: 1,

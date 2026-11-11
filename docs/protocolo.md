@@ -78,7 +78,7 @@ JSON con discriminador `type`, modelados como una unión `freezed` con `@Freezed
 
 | type | Dirección | Contenido |
 |---|---|---|
-| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso o una reconexión), `term` (opcional: el turno de la sucesión que conoce) |
+| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso o una reconexión), `term` (opcional: el turno de la sucesión que conoce), `client` (opcional: `web` si entra desde el navegador; la app no lo manda) |
 | `welcome` | host → cliente | peerId asignado, lista de participantes, nota opcional (`note`), nombre de la frecu opcional (`roomName`) |
 | `rejected` | host → cliente | reason (`roomFull`, `invalidAccessCode`, `versionMismatch`, `stale_term`) |
 | `peer_joined` | host → todos | participante |
@@ -89,6 +89,10 @@ JSON con discriminador `type`, modelados como una unión `freezed` con `@Freezed
 | `talk_state` | peer → todos (vía host) | peerId, isSpeaking, `muted` opcional |
 | `quick_message` | peer → todos menos quien lo envía (vía host) | peerId, kind |
 | `position` | peer → todos menos quien lo envía (vía host) | peerId, lat y lon opcionales, accuracy opcional |
+| `share_audio` | peer → todos menos quien lo envía (vía host) | peerId, active: empieza o deja de compartir el audio del teléfono; el host deja a una persona a la vez |
+| `share_offer` | peer → peer (vía host) | from, to, sdp: oferta del enlace del audio compartido |
+| `share_answer` | peer → peer (vía host) | from, to, sdp |
+| `share_ice` | peer → peer (vía host) | from, to, candidate, sdpMid, sdpMLineIndex |
 | `ping` / `pong` | ambos | timestamp |
 | `room_state` | host → todos | `state`: sucesión, turno y estado de la frecu |
 | `host_handover` | host → todos | `to`, `term`, `address` y `port` opcionales: el anfitrión pasa (o cede) la frecu y sale |
@@ -140,10 +144,20 @@ Solo la envía quien activó «Compartir mi ubicación» (apagado por defecto): 
 - «Se quedó atrás»: con 3 o más personas compartiendo, quien tiene a la más cercana a más de 200 m durante 20 s. Es un primer umbral, que se ajustará en ruta.
 - Es aditivo (`v=1`).
 
+### Audio compartido (`share_audio`, `share_offer`, `share_answer`, `share_ice`)
+
+Una persona comparte con la frecu lo que suena en su teléfono, en un enlace WebRTC aparte del de la voz. Todo es aditivo (`v=1`): una app anterior descarta los tipos nuevos, así que no oye el audio compartido, pero la frecu sigue igual.
+
+- Quien empieza a compartir envía `share_audio` con `active: true`, y al detenerse, con `active: false`. El anfitrión lo reenvía a todos menos a quien lo envía, con `peerId` forzado al id de su socket.
+- **Una persona a la vez.** El anfitrión guarda el `share_audio` vigente. Si llega un `active: true` de otra persona, no lo reparte y le devuelve a ella el `share_audio` de quien comparte: esa persona detiene su captura. Un `active: false` de quien no comparte se ignora. Olvida a quien comparte con su `active: false`, cuando sale (`peer_left`, `leave` o se le acaba el lugar guardado) o al cerrar la frecu; mientras se le guarda el lugar al reconectar, sigue compartiendo. Al salir quien comparte, los demás quitan su audio con el `peer_left`.
+- Quien comparte reenvía su `share_audio` cuando entra alguien (`peer_joined`), como `talk_state`. Un nuevo anfitrión tras un traspaso no sabe quién comparte hasta recibir ese reenvío.
+- **Enlace aparte.** Quien comparte abre hacia cada persona un enlace de solo envío con `share_offer`; quien lo recibe responde con `share_answer`, y los candidatos van en `share_ice`. Tienen la forma de `offer`, `answer` e `ice`, con `from` forzado al id del socket, pero son tipos propios para que nadie los confunda con la voz. Quien llega mientras se comparte recibe su propia oferta. La voz conserva su enlace, su Opus y su PTT o micrófono abierto.
+- **Opus de música.** La oferta y la respuesta del audio compartido pasan por `tuneOpusMusic` (`opus_sdp.dart`) antes de `setLocalDescription`: en el `a=fmtp` de cada Opus fija `stereo=1`, `sprop-stereo=1`, `maxaveragebitrate=96000`, `maxplaybackrate=48000` y `useinbandfec=1`, con la misma fusión que `tuneOpus` (pura e idempotente). Son ≈ 96 kbps por oyente, como mucho 5 (≈ 480 kbps de subida para quien comparte).
+
 ### Control de acceso del anfitrión
 
 - Mientras un socket no hizo un `join` aceptado, el servidor ignora todo lo demás que mande; un segundo `join` del mismo socket también se ignora.
-- El remitente lo pone el servidor: `from` de `offer`, `answer` e `ice`, y `peerId` de `talk_state`, son siempre el id asignado a ese socket, diga lo que diga el mensaje. Solo se enruta a participantes que ya se unieron.
+- El remitente lo pone el servidor: `from` de `offer`, `answer`, `ice`, `share_offer`, `share_answer` y `share_ice`, y `peerId` de `talk_state` y `share_audio`, son siempre el id asignado a ese socket, diga lo que diga el mensaje. Solo se enruta a participantes que ya se unieron.
 - Un `join` con otra `protocolVersion` se rechaza con `rejected(versionMismatch)`.
 - Un `join` con un `term` mayor que el turno del servidor se rechaza con `rejected(stale_term)`: otra persona ya tomó la frecu. Sin `term` (app anterior) entra como hoy.
 - Tras 5 códigos incorrectos desde la misma IP en un minuto, esa IP queda bloqueada hasta que pase el minuto: sus `join` se rechazan con `invalidAccessCode` aunque traigan el código correcto. Cada código incorrecto cierra el socket.
@@ -189,5 +203,6 @@ Una frecu puede abrirse también por internet, sin servidor propio: un Worker de
 - **Red en Android:** al unirse por internet, la app suelta cualquier Wi-Fi a la que se haya atado (`release`), porque una red sin internet no llega a la nube.
 - **Frecus mezcladas:** la voz entre un invitado local y uno por internet conecta si el local tiene salida a internet (Wi-Fi con internet o la zona Wi-Fi del iPhone). En la red de Frecu de Android (sin internet) no hay ruta: queda para una fase con reenvío por el anfitrión.
 - **Quién entró por internet:** cada participante lleva `remote` (aditivo, `v=1`; sin él vale `false`), que pone el anfitrión según por dónde llegó. La frecu muestra «Por internet» bajo su nombre y, a quien está en la red de la frecu sin internet, «Sin audio» y un aviso para quienes no conectan.
+- **Invitado desde el navegador:** su `join` lleva `client: "web"` (aditivo, `v=1`; la app no lo manda) y el anfitrión pone `web: true` en su participante (en `welcome`, `peer_joined` y la lista), además de `remote`. No entra en la sucesión: no está en los `members` de `room_state`, no se sugiere para recibir la frecu, no se le espera en el plan de caída y `handOver` hacia él se niega. La app muestra «Navegador» con un globo bajo su nombre y el aviso «<nombre> entró desde el navegador». Una app anterior ignora los dos campos y lo ve como un invitado por internet más. Los mensajes de contrato de `cloud/test/fixtures/protocolo/` fijan este formato para la app (Dart) y el invitado web (TypeScript).
 - **Pendiente de esta fase:** registro y tope de 30 min gratis, y reinicio de ICE al cambiar entre Wi-Fi y datos (hoy la voz se rehace al reconectar la señalización). Un enlace abre la pantalla de escaneo con la frecu encontrada (no una hoja en el inicio, como dibuja el prototipo).
 

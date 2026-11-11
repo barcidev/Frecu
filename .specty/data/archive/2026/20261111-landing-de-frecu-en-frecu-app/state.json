@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-landing-de-frecu-en-frecu-app",
+  "kind": "epic",
+  "phase": "done",
+  "branch": "feature/landing-de-frecu-en-frecu-app",
+  "baseCommit": "1b496fa1191ce4767f3267692be161aed3d69e0b",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:409684f002ba82e58a4f7ff861e8fb8eadf62328b830f7ed92364bb2c3eea23e",
+    "at": "2026-11-11T19:20:51.669Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:95ff42fe17883be4ed7ae2c3e553530678cf845cb1f7bcb13e25cd1639514206",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:2fc5cfe63bb0bca9f8bc1a91c3e57a0e782d885afce342494d23e3d2a5482813",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d7c51c5b05b4b1c377ae21250cda0c48543da40ca02d33dff5235c30ae669ea3",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:c54e6f13a7dbd65df705b1e719f4ee4dde443e5511ab4ee0f925e744dfc6a793",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "C": 4,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-11T19:45:42.068Z"
+}

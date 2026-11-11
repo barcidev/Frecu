@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:frecu/core/design/fr_theme.dart';
 import 'package:frecu/core/design/icons/fr_icon.dart';
 import 'package:frecu/core/design/icons/fr_icon_data.dart';
+import 'package:frecu/core/design/tokens/fr_colors.dart';
 import 'package:frecu/core/design/widgets/fr_pressable.dart';
 import 'package:frecu/core/design/widgets/fr_specular.dart';
 
@@ -17,6 +18,10 @@ enum FrIconButtonVariant {
 
   /// Como `filled`, con el ícono en alerta.
   danger,
+
+  /// Como `filled`, con el ícono apagado en `tx3` (`.ibtn.sa-off`): sigue
+  /// respondiendo, a diferencia del botón sin `onPressed`.
+  muted,
 }
 
 /// Botón de ícono de Portadora: escala a 0,92 con el resorte `press` y pasa a
@@ -99,11 +104,6 @@ class FrIconButton extends StatelessWidget {
         : ghost
         ? BorderSide.none
         : BorderSide(color: c.line1);
-    final foreground = selected
-        ? c.signalFg
-        : variant == FrIconButtonVariant.danger
-        ? c.alert
-        : c.tx1;
     final shape = RoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(fr.radii.m * extent / 48),
       side: side,
@@ -130,9 +130,19 @@ class FrIconButton extends StatelessWidget {
               ),
           ],
         ),
-        child: _glyph(foreground),
+        child: _glyph(_foreground(c)),
       ),
     );
+  }
+
+  /// Color del ícono según el estado y la variante.
+  Color _foreground(FrColors c) {
+    if (selected) return c.signalFg;
+    return switch (variant) {
+      FrIconButtonVariant.danger => c.alert,
+      FrIconButtonVariant.muted => c.tx3,
+      FrIconButtonVariant.filled || FrIconButtonVariant.ghost => c.tx1,
+    };
   }
 
   Widget _glyph(Color color) {

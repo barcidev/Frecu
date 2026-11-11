@@ -77,6 +77,10 @@ class SignalingServerDataSource {
   /// el anfitrión es el primero en unirse.
   InheritedRoom? _taken;
 
+  /// `share_audio` vigente de quien comparte el audio de su teléfono, con su
+  /// id: solo comparte una persona a la vez. Nulo si nadie comparte.
+  SignalingShareAudioMessage? _sharing;
+
   /// Se está deteniendo: no se aceptan conexiones nuevas.
   bool _closing = false;
 
@@ -296,6 +300,7 @@ class SignalingServerDataSource {
       isHost: isHost,
       remote: channel.remote,
       ownsNetwork: isHost && hostOwnsNetwork,
+      web: join.client == JoinClient.web,
     );
 
     _seat(participant, channel);
@@ -314,10 +319,18 @@ class SignalingServerDataSource {
       _announceJoin(channel, participant, returning: seat != null);
     }
 
-    succession.add(participant, address: channel.remote ? null : address);
+    _enlist(participant, address: channel.remote ? null : address);
     _broadcastSuccession();
 
     return peerId;
+  }
+
+  /// Suma a [participant] a la sucesión con su IPv4 local ([address]).
+  /// Quien entra desde el navegador nunca recibe la frecu: no se suma, así
+  /// que no se sugiere ni se le espera en una caída.
+  void _enlist(Participant participant, {String? address}) {
+    if (participant.web) return;
+    succession.add(participant, address: address);
   }
 
   /// Sienta a [participant] con su socket [channel]. Si vuelve a su lugar
@@ -488,6 +501,7 @@ class SignalingServerDataSource {
     _clientChannels.remove(peerId);
     _peerLastSeen.remove(peerId);
     _seats.remove(peerId);
+    if (_sharing?.peerId == peerId) _sharing = null;
     final removed = _participants.remove(peerId);
     if (removed != null) {
       AppLogger.i('Peer left room: $peerId');
@@ -549,10 +563,11 @@ class SignalingServerDataSource {
 
   /// Pasa la frecu a [to] y se detiene sin cerrarla: avisa a todos
   /// `host_handover` con el turno siguiente y la salida del anfitrión. Es
-  /// `false` si [to] no está conectado o ya es el anfitrión.
+  /// `false` si [to] no está conectado, ya es el anfitrión o entró desde el
+  /// navegador.
   Future<bool> handOver(String to) async {
     final heir = _participants[to];
-    if (!isRunning || heir == null || heir.isHost) return false;
+    if (!isRunning || heir == null || heir.isHost || heir.web) return false;
     if (!_clientChannels.containsKey(to)) return false;
     final host = _participants.values.where((p) => p.isHost).firstOrNull;
     _broadcast(
@@ -604,6 +619,7 @@ class SignalingServerDataSource {
     _held.clear();
     _note = null;
     _roomName = null;
+    _sharing = null;
 
     if (!_handingOver) {
       _broadcast(SignalingMessage.roomClosed(reason: reason));

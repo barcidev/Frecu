@@ -1,4 +1,6 @@
-// AC1: CUANDO el anfitrión toca «Abrir frecu» en la nueva frecu ENTONCES la frecu abierta lleva exactamente la nota que mostraba la pantalla en ese momento, aunque la hora haya cambiado desde que se calculó. La publica con esa nota en mDNS y se la da al servidor para `welcome`, y la cabecera de la frecu activa la muestra.
+// AC1: CUANDO el anfitrión toca «Abrir frecu» en la nueva frecu ENTONCES la frecu abierta lleva exactamente la nota que mostraba la pantalla en ese momento, aunque la hora haya cambiado desde que se calculó. La publica con esa nota en mDNS y se la da al servidor para `welcome`, y la frecu activa la lleva.
+// AC1 (C1): CUANDO se muestra la cabecera de una frecu, en cualquier teléfono y con o sin nota, ENTONCES no aparece la tarjeta de la nota ni sus Hz, y se leen el nombre de la frecu y la línea del anfitrión.
+// AC1 (tarjeta): CUANDO la frecu activa tiene nota ENTONCES la pantalla muestra la tarjeta de la nota con sus Hz redondeados en mayúsculas y la nota con su alteración y su octava, con la etiqueta accesible «Nota <nota><octava>, <hz> Hz» («Note …» en inglés), en la esquina inferior izquierda del área de la malla y no dentro de la cabecera.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -158,7 +160,8 @@ void main() {
   }
 
   /// Comprueba que la frecu se creó, se publicó y se abrió con [note], y
-  /// que la cabecera de la frecu activa la muestra con su [label].
+  /// que la frecu activa la muestra con su [label] en la tarjeta de la nota,
+  /// fuera de la cabecera.
   void expectOpenedWith(
     WidgetTester tester,
     ProviderContainer container,
@@ -183,13 +186,27 @@ void main() {
     ).called(1);
     expect(container.read(roomNotifierProvider)?.note, note);
     expect(find.byType(RoomPage), findsOneWidget);
-    expect(tester.widget<RoomNoteChip>(find.byType(RoomNoteChip)).note, note);
+    final chip = find.byKey(const Key('room_note_chip'));
+    expect(chip, findsOneWidget);
     expect(find.bySemanticsLabel(label), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(RoomHeader), matching: chip),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(RoomHeader),
+        matching: find.textContaining('HZ'),
+      ),
+      findsNothing,
+    );
   }
 
   group('Nota con la que se abre la nueva frecu', () {
     testWidgets('AC1: Abrir frecu abre en la nota que muestra la pantalla '
-        'aunque la hora ya haya cambiado', (tester) async {
+        'aunque cambie la hora; la tarjeta la muestra fuera de la cabecera', (
+      tester,
+    ) async {
       now = morning;
       // La frecu creada lleva otra hora: su nota no puede salir de ella.
       stubCreate(_opened(afternoon));
@@ -209,7 +226,9 @@ void main() {
     });
 
     testWidgets('AC1: tras releer la hora Abrir frecu abre en la nota nueva '
-        'que muestra', (tester) async {
+        'que muestra; la tarjeta la muestra fuera de la cabecera', (
+      tester,
+    ) async {
       now = morning;
       stubCreate(_opened(morning));
       final container = await pumpNewRoom(tester);

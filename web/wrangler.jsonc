@@ -1,0 +1,16 @@
+// Sitio público de Frecu en frecu.app: Worker de solo assets (sin `main`).
+// Previsualizar: npx wrangler@4.160.0 dev · Desplegar: npx wrangler@4.160.0 deploy
+// Las cabeceras (CSP y caché) están en public/_headers.
+{
+  "name": "frecu-web",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    // html_handling queda en su valor por defecto (auto-trailing-slash):
+    // /privacidad sirve privacidad.html.
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "frecu.app", "custom_domain": true }
+  ]
+}

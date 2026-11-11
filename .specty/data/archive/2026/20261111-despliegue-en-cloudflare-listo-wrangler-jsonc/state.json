@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "20261111-despliegue-en-cloudflare-listo-wrangler-jsonc",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/despliegue-en-cloudflare-listo-wrangler-jsonc",
+  "baseCommit": "7f626b4c2b364a073bdd09e844565611ca12c38b",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c825109fa1a4cbde35527a7449c4761d3f9162da33246a9276246b85803e163e",
+    "at": "2026-11-11T19:40:49.371Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7767737f8365de97c377b0e3aa835e8225585d3272e1764e61f6aebe9c74ad03",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f0aae1b59c2a0dffe390f765af043f796ea4790bee40ea35cfd371bbaea5afa4",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:244c21450062d5eb5e76195a1521a5d35c0b46f3aebeb4d59a72365b6f7dc19f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4cf24b5554f46d53da4d052130483cf616ecf52cc7851f175fe032f94e96e161",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "4040bdf8168fbcaee36456da8351940a1f8253ab",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:40:49.959Z",
+      "doneAt": "2026-11-11T19:41:40.130Z",
+      "summary": "web/wrangler.jsonc: Worker de solo assets frecu-web, compatibility_date 2026-11-01, assets ./public con not_found_handling 404-page (html_handling por defecto), dominio personalizado frecu.app; sin account_id. Dry-run de wrangler 4.160.0 pasa.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "477a685039510b8f100b755741f8d738bc3073c9",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:41:40.455Z",
+      "doneAt": "2026-11-11T19:42:26.829Z",
+      "summary": "web/public/_headers con CSP, cabeceras de seguridad y caché de 300 s; /fonts/* con un año inmutable. Comprobado con wrangler dev y curl (/, /privacidad, CSS, JS, fuentes, 404) y en Chrome sin interfaz sin violaciones de CSP.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "b7ef8c7d4ac926d6941201a2ffeb883722c5c6f6",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:42:27.128Z",
+      "doneAt": "2026-11-11T19:42:49.301Z",
+      "summary": "web/verificar.sh: bloque «Despliegue» (wrangler.jsonc y _headers existen y llevan frecu-web, frecu.app, CSP y caché inmutable) y opción --deploy que corre wrangler deploy --dry-run (4.160.0, cambiable con WRANGLER) y sale con 1 si falla.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "e205752eb9907741de9093b2528c6a52900b6bc3",
+      "attempts": 1,
+      "startedAt": "2026-11-11T19:42:49.616Z",
+      "doneAt": "2026-11-11T19:42:59.617Z",
+      "summary": "web/README.md breve en español: qué es, previsualizar con wrangler dev, regenerar la privacidad, verificar (--deploy) y desplegar con la sesión de Cloudflare en la cuenta de frecu.app.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 4,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-11T19:43:22.348Z"
+}

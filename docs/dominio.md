@@ -3,6 +3,7 @@
 - **Frecu** (`Room`): Sala de voz activa.
 - **Anfitrión** (`Host`): Teléfono que crea la frecu y corre el servidor de señalización. También es participante.
 - **Participante** (`Participant` / `Peer`): Cualquier teléfono dentro de la frecu, incluido el anfitrión.
+- **Invitado web** (`Participant.web`): Participante que entra desde el navegador, sin la app, siempre por internet (`join` con `client: "web"`). No entra en la sucesión: nunca recibe la frecu ni se le espera en una caída. La app muestra «Navegador» bajo su nombre.
 - **PTT** (`pushToTalk`): Push-to-talk: el micrófono solo transmite mientras se mantiene presionado el botón.
 - **Micrófono abierto** (`openMic`): El micrófono transmite de forma continua.
 - **Código de acceso** (`accessCode`): PIN de 4 dígitos que protege la frecu de desconocidos en la misma red.
@@ -21,3 +22,4 @@
 - **Preferencias** (`Preferences`): Lo que el teléfono guarda del usuario: nombre visible (`displayName`, nulo si aún no se pidió; de 1 a 20 caracteres), tema (`themePreference`), modo de habla por defecto (`defaultTalkMode`) e idioma (`localePreference`).
 - **Tema** (`ThemePreference`): `auto` (sigue al sistema), `light` (claro) o `dark` (oscuro).
 - **Idioma** (`LocalePreference`): `auto` (sigue al idioma del teléfono, por defecto), `es` (español) o `en` (inglés).
+- **Audio compartido** (`AudioShare`): Lo que suena en el teléfono de una persona (Android 10 o más) y que la frecu oye en un enlace aparte de la voz: quién lo comparte (`sharerId`), si es este teléfono (`mine`) y desde cuándo (`startedAt`). Una persona a la vez; baja al 25 % mientras alguien habla.

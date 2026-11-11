@@ -8,6 +8,62 @@ part of 'voice_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Enlaces WebRTC de la voz. Sus `iceServers` (los STUN y TURN de la frecu)
+/// los usa también el audio compartido.
+
+@ProviderFor(peerConnectionDataSource)
+final peerConnectionDataSourceProvider = PeerConnectionDataSourceProvider._();
+
+/// Enlaces WebRTC de la voz. Sus `iceServers` (los STUN y TURN de la frecu)
+/// los usa también el audio compartido.
+
+final class PeerConnectionDataSourceProvider
+    extends
+        $FunctionalProvider<
+          PeerConnectionDataSource,
+          PeerConnectionDataSource,
+          PeerConnectionDataSource
+        >
+    with $Provider<PeerConnectionDataSource> {
+  /// Enlaces WebRTC de la voz. Sus `iceServers` (los STUN y TURN de la frecu)
+  /// los usa también el audio compartido.
+  PeerConnectionDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'peerConnectionDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$peerConnectionDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<PeerConnectionDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PeerConnectionDataSource create(Ref ref) {
+    return peerConnectionDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PeerConnectionDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PeerConnectionDataSource>(value),
+    );
+  }
+}
+
+String _$peerConnectionDataSourceHash() =>
+    r'77b45ad80dca01af94dbdad9d6221b368b167d23';
+
 /// Proveedor global singleton del repositorio de voz.
 
 @ProviderFor(voiceRepository)
@@ -53,7 +109,7 @@ final class VoiceRepositoryProvider
   }
 }
 
-String _$voiceRepositoryHash() => r'959dae60dbbb72f1934353346d5a70658326d39e';
+String _$voiceRepositoryHash() => r'413ab46bc245febde0603267de0941f429032608';
 
 /// Stream reactivo de si el usuario local está transmitiendo audio.
 

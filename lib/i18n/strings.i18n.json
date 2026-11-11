@@ -260,6 +260,10 @@
       "failedMessage": "Apaga tu zona Wi-Fi si está encendida y vuelve a intentarlo."
     },
     "noteNames": ["Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"],
+    "noteChip": {
+      "hz": "$value Hz",
+      "label": "Nota $note, $hz Hz"
+    },
     "mesh": {
       "you": "Tú",
       "youHost": "Tú · anfitrión",
@@ -269,6 +273,8 @@
       "weak": "Señal débil",
       "internet": "Por internet",
       "noAudio": "Sin audio",
+      "browser": "Navegador",
+      "browserJoined": "$name entró desde el navegador",
       "free": "Libre",
       "invite": "Invitar"
     },
@@ -277,8 +283,6 @@
       "carrying": "Llevas la frecu",
       "internetTag": "Por internet",
       "hostedBy": "Anfitrión · $name",
-      "hz": "$value Hz",
-      "note": "Nota $note, $hz Hz",
       "invite": "Invitar"
     },
     "sheets": {
@@ -657,6 +661,42 @@
       "sw": "suroeste",
       "w": "oeste",
       "nw": "noroeste"
+    }
+  },
+  "shareAudio": {
+    "button": "Compartir audio",
+    "stop": "Detener",
+    "failed": "No se pudo compartir el audio",
+    "started": "$name empezó a compartir audio",
+    "sheet": {
+      "kicker": "Para toda la frecu",
+      "title": "Compartir audio",
+      "message": "Tu grupo oye lo que suena en tu teléfono, como el navegador o un video. Tu voz sigue igual, con el botón.",
+      "shared": "Navegador, videos, juegos y la mayoría de apps",
+      "blocked": "Apps que lo bloquean, como Spotify o Netflix: llegan en silencio",
+      "notShared": "Llamadas, notificaciones y las voces de la frecu",
+      "start": "Compartir audio",
+      "permission": "Android te pedirá permiso cada vez",
+      "busyTitle": "$name ya está compartiendo audio.",
+      "busyMessage": "Cuando termine podrás compartir el tuyo."
+    },
+    "strip": {
+      "mine": "Compartes el audio",
+      "mineOne": "$time · 1 persona",
+      "mineMany": "$time · $count personas",
+      "ducked": "Baja mientras alguien habla",
+      "theirs": "Audio de $name",
+      "volume": "Volumen del audio de $name",
+      "mute": "Silenciar",
+      "unmute": "Activar"
+    },
+    "island": {
+      "mine": "Compartes audio · $time",
+      "theirs": "$name comparte audio"
+    },
+    "mesh": {
+      "mine": "Tú · compartes audio",
+      "theirs": "Comparte audio"
     }
   }
 }

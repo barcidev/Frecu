@@ -7,6 +7,37 @@ extension _Routing on SignalingServerDataSource {
   /// Enruta un mensaje de [from], que ya se unió, forzando su id como
   /// remitente.
   void _routeFrom(String from, SignalingMessage message) => switch (message) {
+    SignalingOfferMessage() ||
+    SignalingAnswerMessage() ||
+    SignalingIceMessage() ||
+    SignalingShareOfferMessage() ||
+    SignalingShareAnswerMessage() ||
+    SignalingShareIceMessage() => _routeDirect(from, message),
+    SignalingTalkStateMessage() ||
+    SignalingShareAudioMessage() ||
+    SignalingQuickMessage() ||
+    SignalingPositionMessage() => _routeToOthers(from, message),
+    SignalingPingMessage() => _control(from, message),
+    SignalingLeaveMessage() => _control(from, message),
+    // Solo el anfitrión emite el resto; uno de un participante se ignora.
+    // Cada mensaje va nombrado para que el compilador avise si llega uno
+    // nuevo.
+    SignalingJoinMessage() => null,
+    SignalingWelcomeMessage() => null,
+    SignalingRejectedMessage() => null,
+    SignalingPeerJoinedMessage() => null,
+    SignalingPeerLeftMessage() => null,
+    SignalingPongMessage() => null,
+    SignalingRoomStateMessage() => null,
+    SignalingHostHandoverMessage() => null,
+    SignalingHostProbeMessage() => null,
+    SignalingHostChangedMessage() => null,
+    SignalingRoomClosedMessage() => null,
+  };
+
+  /// Reenvía lo que va de [from] a una sola persona (la señalización de la
+  /// voz y la del audio compartido), con su id como remitente.
+  void _routeDirect(String from, SignalingMessage message) => switch (message) {
     SignalingOfferMessage(:final to) => _forward(
       message,
       from,
@@ -25,38 +56,65 @@ extension _Routing on SignalingServerDataSource {
       to,
       message.copyWith(from: from),
     ),
-    SignalingTalkStateMessage() => _echo(
+    SignalingShareOfferMessage(:final to) => _forward(
       message,
       from,
-      message.copyWith(peerId: from),
+      to,
+      message.copyWith(from: from),
     ),
-    SignalingQuickMessage() => _echo(
+    SignalingShareAnswerMessage(:final to) => _forward(
       message,
       from,
-      message.copyWith(peerId: from),
+      to,
+      message.copyWith(from: from),
     ),
-    SignalingPositionMessage() => _echo(
+    SignalingShareIceMessage(:final to) => _forward(
       message,
       from,
-      message.copyWith(peerId: from),
+      to,
+      message.copyWith(from: from),
     ),
-    SignalingPingMessage() => _control(from, message),
-    SignalingLeaveMessage() => _control(from, message),
-    // Solo el anfitrión emite el resto; uno de un participante se ignora.
-    // Cada mensaje va nombrado para que el compilador avise si llega uno
-    // nuevo.
-    SignalingJoinMessage() => null,
-    SignalingWelcomeMessage() => null,
-    SignalingRejectedMessage() => null,
-    SignalingPeerJoinedMessage() => null,
-    SignalingPeerLeftMessage() => null,
-    SignalingPongMessage() => null,
-    SignalingRoomStateMessage() => null,
-    SignalingHostHandoverMessage() => null,
-    SignalingHostProbeMessage() => null,
-    SignalingHostChangedMessage() => null,
-    SignalingRoomClosedMessage() => null,
+    _ => null,
   };
+
+  /// Reparte lo de [from] a todos menos a quien lo envía, con su id como
+  /// remitente.
+  void _routeToOthers(String from, SignalingMessage message) =>
+      switch (message) {
+        SignalingTalkStateMessage() => _echo(
+          message,
+          from,
+          message.copyWith(peerId: from),
+        ),
+        SignalingShareAudioMessage() => _arbitrateShare(from, message),
+        SignalingQuickMessage() => _echo(
+          message,
+          from,
+          message.copyWith(peerId: from),
+        ),
+        SignalingPositionMessage() => _echo(
+          message,
+          from,
+          message.copyWith(peerId: from),
+        ),
+        _ => null,
+      };
+
+  /// Deja compartir audio a una persona a la vez. Un `active: true` sin
+  /// nadie compartiendo, o de quien ya comparte, se guarda y se reparte; de
+  /// otra persona no se reparte: a ella se le devuelve el vigente. Un
+  /// `active: false` solo cuenta de quien comparte.
+  void _arbitrateShare(String from, SignalingShareAudioMessage message) {
+    final current = _sharing;
+    final stamped = message.copyWith(peerId: from);
+    if (current != null && current.peerId != from) {
+      if (message.active) _sendToPeer(from, current);
+      return;
+    }
+    if (!message.active && current == null) return;
+    _sharing = message.active ? stamped : null;
+    _echo(message, from, stamped);
+  }
 
   /// Atiende lo que [from] le pide al servidor: un `ping` se responde con
   /// `pong`, y con `leave` sale al instante, sin guardarle el lugar.
@@ -111,6 +169,10 @@ extension _Routing on SignalingServerDataSource {
         SignalingHostChangedMessage() => null,
         SignalingRoomClosedMessage() => null,
         SignalingLeaveMessage() => null,
+        SignalingShareAudioMessage() => null,
+        SignalingShareOfferMessage() => null,
+        SignalingShareAnswerMessage() => null,
+        SignalingShareIceMessage() => null,
       };
 
   /// Avisa del [join] y lo procesa; devuelve el id asignado, si lo hay.

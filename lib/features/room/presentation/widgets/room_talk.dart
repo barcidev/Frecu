@@ -310,6 +310,60 @@ class RoomIslandEvent {
   int get hashCode => Object.hash(kind, name, color, icon, text);
 }
 
+/// Audio compartido que dicen la isla y la notificación: el propio con su
+/// tiempo o el de otra persona.
+@immutable
+class RoomIslandShare {
+  /// Este teléfono comparte desde hace [time] («mm:ss»).
+  const RoomIslandShare.mine({required String this.time})
+    : name = null,
+      color = null;
+
+  /// [name] comparte; su firma va en [color].
+  const RoomIslandShare.theirs({
+    required String this.name,
+    required Color this.color,
+  }) : time = null;
+
+  /// Tiempo del audio propio, o nulo.
+  final String? time;
+
+  /// Quién comparte, o nulo si es este teléfono.
+  final String? name;
+
+  /// Color de la firma de quien comparte.
+  final Color? color;
+
+  /// Este teléfono comparte.
+  bool get mine => name == null;
+
+  /// «Compartes audio · 01:12» o «Ana comparte audio».
+  String get label => mine
+      ? t.shareAudio.island.mine(time: time ?? '')
+      : t.shareAudio.island.theirs(name: name ?? '');
+
+  /// La fase de la isla [phase] da paso al audio compartido: en línea,
+  /// esperando o con el micrófono abierto. Al aire, alguien habla,
+  /// conectar y reconectar siguen mandando.
+  static bool shownIn(IslandPhase phase) => switch (phase) {
+    IslandPhase.online ||
+    IslandPhase.waiting ||
+    IslandPhase.openMic ||
+    IslandPhase.muted => true,
+    _ => false,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoomIslandShare &&
+      other.time == time &&
+      other.name == name &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(time, name, color);
+}
+
 /// Tipo de [RoomIslandEvent].
 enum RoomIslandEventKind {
   /// Alguien se unió.
@@ -354,6 +408,7 @@ class RoomStatusIsland extends StatelessWidget {
     this.event,
     this.retryIn,
     this.silentFor,
+    this.share,
     super.key,
   });
 
@@ -371,6 +426,9 @@ class RoomStatusIsland extends StatelessWidget {
 
   /// Segundos que lleva sin responder el anfitrión.
   final int? silentFor;
+
+  /// Audio compartido, que reemplaza a «En línea» y al micrófono abierto.
+  final RoomIslandShare? share;
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +461,10 @@ class RoomStatusIsland extends StatelessWidget {
     }
     final event = this.event;
     if (event != null) return _eventIsland(event);
+    final share = this.share;
+    if (share != null && RoomIslandShare.shownIn(phase)) {
+      return _shareIsland(share);
+    }
     return switch (phase) {
       IslandPhase.connecting => StatusIsland.connecting(
         label: texts.connecting,
@@ -426,6 +488,17 @@ class RoomStatusIsland extends StatelessWidget {
         label: texts.online(count: count, max: max),
       ),
     };
+  }
+
+  /// La isla del audio compartido: la nota y el tiempo propio, o la firma
+  /// de quien comparte en su color.
+  static Widget _shareIsland(RoomIslandShare share) {
+    final name = share.name;
+    final color = share.color;
+    if (name == null || color == null) {
+      return StatusIsland.sharing(label: share.label);
+    }
+    return StatusIsland.receiving(name: name, color: color, label: share.label);
   }
 
   /// La isla del evento pasajero [event].

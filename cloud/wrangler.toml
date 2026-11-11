@@ -5,6 +5,20 @@ name = "frecu-cloud"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Página del invitado web: `npm run build` arma build/public (guest/ más las
+# copias del motor y las fuentes de web/public) antes de `wrangler dev` y
+# `wrangler deploy`.
+[build]
+command = "npm run build"
+
+# Archivos estáticos del invitado. /rooms/* y /j/* pasan siempre por el Worker:
+# /j/<id> valida el id y sirve invitado.html con su CSP (src/index.ts).
+[assets]
+directory = "./build/public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = ["/rooms/*", "/j/*"]
+
 [observability]
 enabled = true
 

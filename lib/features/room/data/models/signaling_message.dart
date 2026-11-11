@@ -12,6 +12,12 @@ part 'signaling_message.g.dart';
 /// `protocolVersion` del `join`). Los campos aditivos no la cambian.
 const int signalingProtocolVersion = 1;
 
+/// Valores de `client` en el `join` (aditivo, `v=1`).
+abstract final class JoinClient {
+  /// El invitado desde el navegador, sin la app.
+  static const String web = 'web';
+}
+
 /// Unión sellada para todos los mensajes de señalización del protocolo Frecu.
 @Freezed(unionKey: 'type', makeCollectionsUnmodifiable: false)
 sealed class SignalingMessage with _$SignalingMessage {
@@ -19,13 +25,16 @@ sealed class SignalingMessage with _$SignalingMessage {
   /// Con [peerId] (aditivo), vuelve a su lugar en la frecu que heredó otro
   /// anfitrión, con su mismo id y su mismo orden de sucesión. Con [term]
   /// (aditivo), el turno de la sucesión que conoce: un servidor con un turno
-  /// menor lo rechaza con `stale_term`.
+  /// menor lo rechaza con `stale_term`. Con [client] (aditivo), quién se
+  /// une: `web` para el invitado desde el navegador ([JoinClient.web]); la
+  /// app no lo manda.
   const factory SignalingMessage.join({
     required String displayName,
     required String accessCode,
     @Default(signalingProtocolVersion) int protocolVersion,
     @JsonKey(includeIfNull: false) String? peerId,
     @JsonKey(includeIfNull: false) int? term,
+    @JsonKey(includeIfNull: false) String? client,
     @Default('join') String type,
   }) = SignalingJoinMessage;
 
@@ -120,6 +129,51 @@ sealed class SignalingMessage with _$SignalingMessage {
     @JsonKey(includeIfNull: false) double? accuracy,
     @Default('position') String type,
   }) = SignalingPositionMessage;
+
+  /// Quien comparte el audio de su teléfono lo avisa con [active] en `true`,
+  /// y con `false` al detenerlo. El anfitrión lo reenvía a todos menos a
+  /// quien lo envía, con [peerId] forzado al remitente, y deja compartir a
+  /// una persona a la vez: a otra que lo pida le devuelve el `share_audio`
+  /// vigente. Es aditivo: una app anterior lo descarta.
+  @FreezedUnionValue('share_audio')
+  const factory SignalingMessage.shareAudio({
+    required String peerId,
+    required bool active,
+    @Default('share_audio') String type,
+  }) = SignalingShareAudioMessage;
+
+  /// Oferta SDP del enlace del audio compartido, aparte del de la voz, de
+  /// quien comparte hacia otra persona (enrutada por el host). Tiene la forma
+  /// de `offer`. Es aditivo.
+  @FreezedUnionValue('share_offer')
+  const factory SignalingMessage.shareOffer({
+    required String from,
+    required String to,
+    required String sdp,
+    @Default('share_offer') String type,
+  }) = SignalingShareOfferMessage;
+
+  /// Respuesta SDP al `share_offer` (enrutada por el host). Tiene la forma
+  /// de `answer`. Es aditivo.
+  @FreezedUnionValue('share_answer')
+  const factory SignalingMessage.shareAnswer({
+    required String from,
+    required String to,
+    required String sdp,
+    @Default('share_answer') String type,
+  }) = SignalingShareAnswerMessage;
+
+  /// Candidato ICE del enlace del audio compartido. Tiene la forma de `ice`.
+  /// Es aditivo.
+  @FreezedUnionValue('share_ice')
+  const factory SignalingMessage.shareIce({
+    required String from,
+    required String to,
+    required String candidate,
+    String? sdpMid,
+    int? sdpMLineIndex,
+    @Default('share_ice') String type,
+  }) = SignalingShareIceMessage;
 
   /// Latido enviado para comprobar liveness.
   const factory SignalingMessage.ping({
