@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261111-invitado-web-en-join-frecu-app",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/invitado-web-en-join-frecu-app",
+  "baseCommit": "0afbe1f493c17c8f4983707125742672e26f666e",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:50317e2a9aa0d2ca49f2886eacda5541522e2c103d66f0ffc03a52b7b00cdaa4",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:1dd950dc6c3255a078ac1ab8888717b36eb7188789b855d93d8b9bcfadd38c1e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d2168c3f743685022a640280b974f1e3d676cb55659403cc1e4b1fc4c834da95",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c9e8bdcc5121a7b5204a87b8023136379937fa5605bffbf445364af6bddf3f5e",
+    "at": "2026-11-11T22:28:11.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
