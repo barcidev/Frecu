@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-quien-se-reconecta-conserva-su-lugar-en-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/quien-se-reconecta-conserva-su-lugar-en-la",
   "baseCommit": "962acef09a31fcf89da28496b1cff47de0a744b5",
   "revision": 1,
@@ -62,14 +62,23 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/peer_connection_signaling.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "d09cd2ae63fd1b0111721c7a96e8133718ba2973",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:11:52.400Z",
       "doneAt": "2026-11-11T17:15:21.198Z",
-      "summary": "Al volver con su mismo id tras perder el socket, la voz rehace solo los enlaces caídos o inexistentes y conserva los vivos; una offer sobre un enlace ya negociado cierra el viejo antes de encolarse y se responde con uno nuevo"
+      "summary": "Al volver con su mismo id tras perder el socket, la voz rehace solo los enlaces caídos o inexistentes y conserva los vivos; una offer sobre un enlace ya negociado cierra el viejo antes de encolarse y se responde con uno nuevo",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_signaling.dart"
+      ]
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "2de1423791371ed9f5d7811a9ee82d683832ff9e",
+      "startedAt": "2026-11-11T17:15:21.520Z",
+      "doneAt": "2026-11-11T17:15:46.011Z",
+      "summary": "docs/protocolo.md documenta leave, el lugar guardado 30 s y la reconexión con el mismo id; docs/audio.md, que al volver con el mismo id solo se rehacen los enlaces caídos"
     }
   },
   "pending": {

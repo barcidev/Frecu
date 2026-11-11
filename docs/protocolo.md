@@ -78,7 +78,7 @@ JSON con discriminador `type`, modelados como una unión `freezed` con `@Freezed
 
 | type | Dirección | Contenido |
 |---|---|---|
-| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso), `term` (opcional: el turno de la sucesión que conoce) |
+| `join` | cliente → host | displayName, accessCode, protocolVersion, `peerId` (opcional: volver a su lugar tras un traspaso o una reconexión), `term` (opcional: el turno de la sucesión que conoce) |
 | `welcome` | host → cliente | peerId asignado, lista de participantes, nota opcional (`note`), nombre de la frecu opcional (`roomName`) |
 | `rejected` | host → cliente | reason (`roomFull`, `invalidAccessCode`, `versionMismatch`, `stale_term`) |
 | `peer_joined` | host → todos | participante |
@@ -95,6 +95,7 @@ JSON con discriminador `type`, modelados como una unión `freezed` con `@Freezed
 | `host_probe` | host → otro host, y su respuesta | `accessCode`, `term`, `host`, `port`: ¿llevas esta frecu y con qué turno? |
 | `host_changed` | nuevo host → quien vuelve | `host`, `term`, `reason` (`left` o `lost`) |
 | `room_closed` | host → todos | reason |
+| `leave` | cliente → host | (sin campos) el invitado sale a propósito: el anfitrión lo saca al instante |
 
 El servidor del anfitrión solo enruta mensajes y mantiene la lista de participantes. No procesa audio.
 
@@ -169,7 +170,8 @@ Solo la envía quien activó «Compartir mi ubicación» (apagado por defecto): 
 - Heartbeat `ping` cada 5 s; un participante sin respuesta durante 15 s se considera desconectado.
 - Abrir el WebSocket espera como mucho 5 s. Sin respuesta, socket rechazado o handshake roto es `hostUnreachable`; la conexión solo se da por abierta cuando el WebSocket abrió.
 - Reconexión del cliente con backoff exponencial (1, 2, 4, 8 s, tope 15 s), hasta 5 intentos. Hay un solo bucle de reconexión por frecu y solo tras una unión con `welcome`: una unión fallida no reconecta. `RoomStatus.reconnecting` lleva el intento y el tiempo al próximo, para la cuenta atrás.
-- Al reconectar, el participante vuelve a enviar `join`, recibe otro id y se recrean sus peer connections (vuelve a ofrecer, como quien llega). Mientras reconecta no transmite; el micrófono abierto se retoma al volver. En una frecu con traspaso la voz sigue mientras reconecta: la malla entre invitados no se desarma, solo se cierra el enlace con el anfitrión que se fue (al llegar `room_state` o `welcome` con otro anfitrión), y quien vuelve a su mismo lugar (`join.peerId`) conserva sus enlaces y vuelve a enviar su `talk_state`.
+- Lugar guardado: si se cae el socket de un invitado (cierre, error o 15 s sin pulso), el anfitrión le guarda el lugar 30 s (`NetworkConstants.seatHold`, lo que dura la reconexión): sigue en la lista y en su puesto de la sucesión, sin `peer_left` ni `room_state`. Si no vuelve, sale como siempre. Quien sale a propósito envía `leave` antes de cerrar el socket y sale al instante; una app anterior no lo envía y su lugar se libera a los 30 s. `leave` es aditivo: un anfitrión anterior lo descarta.
+- Al reconectar, el participante vuelve a enviar `join` con su id en `peerId`. Si el anfitrión le guarda el lugar y el nombre coincide, recibe el `welcome` con su mismo id, conserva su puesto y su hora de llegada, y los demás no reciben `peer_joined` (si el anfitrión aún no había notado la caída, cierra el socket viejo). Si no, recibe otro id, al final, y se recrean sus peer connections (vuelve a ofrecer, como quien llega). Con su mismo id solo rehace los enlaces caídos (reconectando, desconectados o inexistentes): vuelve a ofrecer, y quien recibe una `offer` sobre un enlace ya negociado cierra el viejo y responde con uno nuevo. Mientras reconecta no transmite; el micrófono abierto se retoma al volver. En una frecu con traspaso la voz sigue mientras reconecta: la malla entre invitados no se desarma, solo se cierra el enlace con el anfitrión que se fue (al llegar `room_state` o `welcome` con otro anfitrión), y quien vuelve a su mismo lugar (`join.peerId`) conserva sus enlaces y vuelve a enviar su `talk_state`.
 - Si se agotan los intentos, la frecu pasa a `RoomStatus.closed('host_unreachable')` una sola vez. Si el anfitrión cierra la frecu, todos pasan a `RoomStatus.closed`.
 
 ## Modo internet

@@ -76,7 +76,7 @@ Hoy, quien pierde el socket con el anfitrión y se reconecta de forma normal vue
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/seat_return_voice_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/data/seat_return_voice_test.dart
-- [ ] T4: Documentar el lugar guardado y `leave`
+- [x] T4: Documentar el lugar guardado y `leave`
   - files: docs/protocolo.md, docs/audio.md
   - ac: AC1, AC5, AC7
   - verify: flutter test test/features/room/data
