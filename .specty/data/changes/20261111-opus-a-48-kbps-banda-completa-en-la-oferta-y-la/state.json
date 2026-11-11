@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
   "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
   "revision": 1,
@@ -47,12 +47,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b8a5c6cc0dc17e477da2a0bc77b2c9ff721d4824",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:35:39.436Z",
       "doneAt": "2026-11-11T17:36:41.800Z",
-      "summary": "PeerConnectionDataSource pasa la oferta y la respuesta por tuneOpus antes de setLocalDescription y envía esa misma; prueba con mocks de oferta y respuesta"
+      "summary": "PeerConnectionDataSource pasa la oferta y la respuesta por tuneOpus antes de setLocalDescription y envía esa misma; prueba con mocks de oferta y respuesta",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e330dc06e5716481aab6fca51744fbce006a146c",
+      "startedAt": "2026-11-11T17:36:42.091Z",
+      "doneAt": "2026-11-11T17:36:57.007Z",
+      "summary": "docs/protocolo.md documenta Opus a 48 kbps banda completa con tuneOpus en la sección WebRTC"
     }
   },
   "pending": {

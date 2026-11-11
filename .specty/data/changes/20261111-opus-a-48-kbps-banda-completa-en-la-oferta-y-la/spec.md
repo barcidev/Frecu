@@ -55,7 +55,7 @@ Cada enlace de voz pide a Opus banda completa a ~48 kbps, con corrección de err
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/opus_negotiation_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/opus_negotiation_test.dart test/features/room/data/peer_connection_datasource_test.dart test/features/room/data/voice_mesh_test.dart
-- [ ] T3: Documentar Opus a 48 kbps en el protocolo
+- [x] T3: Documentar Opus a 48 kbps en el protocolo
   - files: docs/protocolo.md
   - ac: AC1
   - verify: flutter analyze
