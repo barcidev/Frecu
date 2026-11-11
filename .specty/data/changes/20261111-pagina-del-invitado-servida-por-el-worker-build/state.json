@@ -69,14 +69,25 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "cloud/guest/_headers"
-      ],
-      "attempts": 1,
       "baseCommit": "0dd58afa720324969db18490359dec4651dfab0b",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:03:26.852Z",
       "doneAt": "2026-11-11T20:06:00.298Z",
-      "summary": "Página del invitado (invitado.html/css/ts) con la invitación y los avisos del prototipo, tema e idioma del sistema y enganche enterRoom para C3; npm run build arma build/public con esbuild y las copias de web/public; _headers de los assets"
+      "summary": "Página del invitado (invitado.html/css/ts) con la invitación y los avisos del prototipo, tema e idioma del sistema y enganche enterRoom para C3; npm run build arma build/public con esbuild y las copias de web/public; _headers de los assets",
+      "scopeExtra": [
+        "cloud/guest/_headers"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/invitado.css"
+      ],
+      "attempts": 1,
+      "baseCommit": "4dcfdaf18c49c63317ab69f64d13434433c13e29",
+      "startedAt": "2026-11-11T20:06:00.686Z",
+      "doneAt": "2026-11-11T20:09:21.293Z",
+      "summary": "/j/<id> sirve invitado.html desde ASSETS con CSP (script-src 'self', connect-src con wss del host) y cabeceras; [build] y [assets] en wrangler.toml; join_page.ts borrado; pruebas de la página, su CSP y sus assets; .gw anula el padding de main"
     }
   },
   "pending": {

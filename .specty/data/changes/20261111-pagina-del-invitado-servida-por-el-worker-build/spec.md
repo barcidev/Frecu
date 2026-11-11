@@ -76,7 +76,7 @@ Quien abre el enlace de una frecu por internet (`/j/<id>#c=…`) ve la invitaci�
   - files: cloud/package.json, cloud/guest/tsconfig.json, cloud/guest/invitado.ts, cloud/guest/invitado.html, cloud/guest/invitado.css
   - ac: AC1, AC2
   - verify: cd cloud && npm run build && npm run typecheck
-- [ ] T3: El Worker sirve `/j/<id>` con la página del invitado, su CSP y sus assets
+- [x] T3: El Worker sirve `/j/<id>` con la página del invitado, su CSP y sus assets
   - files: cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/src/index.ts, cloud/src/join_page.ts, cloud/test/worker.test.ts
   - ac: AC1
   - verify: cd cloud && npm test && npm run typecheck
