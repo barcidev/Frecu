@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frecu · Intercomunicador de voz para tu grupo, sin internet</title>
+<meta name="description" content="Frecu convierte los teléfonos de tu grupo en un intercomunicador de voz. Hasta 6 personas hablando en tiempo real, sin señal, sin cuentas y sin servidores.">
+<meta name="theme-color" content="#060708">
+<meta property="og:title" content="Frecu · Todo tu grupo en la misma frecu">
+<meta property="og:description" content="Intercomunicador de voz para motos, senderismo, ciclismo y equipos. Funciona sin internet.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://frecu.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="tema.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Doto:wght,ROND@100..900,0..100&display=swap">
+<link rel="stylesheet" href="vendor/base.css">
+<link rel="stylesheet" href="vendor/ui.css">
+<link rel="stylesheet" href="vendor/screens.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+<header class="lp-top">
+  <div class="lp-wrap lp-top-in">
+    <a class="lp-brand" href="#" aria-label="Frecu, inicio"><canvas data-c="brand"></canvas><b>frecu</b></a>
+    <nav class="lp-nav" aria-label="Secciones">
+      <a href="#como">Cómo funciona</a>
+      <a href="#nota">La nota</a>
+      <a href="#ruta">Funciones</a>
+      <a href="#privacidad">Privacidad</a>
+    </nav>
+    <div class="lp-top-r">
+      <button class="lp-theme" data-theme-toggle aria-label="Cambiar entre tema de noche y de día">
+        <svg class="ic s18 moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="ic s18 sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <a class="lp-cta-s" href="#bajar"><i class="dot"></i>Muy pronto</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HÉROE -->
+  <section class="lp-hero lp-wrap">
+    <div class="lp-hero-copy">
+      <span class="kicker t-label"><i></i>Sin internet · sin cobertura</span>
+      <h1>Todo tu grupo en la <em>misma frecu.</em></h1>
+      <p>Frecu convierte los teléfonos de tu grupo en un intercomunicador de voz. Hasta 6 personas hablando en tiempo real, aunque no haya señal. Sin registrarte y sin servidores de por medio.</p>
+      <div class="lp-stores" id="bajar">
+        <span class="lp-store"><svg class="ic s22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><small class="t-label-s">Muy pronto</small><b>iPhone</b></span></span>
+        <span class="lp-store"><svg class="ic s22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 6h13M5.5 17.5h13" stroke="currentColor" stroke-width="1.7"/></svg><span><small class="t-label-s">Muy pronto</small><b>Android</b></span></span>
+      </div>
+      <dl class="lp-meta">
+        <div><dt class="t-label-s c3">Personas</dt><dd><b class="t-dot">6</b> por frecu</dd></div>
+        <div><dt class="t-label-s c3">Datos móviles</dt><dd><b class="t-dot">0</b> MB</dd></div>
+        <div><dt class="t-label-s c3">Pantalla</dt><dd>Apagada en el bolsillo</dd></div>
+      </dl>
+    </div>
+    <div class="lp-hero-visual">
+      <canvas class="lp-dial" data-c="lpdial" aria-hidden="true"></canvas>
+      <div class="lp-phone lp-hero-phone" data-demo style="--s:.78"></div>
+      <div class="lp-demo-tabs" role="tablist" aria-label="Estados de la frecu">
+        <button class="on" data-demo-k="rx" role="tab">Yiris habla</button>
+        <button data-demo-k="tx" role="tab">Al aire</button>
+        <button data-demo-k="open" role="tab">Abierto</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- USOS -->
+  <div class="lp-ticker" aria-label="Para quién es Frecu">
+    <div class="lp-ticker-in">
+      <span>Caravanas de motos</span><i></i><span>Senderismo</span><i></i><span>Ciclismo</span><i></i><span>Equipos de obra</span><i></i><span>Montaña</span><i></i><span>Eventos y logística</span><i></i><span>Rodadas en grupo</span><i></i><span>Viajes en caravana</span><i></i>
+      <span aria-hidden="true">Caravanas de motos</span><i></i><span aria-hidden="true">Senderismo</span><i></i><span aria-hidden="true">Ciclismo</span><i></i><span aria-hidden="true">Equipos de obra</span><i></i><span aria-hidden="true">Montaña</span><i></i><span aria-hidden="true">Eventos y logística</span><i></i><span aria-hidden="true">Rodadas en grupo</span><i></i><span aria-hidden="true">Viajes en caravana</span><i></i>
+    </div>
+  </div>
+
+  <!-- 01 CÓMO FUNCIONA -->
+  <section class="lp-sec lp-wrap" id="como">
+    <div class="lp-sec-h"><span class="sec-n">01</span><h2>Abre, escanea y habla.</h2><p>Un teléfono hace de anfitrión: crea la red Wi-Fi del grupo y abre la frecu. Los demás se unen con su cámara. No hace falta datos, ni cuenta, ni instalar nada más.</p><i class="ruler"></i></div>
+    <ol class="lp-steps">
+      <li>
+        <div class="lp-phone lp-step-phone" data-screen-k="create" style="--s:.6"></div>
+        <span class="t-label-s cs">Paso 01</span>
+        <h3>Abre una frecu</h3>
+        <p>Tu teléfono crea la red del grupo y la frecu empieza a sonar en su nota. Le pones nombre y un código de cuatro dígitos.</p>
+      </li>
+      <li>
+        <div class="lp-phone lp-step-phone" data-screen-k="scan" style="--s:.6"></div>
+        <span class="t-label-s cs">Paso 02</span>
+        <h3>Tu grupo escanea el QR</h3>
+        <p>El QR lleva la red, su clave y el código. Un escaneo y ya están dentro. También pueden unirse por Bluetooth o acercando el teléfono (NFC).</p>
+      </li>
+      <li>
+        <div class="lp-phone lp-step-phone" data-screen-k="tx" style="--s:.6"></div>
+        <span class="t-label-s cs">Paso 03</span>
+        <h3>Mantén y habla</h3>
+        <p>Como un radio: mantén el botón para hablar y suelta para escuchar. O deja el micrófono abierto y habla con las manos libres.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 02 LA NOTA -->
+  <section class="lp-sec lp-wrap" id="nota">
+    <div class="lp-nota">
+      <div class="lp-nota-vis"><canvas data-c="lpfifths" aria-hidden="true"></canvas></div>
+      <div>
+        <div class="lp-sec-h tight"><span class="sec-n">02</span><h2>Cada frecu suena en una nota.</h2></div>
+        <p class="lp-lead">Frecu viene de frecuencia, y las notas musicales son frecuencias. Por eso una frecu no lleva un número cualquiera: suena en la nota que marca la hora en que se abre, sobre el círculo de quintas. Se dice fácil en voz alta: <q>estamos en Mi</q>.</p>
+        <div class="lp-now">
+          <span class="t-label-s c3">Si abrieras una frecu ahora</span>
+          <div class="lp-now-row"><span data-now-note></span><span class="lp-now-hz"><b class="t-data" data-now-hz></b><small class="t-label-s c3" data-now-time></small></span></div>
+        </div>
+        <ul class="lp-rules">
+          <li><b>La hora señala la nota.</b> A las 12 Do, a la 1 Sol, a las 2 Re… cada hora sube una quinta.</li>
+          <li><b>Mañana grave, tarde aguda.</b> De 0 a 11 h suena en la cuarta octava; de 12 a 23 h, en la quinta.</li>
+          <li><b>Sin choques.</b> Si otra frecu cercana ya está en esa nota, la tuya pasa a la siguiente quinta.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 FUNCIONES -->
+  <section class="lp-sec lp-wrap" id="ruta">
+    <div class="lp-sec-h"><span class="sec-n">03</span><h2>Hecho para la ruta.</h2><p>Para guantes, sol y viento. Botones grandes, lectura de un vistazo y una voz que sigue sonando con el teléfono en el bolsillo.</p><i class="ruler"></i></div>
+    <div class="lp-feat-wrap">
+      <div class="lp-feats" data-feats></div>
+      <div class="lp-feat-phone">
+        <div class="lp-phone" data-screen-k="geo" style="--s:.72"></div>
+        <span class="t-label-s c3 lp-cap">Ubicación compartida · distancia y rumbo a cada persona</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 PRIVACIDAD -->
+  <section class="lp-sec lp-wrap" id="privacidad">
+    <div class="lp-priv">
+      <div class="lp-priv-copy">
+        <div class="lp-sec-h tight"><span class="sec-n">04</span><h2>Tu voz va de teléfono a teléfono.</h2></div>
+        <p class="lp-lead">En una frecu local, la voz viaja directo entre los teléfonos del grupo, cifrada, por la red Wi-Fi que crea el anfitrión. No pasa por servidores, no se graba y no sale de ahí.</p>
+        <ul class="lp-claims">
+          <li><b>0</b><span><b>cuentas para hablar cerca</b>En una frecu local solo usas tu nombre visible, guardado en tu teléfono.</span></li>
+          <li><b>0</b><span><b>anuncios y analítica</b>Nada de rastreo ni perfiles. Nada que vender.</span></li>
+          <li><b>0</b><span><b>grabaciones</b>La voz se oye en directo y desaparece.</span></li>
+        </ul>
+        <p class="lp-fine">¿Alguien está lejos? Con <b>Frecu Pro</b>, la frecu también se abre por internet y se une con un enlace. Esa función requiere registro; la voz sigue cifrada y el punto de encuentro no la guarda. <a href="privacidad.html">Lee la política de privacidad</a>.</p>
+      </div>
+      <div class="lp-priv-vis"><canvas data-c="lpmesh" aria-hidden="true"></canvas></div>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section class="lp-end lp-wrap">
+    <canvas class="lp-end-sig" data-c="lpbig" aria-hidden="true"></canvas>
+    <span class="kicker t-label"><i></i>iPhone y Android</span>
+    <h2>Ponte en la <em>misma frecu.</em></h2>
+    <p>Frecu llega muy pronto a la App Store y a Google Play. Gratis para unirse, siempre.</p>
+  </section>
+</main>
+
+<footer class="lp-foot">
+  <div class="lp-wrap lp-foot-in">
+    <a class="lp-brand" href="#"><canvas data-c="brand"></canvas><b>frecu</b></a>
+    <nav aria-label="Enlaces legales"><a href="privacidad.html">Privacidad</a><a href="mailto:[correo de contacto]">Contacto</a></nav>
+    <span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span>
+  </div>
+</footer>
+
+<script src="vendor/engine.js"></script>
+<script src="vendor/components.js"></script>
+<script src="vendor/screens.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>

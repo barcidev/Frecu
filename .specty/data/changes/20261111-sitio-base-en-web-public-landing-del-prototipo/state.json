@@ -6,6 +6,13 @@
   "branch": "feature/sitio-base-en-web-public-landing-del-prototipo",
   "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:65d29baf506bd41dcc6a77d766dcafac807664f2a069b2a23334a1e4418f6d0e",
+    "at": "2026-11-11T19:22:07.913Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 12,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7542cefcfb3040fd2032358351438b4f6d63557c",
+      "startedAt": "2026-11-11T19:22:08.303Z",
+      "doneAt": "2026-11-11T19:29:06.241Z",
+      "summary": "Landing del prototipo copiada a web/public con rutas a vendor/ (seis archivos de Portadora), favicon y el tema en tema.js sin scripts en línea; vendor/ queda fuera del límite de líneas (lines.exclude) por ser copia literal del prototipo"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 1,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:65d29baf506bd41dcc6a77d766dcafac807664f2a069b2a23334a1e4418f6d0e",
-    "at": "2026-11-11T19:22:07.913Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

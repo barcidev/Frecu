@@ -53,7 +53,7 @@ El sitio público de Frecu nace en `web/public/` como copia fiel del prototipo a
 
 ## Tareas
 
-- [ ] T1: Copiar el prototipo y Portadora a `web/public` con rutas a `vendor/` y el tema en `tema.js`
+- [x] T1: Copiar el prototipo y Portadora a `web/public` con rutas a `vendor/` y el tema en `tema.js`
   - files: web/public/index.html, web/public/landing.css, web/public/landing.js, web/public/favicon.svg, web/public/tema.js, web/public/vendor/base.css, web/public/vendor/ui.css, web/public/vendor/screens.css, web/public/vendor/engine.js, web/public/vendor/components.js, web/public/vendor/screens.js
   - ac: AC1
   - verify: test -f web/public/index.html && test -f web/public/tema.js && ! grep -rq '\.\./prototipo' web/public
