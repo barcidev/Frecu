@@ -79,7 +79,7 @@ Monta en la pantalla de la frecu lo que C7 dejó listo, como en el prototipo apr
   - files: lib/features/room/presentation/widgets/room_talk.dart, lib/core/design/widgets/status_island.dart, lib/features/room/presentation/pages/room_page.dart, test/features/room/presentation/share_audio_ui_test.dart
   - ac: AC9, AC10, AC17
   - verify: flutter test test/features/room/presentation/share_audio_ui_test.dart test/features/room/presentation/talk_flow_test.dart test/features/room/presentation/room_talk_test.dart
-- [ ] T4: Notificación con «Detener» y el subtítulo del audio compartido
+- [x] T4: Notificación con «Detener» y el subtítulo del audio compartido
   - files: lib/features/room/presentation/pages/room_notification.dart, test/features/room/presentation/room_notification_test.dart
   - ac: AC16
   - verify: flutter test test/features/room/presentation/room_notification_test.dart
