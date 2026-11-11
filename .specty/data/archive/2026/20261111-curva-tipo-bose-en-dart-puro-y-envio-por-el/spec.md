@@ -66,3 +66,26 @@ Dart calcula la curva «tipo Bose» del audio compartido (altavoz del teléfono 
 
 - R1: El receptor falso aprobado (`FakeReceiver`) no implementa `setTone`: en `share_audio_listener_test.dart` la llamada falla dentro de `_quietly` y solo deja un aviso — se comprueba corriendo esas pruebas en T2 sin tocarlas.
 - R2: Si C2 o C3 leyeran otras claves que las de este contrato, la curva no se aplicaría — el contrato queda exacto en `docs/audio.md` y fijado por `shared_audio_tone_channel_test.dart`.
+
+## Cierre
+
+### Resumen
+
+Dart calcula la curva tipo Bose del audio compartido y la envía a lo nativo. `SharedAudioTone`, `ToneBand`, `ToneFilter` y `SharedAudioOutput` viven en `domain/entities/shared_audio_tone.dart`; `sharedAudioTone(volumen, output:)` y `sharedAudioLoudnessDb` en `domain/usecases/shared_audio_tone.dart`, con constantes con nombre. `SharedAudioReceiverDataSource.setTone` envía `{builtIn, headphones: {preGainDb, bands: [{filter, hz, q, db}]}}` y `ShareAudioRepositoryImpl` la manda al poner la respuesta y al cambiar el volumen elegido, nunca por silencio, bajada al hablar o entrada suave. El contrato quedó en `docs/audio.md` para C2 y C3.
+
+### Desviaciones
+
+- `SharedAudioTone` usa `@Freezed(makeCollectionsUnmodifiable: false)`, como `RoomSuccession`: con la lista inmodificable Freezed generaba un constructor `const` que no compila con este SDK.
+- `share_audio_provider.g.dart` se regeneró (solo cambia su hash, porque el repositorio cambió).
+- `docs/dominio.md` gana el término «Curva del audio compartido».
+
+### Decisiones
+
+- La curva se envía justo después de `_startFade()` (con `_fadeStart` puesto), así no sale antes de que exista el enlace de recepción nativo.
+- El paso alto lleva `db: 0` para que todos los filtros tengan la misma forma en el canal.
+- Las pruebas del repositorio usan un `ToneReceiver` que extiende el `FakeReceiver` aprobado, sin tocarlo.
+
+### Pendientes
+
+- `share_audio_repository_impl.dart` queda en 499 líneas de código (máximo 500): el próximo cambio que lo toque debe dividirlo por responsabilidad (p. ej. sacar el volumen y la curva de quien oye).
+- Mientras no lleguen C2 (Android) y C3 (iOS), lo nativo responde «no implementado» a `setTone` y el audio suena sin ecualizar.

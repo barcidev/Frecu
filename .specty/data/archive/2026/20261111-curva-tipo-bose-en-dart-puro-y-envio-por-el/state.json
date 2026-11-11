@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-curva-tipo-bose-en-dart-puro-y-envio-por-el",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/curva-tipo-bose-en-dart-puro-y-envio-por-el",
   "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:795f7c1bc46f2812704c6c50cde943b1952f611f31fc4d22a50e306aa24d4744",
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b5416dafb964894085dc47cfcc987032dca66717",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:43:18.523Z",
       "doneAt": "2026-11-11T20:46:16.937Z",
-      "summary": "setTone en el datasource con el contrato {builtIn, headphones}; el repositorio envía las dos curvas al empezar a oír y al cambiar el volumen elegido, no con silencio, bajada ni entrada suave; contrato en docs/audio.md; pruebas AC3 y AC4"
+      "summary": "setTone en el datasource con el contrato {builtIn, headphones}; el repositorio envía las dos curvas al empezar a oír y al cambiar el volumen elegido, no con silencio, bajada ni entrada suave; contrato en docs/audio.md; pruebas AC3 y AC4",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -68,5 +68,6 @@
     "AC": 4,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:46:33.326Z"
 }
