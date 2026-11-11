@@ -82,12 +82,21 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "431c8675b9dd7a0665cfc367a3aac6d739843eb0",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:26:10.500Z",
       "doneAt": "2026-11-11T20:28:29.231Z",
-      "summary": "cloud/guest/mesh.ts: Mesh (un PeerLike por persona, cola por persona, ICE tempranos, recvonly sin micrófono, offer sobre enlace negociado, estado ICE y 15 s), tuneOpus como la app y fetchIceServers con 5 s y STUN de respaldo."
+      "summary": "cloud/guest/mesh.ts: Mesh (un PeerLike por persona, cola por persona, ICE tempranos, recvonly sin micrófono, offer sobre enlace negociado, estado ICE y 15 s), tuneOpus como la app y fetchIceServers con 5 s y STUN de respaldo.",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "a3ec331da1700475cc20b0b4e8abf6af65f1f0de",
+      "startedAt": "2026-11-11T20:28:29.519Z",
+      "doneAt": "2026-11-11T20:29:20.277Z",
+      "summary": "cloud/guest/talk.ts: Talk con PTT (press/release), Abierto con silencio (tap), cambio de modo, track.enabled y talk_state solo al cambiar, announce para quien entra y sin micrófono inactivo."
     }
   },
   "pending": {

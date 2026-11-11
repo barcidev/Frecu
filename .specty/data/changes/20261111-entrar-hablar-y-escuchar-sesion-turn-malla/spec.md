@@ -89,7 +89,7 @@ slice: C3
   - files: cloud/guest/mesh.ts, cloud/test/mesh.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T5: PTT, micrófono abierto y talk_state
+- [x] T5: PTT, micrófono abierto y talk_state
   - files: cloud/guest/talk.ts, cloud/test/session.test.ts
   - ac: AC3
   - verify: cd cloud && npm run typecheck && npm test

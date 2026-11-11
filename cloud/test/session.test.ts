@@ -3,7 +3,7 @@ import joinApp from "./fixtures/protocolo/join_app.json";
 import joinWeb from "./fixtures/protocolo/join_web.json";
 import peerJoinedWeb from "./fixtures/protocolo/peer_joined_web.json";
 import welcomeWeb from "./fixtures/protocolo/welcome_web.json";
-import { PROTOCOL_VERSION, decode, encode, joinMessage } from "../guest/protocol";
+import { PROTOCOL_VERSION, decode, encode, joinMessage, type TalkStateMessage } from "../guest/protocol";
 import {
   GuestSession,
   formatDuration,
@@ -13,6 +13,7 @@ import {
   type SessionEvent,
   type SocketEvents,
 } from "../guest/session";
+import { Talk } from "../guest/talk";
 
 describe("AC6: mensajes de contrato con la app", () => {
   it("AC6: el join del invitado web es igual a join_web.json", () => {
@@ -403,3 +404,124 @@ describe("AC5: salir y fin de la transmisión", () => {
 function joinWeb_(displayName: string, accessCode: string) {
   return { ...joinWeb, displayName, accessCode };
 }
+
+/* ---------- Hablar: PTT, micrófono abierto y silencio ---------- */
+
+function talkSetup(o: { track?: boolean } = {}) {
+  const clock = new FakeClock();
+  const track = { enabled: true, stop: () => undefined };
+  const sent: TalkStateMessage[] = [];
+  let changes = 0;
+  const talk = new Talk({
+    peerId: "peer_3",
+    track: o.track === false ? null : track,
+    send: (m) => sent.push(m),
+    clock,
+    onChange: () => changes++,
+  });
+  return { talk, track, sent, clock, changes: () => changes };
+}
+
+describe("AC3: hablar con PTT y micrófono abierto", () => {
+  it("AC3: empieza en PTT sin transmitir", () => {
+    const { talk, track, sent } = talkSetup();
+    expect(talk.state).toMatchObject({ mode: "ptt", transmitting: false, muted: false, available: true });
+    expect(track.enabled).toBe(false);
+    expect(sent).toEqual([]);
+  });
+
+  it("AC3: en PTT transmite solo mientras se mantiene y avisa con talk_state", () => {
+    const { talk, track, sent, clock } = talkSetup();
+    talk.press();
+    expect(track.enabled).toBe(true);
+    expect(talk.state).toMatchObject({ transmitting: true, since: clock.now() });
+    talk.press();
+    clock.advance(4_000);
+    talk.release();
+    talk.release();
+    expect(track.enabled).toBe(false);
+    expect(talk.state.transmitting).toBe(false);
+    expect(sent).toEqual([
+      { type: "talk_state", peerId: "peer_3", isSpeaking: true },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+    ]);
+  });
+
+  it("AC3: en Abierto transmite siempre; tocar silencia y vuelve a abrir", () => {
+    const { talk, track, sent } = talkSetup();
+    talk.setMode("open");
+    expect(track.enabled).toBe(true);
+    expect(talk.state).toMatchObject({ mode: "open", transmitting: true, muted: false });
+    talk.tap();
+    expect(track.enabled).toBe(false);
+    expect(talk.state).toMatchObject({ transmitting: false, muted: true });
+    talk.tap();
+    expect(track.enabled).toBe(true);
+    expect(sent).toEqual([
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false, muted: true },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+    ]);
+  });
+
+  it("AC3: en Abierto mantener el botón no hace nada y volver a PTT deja de transmitir", () => {
+    const { talk, track, sent } = talkSetup();
+    talk.setMode("open");
+    talk.tap();
+    talk.press();
+    expect(track.enabled).toBe(false);
+    talk.setMode("ptt");
+    expect(track.enabled).toBe(false);
+    expect(talk.state).toMatchObject({ mode: "ptt", muted: false, transmitting: false });
+    expect(sent.at(-1)).toEqual({ type: "talk_state", peerId: "peer_3", isSpeaking: false });
+    talk.setMode("ptt");
+    expect(sent.length).toBe(3);
+  });
+
+  it("AC3: soltar al cambiar a Abierto mientras se mantiene", () => {
+    const { talk, sent } = talkSetup();
+    talk.press();
+    talk.setMode("open");
+    talk.release();
+    expect(talk.state).toMatchObject({ mode: "open", transmitting: true });
+    expect(sent.map((m) => m.isSpeaking)).toEqual([true, false]);
+  });
+
+  it("AC3: reenvía su estado cuando entra alguien", () => {
+    const { talk, sent } = talkSetup();
+    talk.announce();
+    talk.press();
+    talk.announce();
+    talk.release();
+    talk.setMode("open");
+    talk.tap();
+    talk.announce();
+    expect(sent).toEqual([
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: true },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: true },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false, muted: true },
+      { type: "talk_state", peerId: "peer_3", isSpeaking: false, muted: true },
+    ]);
+  });
+
+  it("AC3: sin micrófono no transmite ni cambia de modo", () => {
+    const { talk, sent } = talkSetup({ track: false });
+    expect(talk.state.available).toBe(false);
+    talk.press();
+    talk.setMode("open");
+    talk.tap();
+    expect(talk.state).toMatchObject({ mode: "ptt", transmitting: false });
+    expect(sent).toEqual([]);
+  });
+
+  it("AC3: avisa a la vista en cada cambio", () => {
+    const { talk, changes } = talkSetup();
+    talk.press();
+    talk.release();
+    talk.setMode("open");
+    expect(changes()).toBe(3);
+  });
+});
