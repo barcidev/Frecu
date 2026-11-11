@@ -74,7 +74,7 @@ En iPhone, quien está en una frecu oye en estéreo y con calidad de música el 
 
 ## Tareas
 
-- [ ] T1: Receptor estéreo nativo en iOS y registro del canal
+- [x] T1: Receptor estéreo nativo en iOS y registro del canal
   - files: ios/Runner/ShareAudioReceiver.swift, ios/Runner/AppDelegate.swift, ios/Runner.xcodeproj/project.pbxproj
   - ac: AC10, AC11, AC18, AC19, AC20
   - verify: flutter build ios --simulator --debug

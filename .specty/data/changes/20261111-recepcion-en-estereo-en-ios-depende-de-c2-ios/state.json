@@ -6,6 +6,13 @@
   "branch": "feature/recepcion-en-estereo-en-ios-depende-de-c2-ios",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3b3868fbfc730b21a34fc172f62b0ca0ee4c3ae382328002ae543bf02812977c",
+    "at": "2026-11-11T18:48:40.575Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 3,
@@ -36,7 +43,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "750e6386b9c9b651feb91584fe8313529329daf7",
+      "startedAt": "2026-11-11T18:48:40.980Z",
+      "doneAt": "2026-11-11T18:52:56.992Z",
+      "summary": "ShareAudioReceiver.swift: canal frecu/share_audio de solo recepción con una segunda fábrica cuyo RTCAudioDevice reproduce en estéreo con AVAudioEngine sin tocar la sesión; registrado en AppDelegate y en el proyecto de Xcode. Compila."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -46,12 +63,5 @@
     "AC": 20,
     "T": 2,
     "R": 12
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:3b3868fbfc730b21a34fc172f62b0ca0ee4c3ae382328002ae543bf02812977c",
-    "at": "2026-11-11T18:48:40.575Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
