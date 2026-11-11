@@ -80,7 +80,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC5, AC8
   - verify: flutter build apk --debug
-- [ ] T3: Fábrica de recepción con salida estéreo de música
+- [x] T3: Fábrica de recepción con salida estéreo de música
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - ac: AC18
   - verify: flutter build apk --debug

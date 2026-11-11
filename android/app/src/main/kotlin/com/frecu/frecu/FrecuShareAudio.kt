@@ -51,7 +51,7 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * Sin procesado de voz (eco, ruido, ganancia, paso alto) ni la cadena de
  * [WindFilter]: estéreo a 48 kHz tal cual.
  *
- * Recepción: una fábrica de solo recepción con salida estéreo de música
+ * Recepción ([ShareAudioReceiver]): una fábrica de solo recepción con salida estéreo de música
  * (`USAGE_MEDIA`, `CONTENT_TYPE_MUSIC`) y la ganancia de `setVolume`.
  *
  * Los SDP van y vuelven sin ajustar: Dart les aplica `tuneOpusMusic`.
@@ -67,7 +67,6 @@ object FrecuShareAudio {
     private const val SAMPLE_RATE = 48_000
     private const val CHANNELS = 2
     private const val BYTES_PER_FRAME = CHANNELS * 2
-    private const val BUFFER_MS = 10L
     private const val STREAM_ID = "frecu-share"
 
     /** Tramos de 10 ms por nivel: unos 10 niveles por segundo. */
@@ -96,6 +95,9 @@ object FrecuShareAudio {
     private var sendTrack: AudioTrack? = null
     private val senders = mutableMapOf<String, PeerConnection>()
 
+    // Recepción ([ShareAudioReceiver]): solo en el hilo principal.
+    private var receiver: ShareAudioReceiver? = null
+
     // Nivel de la captura: solo en el hilo de audio.
     private var levelSum = 0.0
     private var levelSamples = 0
@@ -106,6 +108,8 @@ object FrecuShareAudio {
         this.activity = WeakReference(activity)
         appContext = activity.applicationContext
         plugin = webrtc
+        receiver?.closeAll()
+        receiver = ShareAudioReceiver(activity.applicationContext, { plugin }, ::observer)
         FrecuRoomService.onStopShare = { stopFromSystem() }
         methods = MethodChannel(messenger, METHODS).apply {
             setMethodCallHandler { call, result -> handle(call, result) }
@@ -129,6 +133,8 @@ object FrecuShareAudio {
         pendingStart?.success(false)
         pendingStart = null
         releaseCapture()
+        receiver?.closeAll()
+        receiver = null
         methods?.setMethodCallHandler(null)
         methods = null
         events?.setStreamHandler(null)
@@ -169,6 +175,22 @@ object FrecuShareAudio {
             "setRemoteAnswer" -> describe(
                 senders[peerId], SessionDescription.Type.ANSWER, call, result, local = false,
             )
+            "createAnswer" -> {
+                val sdp = call.argument<String>("sdp")
+                val receiving = receiver
+                if (peerId == null || sdp == null || receiving == null) {
+                    result.error("peer", "Missing the share offer", null)
+                } else {
+                    receiving.createAnswer(peerId, sdp, call.argument("iceServers"), result)
+                }
+            }
+            "setLocalAnswer" -> describe(
+                receiver?.link(peerId), SessionDescription.Type.ANSWER, call, result, local = true,
+            )
+            "setVolume" -> {
+                receiver?.setVolume(call.argument<Number>("volume")?.toDouble() ?: 1.0)
+                result.success(null)
+            }
             "addIce" -> {
                 addIce(peerId, call)
                 result.success(null)
@@ -278,7 +300,7 @@ object FrecuShareAudio {
     }
 
     private fun createSender(context: Context) {
-        ensureInitialized(context)
+        ShareAudioLinks.ensureInitialized(context, plugin)
         val module = JavaAudioDeviceModule.builder(context)
             .setSampleRate(SAMPLE_RATE)
             .setUseStereoInput(true)
@@ -338,7 +360,7 @@ object FrecuShareAudio {
             }
         }
         if (read <= 0) {
-            pause()
+            ShareAudioLinks.pause()
             return timestamp
         }
         measure(buffer, read)
@@ -362,7 +384,7 @@ object FrecuShareAudio {
         levelBuffers = 0
         val db = if (mean > 0) 10 * log10(mean) else LEVEL_FLOOR_DB
         val value = ((db - LEVEL_FLOOR_DB) / -LEVEL_FLOOR_DB).coerceIn(0.0, 1.0)
-        main.post { emit(mapOf("type" to "level", "value" to value)) }
+        ShareAudioLinks.reply { emit(mapOf("type" to "level", "value" to value)) }
     }
 
     private fun createOffer(peerId: String?, iceServers: Any?, result: MethodChannel.Result) {
@@ -372,7 +394,10 @@ object FrecuShareAudio {
             return result.error("not_sharing", "Not capturing the phone audio", null)
         }
         closePeer(peerId)
-        val connection = factory.createPeerConnection(configuration(iceServers), observer(peerId))
+        val connection = factory.createPeerConnection(
+            ShareAudioLinks.configuration(iceServers),
+            observer(peerId),
+        )
             ?: return result.error("peer", "Could not create the share link", null)
         connection.addTransceiver(
             track,
@@ -383,7 +408,7 @@ object FrecuShareAudio {
         )
         senders[peerId] = connection
         connection.createOffer(
-            Sdp(result, onCreated = { reply { result.success(it.description) } }),
+            ShareSdp(result, onCreated = { ShareAudioLinks.reply { result.success(it.description) } }),
             MediaConstraints(),
         )
     }
@@ -432,7 +457,7 @@ object FrecuShareAudio {
         if (connection == null || sdp == null) {
             return result.error("peer", "No share link for ${call.argument<String>("peerId")}", null)
         }
-        val observer = Sdp(result, onSet = { reply { result.success(null) } })
+        val observer = ShareSdp(result, onSet = { ShareAudioLinks.reply { result.success(null) } })
         val description = SessionDescription(type, sdp)
         if (local) {
             connection.setLocalDescription(observer, description)
@@ -443,7 +468,7 @@ object FrecuShareAudio {
 
     private fun addIce(peerId: String?, call: MethodCall) {
         val candidate = call.argument<String>("candidate") ?: return
-        val connection = senders[peerId] ?: return
+        val connection = senders[peerId] ?: receiver?.link(peerId) ?: return
         connection.addIceCandidate(
             IceCandidate(
                 call.argument<String>("sdpMid"),
@@ -455,30 +480,14 @@ object FrecuShareAudio {
 
     private fun closePeer(peerId: String?) {
         senders.remove(peerId)?.dispose()
+        receiver?.close(peerId)
     }
 
-    /** STUN y TURN como los de la voz: `{urls, username?, credential?}`. */
-    private fun configuration(raw: Any?): PeerConnection.RTCConfiguration {
-        val servers = (raw as? List<*>).orEmpty().mapNotNull { item ->
-            val server = item as? Map<*, *> ?: return@mapNotNull null
-            val urls = when (val value = server["urls"]) {
-                is String -> listOf(value)
-                is List<*> -> value.filterIsInstance<String>()
-                else -> emptyList()
-            }
-            if (urls.isEmpty()) return@mapNotNull null
-            val builder = PeerConnection.IceServer.builder(urls)
-            (server["username"] as? String)?.let { builder.setUsername(it) }
-            (server["credential"] as? String)?.let { builder.setPassword(it) }
-            builder.createIceServer()
-        }
-        return PeerConnection.RTCConfiguration(servers).apply {
-            sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
-        }
-    }
-
-    private fun observer(peerId: String): PeerConnection.Observer = ShareObserver(peerId) { candidate ->
-        reply {
+    private fun observer(
+        peerId: String,
+        onTrack: (AudioTrack) -> Unit = {},
+    ): PeerConnection.Observer = ShareObserver(peerId, onTrack) { candidate ->
+        ShareAudioLinks.reply {
             emit(
                 mapOf(
                     "type" to "ice",
@@ -491,38 +500,8 @@ object FrecuShareAudio {
         }
     }
 
-    /**
-     * La voz ya inicializó WebRTC con sus pruebas de campo; si todavía no,
-     * se inicializa aquí, sin ellas.
-     */
-    private fun ensureInitialized(context: Context) {
-        val ready = try {
-            plugin?.peerConnectionFactory != null
-        } catch (e: Exception) {
-            false
-        }
-        if (!ready) {
-            PeerConnectionFactory.initialize(
-                PeerConnectionFactory.InitializationOptions.builder(context)
-                    .createInitializationOptions(),
-            )
-        }
-    }
-
     private fun emit(event: Map<String, Any?>) {
         sink?.success(event)
-    }
-
-    private fun reply(action: () -> Unit) {
-        main.post(action)
-    }
-
-    private fun pause() {
-        try {
-            Thread.sleep(BUFFER_MS)
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-        }
     }
 
     /** Sin procesado de voz: el audio compartido va tal cual. */
@@ -532,51 +511,4 @@ object FrecuShareAudio {
         "googNoiseSuppression",
         "googHighpassFilter",
     )
-
-    /** Respuestas de crear y aplicar un SDP, al canal en el hilo principal. */
-    private class Sdp(
-        private val result: MethodChannel.Result,
-        private val onCreated: (SessionDescription) -> Unit = {},
-        private val onSet: () -> Unit = {},
-    ) : org.webrtc.SdpObserver {
-        override fun onCreateSuccess(description: SessionDescription) = onCreated(description)
-
-        override fun onSetSuccess() = onSet()
-
-        override fun onCreateFailure(error: String?) = fail(error)
-
-        override fun onSetFailure(error: String?) = fail(error)
-
-        private fun fail(error: String?) {
-            Handler(Looper.getMainLooper()).post { result.error("sdp", error, null) }
-        }
-    }
-
-    /** Avisa los candidatos ICE; lo demás del enlace no se usa. */
-    private class ShareObserver(
-        private val peerId: String,
-        private val onCandidate: (IceCandidate) -> Unit,
-    ) : PeerConnection.Observer {
-        override fun onIceCandidate(candidate: IceCandidate) = onCandidate(candidate)
-
-        override fun onSignalingChange(state: PeerConnection.SignalingState?) = Unit
-
-        override fun onIceConnectionChange(state: PeerConnection.IceConnectionState?) {
-            Log.d(TAG, "Share link with $peerId: $state")
-        }
-
-        override fun onIceConnectionReceivingChange(receiving: Boolean) = Unit
-
-        override fun onIceGatheringChange(state: PeerConnection.IceGatheringState?) = Unit
-
-        override fun onIceCandidatesRemoved(candidates: Array<out IceCandidate>?) = Unit
-
-        override fun onAddStream(stream: org.webrtc.MediaStream?) = Unit
-
-        override fun onRemoveStream(stream: org.webrtc.MediaStream?) = Unit
-
-        override fun onDataChannel(channel: org.webrtc.DataChannel?) = Unit
-
-        override fun onRenegotiationNeeded() = Unit
-    }
 }

@@ -57,12 +57,24 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "06cde60c36a57a1f41090f499961ba6a7f2f3e10",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:52:48.818Z",
       "doneAt": "2026-11-11T18:56:16.459Z",
-      "summary": "FrecuShareAudio.kt pide el permiso, sube el servicio a mediaProjection, capta medios y juegos y envía con una fábrica propia sin micrófono ni procesado; MainActivity lo instala."
+      "summary": "FrecuShareAudio.kt pide el permiso, sube el servicio a mediaProjection, capta medios y juegos y envía con una fábrica propia sin micrófono ni procesado; MainActivity lo instala.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
+        "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioLinks.kt"
+      ],
+      "attempts": 1,
+      "baseCommit": "4a196a3edc8816d1411dea46b8cda01e8a0fbc65",
+      "startedAt": "2026-11-11T18:56:16.791Z",
+      "doneAt": "2026-11-11T18:58:40.469Z",
+      "summary": "ShareAudioReceiver.kt recibe con una fábrica de solo recepción en estéreo de música a 48 kHz y setVolume como ganancia; las piezas comunes de los enlaces pasan a ShareAudioLinks.kt."
     }
   },
   "pending": {
@@ -73,6 +85,7 @@
     "A": 5,
     "AC": 18,
     "T": 4,
-    "R": 11
+    "R": 11,
+    "S": 1
   }
 }
