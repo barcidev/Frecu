@@ -69,7 +69,7 @@ En la sala del navegador, el invitado web envía y recibe los mensajes rápidos 
 
 ## Tareas
 
-- [ ] T1: Protocolo de mensajes y audio compartido, y aviso `relay` de la sesión
+- [x] T1: Protocolo de mensajes y audio compartido, y aviso `relay` de la sesión
   - files: cloud/guest/protocol.ts, cloud/guest/session.ts, cloud/test/messages.test.ts
   - ac: AC1, AC2, AC4
   - verify: cd cloud && npm run typecheck && npm test

@@ -6,6 +6,13 @@
   "branch": "feature/mensajes-rapidos-sos-recibido-audio-compartido",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e5a398bea9f48836fd8a6283b2fed77ca80ab0595c5859f93ce3073834dfc99c",
+    "at": "2026-11-11T20:50:53.044Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 16,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "cb0cb28d51f40f0b6e95317f731239dc026859d5",
+      "startedAt": "2026-11-11T20:50:53.385Z",
+      "doneAt": "2026-11-11T20:52:06.978Z",
+      "summary": "protocol.ts: tipos quick_message, share_audio, share_offer, share_answer y share_ice con QUICK_KINDS y decodeRelay (aparte de decode, que sigue descartándolos como pide el test de C3); session.ts: aviso relay con esos mensajes solo en la sala; pruebas en messages.test.ts"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:e5a398bea9f48836fd8a6283b2fed77ca80ab0595c5859f93ce3073834dfc99c",
-    "at": "2026-11-11T20:50:53.044Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

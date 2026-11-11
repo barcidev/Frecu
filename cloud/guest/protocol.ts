@@ -61,6 +61,48 @@ export interface TalkStateMessage {
   muted?: boolean;
 }
 
+/** Tipos de mensaje rápido, como `QuickMessageKind` de la app (`onMyWay` responde a un SOS). */
+export const QUICK_KINDS = ["behind", "stop", "fuel", "ok", "onMyWay", "sos"] as const;
+export type QuickKind = (typeof QUICK_KINDS)[number];
+
+/** Mensaje rápido o SOS para toda la frecu (el anfitrión fuerza `peerId`). */
+export interface QuickMessage {
+  type: "quick_message";
+  peerId: string;
+  kind: QuickKind;
+}
+
+/** Alguien empieza o deja de compartir el audio de su teléfono. */
+export interface ShareAudioMessage {
+  type: "share_audio";
+  peerId: string;
+  active: boolean;
+}
+
+/** Oferta o respuesta del enlace del audio compartido (forma de `offer` y `answer`). */
+export interface ShareSdpMessage {
+  type: "share_offer" | "share_answer";
+  from: string;
+  to: string;
+  sdp: string;
+}
+
+/** Candidato ICE del enlace del audio compartido (forma de `ice`). */
+export interface ShareIceMessage {
+  type: "share_ice";
+  from: string;
+  to: string;
+  candidate: string;
+  sdpMid?: string | null;
+  sdpMLineIndex?: number | null;
+}
+
+/**
+ * Mensajes rápidos y audio compartido: la sesión no los atiende, los pasa
+ * tal cual a sus módulos. Se leen con [decodeRelay], aparte de [decode].
+ */
+export type RelayMessage = QuickMessage | ShareAudioMessage | ShareSdpMessage | ShareIceMessage;
+
 /** Lo que el invitado web recibe y entiende. */
 export type IncomingMessage =
   | {
@@ -88,6 +130,9 @@ export type OutgoingMessage =
   | SdpMessage
   | IceMessage
   | TalkStateMessage
+  | QuickMessage
+  | ShareSdpMessage
+  | ShareIceMessage
   | { type: "ping"; timestamp: number }
   | { type: "leave" };
 
@@ -112,17 +157,32 @@ export function encode(message: OutgoingMessage): string {
  * el invitado usa o si es de un tipo que el invitado web no atiende.
  */
 export function decode(text: unknown): IncomingMessage | null {
-  if (typeof text !== "string") return null;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!isObject(raw)) return null;
+  const raw = parse(text);
+  if (!raw) return null;
   if (raw.t === "host_lost") return { type: "host_lost" };
   const read = isString(raw.type) ? READERS[raw.type] : undefined;
   return read ? read(raw) : null;
+}
+
+/**
+ * Lee un mensaje rápido o del audio compartido. `null` si no es uno de
+ * ellos, si le falta un campo o si su `kind` no se conoce (de una app más
+ * nueva).
+ */
+export function decodeRelay(text: unknown): RelayMessage | null {
+  const raw = parse(text);
+  const read = raw && isString(raw.type) ? RELAY_READERS[raw.type] : undefined;
+  return raw && read ? read(raw) : null;
+}
+
+function parse(text: unknown): Raw | null {
+  if (typeof text !== "string") return null;
+  try {
+    const raw: unknown = JSON.parse(text);
+    return isObject(raw) ? raw : null;
+  } catch {
+    return null;
+  }
 }
 
 type Raw = Record<string, unknown>;
@@ -145,6 +205,29 @@ const READERS: Record<string, Reader> = {
   ping: (raw) => (typeof raw.timestamp === "number" ? { type: "ping", timestamp: raw.timestamp } : null),
   pong: (raw) => (typeof raw.timestamp === "number" ? { type: "pong", timestamp: raw.timestamp } : null),
 };
+
+const RELAY_READERS: Record<string, (raw: Raw) => RelayMessage | null> = {
+  quick_message: (raw) => {
+    if (!isString(raw.peerId) || !isString(raw.kind)) return null;
+    const kind = QUICK_KINDS.find((k) => k === raw.kind);
+    return kind ? { type: "quick_message", peerId: raw.peerId, kind } : null;
+  },
+  share_audio: (raw) =>
+    isString(raw.peerId) && typeof raw.active === "boolean"
+      ? { type: "share_audio", peerId: raw.peerId, active: raw.active }
+      : null,
+  share_offer: (raw) => readShareSdp("share_offer", raw),
+  share_answer: (raw) => readShareSdp("share_answer", raw),
+  share_ice: (raw) => {
+    const ice = readIce(raw);
+    return ice ? { ...ice, type: "share_ice" } : null;
+  },
+};
+
+function readShareSdp(type: ShareSdpMessage["type"], raw: Raw): ShareSdpMessage | null {
+  const sdp = readSdp("offer", raw);
+  return sdp ? { ...sdp, type } : null;
+}
 
 function readWelcome(raw: Raw): IncomingMessage | null {
   if (!isString(raw.peerId) || !Array.isArray(raw.participants)) return null;

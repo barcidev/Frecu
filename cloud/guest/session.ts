@@ -8,12 +8,14 @@
 
 import {
   decode,
+  decodeRelay,
   encode,
   joinMessage,
   type IceMessage,
   type IncomingMessage,
   type OutgoingMessage,
   type Participant,
+  type RelayMessage,
   type SdpMessage,
 } from "./protocol";
 
@@ -85,7 +87,9 @@ export type SessionEvent =
   | { type: "welcome"; others: string[] }
   | { type: "peer_joined"; peerId: string }
   | { type: "peer_left"; peerId: string }
-  | { type: "signal"; message: SdpMessage | IceMessage };
+  | { type: "signal"; message: SdpMessage | IceMessage }
+  /** Mensajes rápidos y audio compartido, ya en la sala, para sus módulos. */
+  | { type: "relay"; message: RelayMessage };
 
 export interface SessionOptions {
   url: string;
@@ -196,7 +200,7 @@ export class GuestSession {
     if (this.ended) return;
     this.lastReceived = this.clock.now();
     const msg = decode(data);
-    if (!msg) return;
+    if (!msg) return this.relay(data);
     if (this.current.phase.kind === "connecting") this.beforeWelcome(msg);
     else this.inRoom(msg);
   }
@@ -248,6 +252,11 @@ export class GuestSession {
         return this.finish({ kind: "offAir" });
       default:
     }
+  }
+
+  private relay(data: unknown): void {
+    const message = this.current.phase.kind === "joined" ? decodeRelay(data) : null;
+    if (message) this.emit({ type: "relay", message });
   }
 
   private peerJoined(participant: Participant): void {
