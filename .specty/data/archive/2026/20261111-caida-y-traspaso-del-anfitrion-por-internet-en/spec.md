@@ -85,3 +85,26 @@ Cuando el anfitrión de una frecu por internet pasa la frecu (`host_handover`) o
 
 - R1: C4 también reconecta desde `session.ts` y `call.ts` — la lógica nueva vive en `handover.ts` y el evento `rejoined`, que C4 puede reutilizar; los conflictos se resuelven conservando los dos.
 - R2: Si el plan del invitado web va más lento que el de la app (intentos de 5 s), llega tarde a su lugar y el latido de 15 s lo libera — recibe otro id y rehace la malla (AC3), como en la app.
+
+## Cierre
+
+### Resumen
+
+El invitado web ya no queda fuera del aire cuando el anfitrión por internet se cae o pasa la frecu: guarda el último `room_state` y vuelve al mismo socket de invitado con su id y su turno, siguiendo el plan de caída de la app (sin tomarla) o, tras `host_handover`, las esperas de la reconexión. Mientras tanto la malla sigue y la sala dice «Reconectando»; al volver con su id solo cierra el enlace de quien se fue y rehace los caídos. En la app, quien toma la frecu guarda el lugar a los invitados web con su mismo id, fuera de la sucesión, y sus ids nuevos siguen después de los suyos (P241 y P240).
+
+### Desviaciones
+
+- `failover.test.ts` reúne las pruebas de AC1 a AC3 y AC6; la UI de AC4 («Reconectando» en la isla y la cabecera) no tiene prueba automática: se comprueba el estado `reconnecting` de la sesión.
+- El paso de la isla y la cabecera reutiliza el texto `reconnecting` que ya existía, sin claves nuevas en `i18n.ts`.
+
+### Decisiones
+
+- La lógica sin DOM vive en `guest/handover.ts` (`failoverWaits`, `FOLLOW_WAITS`, `relink`) y la sesión emite `rejoined`, para que C4 la reutilice al volver a la pestaña.
+- Sin `room_state` con traspaso, caerse sigue siendo fuera del aire (como fijan las pruebas de C3).
+- Un `rejected` durante la vuelta (por ejemplo `stale_term`) cuenta como paso fallido y el plan sigue.
+- Mientras reconecta, la sesión no envía la señal de la malla ni `talk_state`; el micrófono no se toca.
+
+### Pendientes
+
+- P270: el `room_state` que recibe el invitado web lleva `hostSecret`.
+- P271: probar en teléfonos reales la caída y el traspaso con un invitado web (C7).

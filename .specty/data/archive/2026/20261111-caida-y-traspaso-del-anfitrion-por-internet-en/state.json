@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-caida-y-traspaso-del-anfitrion-por-internet-en",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/caida-y-traspaso-del-anfitrion-por-internet-en",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:bf833b335ce9a7127498fcb5b61f42bb09168ad5ff92dc959e35f72f2a17d2c9",
@@ -71,12 +71,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "389cb626d50c1958a9d0973e6aa95ac7de9d20a5",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:59:19.669Z",
       "doneAt": "2026-11-11T20:59:35.802Z",
-      "summary": "docs/protocolo.md: el anfitrión nuevo guarda el lugar al invitado web y este sigue el plan de caída sin tomarla, volviendo al mismo socket con su id y su turno."
+      "summary": "docs/protocolo.md: el anfitrión nuevo guarda el lugar al invitado web y este sigue el plan de caída sin tomarla, volviendo al mismo socket con su id y su turno.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -88,5 +88,6 @@
     "AC": 6,
     "T": 4,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:59:57.233Z"
 }
