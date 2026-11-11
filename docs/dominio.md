@@ -21,3 +21,4 @@
 - **Preferencias** (`Preferences`): Lo que el teléfono guarda del usuario: nombre visible (`displayName`, nulo si aún no se pidió; de 1 a 20 caracteres), tema (`themePreference`), modo de habla por defecto (`defaultTalkMode`) e idioma (`localePreference`).
 - **Tema** (`ThemePreference`): `auto` (sigue al sistema), `light` (claro) o `dark` (oscuro).
 - **Idioma** (`LocalePreference`): `auto` (sigue al idioma del teléfono, por defecto), `es` (español) o `en` (inglés).
+- **Audio compartido** (`AudioShare`): Lo que suena en el teléfono de una persona (Android 10 o más) y que la frecu oye en un enlace aparte de la voz: quién lo comparte (`sharerId`), si es este teléfono (`mine`) y desde cuándo (`startedAt`). Una persona a la vez; baja al 25 % mientras alguien habla.

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-feature-share-audio-sin-pantalla-depende-de-c2",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/feature-share-audio-sin-pantalla-depende-de-c2",
   "baseCommit": "2737b58a3b50afab3c497f3f88dc8f833c3f84a7",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:a6be3c8a89e1403a782b743661feec0c788bbaf7f4bccd5d46e86cae184a6b8d",
@@ -84,12 +84,12 @@
     },
     "T5": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "7d614322e6649415f85033f3373f4f6ad54cc547",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:14:08.226Z",
       "doneAt": "2026-11-11T19:15:07.562Z",
-      "summary": "Provider shareAudioRepository (keepAlive) con los STUN y TURN de la voz vía el nuevo peerConnectionDataSource, y docs/audio.md con el audio compartido en Dart."
+      "summary": "Provider shareAudioRepository (keepAlive) con los STUN y TURN de la voz vía el nuevo peerConnectionDataSource, y docs/audio.md con el audio compartido en Dart.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -101,5 +101,6 @@
     "AC": 15,
     "T": 5,
     "R": 4
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T19:15:29.347Z"
 }

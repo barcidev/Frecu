@@ -108,3 +108,29 @@ La frecu sabe compartir el audio del teléfono y oírlo, sin pantalla todavía: 
 - R2: Volver a ofrecer a todos tras cada `welcome` corta un instante el audio de quien ya lo oía. Se acepta: la reconexión ya corta.
 - R3: Si C3 cambia el contrato del canal antes de fusionarse, hay que ajustar los datasources. Se revisa `docs/plataforma.md` al cerrar.
 - R4: Las pruebas de la frecu usan el puerto 47800: si una frecu sigue abierta en un simulador iOS, fallan sin que sea por este cambio.
+
+## Cierre
+
+### Resumen
+
+Nueva feature `lib/features/share_audio/` sin pantalla. Dominio: `AudioShare`, `ShareAudioRepository` y las reglas puras `sharedAudioVolume` (0 silenciado, 25 % mientras alguien habla) y `fadeIn` (1 s). Data: `ShareAudioChannel` con una sola suscripción a los eventos, `ShareAudioCaptureDataSource`, `SharedAudioReceiverDataSource` y `ShareAudioRepositoryImpl`, que comparte (`share_audio` y una oferta de música por persona, también a quien llega), arbitra una a la vez del lado del cliente, detiene (`stop`, `stopped`, cierre, `peer_left`), reacciona a la reconexión (`setSending` y reenvío de `share_audio` al volver, P213) y aplica el volumen en quien oye. Provider `shareAudioRepository` y `peerConnectionDataSource` en `voice_provider.dart` para compartir los STUN y TURN de la voz. Documentado en `docs/audio.md` y `docs/dominio.md`.
+
+### Desviaciones
+
+- Se añadió `ShareAudioChannel` (`share_audio_channel.dart`) y el modelo `ShareAudioEvent`: los dos lados comparten un EventChannel, y dos suscripciones nativas se pisarían.
+- Las pruebas del repositorio comparten sus fakes en `test/features/share_audio/data/share_audio_fakes.dart`.
+- `ShareAudioRepository` suma `watchListeners()` (quienes respondieron a la oferta propia), para el «4 personas» de la franja de C5.
+
+### Decisiones
+
+- `start` devuelve `Failure.permissionDenied(permission: 'mediaProjection')` cuando lo nativo responde `false` (cancelado o no se pudo, según C3); `Failure.audio(message: 'busy' | 'unsupported')` si otra persona comparte o no se admite, y `Failure.network()` sin conexión.
+- Quien recibe el `share_audio` `active: true` de otra persona mientras comparte deja de captar sin enviar `active: false` (el anfitrión ya no lo tiene como quien comparte).
+- Quien oye acepta la oferta de cualquiera si nadie comparte (se perdió el `share_audio`) e ignora la de quien no es quien comparte.
+- Tras su `welcome`, quien comparte cierra y vuelve a ofrecer a todos; quien oye conserva el audio solo si vuelve con su mismo id y quien comparte sigue en la lista.
+- La entrada suave empieza al poner la respuesta y sube en pasos de 50 ms; la bajada al hablar es inmediata.
+- `share_audio_repository_impl.dart` queda en ~480 líneas: los lados de envío y de recepción comparten la cola de candidatos y el estado de quien comparte. Si crece, se puede partir en envío y recepción con un estado común.
+
+### Pendientes
+
+- C5 debe leer `shareAudioRepositoryProvider` al entrar a la frecu (no solo al abrir la hoja) para no perderse el `share_audio` ni la oferta de quien llega.
+- Probar en teléfonos reales: compartir desde el Samsung y oír en otro Android y en un iPhone, la reconexión y el traspaso de anfitrión mientras se comparte.
