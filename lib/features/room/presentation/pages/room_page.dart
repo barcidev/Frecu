@@ -50,6 +50,7 @@ import 'package:frecu/features/room/presentation/widgets/room_header.dart';
 import 'package:frecu/features/room/presentation/widgets/room_mesh.dart';
 import 'package:frecu/features/room/presentation/widgets/room_mesh_scene.dart';
 import 'package:frecu/features/room/presentation/widgets/room_network_notice.dart';
+import 'package:frecu/features/room/presentation/widgets/room_note_chip.dart';
 import 'package:frecu/features/room/presentation/widgets/room_sheets.dart';
 import 'package:frecu/features/room/presentation/widgets/room_talk.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
@@ -642,8 +643,8 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     ),
   );
 
-  /// Malla de la frecu con quién habla y, encima, el aviso de eco
-  /// (micrófono abierto con altavoz).
+  /// Malla de la frecu con quién habla, sus etiquetas de abajo y, encima,
+  /// el aviso de eco (micrófono abierto con altavoz).
   Widget _meshArea(
     List<Participant> participants,
     String? localId,
@@ -656,8 +657,6 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     // En la red de la frecu (sin internet) no hay ruta hasta quienes
     // entraron por internet.
     final cutRemotes = room?.wifi != null && !(me?.remote ?? false);
-    final internet =
-        room?.internetId != null || participants.any((p) => p.remote);
     return Stack(
       children: [
         Positioned.fill(
@@ -686,8 +685,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
             ),
           ),
         ),
-        if (internet)
-          const Positioned(right: 18, bottom: 4, child: InternetRoomTag()),
+        ..._bottomTags(room, participants),
         Positioned(
           left: 14,
           right: 14,
@@ -696,6 +694,20 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         ),
       ],
     );
+  }
+
+  /// Etiquetas bajo la malla: la tarjeta de la nota abajo a la izquierda
+  /// (fuera de la cabecera, para no quitarle ancho al título) y, simétrica,
+  /// «Por internet» abajo a la derecha.
+  List<Widget> _bottomTags(Room? room, List<Participant> participants) {
+    final internet =
+        room?.internetId != null || participants.any((p) => p.remote);
+    return [
+      if (room?.note case final note?)
+        Positioned(left: 18, bottom: 4, child: RoomNoteChip(note: note)),
+      if (internet)
+        const Positioned(right: 18, bottom: 4, child: InternetRoomTag()),
+    ];
   }
 
   /// Avisos sobre la malla: ubicación compartida, red de la frecu, cambio

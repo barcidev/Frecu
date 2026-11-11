@@ -29,6 +29,9 @@ import flutter_webrtc
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuWifi") {
       FrecuWifi.install(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuShareAudio") {
+      ShareAudioReceiver.install(messenger: registrar.messenger())
+    }
   }
 }
 

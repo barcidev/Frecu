@@ -1,4 +1,6 @@
-// AC2: CUANDO alguien se une por IP manual, sin mDNS ni QR, ENTONCES la frecu activa muestra en la cabecera la nota del anfitrión. CUANDO la invitación trae una nota y `welcome` trae otra ENTONCES la frecu activa lleva la de `welcome`.
+// AC2: CUANDO alguien se une por IP manual, sin mDNS ni QR, ENTONCES la frecu activa lleva la nota del anfitrión. CUANDO la invitación trae una nota y `welcome` trae otra ENTONCES la frecu activa lleva la de `welcome`.
+// AC1 (C1): CUANDO se muestra la cabecera de una frecu, en cualquier teléfono y con o sin nota, ENTONCES no aparece la tarjeta de la nota ni sus Hz, y se leen el nombre de la frecu y la línea del anfitrión.
+// AC1 (tarjeta): CUANDO la frecu activa tiene nota ENTONCES la pantalla muestra la tarjeta de la nota con sus Hz redondeados en mayúsculas y la nota con su alteración y su octava, con la etiqueta accesible «Nota <nota><octava>, <hz> Hz» («Note …» en inglés), en la esquina inferior izquierda del área de la malla y no dentro de la cabecera.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -114,8 +116,8 @@ void main() {
   }
 
   testWidgets(
-    'AC2: al unirse por IP manual la cabecera de la frecu activa muestra la '
-    'nota del anfitrión',
+    'AC1 y AC2: al unirse por IP manual la frecu activa lleva la nota del '
+    'anfitrión y la tarjeta la muestra con sus Hz fuera de la cabecera',
     (tester) async {
       // La malla y las firmas animan sin fin: con movimiento reducido quedan
       // quietas y pumpAndSettle termina.
@@ -175,10 +177,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(guest.read(roomNotifierProvider)?.note, hostNote);
-      final chip = find.byType(RoomNoteChip);
+      expect(find.text('Ruta del domingo'), findsOneWidget);
+      final chip = find.byKey(const Key('room_note_chip'));
       expect(chip, findsOneWidget);
-      expect(tester.widget<RoomNoteChip>(chip).note, hostNote);
       expect(find.bySemanticsLabel('Nota La5, 880 Hz'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(RoomHeader), matching: chip),
+        findsNothing,
+      );
 
       // Cierra la app y las dos frecus con la red real.
       await tester.pumpWidget(const SizedBox());

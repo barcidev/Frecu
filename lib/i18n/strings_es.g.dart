@@ -192,6 +192,7 @@ class Translations$room$es {
 		'Si♭',
 		'Si',
 	];
+	late final Translations$room$noteChip$es noteChip = Translations$room$noteChip$es.internal(_root);
 	late final Translations$room$mesh$es mesh = Translations$room$mesh$es.internal(_root);
 	late final Translations$room$header$es header = Translations$room$header$es.internal(_root);
 	late final Translations$room$sheets$es sheets = Translations$room$sheets$es.internal(_root);
@@ -782,6 +783,21 @@ class Translations$room$network$es {
 	String get failedMessage => 'Apaga tu zona Wi-Fi si está encendida y vuelve a intentarlo.';
 }
 
+// Path: room.noteChip
+class Translations$room$noteChip$es {
+	Translations$room$noteChip$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: '$value Hz'
+	String hz({required Object value}) => '${value} Hz';
+
+	/// es: 'Nota $note, $hz Hz'
+	String label({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz';
+}
+
 // Path: room.mesh
 class Translations$room$mesh$es {
 	Translations$room$mesh$es.internal(this._root);
@@ -840,12 +856,6 @@ class Translations$room$header$es {
 
 	/// es: 'Anfitrión · $name'
 	String hostedBy({required Object name}) => 'Anfitrión · ${name}';
-
-	/// es: '$value Hz'
-	String hz({required Object value}) => '${value} Hz';
-
-	/// es: 'Nota $note, $hz Hz'
-	String note({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz';
 
 	/// es: 'Invitar'
 	String get invite => 'Invitar';
@@ -2668,6 +2678,8 @@ extension on Translations {
 			'room.noteNames.9' => 'La',
 			'room.noteNames.10' => 'Si♭',
 			'room.noteNames.11' => 'Si',
+			'room.noteChip.hz' => ({required Object value}) => '${value} Hz',
+			'room.noteChip.label' => ({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz',
 			'room.mesh.you' => 'Tú',
 			'room.mesh.youHost' => 'Tú · anfitrión',
 			'room.mesh.onAir' => 'Al aire',
@@ -2682,8 +2694,6 @@ extension on Translations {
 			'room.header.carrying' => 'Llevas la frecu',
 			'room.header.internetTag' => 'Por internet',
 			'room.header.hostedBy' => ({required Object name}) => 'Anfitrión · ${name}',
-			'room.header.hz' => ({required Object value}) => '${value} Hz',
-			'room.header.note' => ({required Object note, required Object hz}) => 'Nota ${note}, ${hz} Hz',
 			'room.header.invite' => 'Invitar',
 			'room.sheets.close' => 'Cerrar',
 			'room.sheets.invite.internet.kicker' => 'Invitar · por internet',

@@ -240,6 +240,10 @@ class HostProbe {
       SignalingHostChangedMessage() => null,
       SignalingRoomClosedMessage() => null,
       SignalingLeaveMessage() => null,
+      SignalingShareAudioMessage() => null,
+      SignalingShareOfferMessage() => null,
+      SignalingShareAnswerMessage() => null,
+      SignalingShareIceMessage() => null,
     };
   }
 

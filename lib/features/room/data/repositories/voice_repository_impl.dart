@@ -579,6 +579,10 @@ class VoiceRepositoryImpl implements VoiceRepository {
     SignalingHostProbeMessage() => null,
     SignalingHostChangedMessage() => null,
     SignalingLeaveMessage() => null,
+    SignalingShareAudioMessage() => null,
+    SignalingShareOfferMessage() => null,
+    SignalingShareAnswerMessage() => null,
+    SignalingShareIceMessage() => null,
   };
 
   /// Quien llega no sabe si alguien ya habla o está silenciado.

@@ -77,6 +77,10 @@ class SignalingServerDataSource {
   /// el anfitrión es el primero en unirse.
   InheritedRoom? _taken;
 
+  /// `share_audio` vigente de quien comparte el audio de su teléfono, con su
+  /// id: solo comparte una persona a la vez. Nulo si nadie comparte.
+  SignalingShareAudioMessage? _sharing;
+
   /// Se está deteniendo: no se aceptan conexiones nuevas.
   bool _closing = false;
 
@@ -488,6 +492,7 @@ class SignalingServerDataSource {
     _clientChannels.remove(peerId);
     _peerLastSeen.remove(peerId);
     _seats.remove(peerId);
+    if (_sharing?.peerId == peerId) _sharing = null;
     final removed = _participants.remove(peerId);
     if (removed != null) {
       AppLogger.i('Peer left room: $peerId');
@@ -604,6 +609,7 @@ class SignalingServerDataSource {
     _held.clear();
     _note = null;
     _roomName = null;
+    _sharing = null;
 
     if (!_handingOver) {
       _broadcast(SignalingMessage.roomClosed(reason: reason));

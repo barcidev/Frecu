@@ -260,6 +260,10 @@
       "failedMessage": "Apaga tu zona Wi-Fi si está encendida y vuelve a intentarlo."
     },
     "noteNames": ["Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"],
+    "noteChip": {
+      "hz": "$value Hz",
+      "label": "Nota $note, $hz Hz"
+    },
     "mesh": {
       "you": "Tú",
       "youHost": "Tú · anfitrión",
@@ -277,8 +281,6 @@
       "carrying": "Llevas la frecu",
       "internetTag": "Por internet",
       "hostedBy": "Anfitrión · $name",
-      "hz": "$value Hz",
-      "note": "Nota $note, $hz Hz",
       "invite": "Invitar"
     },
     "sheets": {
