@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-fuentes-propias-archivo-martian-mono-y-doto-en",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/fuentes-propias-archivo-martian-mono-y-doto-en",
+  "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1fc1e856aa11d91b536f0e6bd51a57a39bcb2a588127a9266c7453ebf437c6b3",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:4b2aca1e59de421ca8b9edcf746e8b7233e5fff144d7f0ba33ff9cfe13bec0d1",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:260ef9712b997a3cbedf30dd78c390357adc079735312b8672da318e25c44fb3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 2,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0b0b179f256b6ae73f65b514bea79bd1868865b13c87656335be472a8d8a31a2",
+    "at": "2026-11-11T19:33:34.291Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
