@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-el-worker-no-publica-preview-urls",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/el-worker-no-publica-preview-urls",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:a8f74c9592a7ae9a273bba8b8b79f62c7d952ddfc4c946197f165d46e77536b9",
+    "at": "2026-11-11T22:51:31.017Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 1,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e08fbdc6bec60b448b1c5889dc36bb85febc3878",
+      "startedAt": "2026-11-11T22:51:31.357Z",
+      "doneAt": "2026-11-11T22:51:57.071Z",
+      "summary": "preview_urls = false en la raíz de cloud/wrangler.toml, junto a workers_dev = true, con su comentario; el README de cloud lo explica en el despliegue. El ensayo de wrangler ya no muestra el aviso de Preview URLs"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:a8f74c9592a7ae9a273bba8b8b79f62c7d952ddfc4c946197f165d46e77536b9",
-    "at": "2026-11-11T22:51:31.017Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
