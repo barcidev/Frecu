@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
   "revision": 2,
@@ -61,12 +61,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ff9b054b26ced6ce243bdf07b92d4bcd7b53499b",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:52:58.851Z",
       "doneAt": "2026-11-11T20:53:59.962Z",
-      "summary": "wake.ts sin DOM: TabWatch pide Wake Lock a la vista, lo vuelve a pedir al volver, lo suelta al ocultar o terminar, avisa onReturn y expone away (oculta o 15 s tras volver); firstTabTip una vez por navegador"
+      "summary": "wake.ts sin DOM: TabWatch pide Wake Lock a la vista, lo vuelve a pedir al volver, lo suelta al ocultar o terminar, avisa onReturn y expone away (oculta o 15 s tras volver); firstTabTip una vez por navegador",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "97f151b4a09f7be91dfcb3f57237dd1e342b7611",
+      "startedAt": "2026-11-11T20:54:00.496Z",
+      "doneAt": "2026-11-11T21:00:00.297Z",
+      "summary": "Página: «Sin micrófono» vuelve a pedir el permiso y rehace los enlaces; isla «Solo escuchas»; Wake Lock; avisos de primera vez y de vuelta a la pestaña; al volver, resume con su peerId y rehace la voz caída. Revisado con wrangler dev a 375×812, claro y oscuro"
     }
   },
   "pending": {

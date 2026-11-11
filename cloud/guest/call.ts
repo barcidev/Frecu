@@ -5,12 +5,14 @@
  */
 
 import type { Lang, Strings } from "./i18n";
-import type { Invite } from "./invite";
+import type { Invite, StorageLike } from "./invite";
 import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
 import type { IceMessage, SdpMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
 import { Talk } from "./talk";
+import { showNotice } from "./ui/notice";
 import { RoomScreen, type RoomModel } from "./ui/room";
+import { TabWatch, firstTabTip, type PageLike } from "./wake";
 
 /** Idioma, textos y qué hacer al terminar. */
 export interface CallUi {
@@ -27,7 +29,7 @@ export async function requestMic(): Promise<MediaStream | null> {
       video: false,
     });
   } catch {
-    // Permiso negado o sin micrófono: la malla igual escucha (C4 le da su pantalla).
+    // Permiso negado o sin micrófono: entra a escuchar y puede volver a pedirlo.
     return null;
   }
 }
@@ -40,23 +42,34 @@ export class Call {
   private readonly iceServers: Promise<IceServer[]>;
   private readonly links = new Map<string, LinkState>();
   private readonly early: (SdpMessage | IceMessage)[] = [];
+  private readonly page = browserPage();
+  private readonly tab: TabWatch;
+  private ice: IceServer[] = [];
   private mesh: Mesh | null = null;
+  /** A quiénes ofrecer al armar la malla, si volvió a su lugar antes de tenerla. */
+  private offerTo: string[] | null = null;
   private talk: Talk | null = null;
   private done = false;
+  /** Pidiendo el micrófono otra vez. */
+  private asking = false;
+  private micBlocked = false;
 
   constructor(
     private readonly app: HTMLElement,
     private readonly invite: Invite,
     private readonly name: string,
-    private readonly stream: MediaStream | null,
+    private stream: MediaStream | null,
     private readonly audio: AudioOut,
     private readonly ui: CallUi,
   ) {
+    this.tab = new TabWatch({ page: this.page, onReturn: () => this.onReturn() });
     this.session = new GuestSession({
       url: guestSocketUrl(location, invite.id),
       name,
       code: invite.code,
       openSocket: browserSocket,
+      // Fuera de la pestaña (o recién de vuelta) una caída espera para volver con su id.
+      holdDrop: () => this.tab.away,
     });
     this.iceServers = fetchIceServers((url, init) => fetch(url, init), invite.id);
     this.screen = new RoomScreen(app, ui.t, ui.lang, {
@@ -66,6 +79,7 @@ export class Call {
       setMode: (mode) => this.talk?.setMode(mode),
       leave: () => this.leave(),
       poke: () => this.audio.retry(),
+      askMic: () => void this.askMic(),
     });
   }
 
@@ -74,6 +88,7 @@ export class Call {
     window.scrollTo(0, 0);
     this.session.subscribe((e) => this.onEvent(e));
     this.session.start();
+    this.tab.start();
   }
 
   leave(): void {
@@ -85,6 +100,10 @@ export class Call {
     switch (e.type) {
       case "welcome":
         return this.joined(e.others);
+      case "suspended":
+        return this.suspended();
+      case "rejoined":
+        return this.rejoined(e.sameId, e.others);
       case "peer_joined":
         return this.talk?.announce();
       case "peer_left":
@@ -101,29 +120,154 @@ export class Call {
     }
   }
 
-  /** Con el `welcome`: hablar, y la malla en cuanto haya servidores ICE. */
+  /** Con el `welcome`: hablar, el aviso de la primera vez y la malla en cuanto haya servidores ICE. */
   private joined(others: string[]): void {
-    const peerId = this.session.state.peerId ?? "";
-    const track = this.stream?.getAudioTracks()[0] ?? null;
-    this.talk = new Talk({ peerId, track, send: (m) => this.session.send(m), onChange: () => this.refresh() });
+    this.talk = this.newTalk();
     this.refresh();
+    if (firstTabTip(localStore())) showNotice(this.app, { kind: "tabTip", wakeLock: !!this.page.requestWakeLock }, this.ui.t);
     void this.iceServers.then((iceServers) => {
       if (this.done) return;
-      this.mesh = new Mesh({
-        localId: peerId,
-        iceServers,
-        localStream: this.stream as StreamLike | null,
-        createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
-        send: (m) => this.session.send(m),
-        onTrack: (id, stream) => this.audio.attach(id, stream as MediaStream),
-        onLink: (id, link) => {
-          this.links.set(id, link);
-          this.refresh();
-        },
-      });
-      for (const id of others) void this.mesh.connectTo(id);
-      for (const m of this.early.splice(0)) void this.mesh.handle(m);
+      this.ice = iceServers;
+      // Si volvió a su lugar antes de tener malla, ofrece a quienes había al volver.
+      this.buildMesh(this.offerTo ?? others);
+      for (const m of this.early.splice(0)) void this.mesh?.handle(m);
     });
+  }
+
+  /** Una malla con el id y el micrófono actuales, que ofrece a [others]. */
+  private buildMesh(others: string[]): void {
+    this.mesh = new Mesh({
+      localId: this.session.state.peerId ?? "",
+      iceServers: this.ice,
+      localStream: this.stream as StreamLike | null,
+      createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
+      send: (m) => this.session.send(m),
+      onTrack: (id, stream) => this.audio.attach(id, stream as MediaStream),
+      onLink: (id, link) => {
+        this.links.set(id, link);
+        this.refresh();
+      },
+    });
+    for (const id of others) void this.mesh.connectTo(id);
+  }
+
+  /** Hablar con el id y la pista actuales, en el modo que tenía. */
+  private newTalk(): Talk {
+    const mode = this.talk?.state.mode;
+    const talk = new Talk({
+      peerId: this.session.state.peerId ?? "",
+      track: this.stream?.getAudioTracks()[0] ?? null,
+      send: (m) => this.session.send(m),
+      onChange: () => this.refresh(),
+    });
+    if (mode === "open") talk.setMode("open");
+    return talk;
+  }
+
+  /* ---------- Sin micrófono ---------- */
+
+  /** «Sin micrófono»: vuelve a pedirlo; si lo concede, rehace los enlaces con él. */
+  private async askMic(): Promise<void> {
+    if (this.asking || this.done) return;
+    this.asking = true;
+    const stream = await requestMic();
+    this.asking = false;
+    if (this.done) {
+      stream?.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    if (!stream) {
+      this.micBlocked = true;
+      return this.refresh();
+    }
+    this.useStream(stream);
+  }
+
+  /** Un micrófono nuevo: hablar con su pista y cada enlace rehecho con él. */
+  private useStream(stream: MediaStream): void {
+    this.stream?.getTracks().forEach((track) => track.stop());
+    this.stream = stream;
+    this.micBlocked = false;
+    if (this.talk) this.talk = this.newTalk();
+    if (this.mesh) {
+      this.mesh.setStream(stream as StreamLike);
+      // Uno que ya no conecta no espera su answer: se rehace ya.
+      for (const [id, link] of this.links) void (link === "disconnected" ? this.mesh.redo(id) : this.mesh.renew(id));
+    }
+    this.refresh();
+  }
+
+  /* ---------- Vuelta a la pestaña ---------- */
+
+  /** Cayó fuera de la pestaña: vuelve con su id ya, si está a la vista, o al volver. */
+  private suspended(): void {
+    if (!this.page.hidden()) this.session.resume();
+    this.refresh();
+  }
+
+  /** Volvió: retoma la señalización, rehace la voz caída y lo cuenta si algo cayó. */
+  private onReturn(): void {
+    if (this.done) return;
+    // Con la señalización caída, el aviso sale al volver a su lugar (`rejoined`).
+    if (this.session.resume() || this.session.state.reconnecting) return;
+    let fell = false;
+    for (const [id, link] of this.links) {
+      if (link !== "reconnecting" && link !== "disconnected") continue;
+      fell = true;
+      void this.mesh?.redo(id);
+    }
+    if (this.micEnded()) {
+      fell = true;
+      void this.recoverMic();
+    }
+    if (fell) this.showAway();
+  }
+
+  /** De vuelta en su lugar: con el mismo id rehace los enlaces caídos; con otro, toda la malla. */
+  private rejoined(sameId: boolean, others: string[]): void {
+    if (this.micEnded()) void this.recoverMic();
+    this.showAway();
+    if (!this.mesh) {
+      this.offerTo = others;
+      this.talk = this.newTalk();
+      return this.refresh();
+    }
+    if (!sameId) {
+      this.mesh.closeAll();
+      this.audio.clear();
+      this.links.clear();
+      this.talk = this.newTalk();
+      this.buildMesh(others);
+      return this.refresh();
+    }
+    const present = new Set(others);
+    for (const id of [...this.links.keys()]) {
+      if (present.has(id)) continue;
+      this.mesh.close(id);
+      this.audio.remove(id);
+      this.links.delete(id);
+    }
+    for (const id of others) {
+      const link = this.links.get(id);
+      if (link === undefined || link === "reconnecting" || link === "disconnected") void this.mesh.redo(id);
+    }
+    this.talk?.announce();
+    this.refresh();
+  }
+
+  /** El navegador cortó el micrófono fuera de la pestaña. */
+  private micEnded(): boolean {
+    return this.stream?.getAudioTracks().some((track) => track.readyState === "ended") ?? false;
+  }
+
+  private async recoverMic(): Promise<void> {
+    const stream = await requestMic();
+    if (this.done) stream?.getTracks().forEach((track) => track.stop());
+    else if (stream) this.useStream(stream);
+  }
+
+  private showAway(): void {
+    showNotice(this.app, { kind: "away" }, this.ui.t);
   }
 
   private refresh(): void {
@@ -145,17 +289,40 @@ export class Call {
       links: this.links,
       talk: this.talk?.state ?? null,
       keyboard: matchMedia("(hover: hover) and (pointer: fine)").matches,
+      micBlocked: this.micBlocked,
     };
   }
 
   /** Suelta el micrófono, los enlaces y el audio, y avisa a dónde llegó. */
   private end(phase: Phase): void {
     this.done = true;
+    this.tab.stop();
     this.mesh?.closeAll();
     this.stream?.getTracks().forEach((track) => track.stop());
     this.audio.clear();
     this.screen.destroy();
     this.ui.onEnd(phase, this.session.state.note ?? this.invite.note);
+  }
+}
+
+/** La pestaña del navegador: visibilidad y Wake Lock de pantalla, si lo tiene. */
+function browserPage(): PageLike {
+  const wakeLock = "wakeLock" in navigator ? navigator.wakeLock : undefined;
+  return {
+    hidden: () => document.visibilityState === "hidden",
+    onVisibility: (fn) => {
+      document.addEventListener("visibilitychange", fn);
+      return () => document.removeEventListener("visibilitychange", fn);
+    },
+    requestWakeLock: wakeLock ? () => wakeLock.request("screen") : undefined,
+  };
+}
+
+function localStore(): StorageLike | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
   }
 }
 

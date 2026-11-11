@@ -52,6 +52,8 @@ export interface RoomModel {
   talk: TalkState | null;
   /** Si hay teclado (para la pista de la barra espaciadora). */
   keyboard: boolean;
+  /** Volvió a pedir el micrófono y el navegador lo negó. */
+  micBlocked?: boolean;
 }
 
 export interface RoomHandlers {
@@ -62,6 +64,8 @@ export interface RoomHandlers {
   leave(): void;
   /** Cualquier toque en la sala (reintenta el audio que no suena). */
   poke(): void;
+  /** «Sin micrófono»: vuelve a pedir el permiso. */
+  askMic(): void;
 }
 
 /* ---------- Malla: lugares y colores como la app ---------- */
@@ -250,10 +254,17 @@ export class RoomScreen {
       const name = esc(speaker.displayName);
       return ["", `${UI.sig(name, { size: 24, color: ck, mode: "speak", level: "voice" })}<span class="t-label" style="color:var(--${ck})">${t.islandReceiving(name)}</span>`];
     }
+    if (this.listenOnly()) return ["", `${I("ear", "s16")}<span class="t-label">${t.islandListenOnly(count)}</span>`];
     if (talk?.mode === "open") {
       return ["", `<i class="dot"></i><span class="t-label">${talk.muted ? t.islandMuted(count) : t.islandOpen(count)}</span>`];
     }
     return ["", `<i class="dot"></i><span class="t-label">${t.islandOnline(count)}</span>`];
+  }
+
+  /** Dentro de la frecu y sin micrófono: solo escucha. */
+  private listenOnly(): boolean {
+    const talk = this.model.talk;
+    return this.model.joined && talk !== null && !talk.available;
   }
 
   /** La primera persona (que no sea la propia) que está hablando. */
@@ -311,7 +322,7 @@ export class RoomScreen {
     const { model, t } = this;
     const talk = model.talk;
     if (!model.joined || !talk) return ["mic", t.coreStandby, t.hintConnecting];
-    if (!talk.available) return ["micOff", t.coreNoMic, t.hintNoMic];
+    if (!talk.available) return ["micOff", t.coreNoMic, model.micBlocked ? t.hintMicBlocked : t.hintNoMic];
     if (talk.mode === "open") return talk.muted ? ["micOff", t.coreSilence, t.hintMuted] : ["openMic", t.coreOpen, t.hintOpen];
     if (talk.transmitting) return ["mic", t.coreOnAir, t.hintOnAir];
     const speaker = this.speaker();
@@ -330,7 +341,8 @@ export class RoomScreen {
     zone.classList.toggle("muted", p.muted);
     zone.classList.toggle("dis", p.dis);
     if (!p.tx) zone.classList.remove("down");
-    core.disabled = p.dis;
+    // Sin micrófono se ve apagado, pero tocarlo vuelve a pedir el permiso.
+    core.disabled = p.dis && !this.listenOnly();
     core.innerHTML = `${I(icon, "s34")}<span class="tm t-dot" data-timer>00:00</span><span class="pl t-label">${label}</span>`;
     this.text("hint", hint, true);
     this.tick();
@@ -444,6 +456,7 @@ export class RoomScreen {
     core.addEventListener("pointerdown", (e) => {
       if (core.disabled || e.button > 0) return;
       e.preventDefault();
+      if (this.listenOnly()) return this.handlers.askMic();
       if (this.model.talk?.mode === "open") return this.handlers.tap();
       core.setPointerCapture?.(e.pointerId);
       zone.classList.add("down");
@@ -451,9 +464,11 @@ export class RoomScreen {
     });
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) core.addEventListener(ev, up);
     core.addEventListener("contextmenu", (e) => e.preventDefault());
-    // Enter o espacio con el foco en el botón, en «Abierto».
+    // Enter o espacio con el foco en el botón: en «Abierto» silencia; sin micrófono, lo pide.
     core.addEventListener("click", (e) => {
-      if (e.detail === 0 && this.model.talk?.mode === "open") this.handlers.tap();
+      if (e.detail !== 0) return;
+      if (this.listenOnly()) this.handlers.askMic();
+      else if (this.model.talk?.mode === "open") this.handlers.tap();
     });
   }
 

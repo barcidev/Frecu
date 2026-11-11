@@ -71,7 +71,7 @@ Quien niega el micrófono entra igual a escuchar, con la sala «Sin micrófono»
   - files: cloud/guest/wake.ts, cloud/test/away.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T4: Sala sin micrófono, avisos y reconexión en la página
+- [x] T4: Sala sin micrófono, avisos y reconexión en la página
   - files: cloud/guest/call.ts, cloud/guest/ui/notice.ts, cloud/guest/ui/room.ts, cloud/guest/i18n.ts, cloud/guest/invitado.css
   - ac: AC1, AC2, AC4, AC7, AC8
   - verify: cd cloud && npm run typecheck && npm test
