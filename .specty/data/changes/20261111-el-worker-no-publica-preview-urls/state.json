@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261111-el-worker-no-publica-preview-urls",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "feature/el-worker-no-publica-preview-urls",
+  "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
+  "revision": 2,
+  "size": {
+    "level": "S",
+    "score": 1,
+    "adjust": 0,
+    "reasons": [
+      "1 archivo"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:a8f74c9592a7ae9a273bba8b8b79f62c7d952ddfc4c946197f165d46e77536b9",
+    "at": "2026-11-11T22:51:31.017Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
