@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/opus-a-48-kbps-banda-completa-en-la-oferta-y-la",
+  "baseCommit": "17b205c208a800ac899073028bce68dce12a1d64",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7cda23212290ec77061fbf278667e91c6d753c3603e1a62d3b7d3f2c1c5d6fba",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:65b8095c144ee1caa09355aafe5143aec4f15132ff75ef8186397a3913886565",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:0ad33393a5f1876d0050d724bff35ea9d5262a6097d236c267beb4319404dfbf",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 2,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5a83637bff748c995864a1fad55445b36d5d56beba8bd1239205f163b453c8ca",
+    "at": "2026-11-11T17:33:17.152Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
