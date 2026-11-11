@@ -18,9 +18,11 @@ abstract final class NetworkConstants {
   /// Tope máximo para la espera de reconexión con backoff exponencial.
   static const Duration maxReconnectBackoff = Duration(seconds: 15);
 
+  /// Cuánto guarda el anfitrión el lugar de un invitado que perdió el
+  /// socket: lo que dura su reconexión (esperas de 1, 2, 4, 8 y 15 s).
+  static const Duration seatHold = Duration(seconds: 30);
+
   /// Cada cuánto se mira si volvió la red mientras se espera para
   /// reconectar, para reintentar antes de que acabe la espera.
-  static const Duration networkReturnPollInterval = Duration(
-    milliseconds: 500,
-  );
+  static const Duration networkReturnPollInterval = Duration(milliseconds: 500);
 }

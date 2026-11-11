@@ -187,6 +187,12 @@ sealed class SignalingMessage with _$SignalingMessage {
     @Default('room_closed') String type,
   }) = SignalingRoomClosedMessage;
 
+  /// Un invitado sale de la frecu a propósito: el anfitrión lo saca al
+  /// instante, sin guardarle el lugar. Es aditivo: una app anterior lo
+  /// descarta.
+  const factory SignalingMessage.leave({@Default('leave') String type}) =
+      SignalingLeaveMessage;
+
   /// Deserializa un mensaje desde JSON.
   factory SignalingMessage.fromJson(Map<String, dynamic> json) =>
       _$SignalingMessageFromJson(json);

@@ -40,10 +40,8 @@ extension _Routing on SignalingServerDataSource {
       from,
       message.copyWith(peerId: from),
     ),
-    SignalingPingMessage(:final timestamp) => _sendToPeer(
-      from,
-      SignalingMessage.pong(timestamp: timestamp),
-    ),
+    SignalingPingMessage() => _control(from, message),
+    SignalingLeaveMessage() => _control(from, message),
     // Solo el anfitrión emite el resto; uno de un participante se ignora.
     // Cada mensaje va nombrado para que el compilador avise si llega uno
     // nuevo.
@@ -59,6 +57,16 @@ extension _Routing on SignalingServerDataSource {
     SignalingHostChangedMessage() => null,
     SignalingRoomClosedMessage() => null,
   };
+
+  /// Atiende lo que [from] le pide al servidor: un `ping` se responde con
+  /// `pong`, y con `leave` sale al instante, sin guardarle el lugar.
+  void _control(String from, SignalingMessage message) {
+    if (message is SignalingPingMessage) {
+      _sendToPeer(from, SignalingMessage.pong(timestamp: message.timestamp));
+    } else if (message is SignalingLeaveMessage) {
+      _handlePeerLeft(from);
+    }
+  }
 
   /// Avisa a este teléfono de [original] y lo reenvía de [from] a [to] como
   /// [stamped], con el id de quien lo mandó.
@@ -102,6 +110,7 @@ extension _Routing on SignalingServerDataSource {
         SignalingHostHandoverMessage() => null,
         SignalingHostChangedMessage() => null,
         SignalingRoomClosedMessage() => null,
+        SignalingLeaveMessage() => null,
       };
 
   /// Avisa del [join] y lo procesa; devuelve el id asignado, si lo hay.

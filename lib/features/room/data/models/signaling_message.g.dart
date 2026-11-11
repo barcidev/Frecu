@@ -301,3 +301,11 @@ SignalingRoomClosedMessage _$SignalingRoomClosedMessageFromJson(
 Map<String, dynamic> _$SignalingRoomClosedMessageToJson(
   SignalingRoomClosedMessage instance,
 ) => <String, dynamic>{'reason': instance.reason, 'type': instance.type};
+
+SignalingLeaveMessage _$SignalingLeaveMessageFromJson(
+  Map<String, dynamic> json,
+) => SignalingLeaveMessage(type: json['type'] as String? ?? 'leave');
+
+Map<String, dynamic> _$SignalingLeaveMessageToJson(
+  SignalingLeaveMessage instance,
+) => <String, dynamic>{'type': instance.type};

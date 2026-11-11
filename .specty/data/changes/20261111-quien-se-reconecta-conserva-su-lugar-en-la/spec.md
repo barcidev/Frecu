@@ -64,7 +64,7 @@ Hoy, quien pierde el socket con el anfitrión y se reconecta de forma normal vue
 
 ## Tareas
 
-- [ ] T1: El anfitrión guarda el lugar de quien se cae y atiende `leave`
+- [x] T1: El anfitrión guarda el lugar de quien se cae y atiende `leave`
   - files: lib/core/constants/network_constants.dart, lib/features/room/data/models/signaling_message.dart, lib/features/room/data/models/signaling_message.freezed.dart, lib/features/room/data/models/signaling_message.g.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/datasources/host_probe.dart, lib/features/room/data/datasources/peer_connection_signaling.dart, lib/features/room/data/repositories/room_repository_messages.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: flutter test test/features/room/data/seat_hold_test.dart

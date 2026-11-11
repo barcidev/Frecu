@@ -87,6 +87,10 @@ SignalingMessage _$SignalingMessageFromJson(
           return SignalingRoomClosedMessage.fromJson(
             json
           );
+                case 'leave':
+          return SignalingLeaveMessage.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -176,7 +180,7 @@ extension SignalingMessagePatterns on SignalingMessage {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignalingJoinMessage value)?  join,TResult Function( SignalingWelcomeMessage value)?  welcome,TResult Function( SignalingRejectedMessage value)?  rejected,TResult Function( SignalingPeerJoinedMessage value)?  peerJoined,TResult Function( SignalingPeerLeftMessage value)?  peerLeft,TResult Function( SignalingOfferMessage value)?  offer,TResult Function( SignalingAnswerMessage value)?  answer,TResult Function( SignalingIceMessage value)?  ice,TResult Function( SignalingTalkStateMessage value)?  talkState,TResult Function( SignalingQuickMessage value)?  quickMessage,TResult Function( SignalingPositionMessage value)?  position,TResult Function( SignalingPingMessage value)?  ping,TResult Function( SignalingPongMessage value)?  pong,TResult Function( SignalingRoomStateMessage value)?  roomState,TResult Function( SignalingHostHandoverMessage value)?  hostHandover,TResult Function( SignalingHostProbeMessage value)?  hostProbe,TResult Function( SignalingHostChangedMessage value)?  hostChanged,TResult Function( SignalingRoomClosedMessage value)?  roomClosed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SignalingJoinMessage value)?  join,TResult Function( SignalingWelcomeMessage value)?  welcome,TResult Function( SignalingRejectedMessage value)?  rejected,TResult Function( SignalingPeerJoinedMessage value)?  peerJoined,TResult Function( SignalingPeerLeftMessage value)?  peerLeft,TResult Function( SignalingOfferMessage value)?  offer,TResult Function( SignalingAnswerMessage value)?  answer,TResult Function( SignalingIceMessage value)?  ice,TResult Function( SignalingTalkStateMessage value)?  talkState,TResult Function( SignalingQuickMessage value)?  quickMessage,TResult Function( SignalingPositionMessage value)?  position,TResult Function( SignalingPingMessage value)?  ping,TResult Function( SignalingPongMessage value)?  pong,TResult Function( SignalingRoomStateMessage value)?  roomState,TResult Function( SignalingHostHandoverMessage value)?  hostHandover,TResult Function( SignalingHostProbeMessage value)?  hostProbe,TResult Function( SignalingHostChangedMessage value)?  hostChanged,TResult Function( SignalingRoomClosedMessage value)?  roomClosed,TResult Function( SignalingLeaveMessage value)?  leave,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SignalingJoinMessage() when join != null:
@@ -197,7 +201,8 @@ return roomState(_that);case SignalingHostHandoverMessage() when hostHandover !=
 return hostHandover(_that);case SignalingHostProbeMessage() when hostProbe != null:
 return hostProbe(_that);case SignalingHostChangedMessage() when hostChanged != null:
 return hostChanged(_that);case SignalingRoomClosedMessage() when roomClosed != null:
-return roomClosed(_that);case _:
+return roomClosed(_that);case SignalingLeaveMessage() when leave != null:
+return leave(_that);case _:
   return orElse();
 
 }
@@ -215,7 +220,7 @@ return roomClosed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignalingJoinMessage value)  join,required TResult Function( SignalingWelcomeMessage value)  welcome,required TResult Function( SignalingRejectedMessage value)  rejected,required TResult Function( SignalingPeerJoinedMessage value)  peerJoined,required TResult Function( SignalingPeerLeftMessage value)  peerLeft,required TResult Function( SignalingOfferMessage value)  offer,required TResult Function( SignalingAnswerMessage value)  answer,required TResult Function( SignalingIceMessage value)  ice,required TResult Function( SignalingTalkStateMessage value)  talkState,required TResult Function( SignalingQuickMessage value)  quickMessage,required TResult Function( SignalingPositionMessage value)  position,required TResult Function( SignalingPingMessage value)  ping,required TResult Function( SignalingPongMessage value)  pong,required TResult Function( SignalingRoomStateMessage value)  roomState,required TResult Function( SignalingHostHandoverMessage value)  hostHandover,required TResult Function( SignalingHostProbeMessage value)  hostProbe,required TResult Function( SignalingHostChangedMessage value)  hostChanged,required TResult Function( SignalingRoomClosedMessage value)  roomClosed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SignalingJoinMessage value)  join,required TResult Function( SignalingWelcomeMessage value)  welcome,required TResult Function( SignalingRejectedMessage value)  rejected,required TResult Function( SignalingPeerJoinedMessage value)  peerJoined,required TResult Function( SignalingPeerLeftMessage value)  peerLeft,required TResult Function( SignalingOfferMessage value)  offer,required TResult Function( SignalingAnswerMessage value)  answer,required TResult Function( SignalingIceMessage value)  ice,required TResult Function( SignalingTalkStateMessage value)  talkState,required TResult Function( SignalingQuickMessage value)  quickMessage,required TResult Function( SignalingPositionMessage value)  position,required TResult Function( SignalingPingMessage value)  ping,required TResult Function( SignalingPongMessage value)  pong,required TResult Function( SignalingRoomStateMessage value)  roomState,required TResult Function( SignalingHostHandoverMessage value)  hostHandover,required TResult Function( SignalingHostProbeMessage value)  hostProbe,required TResult Function( SignalingHostChangedMessage value)  hostChanged,required TResult Function( SignalingRoomClosedMessage value)  roomClosed,required TResult Function( SignalingLeaveMessage value)  leave,}){
 final _that = this;
 switch (_that) {
 case SignalingJoinMessage():
@@ -236,7 +241,8 @@ return roomState(_that);case SignalingHostHandoverMessage():
 return hostHandover(_that);case SignalingHostProbeMessage():
 return hostProbe(_that);case SignalingHostChangedMessage():
 return hostChanged(_that);case SignalingRoomClosedMessage():
-return roomClosed(_that);}
+return roomClosed(_that);case SignalingLeaveMessage():
+return leave(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -250,7 +256,7 @@ return roomClosed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignalingJoinMessage value)?  join,TResult? Function( SignalingWelcomeMessage value)?  welcome,TResult? Function( SignalingRejectedMessage value)?  rejected,TResult? Function( SignalingPeerJoinedMessage value)?  peerJoined,TResult? Function( SignalingPeerLeftMessage value)?  peerLeft,TResult? Function( SignalingOfferMessage value)?  offer,TResult? Function( SignalingAnswerMessage value)?  answer,TResult? Function( SignalingIceMessage value)?  ice,TResult? Function( SignalingTalkStateMessage value)?  talkState,TResult? Function( SignalingQuickMessage value)?  quickMessage,TResult? Function( SignalingPositionMessage value)?  position,TResult? Function( SignalingPingMessage value)?  ping,TResult? Function( SignalingPongMessage value)?  pong,TResult? Function( SignalingRoomStateMessage value)?  roomState,TResult? Function( SignalingHostHandoverMessage value)?  hostHandover,TResult? Function( SignalingHostProbeMessage value)?  hostProbe,TResult? Function( SignalingHostChangedMessage value)?  hostChanged,TResult? Function( SignalingRoomClosedMessage value)?  roomClosed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SignalingJoinMessage value)?  join,TResult? Function( SignalingWelcomeMessage value)?  welcome,TResult? Function( SignalingRejectedMessage value)?  rejected,TResult? Function( SignalingPeerJoinedMessage value)?  peerJoined,TResult? Function( SignalingPeerLeftMessage value)?  peerLeft,TResult? Function( SignalingOfferMessage value)?  offer,TResult? Function( SignalingAnswerMessage value)?  answer,TResult? Function( SignalingIceMessage value)?  ice,TResult? Function( SignalingTalkStateMessage value)?  talkState,TResult? Function( SignalingQuickMessage value)?  quickMessage,TResult? Function( SignalingPositionMessage value)?  position,TResult? Function( SignalingPingMessage value)?  ping,TResult? Function( SignalingPongMessage value)?  pong,TResult? Function( SignalingRoomStateMessage value)?  roomState,TResult? Function( SignalingHostHandoverMessage value)?  hostHandover,TResult? Function( SignalingHostProbeMessage value)?  hostProbe,TResult? Function( SignalingHostChangedMessage value)?  hostChanged,TResult? Function( SignalingRoomClosedMessage value)?  roomClosed,TResult? Function( SignalingLeaveMessage value)?  leave,}){
 final _that = this;
 switch (_that) {
 case SignalingJoinMessage() when join != null:
@@ -271,7 +277,8 @@ return roomState(_that);case SignalingHostHandoverMessage() when hostHandover !=
 return hostHandover(_that);case SignalingHostProbeMessage() when hostProbe != null:
 return hostProbe(_that);case SignalingHostChangedMessage() when hostChanged != null:
 return hostChanged(_that);case SignalingRoomClosedMessage() when roomClosed != null:
-return roomClosed(_that);case _:
+return roomClosed(_that);case SignalingLeaveMessage() when leave != null:
+return leave(_that);case _:
   return null;
 
 }
@@ -288,7 +295,7 @@ return roomClosed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)?  join,TResult Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)?  welcome,TResult Function( String reason,  String type)?  rejected,TResult Function( Participant participant,  String type)?  peerJoined,TResult Function( String peerId,  String type)?  peerLeft,TResult Function( String from,  String to,  String sdp,  String type)?  offer,TResult Function( String from,  String to,  String sdp,  String type)?  answer,TResult Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)?  ice,TResult Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)?  talkState,TResult Function( String peerId,  String kind,  String type)?  quickMessage,TResult Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)?  position,TResult Function( int timestamp,  String type)?  ping,TResult Function( int timestamp,  String type)?  pong,TResult Function( RoomSuccession state,  String type)?  roomState,TResult Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)?  hostHandover,TResult Function( String accessCode,  int term,  String host,  int port,  String type)?  hostProbe,TResult Function( String host,  int term,  String reason,  String type)?  hostChanged,TResult Function( String reason,  String type)?  roomClosed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)?  join,TResult Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)?  welcome,TResult Function( String reason,  String type)?  rejected,TResult Function( Participant participant,  String type)?  peerJoined,TResult Function( String peerId,  String type)?  peerLeft,TResult Function( String from,  String to,  String sdp,  String type)?  offer,TResult Function( String from,  String to,  String sdp,  String type)?  answer,TResult Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)?  ice,TResult Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)?  talkState,TResult Function( String peerId,  String kind,  String type)?  quickMessage,TResult Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)?  position,TResult Function( int timestamp,  String type)?  ping,TResult Function( int timestamp,  String type)?  pong,TResult Function( RoomSuccession state,  String type)?  roomState,TResult Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)?  hostHandover,TResult Function( String accessCode,  int term,  String host,  int port,  String type)?  hostProbe,TResult Function( String host,  int term,  String reason,  String type)?  hostChanged,TResult Function( String reason,  String type)?  roomClosed,TResult Function( String type)?  leave,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SignalingJoinMessage() when join != null:
 return join(_that.displayName,_that.accessCode,_that.protocolVersion,_that.peerId,_that.term,_that.type);case SignalingWelcomeMessage() when welcome != null:
@@ -308,7 +315,8 @@ return roomState(_that.state,_that.type);case SignalingHostHandoverMessage() whe
 return hostHandover(_that.to,_that.term,_that.address,_that.port,_that.type);case SignalingHostProbeMessage() when hostProbe != null:
 return hostProbe(_that.accessCode,_that.term,_that.host,_that.port,_that.type);case SignalingHostChangedMessage() when hostChanged != null:
 return hostChanged(_that.host,_that.term,_that.reason,_that.type);case SignalingRoomClosedMessage() when roomClosed != null:
-return roomClosed(_that.reason,_that.type);case _:
+return roomClosed(_that.reason,_that.type);case SignalingLeaveMessage() when leave != null:
+return leave(_that.type);case _:
   return orElse();
 
 }
@@ -326,7 +334,7 @@ return roomClosed(_that.reason,_that.type);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)  join,required TResult Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)  welcome,required TResult Function( String reason,  String type)  rejected,required TResult Function( Participant participant,  String type)  peerJoined,required TResult Function( String peerId,  String type)  peerLeft,required TResult Function( String from,  String to,  String sdp,  String type)  offer,required TResult Function( String from,  String to,  String sdp,  String type)  answer,required TResult Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)  ice,required TResult Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)  talkState,required TResult Function( String peerId,  String kind,  String type)  quickMessage,required TResult Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)  position,required TResult Function( int timestamp,  String type)  ping,required TResult Function( int timestamp,  String type)  pong,required TResult Function( RoomSuccession state,  String type)  roomState,required TResult Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)  hostHandover,required TResult Function( String accessCode,  int term,  String host,  int port,  String type)  hostProbe,required TResult Function( String host,  int term,  String reason,  String type)  hostChanged,required TResult Function( String reason,  String type)  roomClosed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)  join,required TResult Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)  welcome,required TResult Function( String reason,  String type)  rejected,required TResult Function( Participant participant,  String type)  peerJoined,required TResult Function( String peerId,  String type)  peerLeft,required TResult Function( String from,  String to,  String sdp,  String type)  offer,required TResult Function( String from,  String to,  String sdp,  String type)  answer,required TResult Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)  ice,required TResult Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)  talkState,required TResult Function( String peerId,  String kind,  String type)  quickMessage,required TResult Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)  position,required TResult Function( int timestamp,  String type)  ping,required TResult Function( int timestamp,  String type)  pong,required TResult Function( RoomSuccession state,  String type)  roomState,required TResult Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)  hostHandover,required TResult Function( String accessCode,  int term,  String host,  int port,  String type)  hostProbe,required TResult Function( String host,  int term,  String reason,  String type)  hostChanged,required TResult Function( String reason,  String type)  roomClosed,required TResult Function( String type)  leave,}) {final _that = this;
 switch (_that) {
 case SignalingJoinMessage():
 return join(_that.displayName,_that.accessCode,_that.protocolVersion,_that.peerId,_that.term,_that.type);case SignalingWelcomeMessage():
@@ -346,7 +354,8 @@ return roomState(_that.state,_that.type);case SignalingHostHandoverMessage():
 return hostHandover(_that.to,_that.term,_that.address,_that.port,_that.type);case SignalingHostProbeMessage():
 return hostProbe(_that.accessCode,_that.term,_that.host,_that.port,_that.type);case SignalingHostChangedMessage():
 return hostChanged(_that.host,_that.term,_that.reason,_that.type);case SignalingRoomClosedMessage():
-return roomClosed(_that.reason,_that.type);}
+return roomClosed(_that.reason,_that.type);case SignalingLeaveMessage():
+return leave(_that.type);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -360,7 +369,7 @@ return roomClosed(_that.reason,_that.type);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)?  join,TResult? Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)?  welcome,TResult? Function( String reason,  String type)?  rejected,TResult? Function( Participant participant,  String type)?  peerJoined,TResult? Function( String peerId,  String type)?  peerLeft,TResult? Function( String from,  String to,  String sdp,  String type)?  offer,TResult? Function( String from,  String to,  String sdp,  String type)?  answer,TResult? Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)?  ice,TResult? Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)?  talkState,TResult? Function( String peerId,  String kind,  String type)?  quickMessage,TResult? Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)?  position,TResult? Function( int timestamp,  String type)?  ping,TResult? Function( int timestamp,  String type)?  pong,TResult? Function( RoomSuccession state,  String type)?  roomState,TResult? Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)?  hostHandover,TResult? Function( String accessCode,  int term,  String host,  int port,  String type)?  hostProbe,TResult? Function( String host,  int term,  String reason,  String type)?  hostChanged,TResult? Function( String reason,  String type)?  roomClosed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String displayName,  String accessCode,  int protocolVersion, @JsonKey(includeIfNull: false)  String? peerId, @JsonKey(includeIfNull: false)  int? term,  String type)?  join,TResult? Function( String peerId,  List<Participant> participants, @RoomNoteConverter()  RoomNote? note, @JsonKey(includeIfNull: false)  String? roomName,  String type)?  welcome,TResult? Function( String reason,  String type)?  rejected,TResult? Function( Participant participant,  String type)?  peerJoined,TResult? Function( String peerId,  String type)?  peerLeft,TResult? Function( String from,  String to,  String sdp,  String type)?  offer,TResult? Function( String from,  String to,  String sdp,  String type)?  answer,TResult? Function( String from,  String to,  String candidate,  String? sdpMid,  int? sdpMLineIndex,  String type)?  ice,TResult? Function( String peerId,  bool isSpeaking, @JsonKey(includeIfNull: false)  bool? muted,  String type)?  talkState,TResult? Function( String peerId,  String kind,  String type)?  quickMessage,TResult? Function( String peerId, @JsonKey(includeIfNull: false)  double? lat, @JsonKey(includeIfNull: false)  double? lon, @JsonKey(includeIfNull: false)  double? accuracy,  String type)?  position,TResult? Function( int timestamp,  String type)?  ping,TResult? Function( int timestamp,  String type)?  pong,TResult? Function( RoomSuccession state,  String type)?  roomState,TResult? Function( String to,  int term, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  int? port,  String type)?  hostHandover,TResult? Function( String accessCode,  int term,  String host,  int port,  String type)?  hostProbe,TResult? Function( String host,  int term,  String reason,  String type)?  hostChanged,TResult? Function( String reason,  String type)?  roomClosed,TResult? Function( String type)?  leave,}) {final _that = this;
 switch (_that) {
 case SignalingJoinMessage() when join != null:
 return join(_that.displayName,_that.accessCode,_that.protocolVersion,_that.peerId,_that.term,_that.type);case SignalingWelcomeMessage() when welcome != null:
@@ -380,7 +389,8 @@ return roomState(_that.state,_that.type);case SignalingHostHandoverMessage() whe
 return hostHandover(_that.to,_that.term,_that.address,_that.port,_that.type);case SignalingHostProbeMessage() when hostProbe != null:
 return hostProbe(_that.accessCode,_that.term,_that.host,_that.port,_that.type);case SignalingHostChangedMessage() when hostChanged != null:
 return hostChanged(_that.host,_that.term,_that.reason,_that.type);case SignalingRoomClosedMessage() when roomClosed != null:
-return roomClosed(_that.reason,_that.type);case _:
+return roomClosed(_that.reason,_that.type);case SignalingLeaveMessage() when leave != null:
+return leave(_that.type);case _:
   return null;
 
 }
@@ -1747,6 +1757,75 @@ class _$SignalingRoomClosedMessageCopyWithImpl<$Res>
   return _then(SignalingRoomClosedMessage(
 reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class SignalingLeaveMessage implements SignalingMessage {
+  const SignalingLeaveMessage({this.type = 'leave'});
+  factory SignalingLeaveMessage.fromJson(Map<String, dynamic> json) => _$SignalingLeaveMessageFromJson(json);
+
+@override@JsonKey() final  String type;
+
+/// Create a copy of SignalingMessage
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignalingLeaveMessageCopyWith<SignalingLeaveMessage> get copyWith => _$SignalingLeaveMessageCopyWithImpl<SignalingLeaveMessage>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SignalingLeaveMessageToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingLeaveMessage&&(identical(other.type, type) || other.type == type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,type);
+
+@override
+String toString() {
+  return 'SignalingMessage.leave(type: $type)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignalingLeaveMessageCopyWith<$Res> implements $SignalingMessageCopyWith<$Res> {
+  factory $SignalingLeaveMessageCopyWith(SignalingLeaveMessage value, $Res Function(SignalingLeaveMessage) _then) = _$SignalingLeaveMessageCopyWithImpl;
+@override @useResult
+$Res call({
+ String type
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignalingLeaveMessageCopyWithImpl<$Res>
+    implements $SignalingLeaveMessageCopyWith<$Res> {
+  _$SignalingLeaveMessageCopyWithImpl(this._self, this._then);
+
+  final SignalingLeaveMessage _self;
+  final $Res Function(SignalingLeaveMessage) _then;
+
+/// Create a copy of SignalingMessage
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,}) {
+  return _then(SignalingLeaveMessage(
+type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

@@ -6,6 +6,13 @@
   "branch": "bugfix/quien-se-reconecta-conserva-su-lugar-en-la",
   "baseCommit": "962acef09a31fcf89da28496b1cff47de0a744b5",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d80e90a8ce2fa0f9c6ad64aa3f6fb6e3221f6381bb01ef9fa2de0c78b28a45f7",
+    "at": "2026-11-11T17:05:47.668Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 15,
@@ -34,7 +41,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ea41bcbabca89a44116020b454e6cfa76e145ba3",
+      "startedAt": "2026-11-11T17:05:47.997Z",
+      "doneAt": "2026-11-11T17:10:21.691Z",
+      "summary": "El servidor guarda 30 s (seatHold, cero en pruebas) el lugar del invitado que pierde el socket, se lo devuelve a un join con su peerId y su nombre (cerrando el socket viejo) y atiende el nuevo mensaje leave con salida inmediata"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -44,12 +61,5 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:d80e90a8ce2fa0f9c6ad64aa3f6fb6e3221f6381bb01ef9fa2de0c78b28a45f7",
-    "at": "2026-11-11T17:05:47.668Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -47,6 +47,7 @@ extension _Signaling on PeerConnectionDataSource {
     SignalingHostProbeMessage() => null,
     SignalingHostChangedMessage() => null,
     SignalingRoomClosedMessage() => null,
+    SignalingLeaveMessage() => null,
   };
 
   /// Encola [task] tras lo pendiente de [from] si [msg] va dirigido a este

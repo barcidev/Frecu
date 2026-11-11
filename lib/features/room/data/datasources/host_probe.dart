@@ -239,6 +239,7 @@ class HostProbe {
       SignalingHostHandoverMessage() => null,
       SignalingHostChangedMessage() => null,
       SignalingRoomClosedMessage() => null,
+      SignalingLeaveMessage() => null,
     };
   }
 

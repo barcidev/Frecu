@@ -34,13 +34,16 @@ class SignalingServerDataSource {
   SignalingServerDataSource({
     Duration? peerTimeout,
     Duration? watchdogInterval,
+    Duration? seatHold,
     this.maxCodeAttempts = 5,
     this.codeLockout = const Duration(minutes: 1),
   }) : _configuredPeerTimeout = peerTimeout,
-       _configuredWatchdogInterval = watchdogInterval;
+       _configuredWatchdogInterval = watchdogInterval,
+       _configuredSeatHold = seatHold;
 
   final Duration? _configuredPeerTimeout;
   final Duration? _configuredWatchdogInterval;
+  final Duration? _configuredSeatHold;
 
   /// Códigos incorrectos que se toleran desde una misma dirección.
   final int maxCodeAttempts;
@@ -66,6 +69,10 @@ class SignalingServerDataSource {
   /// Lugares heredados que aún no ocupó nadie.
   final Set<String> _seats = {};
 
+  /// Lugares guardados de invitados que perdieron el socket, con la espera
+  /// ([seatHold]) tras la que salen.
+  final Map<String, Timer> _held = {};
+
   /// Frecu que se tomó en el último [start]; nula en una frecu nueva, donde
   /// el anfitrión es el primero en unirse.
   InheritedRoom? _taken;
@@ -86,6 +93,12 @@ class SignalingServerDataSource {
   Duration get peerTimeout =>
       _configuredPeerTimeout ??
       (_isTest ? NetworkConstants.peerTimeout : NetworkConstants.peerTimeout);
+
+  /// Cuánto se guarda el lugar de un invitado que perdió el socket, lo que
+  /// dura su reconexión; en cero (por defecto en pruebas) sale al instante.
+  Duration get seatHold =>
+      _configuredSeatHold ??
+      (_isTest ? Duration.zero : NetworkConstants.seatHold);
 
   /// Intervalo de chequeo de timeout en el watchdog.
   Duration get watchdogInterval =>
@@ -227,7 +240,7 @@ class SignalingServerDataSource {
     for (final peerId in expiredPeers) {
       AppLogger.w('Peer $peerId timed out due to heartbeat inactivity');
       final channel = _clientChannels[peerId];
-      _handlePeerLeft(peerId);
+      _peerDropped(peerId);
       unawaited(channel?.close());
     }
   }
@@ -256,12 +269,12 @@ class SignalingServerDataSource {
       },
       onDone: () {
         final peerId = assignedPeerId;
-        if (peerId != null) _handlePeerLeft(peerId, channel: channel);
+        if (peerId != null) _peerDropped(peerId, channel: channel);
       },
       onError: (Object error) {
         AppLogger.w('Client socket error: $error');
         final peerId = assignedPeerId;
-        if (peerId != null) _handlePeerLeft(peerId, channel: channel);
+        if (peerId != null) _peerDropped(peerId, channel: channel);
       },
     );
   }
@@ -269,9 +282,12 @@ class SignalingServerDataSource {
   String? _processJoin(SignalingConnection channel, SignalingJoinMessage join) {
     final address = channel.remoteKey;
     final seat = _seats.contains(join.peerId) ? join.peerId : null;
-    if (!_admits(channel, join, returning: seat != null)) return null;
+    final held = _heldSeat(join);
+    if (!_admits(channel, join, returning: seat != null || held != null)) {
+      return null;
+    }
 
-    final peerId = seat ?? 'peer_${++_peerCounter}';
+    final peerId = seat ?? held ?? 'peer_${++_peerCounter}';
     final host = _taken?.host;
     final isHost = host == null ? _participants.isEmpty : peerId == host;
     final participant = Participant(
@@ -282,10 +298,7 @@ class SignalingServerDataSource {
       ownsNetwork: isHost && hostOwnsNetwork,
     );
 
-    _seats.remove(peerId);
-    _participants[peerId] = participant;
-    _clientChannels[peerId] = channel;
-    _peerLastSeen[peerId] = DateTime.now();
+    _seat(participant, channel);
 
     _sendToChannel(
       channel,
@@ -296,12 +309,30 @@ class SignalingServerDataSource {
         roomName: _roomName,
       ),
     );
-    _announceJoin(channel, participant, returning: seat != null);
+    // Quien vuelve a su lugar guardado ya está en las listas de todos.
+    if (held == null) {
+      _announceJoin(channel, participant, returning: seat != null);
+    }
 
     succession.add(participant, address: channel.remote ? null : address);
     _broadcastSuccession();
 
     return peerId;
+  }
+
+  /// Sienta a [participant] con su socket [channel]. Si vuelve a su lugar
+  /// guardado antes de que se notara su caída, cierra el socket viejo.
+  void _seat(Participant participant, SignalingConnection channel) {
+    final peerId = participant.id;
+    _seats.remove(peerId);
+    _held.remove(peerId)?.cancel();
+    final stale = _clientChannels[peerId];
+    _participants[peerId] = participant;
+    _clientChannels[peerId] = channel;
+    _peerLastSeen[peerId] = DateTime.now();
+    if (stale != null && !identical(stale, channel)) {
+      unawaited(stale.close());
+    }
   }
 
   /// Avisa a los demás que entró [participant]. Quien vuelve a su lugar
@@ -408,11 +439,52 @@ class SignalingServerDataSource {
     unawaited(channel.close());
   }
 
+  /// El lugar guardado al que vuelve [join]: su `peerId`, de un invitado
+  /// que perdió el socket (o cuya caída aún no se notó), con el mismo
+  /// nombre. Nulo sin espera ([seatHold] en cero) o si no lo es.
+  String? _heldSeat(SignalingJoinMessage join) {
+    final peerId = join.peerId;
+    if (peerId == null || seatHold <= Duration.zero) return null;
+    final participant = _participants[peerId];
+    if (participant == null || participant.isHost) return null;
+    if (participant.displayName != join.displayName) return null;
+    if (_seats.contains(peerId)) return null;
+    final known =
+        _held.containsKey(peerId) || _clientChannels.containsKey(peerId);
+    return known ? peerId : null;
+  }
+
+  /// [peerId] perdió el socket ([channel], si sigue siendo el suyo): a un
+  /// invitado se le guarda el lugar [seatHold], sin `peer_left`, mientras
+  /// reconecta; si no vuelve, sale. El anfitrión, o sin espera, sale ya.
+  void _peerDropped(String peerId, {SignalingConnection? channel}) {
+    if (channel != null && !identical(_clientChannels[peerId], channel)) {
+      return;
+    }
+    final participant = _participants[peerId];
+    if (participant == null ||
+        participant.isHost ||
+        _seats.contains(peerId) ||
+        seatHold <= Duration.zero) {
+      _handlePeerLeft(peerId, channel: channel);
+      return;
+    }
+    AppLogger.i('Holding the seat of $peerId while it reconnects');
+    _clientChannels.remove(peerId);
+    _peerLastSeen.remove(peerId);
+    _held.remove(peerId)?.cancel();
+    _held[peerId] = Timer(seatHold, () {
+      _held.remove(peerId);
+      _handlePeerLeft(peerId);
+    });
+  }
+
   /// Saca a [peerId]; con [channel], solo si ese sigue siendo su socket.
   void _handlePeerLeft(String peerId, {SignalingConnection? channel}) {
     if (channel != null && !identical(_clientChannels[peerId], channel)) {
       return;
     }
+    _held.remove(peerId)?.cancel();
     _clientChannels.remove(peerId);
     _peerLastSeen.remove(peerId);
     _seats.remove(peerId);
@@ -526,6 +598,10 @@ class SignalingServerDataSource {
     _watchdogTimer = null;
     _peerLastSeen.clear();
     _seats.clear();
+    for (final timer in _held.values) {
+      timer.cancel();
+    }
+    _held.clear();
     _note = null;
     _roomName = null;
 

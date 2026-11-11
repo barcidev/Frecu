@@ -146,6 +146,7 @@ extension _Messages on RoomRepositoryImpl {
         SignalingPingMessage() => null,
         SignalingPongMessage() => null,
         SignalingHostProbeMessage() => null,
+        SignalingLeaveMessage() => null,
       };
 
   /// Estado compartido de la frecu: sucesión y turno.
