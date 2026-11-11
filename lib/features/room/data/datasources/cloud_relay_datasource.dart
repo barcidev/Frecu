@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show WebSocketException;
 
+import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/network/network_return.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -18,6 +19,10 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 /// conectar con espera creciente mientras la frecu siga abierta, salvo si
 /// otro anfitrión tomó la sala: entonces deja de conectar y avisa
 /// [onOutranked].
+///
+/// La nube también le manda el [alias] de la frecu (`{t:'alias',alias}`)
+/// para el enlace corto, y el relé le publica el nombre y la nota de la
+/// frecu ([roomInfo]) con `{t:'room_info',name,n}` cada vez que conecta.
 class CloudRelayDataSource {
   /// Crea el relé; [channelFactory] permite inyectar un canal en pruebas.
   CloudRelayDataSource({
@@ -52,6 +57,20 @@ class CloudRelayDataSource {
   final Map<String, _RelayConnection> _guests = {};
   final StreamController<bool> _connectionController =
       StreamController<bool>.broadcast();
+  final StreamController<String?> _aliasController =
+      StreamController<String?>.broadcast();
+  String? _alias;
+
+  /// Nombre y nota (semitono 0–23) de la frecu, que el relé publica en la
+  /// nube cada vez que conecta; sin ella no publica nada.
+  ({String name, int? note}) Function()? roomInfo;
+
+  /// Alias de la frecu que dio la nube (`7KQ2X9`), o nulo si no llegó o el
+  /// relé está parado.
+  String? get alias => _alias;
+
+  /// Cambios de [alias].
+  Stream<String?> get aliasChanges => _aliasController.stream;
 
   /// Código con que la nube cierra el socket de un anfitrión al que otro, con
   /// el mismo secreto, le tomó la sala.
@@ -120,16 +139,47 @@ class CloudRelayDataSource {
         _onDropped(channel, generation);
       },
     );
+    _publishRoomInfo();
+  }
+
+  /// Publica en la nube el nombre y la nota de la frecu, sin nombre vacío ni
+  /// nota nula.
+  void _publishRoomInfo() {
+    final info = roomInfo?.call();
+    if (info == null) return;
+    final name = info.name.trim();
+    _send({
+      't': 'room_info',
+      if (name.isNotEmpty) 'name': name,
+      if (info.note case final note?) 'n': note,
+    });
+  }
+
+  void _setAlias(String? alias) {
+    if (alias == _alias) return;
+    _alias = alias;
+    if (!_aliasController.isClosed) _aliasController.add(alias);
+  }
+
+  /// El sobre JSON de [data], o nulo si no es un objeto JSON.
+  static Map<String, dynamic>? _decode(dynamic data) {
+    if (data is! String) return null;
+    try {
+      return jsonDecode(data) as Map<String, dynamic>;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// El alias de la frecu que mandó la nube; se ignora si no tiene la forma.
+  void _onAlias(Object? alias) {
+    if (alias is String && CloudConfig.isAlias(alias)) _setAlias(alias);
   }
 
   void _onEnvelope(dynamic data) {
-    if (data is! String) return;
-    final Map<String, dynamic> envelope;
-    try {
-      envelope = jsonDecode(data) as Map<String, dynamic>;
-    } on Object {
-      return;
-    }
+    final envelope = _decode(data);
+    if (envelope == null) return;
+    if (envelope['t'] == 'alias') return _onAlias(envelope['alias']);
     final id = envelope['c'];
     if (id is! String) return;
     switch (envelope['t']) {
@@ -198,7 +248,7 @@ class CloudRelayDataSource {
     onOutranked?.call();
   }
 
-  void _send(Map<String, String> envelope) {
+  void _send(Map<String, Object> envelope) {
     final channel = _channel;
     if (channel == null) return;
     try {
@@ -221,6 +271,7 @@ class CloudRelayDataSource {
     _generation++;
     _uri = null;
     _onGuest = null;
+    _setAlias(null);
     _endGuests();
     final channel = _channel;
     _channel = null;
@@ -240,6 +291,7 @@ class CloudRelayDataSource {
   Future<void> dispose() async {
     await stop();
     await _connectionController.close();
+    await _aliasController.close();
   }
 }
 

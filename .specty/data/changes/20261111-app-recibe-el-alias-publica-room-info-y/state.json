@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0491e872c4b2f6286527fe7f9ae486b0f50412f7",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:11:52.296Z",
       "doneAt": "2026-11-11T23:12:33.341Z",
-      "summary": "CloudConfig.shortInviteLink(alias, code), visibleLink (sin https://) e isAlias, con pruebas AC5"
+      "summary": "CloudConfig.shortInviteLink(alias, code), visibleLink (sin https://) e isAlias, con pruebas AC5",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bbc51df04d23d895cf808e56e128b7170e5f900a",
+      "startedAt": "2026-11-11T23:12:33.666Z",
+      "doneAt": "2026-11-11T23:16:21.787Z",
+      "summary": "El relé lee y valida el alias, lo expone y lo olvida al parar, y publica room_info al conectar y reconectar; RoomAliasSource, Room.alias fuera del JSON y el alias en la Room del welcome; pruebas AC5 con los fixtures"
     }
   },
   "pending": {

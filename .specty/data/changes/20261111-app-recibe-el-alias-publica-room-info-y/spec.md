@@ -62,7 +62,7 @@ El anfitrión de una frecu por internet recibe del Worker el alias de 6 caracter
   - files: lib/core/constants/cloud_config.dart, test/core/constants/cloud_short_link_test.dart
   - ac: AC5
   - verify: flutter test test/core/constants/cloud_short_link_test.dart test/core/constants/cloud_config_test.dart
-- [ ] T2: El relé recibe el alias y publica `room_info`, y el repositorio lo expone en la frecu
+- [x] T2: El relé recibe el alias y publica `room_info`, y el repositorio lo expone en la frecu
   - files: lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/domain/repositories/room_alias_source.dart, lib/features/room/domain/entities/room.dart, lib/features/room/domain/entities/room.freezed.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_messages.dart, test/features/room/data/room_alias_test.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/room_alias_test.dart test/features/room/data/protocol_contract_test.dart test/features/room/data/cloud_relay_outranked_test.dart test/features/room/data/internet_room_test.dart test/features/room/data/internet_handover_test.dart
