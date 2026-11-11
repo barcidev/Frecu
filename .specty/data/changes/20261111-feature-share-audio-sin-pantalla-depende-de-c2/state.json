@@ -66,12 +66,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "da0abdff9e6770ae9f4a632ce98e5fa69d18f555",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:09:27.565Z",
       "doneAt": "2026-11-11T19:13:07.368Z",
-      "summary": "ShareAudioRepositoryImpl: compartir con share_audio y una oferta de música por persona (también a quien llega), dejar de captar si otra persona comparte, detener (stop, stopped, cierre) y reconexión con setSending y reenvío al volver."
+      "summary": "ShareAudioRepositoryImpl: compartir con share_audio y una oferta de música por persona (también a quien llega), dejar de captar si otra persona comparte, detener (stop, stopped, cierre) y reconexión con setSending y reenvío al volver.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8a6d176c69b9cebb7eb0afa8eeb8faa151a6f475",
+      "startedAt": "2026-11-11T19:13:07.693Z",
+      "doneAt": "2026-11-11T19:14:07.901Z",
+      "summary": "Quien escucha responde la oferta de quien comparte con Opus de música, ignora a quien el anfitrión no dejó, aplica volumen, silencio, 25 % mientras alguien habla y entrada en 1 s, y quita el audio al detenerse o irse quien comparte."
     }
   },
   "pending": {
