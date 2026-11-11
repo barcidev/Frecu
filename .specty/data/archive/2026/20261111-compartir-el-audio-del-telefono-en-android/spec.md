@@ -119,3 +119,31 @@ Una persona con Android 10 o más comparte con su frecu lo que suena en su telé
 - R10: En Android la salida de música (`USAGE_MEDIA`) sigue el volumen de multimedia y no el de llamada, y con `MODE_IN_COMMUNICATION` algunos teléfonos la mandan por otra ruta. Verificar en el Samsung que suena por la misma salida que la voz (altavoz, auricular y Bluetooth).
 - R7: T1 cambia pruebas ya aprobadas (`room_flow_test.dart`, `ip_join_note_test.dart` y `new_room_note_test.dart`) porque se quita la tarjeta que buscan. El usuario tiene que desbloquearlas.
 - R8: Las pruebas de la frecu usan el puerto 47800: si una frecu sigue abierta en un simulador iOS, fallan sin que sea por este cambio.
+
+## Cierre
+
+### Resumen
+
+Una persona con Android 10 o más comparte con su frecu lo que suena en su teléfono (el navegador, un video, un juego) con el cuarto botón de la cabecera. Android pide permiso cada vez (MediaProjection) y la captura (AudioPlaybackCapture) viaja en un enlace WebRTC aparte, de una segunda fábrica nativa que no abre el micrófono ni pasa por el procesado de voz, en Opus estéreo a 96 kbps (C3, C2). Quien escucha, en Android o en iPhone, lo recibe con otra fábrica nativa de solo recepción y salida estéreo propia (C3, C6). El anfitrión arbitra que comparta una persona a la vez (C2). La lógica en Dart (C4) abre y cierra los enlaces, se detiene con «Detener», con el aviso de Android, con la notificación o al salir, pausa al reconectar, vuelve a anunciarse con el `welcome` y aplica volumen propio, silencio, bajada al 25 % mientras alguien habla y entrada en 1 s. La pantalla (C5, C7, C8) suma la hoja, las franjas propia y ajena, la isla, la leyenda en la malla, el aviso de inicio, el botón de hablar al 76 % con la franja y «Detener» en la notificación. La cabecera perdió la tarjeta de la nota (C1). Con todo develop incorporado pasan `flutter analyze` y las 1399 pruebas.
+
+### Desviaciones
+
+- El cambio empezó como estándar; `propose` lo rechazó por tamaño (29 archivos, 5 módulos) y pasó a épica.
+- El usuario pidió estéreo real al escuchar: la recepción pasó de flutter_webrtc (salida mono) a fábricas nativas con salida estéreo, y se sumó C6 para iOS.
+- C5 salió con 4 módulos y se partió en C5 (íconos y textos), C7 (provider, hoja y franjas) y C8 (pantalla de la frecu), revisión 3.
+- C3: la prueba aprobada `platform_manifest_test.dart` esperaba `microphone|location`; con el usuario se abortó la incorporación y un ajuste (T5) la llevó a `microphone|location|mediaProjection`.
+- C7 añadió AC19 (el estado escucha desde que se lee y fuera de Android o iOS no abre el canal), «Detener» en la hoja si ya se comparte, y mover el deslizador reactiva el audio silenciado.
+- Fuera de la épica, otro cambio (`20261111-tarjeta-de-la-nota-fuera-de-la-cabecera-de-la`, 8af2861) devolvió la tarjeta de la nota a la esquina inferior izquierda de la malla.
+
+### Decisiones
+
+- Pista aparte y no mezcla en la voz: el usuario quería «full calidad»; la mezcla rompía PTT, estéreo y volumen propio.
+- La fábrica de envío usa `setAudioRecordEnabled(false)` y escribe la captura en `onBuffer`, con lecturas bloqueantes de 10 ms que marcan el ritmo.
+- La versión del protocolo no cambia (`v=1`): los mensajes `share_*` son aditivos.
+- El contrato del canal `frecu/share_audio` se fijó antes de los cortes paralelos y está en `docs/plataforma.md`.
+
+### Pendientes
+
+- Probar en teléfonos reales: permiso, voz intacta, CPU y ritmo, estéreo a ~96 kbps, misma salida que la voz, reconexión y traspaso, pantalla en 360 × 640 y la notificación (P207, P209, P214, P217, P220, P238, P253, P254).
+- En iPhone, Bluetooth HFP y auricular suenan en mono (P211); ver si la VPIO baja el audio compartido (P210).
+- Grabar el video de Google Play del tipo `mediaProjection` (P218).

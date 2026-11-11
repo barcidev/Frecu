@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-compartir-el-audio-del-telefono-en-android",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/compartir-el-audio-del-telefono-en-android",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
-  "revision": 3,
+  "revision": 4,
   "approved": {
     "revision": 3,
     "hash": "sha256:df52f9b1836e4113cb3724e030f52c25ff222de2a9092f077ebe274707df8670",
@@ -61,5 +61,6 @@
     "AC": 18,
     "C": 8,
     "R": 10
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:21:45.853Z"
 }
