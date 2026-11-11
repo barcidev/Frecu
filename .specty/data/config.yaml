@@ -23,3 +23,8 @@ git:
   branchPerChange: true
   flow: gitflow
   target: develop
+# Copias literales de librerías que sirve la landing: no se miden.
+lines:
+  exclude: ["web/public/vendor/**", "web/public/vendor-qr/**"]
+checks:
+  exclude: ["web/public/vendor-qr/**"]
