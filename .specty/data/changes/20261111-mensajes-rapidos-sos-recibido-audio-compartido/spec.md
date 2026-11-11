@@ -77,7 +77,7 @@ En la sala del navegador, el invitado web envía y recibe los mensajes rápidos 
   - files: cloud/guest/messages.ts, cloud/guest/invite.ts, cloud/test/messages.test.ts
   - ac: AC1, AC2, AC3, AC6
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T3: Recepción del audio compartido, Opus de música y volumen propio sin DOM
+- [x] T3: Recepción del audio compartido, Opus de música y volumen propio sin DOM
   - files: cloud/guest/share.ts, cloud/guest/mesh.ts, cloud/test/share.test.ts
   - ac: AC4, AC5
   - verify: cd cloud && npm run typecheck && npm test

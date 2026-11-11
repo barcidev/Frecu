@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d82051e00641823c8a3c3cab9d425be1cf383f64",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:52:07.287Z",
       "doneAt": "2026-11-11T20:53:18.201Z",
-      "summary": "messages.ts: Messages (envío de predefinidos y onMyWay, aviso de la isla de 2,6 s, SOS sin atender uno por persona con recordatorio cada 5 s, vibración como HapticPattern, dispose); invite.ts: shareLink (hoja del sistema, copia si falta o falla, nada si se cancela); pruebas en messages.test.ts"
+      "summary": "messages.ts: Messages (envío de predefinidos y onMyWay, aviso de la isla de 2,6 s, SOS sin atender uno por persona con recordatorio cada 5 s, vibración como HapticPattern, dispose); invite.ts: shareLink (hoja del sistema, copia si falta o falla, nada si se cancela); pruebas en messages.test.ts",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ade16d9f8827fcd833523b25d116e81e12e33d8d",
+      "startedAt": "2026-11-11T20:53:18.513Z",
+      "doneAt": "2026-11-11T20:56:31.806Z",
+      "summary": "share.ts: SharedAudio recibe el audio compartido en un enlace aparte (share_answer, share_ice, Opus de música), con volumen propio, silencio, atenuación al 25 % y entrada suave; mesh.ts expone tuneOpusWith; pruebas en share.test.ts"
     }
   },
   "pending": {
