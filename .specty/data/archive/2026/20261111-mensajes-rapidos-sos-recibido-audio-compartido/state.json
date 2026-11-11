@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-mensajes-rapidos-sos-recibido-audio-compartido",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/mensajes-rapidos-sos-recibido-audio-compartido",
   "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:e5a398bea9f48836fd8a6283b2fed77ca80ab0595c5859f93ce3073834dfc99c",
@@ -70,14 +70,14 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [
-        "cloud/guest/ui/sheets.ts"
-      ],
-      "attempts": 1,
       "baseCommit": "0b4d64dd64d3f495819039082b39ae160a52bf92",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:56:32.162Z",
       "doneAt": "2026-11-11T21:08:28.196Z",
-      "summary": "Cabecera con Mensajes y Compartir enlace, hojas (ui/sheets.ts), isla, alarma de SOS, franja con volumen y silencio, avisos y SharedAudioOut; revisado con wrangler dev y anfitrión simulado (audio real recvonly), claro y oscuro"
+      "summary": "Cabecera con Mensajes y Compartir enlace, hojas (ui/sheets.ts), isla, alarma de SOS, franja con volumen y silencio, avisos y SharedAudioOut; revisado con wrangler dev y anfitrión simulado (audio real recvonly), claro y oscuro",
+      "scopeExtra": [
+        "cloud/guest/ui/sheets.ts"
+      ]
     }
   },
   "pending": {
@@ -90,5 +90,70 @@
     "T": 4,
     "R": 3,
     "S": 1
+  },
+  "closingSubmittedAt": "2026-11-11T21:08:49.514Z",
+  "integration": {
+    "target": "develop",
+    "commit": "9b93f6e7a561f9591f8322b5228776010ebb7a56",
+    "reason": "conflicts",
+    "conflicts": [
+      "cloud/guest/call.ts",
+      "cloud/guest/session.ts",
+      "cloud/guest/ui/room.ts"
+    ],
+    "paths": [
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioEq.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt",
+      "cloud/guest/call.ts",
+      "cloud/guest/handover.ts",
+      "cloud/guest/i18n.ts",
+      "cloud/guest/invitado.css",
+      "cloud/guest/invitado.ts",
+      "cloud/guest/invite.ts",
+      "cloud/guest/mesh.ts",
+      "cloud/guest/messages.ts",
+      "cloud/guest/protocol.ts",
+      "cloud/guest/session.ts",
+      "cloud/guest/share.ts",
+      "cloud/guest/ui/messages.ts",
+      "cloud/guest/ui/notice.ts",
+      "cloud/guest/ui/room.ts",
+      "cloud/guest/ui/sheets.ts",
+      "cloud/guest/ui/strip.ts",
+      "cloud/guest/wake.ts",
+      "cloud/test/away.test.ts",
+      "cloud/test/failover.test.ts",
+      "cloud/test/messages.test.ts",
+      "cloud/test/share.test.ts",
+      "docs/audio.md",
+      "docs/dominio.md",
+      "docs/plataforma.md",
+      "docs/protocolo.md",
+      "ios/Runner.xcodeproj/project.pbxproj",
+      "ios/Runner/AppDelegate.swift",
+      "ios/Runner/ShareAudioEq.swift",
+      "ios/Runner/ShareAudioReceiver.swift",
+      "lib/features/room/data/datasources/room_succession.dart",
+      "lib/features/room/data/datasources/signaling_server_datasource.dart",
+      "lib/features/room/data/repositories/room_reconnection.dart",
+      "lib/features/room/data/repositories/room_repository_takeover.dart",
+      "lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart",
+      "lib/features/share_audio/data/repositories/share_audio_repository_impl.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.freezed.dart",
+      "lib/features/share_audio/domain/usecases/shared_audio_tone.dart",
+      "lib/features/share_audio/presentation/providers/share_audio_provider.g.dart",
+      "test/features/room/data/web_seat_test.dart",
+      "test/features/share_audio/data/shared_audio_tone_channel_test.dart",
+      "test/features/share_audio/domain/shared_audio_tone_test.dart"
+    ],
+    "at": "2026-11-11T21:08:58.783Z",
+    "resolved": {
+      "commit": "7b49819",
+      "at": "2026-11-11T21:12:50.996Z"
+    }
   }
 }

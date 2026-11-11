@@ -91,3 +91,31 @@ En la sala del navegador, el invitado web envía y recibe los mensajes rápidos 
 - R1: Safari puede no reproducir el audio compartido sin un gesto, o no pasar una pista WebRTC remota a Web Audio — mitigación: su `<audio>` se crea y arranca en el toque de «Entrar», un toque en la sala lo reintenta y se prueba en iPhone en C7.
 - R2: Chrome no lleva a Web Audio una pista remota que no esté en un elemento multimedia — mitigación: en Chrome se usa `audio.volume`, sin Web Audio; el `GainNode` es solo para el navegador que no deja cambiar el volumen.
 - R3: C4 y C5 tocan `session.ts`, `call.ts` y `ui/room.ts` en paralelo — mitigación: cambios acotados en esos archivos y la lógica nueva en módulos propios.
+
+## Cierre
+
+### Resumen
+
+- `protocol.ts` lee y escribe `quick_message`, `share_audio`, `share_offer`, `share_answer` y `share_ice` (`QUICK_KINDS`, `decodeRelay`); `session.ts` los pasa en un aviso `relay` solo con la sala unida.
+- `messages.ts` (sin DOM): envío de los cuatro mensajes y de «Voy en camino», aviso de la isla de 2,6 s, SOS sin atender (uno por persona, el más antiguo primero, vibra cada 5 s) y vibración como `HapticPattern`. `invite.ts` suma `shareLink` (hoja del sistema; sin ella o si falla, copia; si se cancela, nada).
+- `share.ts` (sin DOM): `SharedAudio` responde `share_offer` en un enlace aparte de solo recepción con `tuneOpusMusic`, con cola de candidatos `share_ice`, volumen propio, silencio, atenuación al 25 % mientras alguien habla y entrada suave de 1 s; se cierra con `share_audio` inactivo, `peer_left` o el fin. `mesh.ts` expone `tuneOpusWith` sin cambiar `tuneOpus`.
+- Página: cabecera con «Mensajes», «Compartir enlace» y «Salir»; hojas de salir y de mensajes en `ui/sheets.ts`; isla de mensajes y de audio compartido, alarma de SOS opaca y siempre oscura (`ui/messages.ts`); franja con volumen y silencio, «Comparte audio» bajo el nombre, avisos y `SharedAudioOut` (`ui/strip.ts`); el botón de hablar se compacta con la franja.
+- 27 pruebas nuevas en `messages.test.ts` y `share.test.ts` (131 en `cloud/`).
+- Revisado con `wrangler dev` y un anfitrión simulado a 375 × 812, claro y oscuro: hoja de mensajes y «Enviado» (el anfitrión recibe `quick_message`), mensaje recibido en la isla, dos SOS en orden con «Voy en camino» (`onMyWay`) y «Entendido», audio compartido real desde otra pestaña (respuesta `a=recvonly` con `stereo=1`, `sprop-stereo=1` y 96 kbps; conexión establecida; volumen 0,4, silencio, atenuación a 0,1 con alguien hablando; fin con `share_audio` inactivo), aviso «Ana empezó a compartir audio», hoja del sistema con la URL completa y «Enlace copiado». Sin errores de CSP (solo el 503 de TURN sin credenciales en local).
+
+### Desviaciones
+
+- `decode` no cambió: una prueba aprobada de C3 exige que descarte `quick_message`, así que los mensajes nuevos se leen con `decodeRelay` aparte.
+- `cloud/guest/ui/sheets.ts` se sumó en T4 (S1): `ui/room.ts` pasaba de 500 líneas; las hojas de salir y de mensajes viven aparte, y la franja y la alarma, en `ShareStrip` y `SosLayer`.
+- La alarma de SOS usa fondo opaco (`--bg-0`) como `SosAlertView` de la app, no el `.94` del prototipo.
+- Se sumó el texto «No se pudo copiar el enlace» para cuando no hay hoja del sistema ni portapapeles.
+
+### Decisiones
+
+- El volumen propio usa `audio.volume`; solo donde no se puede cambiar (Safari en iPhone) pasa por un `GainNode` con el `<audio>` silenciado, porque Chrome no lleva a Web Audio una pista remota sin elemento.
+- Arrastrar el volumen estando en silencio lo activa, como `setVolume` de la app.
+- Los avisos de HTML sin escapar se revisaron: los nombres pasan por `esc()` en `sosOverlay`, `stripView`, `islandEvent`, `shareIsland` y el aviso de inicio; los demás textos son constantes de `i18n.ts`.
+
+### Pendientes
+
+- P276: probar en teléfonos reales (C7) el audio compartido y su volumen en iPhone (Web Audio), el estéreo en Android y la vibración del SOS y los mensajes.
