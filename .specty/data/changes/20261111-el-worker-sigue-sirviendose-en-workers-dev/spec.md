@@ -15,6 +15,6 @@ Al publicar el Worker `frecu-cloud` con el dominio `join.frecu.app`, Wrangler 4 
 
 ## Tareas
 
-- [ ] T1: Declarar workers_dev en wrangler.toml y documentarlo
+- [x] T1: Declarar workers_dev en wrangler.toml y documentarlo
   - files: cloud/wrangler.toml, cloud/README.md
   - verify: cd cloud && grep -Eq '^workers_dev = true' wrangler.toml && npm run typecheck && npm test && npx wrangler deploy --dry-run

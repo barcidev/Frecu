@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-el-worker-sigue-sirviendose-en-workers-dev",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/el-worker-sigue-sirviendose-en-workers-dev",
   "baseCommit": "179874c6b484f43adcd3e11781dea08d08acf2f6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:801722c6477400a598eecd76198c03cfbcc91192c21bc6614bce643943702589",
+    "at": "2026-11-11T22:40:39.027Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 1,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bb07b275cc480a29be480676b701c75cc933ccee",
+      "startedAt": "2026-11-11T22:40:39.470Z",
+      "doneAt": "2026-11-11T22:41:14.631Z",
+      "summary": "workers_dev = true en la raíz de cloud/wrangler.toml, junto a routes, con su comentario; el README de cloud explica que esa línea mantiene la URL de workers.dev al publicar con routes"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:801722c6477400a598eecd76198c03cfbcc91192c21bc6614bce643943702589",
-    "at": "2026-11-11T22:40:39.027Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

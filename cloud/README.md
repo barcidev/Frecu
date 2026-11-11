@@ -100,7 +100,9 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    lo declara como dominio personalizado (`custom_domain = true`) y Cloudflare
    crea el DNS y el certificado al publicar, si la zona `frecu.app` está en la
    misma cuenta. Sigue también en `https://frecu-cloud.<tu-subdominio>.workers.dev`
-   (la URL que imprime Wrangler) para las versiones de la app compiladas con ella.
+   (la URL que imprime Wrangler) para las versiones de la app compiladas con ella:
+   `workers_dev = true` en `wrangler.toml` la mantiene, porque sin esa línea
+   Wrangler 4 la desactiva al publicar con `routes`.
    El Durable Object usa SQLite, que está incluido en el plan gratis.
 
 ## Pasar la URL a la app
