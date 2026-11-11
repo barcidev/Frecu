@@ -84,7 +84,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt
   - ac: AC18
   - verify: flutter build apk --debug
-- [ ] T4: Documentar el canal y la declaración de tiendas
+- [x] T4: Documentar el canal y la declaración de tiendas
   - files: docs/plataforma.md, docs/tiendas.md
   - ac: AC5, AC8, AC18
   - verify: flutter analyze

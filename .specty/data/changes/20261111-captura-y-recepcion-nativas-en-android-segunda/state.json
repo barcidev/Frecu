@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-captura-y-recepcion-nativas-en-android-segunda",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
@@ -66,15 +66,24 @@
     },
     "T3": {
       "status": "done",
+      "baseCommit": "4a196a3edc8816d1411dea46b8cda01e8a0fbc65",
+      "attempts": 1,
+      "startedAt": "2026-11-11T18:56:16.791Z",
+      "doneAt": "2026-11-11T18:58:40.469Z",
+      "summary": "ShareAudioReceiver.kt recibe con una fábrica de solo recepción en estéreo de música a 48 kHz y setVolume como ganancia; las piezas comunes de los enlaces pasan a ShareAudioLinks.kt.",
       "scopeExtra": [
         "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
         "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioLinks.kt"
-      ],
+      ]
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
       "attempts": 1,
-      "baseCommit": "4a196a3edc8816d1411dea46b8cda01e8a0fbc65",
-      "startedAt": "2026-11-11T18:56:16.791Z",
-      "doneAt": "2026-11-11T18:58:40.469Z",
-      "summary": "ShareAudioReceiver.kt recibe con una fábrica de solo recepción en estéreo de música a 48 kHz y setVolume como ganancia; las piezas comunes de los enlaces pasan a ShareAudioLinks.kt."
+      "baseCommit": "0d70d8caf55202b93c30672836ae4f15ae4f7019",
+      "startedAt": "2026-11-11T18:58:40.787Z",
+      "doneAt": "2026-11-11T18:59:17.966Z",
+      "summary": "docs/plataforma.md documenta el contrato de frecu/share_audio, el permiso, la captura, el envío sin micrófono y la recepción estéreo; docs/tiendas.md suma el tipo mediaProjection y su video."
     }
   },
   "pending": {

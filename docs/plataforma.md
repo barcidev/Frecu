@@ -12,18 +12,19 @@ Permisos:
 - Invitar por Bluetooth: `BLUETOOTH_SCAN` con `neverForLocation` y `BLUETOOTH_ADVERTISE` (Android 12+), y `BLUETOOTH` y `BLUETOOTH_ADMIN` con `maxSdkVersion="30"`. `android.hardware.bluetooth_le` no es obligatorio. No hace falta el tipo de servicio `connectedDevice`: anunciar por BLE no lo exige.
 - `WAKE_LOCK`
 - `VIBRATE` (avisos de la frecu con la pantalla apagada)
+- `FOREGROUND_SERVICE_MEDIA_PROJECTION` (compartir el audio del teléfono, Android 10+, solo mientras se comparte).
 - `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` y `FOREGROUND_SERVICE_LOCATION` (ubicación compartida, solo si se activa). Sin `maxSdkVersion`: en Android 12 o anterior, crear la red de la frecu también exige la ubicación precisa (y la ubicación encendida).
 - Red de la frecu:
   - `NEARBY_WIFI_DEVICES` con `neverForLocation` (Android 13+), para crear la red con `LocalOnlyHotspot`; se pide al tocar «Crear la red».
   - `CHANGE_WIFI_STATE` y `CHANGE_NETWORK_STATE` (normales), para conectar al invitado con `WifiNetworkSpecifier` y atar la app a la red.
 
-Mientras la frecu esté activa, corre un servicio en primer plano propio, `FrecuRoomService.kt` (canal `frecu/room_service`), de tipo `microphone`, con un bloqueo parcial de CPU para que la voz siga con la pantalla apagada. Al activar «Compartir mi ubicación» vuelve a pasar a primer plano con los tipos `microphone|location`: sin `location`, Android no da la ubicación con la pantalla apagada. Si Android no deja sumar la ubicación, sigue solo con el micrófono. Google Play pide declarar los dos tipos con un video. La red de Frecu vive en el proceso: sigue al aire mientras corre ese servicio. Cerrar la app desde recientes, o que se suelte el motor de Flutter, termina la frecu y el servicio; no se reinicia solo.
+Mientras la frecu esté activa, corre un servicio en primer plano propio, `FrecuRoomService.kt` (canal `frecu/room_service`), de tipo `microphone`, con un bloqueo parcial de CPU para que la voz siga con la pantalla apagada. Al activar «Compartir mi ubicación» vuelve a pasar a primer plano con los tipos `microphone|location`: sin `location`, Android no da la ubicación con la pantalla apagada. Si Android no deja sumar la ubicación, sigue solo con el micrófono. Mientras se comparte el audio del teléfono suma también `mediaProjection` (manifiesto: `microphone|location|mediaProjection`); si Android no lo deja, no se comparte. Google Play pide declarar los tres tipos con un video. La red de Frecu vive en el proceso: sigue al aire mientras corre ese servicio. Cerrar la app desde recientes, o que se suelte el motor de Flutter, termina la frecu y el servicio; no se reinicia solo.
 
 La notificación es de medios, como la de una app de música: Android la muestra como una tarjeta de reproductor en la cortina y en la pantalla bloqueada (en Android 12 o anterior, compacta en la lista). Su contenido lo arma la pantalla de la frecu (`RoomNotification`, en `room_notification.dart`) a partir de los providers, no de la pantalla, porque con la pantalla apagada Flutter no dibuja:
 
 - **Título:** el nombre de la frecu. **Subtítulo:** lo mismo que la isla de estado. **Álbum:** la nota («Sol4»).
 - **Carátula:** un PNG de 512 px que dibuja la app (`room_notification_art.dart`): la malla de 6 lugares, la firma de Frecu y la nota, con el brillo del estado o del color de quien habla. Android tiñe la tarjeta con sus colores. Cada carátula se dibuja una vez y se guarda.
-- **Botones** (acciones propias de la sesión, con dibujables `ic_nt_*` copiados de `FrIcons`): micrófono (hablar y cortar en PTT, silenciarse y activarlo en micrófono abierto), salida de audio y salir (cerrar, para el anfitrión). Con un SOS sin atender: «Voy en camino», «Entendido» y salir. Mientras se conecta o reconecta, solo salir.
+- **Botones** (acciones propias de la sesión, con dibujables `ic_nt_*` copiados de `FrIcons`): micrófono (hablar y cortar en PTT, silenciarse y activarlo en micrófono abierto), salida de audio y salir (cerrar, para el anfitrión). Con un SOS sin atender: «Voy en camino», «Entendido» y salir. Mientras se conecta o reconecta, solo salir. El botón `stopShare` («Detener» el audio compartido) lo atiende lo nativo, sin pasar por Dart: detiene la captura y avisa con `stopped` por `frecu/share_audio/events`.
 - **Tocarla** abre la frecu; si el anfitrión está solo, con el QR para invitar.
 - La sesión está siempre «sonando» y sin play/pausa: así no aparece el botón de reproducir, que Android no deja cambiar de ícono, y Android no esconde la tarjeta por llevar minutos en pausa. El play/pausa de unos audífonos hace de botón del micrófono.
 - Se actualiza como mucho una vez por segundo, sin sonido ni vibración (canal `frecu_foreground_service`, importancia baja).
@@ -31,6 +32,32 @@ La notificación es de medios, como la de una app de música: Android la muestra
 Es la misma sesión de medios del botón de volumen (`FrecuMediaSession.kt`): con dos, una le quitaría las teclas a la otra.
 
 Canales nativos de la red (en `MainActivity`): `frecu/hotspot` (`LocalHotspot.kt`: crea y apaga la red; avisa con `stopped` si Android la apaga) y `frecu/wifi` (`FrecuWifi.kt`: `route`, `join` y `release`).
+
+### Audio compartido (`frecu/share_audio`)
+
+Contrato del canal, el mismo en Android (`FrecuShareAudio.kt`, `ShareAudioReceiver.kt`, `ShareAudioLinks.kt`) y en iOS (solo recepción). Los SDP van y vuelven sin ajustar: Dart les aplica `tuneOpusMusic` antes de `setLocalOffer` y `setLocalAnswer`.
+
+- MethodChannel `frecu/share_audio`; EventChannel `frecu/share_audio/events`, cada evento es un mapa con `type`.
+- `supported` → bool (Android: `SDK_INT >= 29`).
+- Envío (solo Android):
+  - `start` → bool: `true` si se concedió el permiso y arrancó la captura; `false` si se canceló o no se pudo (sin servicio de la frecu, sin el tipo `mediaProjection` o sin permiso de micrófono, que Android exige para captar).
+  - `createOffer {peerId, iceServers}` → String, la oferta sin ajustar (enlace de solo envío).
+  - `setLocalOffer {peerId, sdp}` (ya ajustada); `setRemoteAnswer {peerId, sdp}`.
+  - `setSending {enabled}`: habilita o deshabilita la pista (sin pista se envía silencio, p. ej. mientras se reconecta).
+  - `stop`: cierra los enlaces de envío, la captura y la proyección, y el servicio deja `mediaProjection`. No emite `stopped`.
+- Recepción (Android e iOS): `createAnswer {peerId, sdp, iceServers}` (sdp = oferta remota) → String, la respuesta sin ajustar; `setLocalAnswer {peerId, sdp}` (ya ajustada); `setVolume {volume}` (0..1, ganancia de salida del audio compartido; las voces no cambian).
+- Comunes: `addIce {peerId, candidate, sdpMid, sdpMLineIndex}`; `closePeer {peerId}`.
+- `iceServers`: lista de mapas `{urls, username?, credential?}` (`urls` lista o texto), la misma forma que la voz (`PeerConnectionDataSource.iceServers`).
+- Eventos: `{type: ice, peerId, candidate, sdpMid, sdpMLineIndex}`; `{type: level, value}` (0..1, nivel RMS de la captura de −60 a 0 dBFS, unos 10 por segundo); `{type: stopped}` (Android detuvo la proyección, se tocó `stopShare` en la tarjeta o se paró el servicio de la frecu).
+
+En Android:
+
+- **Permiso:** `start` abre el diálogo de grabación o transmisión de Android (`createScreenCaptureIntent`; en Android 14+ con `MediaProjectionConfig.createConfigForDefaultDisplay()`), una vez por cada vez que se comparte. Con el permiso, el servicio pasa a `mediaProjection` antes de `getMediaProjection` (Android 14 cierra la app si no) y después empieza la captura.
+- **Captura:** `AudioRecord` con `AudioPlaybackCaptureConfiguration` (`USAGE_MEDIA`, `USAGE_GAME`, `USAGE_UNKNOWN`, sin el uid de Frecu), PCM 16 bits estéreo a 48 kHz. Las apps que no permiten la captura (DRM) llegan en silencio.
+- **Envío sin micrófono:** una `PeerConnectionFactory` propia, aparte de la de flutter_webrtc. Su `JavaAudioDeviceModule` lleva entrada estéreo a 48 kHz, sin AEC ni NS por hardware y `setAudioRecordEnabled(false)`: no abre el micrófono, y su hilo de captura llama a `AudioBufferCallback.onBuffer` con el búfer en ceros, donde se escriben 10 ms de la captura con una lectura bloqueante que marca el ritmo (sin captura, espera 10 ms). La fuente lleva `googEchoCancellation`, `googAutoGainControl`, `googNoiseSuppression` y `googHighpassFilter` en `false` y la pista `AudioProcessingOptions.raw()`; no pasa por la cadena del viento, la ecualización ni el limitador.
+- **Recepción en estéreo:** otra fábrica de solo recepción, creada con el primer enlace y soltada con el último: salida estéreo a 48 kHz con `AudioAttributes` `USAGE_MEDIA` / `CONTENT_TYPE_MUSIC` y sin micrófono. El volumen es la ganancia de la pista recibida (`AudioTrack.setVolume`). Sigue el volumen de multimedia del teléfono, no el de llamada.
+- Las dos fábricas usan el detector de redes global (`HotspotNetworkDetector`): también salen por la zona Wi-Fi.
+- Falta verificar en teléfonos reales: que la voz de quien comparte se sigue oyendo, el ritmo y la CPU durante 10 minutos, el estéreo y el bitrate con `getStats`, y que la música sale por la misma salida que la voz (altavoz, auricular y Bluetooth).
 
 ## iOS (`Info.plist`)
 
