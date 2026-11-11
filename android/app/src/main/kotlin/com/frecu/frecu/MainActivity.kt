@@ -27,10 +27,18 @@ class MainActivity : FlutterActivity() {
         FrecuNfcHostService.install(this, messenger)
         // La frecu activa: servicio en primer plano y tarjeta de reproductor.
         FrecuRoomService.install(this, messenger)
+        // Compartir el audio del teléfono y oír el que comparten otros.
+        FrecuShareAudio.install(
+            this,
+            messenger,
+            flutterEngine.plugins.get(FlutterWebRTCPlugin::class.java) as? FlutterWebRTCPlugin,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        // Sin motor no hay frecu: el servicio y su tarjeta se van con él.
+        // Sin motor no hay frecu: el audio compartido, el servicio y su
+        // tarjeta se van con él.
+        FrecuShareAudio.uninstall()
         FrecuRoomService.uninstall(this)
         super.cleanUpFlutterEngine(flutterEngine)
     }
@@ -40,6 +48,14 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         FrecuRoomService.opened(intent.getStringExtra(FrecuRoomService.EXTRA_OPEN))
+    }
+
+    // El permiso de Android para captar el audio del teléfono.
+    @Deprecated("Activity result API of FlutterActivity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (FrecuShareAudio.onActivityResult(requestCode, resultCode, data)) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     // El botón de volumen habla en la frecu si la persona lo activó.

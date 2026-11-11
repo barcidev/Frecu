@@ -48,12 +48,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b5a0330e54db9949be077f92cedb6a2ef7345ee8",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:50:49.181Z",
       "doneAt": "2026-11-11T18:52:48.482Z",
-      "summary": "El servicio suma el tipo mediaProjection con setMediaProjection y atiende stopShare en nativo; manifiesto con su permiso y tipo; RoomNotificationAction.stopShare no llega a actions."
+      "summary": "El servicio suma el tipo mediaProjection con setMediaProjection y atiende stopShare en nativo; manifiesto con su permiso y tipo; RoomNotificationAction.stopShare no llega a actions.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "06cde60c36a57a1f41090f499961ba6a7f2f3e10",
+      "startedAt": "2026-11-11T18:52:48.818Z",
+      "doneAt": "2026-11-11T18:56:16.459Z",
+      "summary": "FrecuShareAudio.kt pide el permiso, sube el servicio a mediaProjection, capta medios y juegos y envía con una fábrica propia sin micrófono ni procesado; MainActivity lo instala."
     }
   },
   "pending": {

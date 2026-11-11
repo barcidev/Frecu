@@ -76,7 +76,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, android/app/src/main/AndroidManifest.xml, lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/pages/room_notification.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/foreground_service_datasource_test.dart test/features/room/presentation/room_notification_test.dart
-- [ ] T2: Captura del audio del teléfono y fábrica de envío sin micrófono
+- [x] T2: Captura del audio del teléfono y fábrica de envío sin micrófono
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC5, AC8
   - verify: flutter build apk --debug
