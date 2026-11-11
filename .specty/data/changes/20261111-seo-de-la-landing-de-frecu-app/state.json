@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-seo-de-la-landing-de-frecu-app",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/seo-de-la-landing-de-frecu-app",
+  "baseCommit": "689163ad0265064026fad6425c876a952f3d3bb4",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:852a71c5a6b58916a6a14317792f88dbcd86164eb5332f4118efacd2cdebb8db",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e8b182a3b4dbd0089ce335fa87c0830295ffd2a5fa05b825fd4c93ae14f556b3",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:fe277e462a128dada17af1c647002eb1ae72f97d425c775925787d79f59ed559",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 7,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3d97610078f713a04e43f440a1a1c47ad62b64dd3635e24e965c791c345e4999",
+    "at": "2026-11-11T20:06:20.645Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
