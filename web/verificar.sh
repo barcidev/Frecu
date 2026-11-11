@@ -18,7 +18,7 @@ ok() { printf '  ok  %s\n' "$1"; }
 mal() { printf '  MAL %s\n' "$1"; fallos=$((fallos + 1)); }
 
 echo "Archivos"
-for f in index.html landing.css landing.js tema.js favicon.svg \
+for f in index.html landing.css landing.js tema.js favicon.svg unirse.html unirse.js \
   vendor/base.css vendor/ui.css vendor/screens.css \
   vendor/engine.js vendor/components.js vendor/screens.js; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
@@ -112,6 +112,27 @@ for b in bloques:
 print(', '.join(map(str, tipos)))
 PY
 ); then ok "JSON-LD válido: $jsonld"; else mal "JSON-LD: $(echo "$jsonld" | tail -1)"; fi
+
+echo "Marca"
+# La palabra de marca junto al logo va con mayúscula: «Frecu».
+minuscula=$(grep -Hn '<b>frecu</b>' "$PUB"/*.html og/og.html generar_privacidad.py 2>/dev/null || true)
+if [ -n "$minuscula" ]; then mal "marca en minúscula (<b>frecu</b>):"; echo "$minuscula"; else ok "la marca dice <b>Frecu</b>"; fi
+
+echo "Unirse"
+# /unirse: canonical, en el sitemap, enlazada desde la landing y su validación probada con node --test.
+if grep -qF '<link rel="canonical" href="https://frecu.app/unirse">' "$PUB/unirse.html" 2>/dev/null; then ok "unirse.html: canonical"; else mal "unirse.html sin canonical https://frecu.app/unirse"; fi
+if grep -qF '<loc>https://frecu.app/unirse</loc>' "$PUB/sitemap.xml" 2>/dev/null; then ok "sitemap.xml anuncia /unirse"; else mal "sitemap.xml sin /unirse"; fi
+n=$(grep -c 'href="/unirse"' "$PUB/index.html" 2>/dev/null || true)
+if [ "${n:-0}" -ge 2 ]; then ok "index.html enlaza /unirse en la barra y en el héroe"; else mal "index.html debe enlazar /unirse en la barra y en el héroe"; fi
+if command -v node >/dev/null 2>&1; then
+  if salida=$(node --test test/*.test.mjs 2>&1); then
+    ok "node --test test/ ($(echo "$salida" | grep -E '^ℹ pass' | sed 's/ℹ //'))"
+  else
+    mal "node --test test/ falló:"; echo "$salida" | tail -30
+  fi
+else
+  mal "falta node para correr test/*.test.mjs"
+fi
 
 echo "Despliegue"
 # AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.

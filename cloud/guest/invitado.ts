@@ -9,6 +9,9 @@
  */
 
 import { STRINGS, pickLang, type Lang, type Strings } from "./i18n";
+import { AudioOut, Call, requestMic } from "./call";
+import type { Phase } from "./session";
+import { endedView, offAirView } from "./ui/closed";
 import {
   NAME_MAX,
   appLink,
@@ -88,12 +91,25 @@ function boot(): void {
   // El prototipo agrega este ícono en invitado-web.js; components.js no lo trae.
   ICONS.copy ??=
     '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>';
+  ICONS.download ??= '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>';
   installSprings();
   Theme.refresh();
 
-  const show = () => render(parseInvite(location.pathname, location.hash), t, lang);
-  show();
-  addEventListener("hashchange", show);
+  page = { t, lang };
+  showInvite();
+  // Mientras está en la frecu, cambiar el fragmento no la saca de ella.
+  addEventListener("hashchange", () => {
+    if (!active) showInvite();
+  });
+  // Al cerrar la pestaña sale a propósito: el anfitrión lo saca al instante.
+  addEventListener("pagehide", () => active?.leave());
+}
+
+let page: { t: Strings; lang: Lang };
+
+/** La invitación del enlace actual, con el aviso [error] si no pudo entrar. */
+function showInvite(error?: Notice): void {
+  render(parseInvite(location.pathname, location.hash), page.t, page.lang, error);
 }
 
 if (document.readyState === "loading") {
@@ -104,26 +120,39 @@ if (document.readyState === "loading") {
 
 /* ---------- Pantallas ---------- */
 
-type Screen = "invite" | "missingCode" | "browser";
+/** Avisos del anfitrión al no poder entrar (`rejected`). */
+type Notice = "code" | "full" | "version";
+type Screen = "invite" | "missingCode" | "browser" | Notice;
 
-function render(parsed: ParsedInvite, t: Strings, lang: Lang): void {
+function render(parsed: ParsedInvite, t: Strings, lang: Lang, error?: Notice): void {
   const app = document.getElementById("app");
   if (!app) return;
   const invite = "error" in parsed ? null : parsed;
   const screen: Screen = !invite
     ? "missingCode"
-    : supportsVoice({
+    : !supportsVoice({
           mediaDevices: navigator.mediaDevices,
           RTCPeerConnection: window.RTCPeerConnection,
         })
-      ? "invite"
-      : "browser";
+      ? "browser"
+      : (error ?? "invite");
   const name = loadName(storage());
 
   app.innerHTML = invitationView(invite, screen, name, t, lang);
   hydrate(app);
+  window.scrollTo(0, 0);
   if (screen === "invite" && invite) bindInvite(app, invite, t);
   if (screen === "browser") bindCopy(app, t);
+  if (invite) bindNotice(app, invite, name);
+}
+
+/** «Intentar de nuevo» entra otra vez con el nombre guardado; «Recargar la página» recarga. */
+function bindNotice(root: HTMLElement, invite: Invite, name: string): void {
+  root.querySelector('[data-gw="retry"]')?.addEventListener("click", () => {
+    if (name) onEnter(invite, name);
+    else showInvite();
+  });
+  root.querySelector('[data-gw="reload"]')?.addEventListener("click", () => location.reload());
 }
 
 /** La invitación del prototipo (`invite()` de invitado-web.js), con su aviso si hace falta. */
@@ -160,6 +189,9 @@ function screenParts(
   name: string,
   t: Strings,
 ): { body: string; dock: string } {
+  if (screen === "code" || screen === "full" || screen === "version") {
+    return invite ? noticeParts(invite, screen, t) : { body: "", dock: "" };
+  }
   if (screen === "missingCode" || !invite) {
     return {
       body: UI.banner("alert", "lock", `<b>${t.missingCode}</b> ${t.missingCodeBody}`, { close: false }),
@@ -173,6 +205,26 @@ function screenParts(
     };
   }
   return { body: nameField(name, t), dock: inviteDock(invite, name, t) };
+}
+
+/** Avisos de rechazo del prototipo (`invite({ error })`). */
+function noticeParts(invite: Invite, notice: Notice, t: Strings): { body: string; dock: string } {
+  if (notice === "code") {
+    return {
+      body: UI.banner("alert", "lock", `<b>${t.codeTitle}</b> ${t.codeBody}`, { close: false }),
+      dock: `<a class="btn btn-secondary" data-gw="app" href="${esc(appLink(invite))}">${I("arrow")}<span class="lbl">${t.openAppFrecu}</span></a>`,
+    };
+  }
+  if (notice === "full") {
+    return {
+      body: UI.banner("warn", "users", `<b>${t.fullTitle}</b> ${t.fullBody}`, { close: false }),
+      dock: UI.btn(t.retry, { icon: "regen", attrs: 'type="button" data-gw="retry"' }),
+    };
+  }
+  return {
+    body: UI.banner("warn", "regen", `<b>${t.versionTitle}</b> ${t.versionBody}`, { close: false }),
+    dock: UI.btn(t.reload, { icon: "regen", attrs: 'type="button" data-gw="reload"' }),
+  };
 }
 
 /** «Tu nombre» con la firma de señal y el contador. */
@@ -236,15 +288,76 @@ function bindInvite(root: HTMLElement, invite: Invite, t: Strings): void {
 /** «Entrar a la frecu»: recuerda el nombre y entra. */
 function onEnter(invite: Invite, name: string): void {
   saveName(storage(), name);
-  enterRoom(invite, name);
+  void enterRoom(invite, name);
 }
 
 /**
- * Punto de enganche de la sesión: C3 lo reemplaza para pedir el micrófono,
- * abrir `wss://…/rooms/<id>/guest`, mandar `join` con `client: "web"`, pedir
- * TURN y entrar en la malla. En C1 todavía no conecta.
+ * Entra a la frecu: desbloquea el audio en el gesto, pide el micrófono
+ * (si lo niega, entra a escuchar), pinta «Conectando» y arranca la llamada.
  */
-function enterRoom(_invite: Invite, _name: string): void {}
+async function enterRoom(invite: Invite, name: string): Promise<void> {
+  const app = document.getElementById("app");
+  if (active || entering || !app) return;
+  entering = true;
+  const audio = AudioOut.shared();
+  audio.unlock();
+  const stream = await requestMic();
+  entering = false;
+  active = new Call(app, invite, name, stream, audio, {
+    t: page.t,
+    lang: page.lang,
+    onEnd: (phase, note) => {
+      active = null;
+      showEnd(app, phase, invite, name, note);
+    },
+  });
+  active.start();
+}
+
+/** Mientras el navegador pregunta por el micrófono, otro toque no entra dos veces. */
+let entering = false;
+
+/** La llamada en curso, si hay una. */
+let active: Call | null = null;
+
+/** A dónde llega al terminar: el fin, «fuera del aire» o la invitación (con su aviso si lo rechazaron). */
+function showEnd(app: HTMLElement, phase: Phase, invite: Invite, name: string, note?: number): void {
+  if (phase.kind === "closed") showEnded(app, phase, note);
+  else if (phase.kind === "offAir") showOffAir(app, invite, name, note);
+  else if (phase.kind === "rejected") rejected(phase.reason, app, invite, name, note);
+  else showInvite();
+}
+
+const NOTICES: Record<string, Notice> = {
+  invalidAccessCode: "code",
+  roomFull: "full",
+  versionMismatch: "version",
+};
+
+/** Los rechazos conocidos vuelven a la invitación con su aviso; otro (`stale_term`), fuera del aire. */
+function rejected(reason: string, app: HTMLElement, invite: Invite, name: string, note?: number): void {
+  const notice = NOTICES[reason];
+  if (notice) showInvite(notice);
+  else showOffAir(app, invite, name, note);
+}
+
+function showOffAir(app: HTMLElement, invite: Invite, name: string, note?: number): void {
+  app.innerHTML = offAirView(page.t, page.lang, note);
+  hydrate(app);
+  window.scrollTo(0, 0);
+  app.querySelector('[data-gw="retry"]')?.addEventListener("click", () => onEnter(invite, name));
+}
+
+function showEnded(app: HTMLElement, ended: { durationMs: number; people: number }, note?: number): void {
+  app.innerHTML = endedView(page.t, page.lang, ended, note);
+  hydrate(app);
+  window.scrollTo(0, 0);
+  app.querySelector('[data-gw="download"]')?.addEventListener("click", () => location.assign(DOWNLOAD_URL));
+  app.querySelector('[data-gw="close"]')?.addEventListener("click", () => showInvite());
+}
+
+/** A dónde lleva «Descargar Frecu» mientras no haya enlaces a las tiendas. */
+const DOWNLOAD_URL = "https://frecu.app/";
 
 /* ---------- Navegador sin soporte: «Copiar enlace» ---------- */
 

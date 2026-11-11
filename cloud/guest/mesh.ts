@@ -1,0 +1,376 @@
+/**
+ * Malla WebRTC del invitado web: un `RTCPeerConnection` por persona, como
+ * `PeerConnectionDataSource` de la app. Quien llega ofrece; cada persona
+ * tiene su cola, así los mensajes se procesan en orden y los candidatos ICE
+ * tempranos esperan a la descripción remota. Opus a 48 kbps con `tuneOpus`.
+ *
+ * Sin DOM: recibe la fábrica de conexiones, el micrófono y el reloj.
+ */
+
+import type { IceMessage, SdpMessage } from "./protocol";
+import { systemClock, type Clock } from "./session";
+
+/** STUN de Cloudflare: lo que queda si TURN no responde. */
+export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
+/** Espera máxima a TURN. */
+export const TURN_TIMEOUT_MS = 5_000;
+/** Un enlace que no conecta en este tiempo queda desconectado. */
+export const LINK_TIMEOUT_MS = 15_000;
+
+export interface IceServer {
+  urls: string | string[];
+  username?: string;
+  credential?: string;
+}
+
+export interface SessionDescription {
+  type: "offer" | "answer";
+  sdp: string;
+}
+
+interface Description {
+  type: string;
+  sdp?: string;
+}
+
+export interface IceCandidateInit {
+  candidate: string;
+  sdpMid: string | null;
+  sdpMLineIndex: number | null;
+}
+
+export interface TrackLike {
+  kind?: string;
+  enabled: boolean;
+  stop(): void;
+}
+
+export interface StreamLike {
+  getTracks(): TrackLike[];
+}
+
+/** Lo que la malla usa de un `RTCPeerConnection`. */
+export interface PeerLike {
+  addTrack(track: TrackLike, stream: StreamLike): unknown;
+  addTransceiver(kind: "audio", init: { direction: "recvonly" }): unknown;
+  createOffer(): Promise<Description>;
+  createAnswer(): Promise<Description>;
+  setLocalDescription(d: SessionDescription): Promise<void>;
+  setRemoteDescription(d: SessionDescription): Promise<void>;
+  addIceCandidate(c: IceCandidateInit): Promise<void>;
+  close(): void;
+  readonly iceConnectionState: string;
+  onicecandidate: ((e: { candidate: Partial<IceCandidateInit> | null }) => void) | null;
+  ontrack: ((e: { streams: readonly unknown[] }) => void) | null;
+  oniceconnectionstatechange: (() => void) | null;
+}
+
+/** Estado del enlace con una persona, como `PeerConnectionState` de la app. */
+export type LinkState = "connecting" | "connected" | "reconnecting" | "disconnected";
+
+export interface MeshOptions {
+  localId: string;
+  iceServers: IceServer[];
+  /** El micrófono; sin él, la malla escucha con un transceptor `recvonly`. */
+  localStream: StreamLike | null;
+  createPeer(config: { iceServers: IceServer[] }, peerId: string): PeerLike;
+  send(message: SdpMessage | IceMessage): void;
+  onTrack(peerId: string, stream: unknown): void;
+  onLink(peerId: string, link: LinkState): void;
+  clock?: Clock;
+}
+
+interface Link {
+  pc: PeerLike;
+  hasRemote: boolean;
+  timer: unknown;
+}
+
+export class Mesh {
+  private readonly clock: Clock;
+  private readonly links = new Map<string, Link>();
+  private readonly queues = new Map<string, Promise<void>>();
+  private readonly pendingIce = new Map<string, IceCandidateInit[]>();
+  private closed = false;
+
+  constructor(private readonly opts: MeshOptions) {
+    this.clock = opts.clock ?? systemClock;
+  }
+
+  /** Ofrece a [peerId] (quien ya estaba en la frecu). */
+  connectTo(peerId: string): Promise<void> {
+    return this.enqueue(peerId, async () => {
+      const link = this.linkFor(peerId);
+      const offer = tuned(await link.pc.createOffer(), "offer");
+      if (!this.isCurrent(peerId, link)) return;
+      await link.pc.setLocalDescription(offer);
+      if (!this.isCurrent(peerId, link)) return;
+      this.opts.send({ type: "offer", from: this.opts.localId, to: peerId, sdp: offer.sdp });
+    });
+  }
+
+  /** Atiende una `offer`, `answer` o `ice` de otra persona. */
+  handle(message: SdpMessage | IceMessage): Promise<void> {
+    const peerId = message.from;
+    return this.enqueue(peerId, async () => {
+      if (message.type === "ice") await this.addIce(peerId, candidateOf(message));
+      else if (message.type === "offer") await this.answer(peerId, message.sdp);
+      else await this.applyAnswer(peerId, message.sdp);
+    });
+  }
+
+  /** Cierra solo el enlace con [peerId]. */
+  close(peerId: string): void {
+    const link = this.links.get(peerId);
+    this.links.delete(peerId);
+    this.pendingIce.delete(peerId);
+    if (!link) return;
+    this.clock.clearTimeout(link.timer);
+    try {
+      link.pc.close();
+    } catch {
+      // Ya cerrado.
+    }
+  }
+
+  /** Cierra todos los enlaces; la malla ya no atiende nada más. */
+  closeAll(): void {
+    this.closed = true;
+    for (const id of [...this.links.keys()]) this.close(id);
+  }
+
+  private async answer(peerId: string, sdp: string): Promise<void> {
+    // Una offer sobre un enlace ya negociado: se cierra el viejo y se responde con uno nuevo.
+    if (this.links.get(peerId)?.hasRemote) this.close(peerId);
+    const link = this.linkFor(peerId);
+    await link.pc.setRemoteDescription({ type: "offer", sdp });
+    if (!this.isCurrent(peerId, link)) return;
+    await this.remoteSet(peerId, link);
+    const answer = tuned(await link.pc.createAnswer(), "answer");
+    if (!this.isCurrent(peerId, link)) return;
+    await link.pc.setLocalDescription(answer);
+    if (!this.isCurrent(peerId, link)) return;
+    this.opts.send({ type: "answer", from: this.opts.localId, to: peerId, sdp: answer.sdp });
+  }
+
+  private async applyAnswer(peerId: string, sdp: string): Promise<void> {
+    const link = this.links.get(peerId);
+    if (!link) return;
+    await link.pc.setRemoteDescription({ type: "answer", sdp });
+    if (this.isCurrent(peerId, link)) await this.remoteSet(peerId, link);
+  }
+
+  private async addIce(peerId: string, candidate: IceCandidateInit): Promise<void> {
+    const link = this.links.get(peerId);
+    if (link?.hasRemote) {
+      await link.pc.addIceCandidate(candidate);
+      return;
+    }
+    this.pendingIce.set(peerId, [...(this.pendingIce.get(peerId) ?? []), candidate]);
+  }
+
+  /** La descripción remota ya está: se aplican los candidatos que esperaban. */
+  private async remoteSet(peerId: string, link: Link): Promise<void> {
+    link.hasRemote = true;
+    const pending = this.pendingIce.get(peerId) ?? [];
+    this.pendingIce.delete(peerId);
+    for (const candidate of pending) {
+      try {
+        await link.pc.addIceCandidate(candidate);
+      } catch {
+        // Un candidato viejo o inválido no rompe el enlace.
+      }
+    }
+  }
+
+  /** Encola [task] tras lo pendiente de [peerId]; lo que falle no frena la cola. */
+  private enqueue(peerId: string, task: () => Promise<void>): Promise<void> {
+    const previous = this.queues.get(peerId) ?? Promise.resolve();
+    const next = previous.then(async () => {
+      if (this.closed) return;
+      try {
+        await task();
+      } catch {
+        // Una negociación fallida deja el enlace como está (la app la registra y sigue).
+      }
+    });
+    this.queues.set(peerId, next);
+    return next;
+  }
+
+  private isCurrent(peerId: string, link: Link): boolean {
+    return !this.closed && this.links.get(peerId) === link;
+  }
+
+  private linkFor(peerId: string): Link {
+    const existing = this.links.get(peerId);
+    if (existing) return existing;
+    const pc = this.opts.createPeer({ iceServers: this.opts.iceServers }, peerId);
+    const link: Link = { pc, hasRemote: false, timer: null };
+    this.links.set(peerId, link);
+    this.wire(peerId, link);
+    this.addMedia(pc);
+    this.opts.onLink(peerId, "connecting");
+    link.timer = this.clock.setTimeout(() => {
+      if (this.isCurrent(peerId, link) && linkOf(pc.iceConnectionState) !== "connected") {
+        this.opts.onLink(peerId, "disconnected");
+      }
+    }, LINK_TIMEOUT_MS);
+    return link;
+  }
+
+  private wire(peerId: string, link: Link): void {
+    const { pc } = link;
+    pc.onicecandidate = (e) => {
+      const c = e.candidate;
+      if (!c?.candidate || !this.isCurrent(peerId, link)) return;
+      this.opts.send({
+        type: "ice",
+        from: this.opts.localId,
+        to: peerId,
+        candidate: c.candidate,
+        sdpMid: c.sdpMid ?? null,
+        sdpMLineIndex: c.sdpMLineIndex ?? null,
+      });
+    };
+    pc.ontrack = (e) => {
+      if (this.isCurrent(peerId, link) && e.streams[0]) this.opts.onTrack(peerId, e.streams[0]);
+    };
+    pc.oniceconnectionstatechange = () => {
+      const state = linkOf(pc.iceConnectionState);
+      if (state && this.isCurrent(peerId, link)) this.opts.onLink(peerId, state);
+    };
+  }
+
+  private addMedia(pc: PeerLike): void {
+    const stream = this.opts.localStream;
+    const tracks = stream?.getTracks() ?? [];
+    if (stream && tracks.length > 0) {
+      for (const track of tracks) pc.addTrack(track, stream);
+    } else {
+      // Sin micrófono la malla igual escucha: sin sección de medios no arrancaría ICE.
+      pc.addTransceiver("audio", { direction: "recvonly" });
+    }
+  }
+}
+
+const LINKS: Record<string, LinkState> = {
+  new: "connecting",
+  checking: "connecting",
+  connected: "connected",
+  completed: "connected",
+  disconnected: "reconnecting",
+  failed: "disconnected",
+  closed: "disconnected",
+};
+
+function linkOf(iceState: string): LinkState | undefined {
+  return LINKS[iceState];
+}
+
+function candidateOf(m: IceMessage): IceCandidateInit {
+  return { candidate: m.candidate, sdpMid: m.sdpMid ?? null, sdpMLineIndex: m.sdpMLineIndex ?? null };
+}
+
+function tuned(d: Description, type: SessionDescription["type"]): SessionDescription {
+  return { type, sdp: tuneOpus(d.sdp ?? "") };
+}
+
+/* ---------- Opus a 48 kbps, como `tuneOpus` de opus_sdp.dart ---------- */
+
+const OPUS_VOICE: Record<string, string> = {
+  maxaveragebitrate: "48000",
+  maxplaybackrate: "48000",
+  useinbandfec: "1",
+  stereo: "0",
+};
+
+const OPUS_RTPMAP = /^a=rtpmap:(\d+) opus\/48000/i;
+
+/**
+ * [sdp] con los parámetros de voz en el `a=fmtp` de cada Opus: sobrescribe
+ * los que ya están en su sitio, conserva los demás, añade los que faltan y,
+ * sin `a=fmtp`, lo añade tras su `a=rtpmap`. Respeta el salto de línea, es
+ * idempotente y sin Opus devuelve el mismo texto.
+ */
+export function tuneOpus(sdp: string): string {
+  const eol = sdp.includes("\r\n") ? "\r\n" : "\n";
+  const lines = sdp.split(eol);
+  const opus = new Set(lines.map((l) => OPUS_RTPMAP.exec(l)?.[1]).filter((pt): pt is string => !!pt));
+  if (opus.size === 0) return sdp;
+  const withFmtp = new Set(lines.map((l) => fmtpPayload(l, opus)).filter((pt): pt is string => !!pt));
+  const out: string[] = [];
+  for (const line of lines) {
+    const pt = fmtpPayload(line, opus);
+    if (pt) {
+      out.push(`a=fmtp:${pt} ${mergeParams(line.slice(`a=fmtp:${pt} `.length))}`);
+      continue;
+    }
+    out.push(line);
+    const rtpmapPt = OPUS_RTPMAP.exec(line)?.[1];
+    if (rtpmapPt && !withFmtp.has(rtpmapPt)) out.push(`a=fmtp:${rtpmapPt} ${mergeParams("")}`);
+  }
+  return out.join(eol);
+}
+
+function fmtpPayload(line: string, opus: Set<string>): string | undefined {
+  for (const pt of opus) if (line.startsWith(`a=fmtp:${pt} `)) return pt;
+  return undefined;
+}
+
+function mergeParams(params: string): string {
+  const merged: string[] = [];
+  const seen = new Set<string>();
+  for (const param of params.split(";")) {
+    const trimmed = param.trim();
+    if (!trimmed) continue;
+    const key = trimmed.split("=")[0].trim();
+    const value = OPUS_VOICE[key.toLowerCase()];
+    if (value === undefined) {
+      merged.push(trimmed);
+      continue;
+    }
+    seen.add(key.toLowerCase());
+    merged.push(`${key}=${value}`);
+  }
+  for (const [key, value] of Object.entries(OPUS_VOICE)) if (!seen.has(key)) merged.push(`${key}=${value}`);
+  return merged.join(";");
+}
+
+/* ---------- TURN ---------- */
+
+type FetchLike = (url: string, init: { method: string }) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
+
+/**
+ * Los servidores ICE de `POST /rooms/<id>/turn` (STUN y TURN de Cloudflare).
+ * Si no responde bien en 5 s, queda el STUN de Cloudflare, como la app.
+ */
+export async function fetchIceServers(
+  fetchFn: FetchLike,
+  roomId: string,
+  clock: Clock = systemClock,
+): Promise<IceServer[]> {
+  const fallback: IceServer[] = [{ urls: [CLOUDFLARE_STUN] }];
+  let timer: unknown;
+  const timeout = new Promise<null>((resolve) => {
+    timer = clock.setTimeout(() => resolve(null), TURN_TIMEOUT_MS);
+  });
+  const request = (async () => {
+    const res = await fetchFn(`/rooms/${roomId}/turn`, { method: "POST" });
+    return res.ok ? iceServersOf(await res.json()) : null;
+  })().catch(() => null);
+  const servers = await Promise.race([request, timeout]);
+  clock.clearTimeout(timer);
+  return servers ?? fallback;
+}
+
+function iceServersOf(body: unknown): IceServer[] | null {
+  const list = (body as { iceServers?: unknown } | null)?.iceServers;
+  if (!Array.isArray(list) || list.length === 0) return null;
+  return list.every(isIceServer) ? (list as IceServer[]) : null;
+}
+
+function isIceServer(value: unknown): boolean {
+  const urls = (value as { urls?: unknown } | null)?.urls;
+  return typeof urls === "string" || (Array.isArray(urls) && urls.every((u) => typeof u === "string"));
+}

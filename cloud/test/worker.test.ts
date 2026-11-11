@@ -1,6 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLOUDFLARE_STUN, TURN_API } from "../src/index";
+import { CLOUDFLARE_STUN, TURN_API } from "../src/turn";
 import { MAX_GUESTS, sha256Hex } from "../src/room";
 
 const BASE = "https://frecu.test";
