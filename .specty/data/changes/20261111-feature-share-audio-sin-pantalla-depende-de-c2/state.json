@@ -57,12 +57,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "08db75d4008abf3926eed2ba02ebf3aee76f3cf4",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:07:24.855Z",
       "doneAt": "2026-11-11T19:09:27.241Z",
-      "summary": "Canal frecu/share_audio con una sola suscripción a sus eventos (ice, level, stopped) y los datasources de captura y de recepción según el contrato de C3 y C6, con su prueba."
+      "summary": "Canal frecu/share_audio con una sola suscripción a sus eventos (ice, level, stopped) y los datasources de captura y de recepción según el contrato de C3 y C6, con su prueba.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "da0abdff9e6770ae9f4a632ce98e5fa69d18f555",
+      "startedAt": "2026-11-11T19:09:27.565Z",
+      "doneAt": "2026-11-11T19:13:07.368Z",
+      "summary": "ShareAudioRepositoryImpl: compartir con share_audio y una oferta de música por persona (también a quien llega), dejar de captar si otra persona comparte, detener (stop, stopped, cierre) y reconexión con setSending y reenvío al volver."
     }
   },
   "pending": {

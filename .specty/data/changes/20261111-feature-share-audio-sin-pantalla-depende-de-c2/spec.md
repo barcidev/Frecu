@@ -89,7 +89,7 @@ La frecu sabe compartir el audio del teléfono y oírlo, sin pantalla todavía: 
   - files: lib/features/share_audio/data/models/share_audio_event.dart, lib/features/share_audio/data/models/share_audio_event.freezed.dart, lib/features/share_audio/data/datasources/share_audio_channel.dart, lib/features/share_audio/data/datasources/share_audio_capture_datasource.dart, lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart, test/features/share_audio/data/share_audio_channel_test.dart
   - ac: AC7, AC14
   - verify: flutter test test/features/share_audio/data/share_audio_channel_test.dart
-- [ ] T3: Repositorio: compartir, una a la vez, detener y reconexión
+- [x] T3: Repositorio: compartir, una a la vez, detener y reconexión
   - files: lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, test/features/share_audio/data/share_audio_sender_test.dart
   - ac: AC6, AC7, AC14, AC15
   - verify: flutter test test/features/share_audio/data/share_audio_sender_test.dart
