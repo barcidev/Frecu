@@ -214,6 +214,12 @@ class SignalingServerDataSource {
       _peerLastSeen[member.id] = now;
       succession.seed(member);
     }
+    // Los invitados web vuelven a su lugar, pero siguen fuera de la sucesión.
+    for (final guest in inherited.webSeats) {
+      _seats.add(guest.id);
+      _participants[guest.id] = guest;
+      _peerLastSeen[guest.id] = now;
+    }
   }
 
   void _startWatchdog() {

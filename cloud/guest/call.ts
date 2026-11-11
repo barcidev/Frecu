@@ -4,6 +4,7 @@
  * con «Entrar a la frecu» y muestra a dónde llegó al terminar.
  */
 
+import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import type { Invite } from "./invite";
 import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
@@ -96,6 +97,8 @@ export class Call {
         if (this.mesh) void this.mesh.handle(e.message);
         else this.early.push(e.message);
         return;
+      case "rejoined":
+        return this.rejoined(e);
       default:
         return this.refresh();
     }
@@ -108,7 +111,8 @@ export class Call {
     this.talk = new Talk({ peerId, track, send: (m) => this.session.send(m), onChange: () => this.refresh() });
     this.refresh();
     void this.iceServers.then((iceServers) => {
-      if (this.done) return;
+      // Si volvió con otro id antes de tener la malla, la arma esa vuelta.
+      if (this.done || this.session.state.peerId !== peerId) return;
       this.mesh = new Mesh({
         localId: peerId,
         iceServers,
@@ -124,6 +128,34 @@ export class Call {
       for (const id of others) void this.mesh.connectTo(id);
       for (const m of this.early.splice(0)) void this.mesh.handle(m);
     });
+  }
+
+  /**
+   * Volvió con el anfitrión nuevo. Con su mismo id la voz con los demás no
+   * se corta: cierra solo los enlaces de quienes se fueron y rehace los
+   * caídos. Con otro id rehace la malla como quien llega.
+   */
+  private rejoined(e: Extract<SessionEvent, { type: "rejoined" }>): void {
+    const { close, redo } = relink({ ...e, links: this.links });
+    for (const id of close) {
+      this.mesh?.close(id);
+      this.audio.remove(id);
+      this.links.delete(id);
+    }
+    if (!e.sameId) {
+      const mode = this.talk?.state.mode;
+      this.mesh?.closeAll();
+      this.mesh = null;
+      this.joined(redo);
+      if (mode) this.talk?.setMode(mode);
+      return;
+    }
+    for (const id of redo) {
+      this.mesh?.close(id);
+      void this.mesh?.connectTo(id);
+    }
+    this.talk?.announce();
+    this.refresh();
   }
 
   private refresh(): void {
@@ -142,6 +174,7 @@ export class Call {
       roomName: st.roomName ?? this.invite.roomName ?? this.ui.t.aFrecu,
       note: st.note ?? this.invite.note,
       participants: st.participants,
+      reconnecting: st.reconnecting,
       links: this.links,
       talk: this.talk?.state ?? null,
       keyboard: matchMedia("(hover: hover) and (pointer: fine)").matches,

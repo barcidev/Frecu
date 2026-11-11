@@ -1,7 +1,8 @@
 /**
  * Sesión del invitado web con el anfitrión, por el socket de invitado del
  * Worker (`/rooms/<id>/guest`): `join`, `welcome`, participantes, rechazos,
- * latido, `leave` y `room_closed`. Como `SignalingClientDataSource` de la app.
+ * latido, `leave` y `room_closed`, y la vuelta tras una caída o un traspaso
+ * del anfitrión (`handover.ts`). Como `SignalingClientDataSource` de la app.
  *
  * Sin DOM: recibe el socket y el reloj por parámetro.
  */
@@ -16,6 +17,7 @@ import {
   type Participant,
   type SdpMessage,
 } from "./protocol";
+import { FOLLOW_WAITS, REJOIN_WELCOME_MS, failoverWaits, type Succession } from "./handover";
 
 /** Espera máxima a que el socket abra (`hostUnreachable` en la app). */
 export const CONNECT_TIMEOUT_MS = 5_000;
@@ -77,6 +79,8 @@ export interface SessionState {
   note?: number;
   /** Participantes en el orden del anfitrión, con la persona propia. */
   participants: Participant[];
+  /** Cambia de anfitrión: vuelve al socket con su id; la malla sigue. */
+  reconnecting: boolean;
 }
 
 export type SessionEvent =
@@ -85,7 +89,13 @@ export type SessionEvent =
   | { type: "welcome"; others: string[] }
   | { type: "peer_joined"; peerId: string }
   | { type: "peer_left"; peerId: string }
-  | { type: "signal"; message: SdpMessage | IceMessage };
+  | { type: "signal"; message: SdpMessage | IceMessage }
+  /**
+   * Volvió tras una caída o un traspaso: con su mismo id ([sameId]) o con
+   * otro; [others] son quienes están y [gone] quienes ya no (el anfitrión
+   * que se fue).
+   */
+  | { type: "rejoined"; sameId: boolean; others: string[]; gone: string[] };
 
 export interface SessionOptions {
   url: string;
@@ -114,13 +124,22 @@ export class GuestSession {
   private readonly clock: Clock;
   private readonly listeners = new Set<(e: SessionEvent) => void>();
   private socket: GuestSocket | null = null;
+  /** Número del socket vigente: lo que llega por uno viejo se ignora. */
+  private generation = 0;
   private opened = false;
+  private started = false;
+  private succession: Succession | null = null;
+  /** Llegó `host_handover`: al caer, se sigue al heredero. */
+  private following = false;
+  /** Pasos que quedan para volver, mientras reconecta. */
+  private retry: { waits: number[]; step: number } | null = null;
+  private wait: unknown = null;
   private timers: unknown[] = [];
   private intervals: unknown[] = [];
   private lastReceived = 0;
   private joinedAt = 0;
   private peak = 0;
-  private current: SessionState = { phase: { kind: "connecting" }, peerId: null, participants: [] };
+  private current: SessionState = { phase: { kind: "connecting" }, peerId: null, participants: [], reconnecting: false };
 
   constructor(private readonly opts: SessionOptions) {
     this.clock = opts.clock ?? systemClock;
@@ -138,21 +157,17 @@ export class GuestSession {
 
   /** Abre el socket; el `join` sale al abrir. */
   start(): void {
-    if (this.socket) return;
-    this.socket = this.opts.openSocket(this.opts.url, {
-      open: () => this.onOpen(),
-      message: (data) => this.onMessage(data),
-      close: () => this.onClose(),
-    });
-    this.timers.push(
-      this.clock.setTimeout(() => {
-        if (!this.opened) this.finish({ kind: "offAir" });
-      }, CONNECT_TIMEOUT_MS),
-    );
+    if (this.started) return;
+    this.started = true;
+    this.connect();
   }
 
-  /** Envía [message] si el socket está abierto y la sesión sigue. */
+  /** Envía [message] si el socket está abierto, la sesión sigue y no está reconectando. */
   send(message: OutgoingMessage): void {
+    if (!this.retry) this.write(message);
+  }
+
+  private write(message: OutgoingMessage): void {
     if (!this.socket || !this.opened || this.ended) return;
     try {
       this.socket.send(encode(message));
@@ -173,23 +188,43 @@ export class GuestSession {
     return kind !== "connecting" && kind !== "joined";
   }
 
+  /** Abre un socket nuevo; los avisos de los anteriores ya no cuentan. */
+  private connect(): void {
+    const generation = ++this.generation;
+    const live = () => generation === this.generation;
+    this.opened = false;
+    this.socket = this.opts.openSocket(this.opts.url, {
+      open: () => live() && this.onOpen(),
+      message: (data) => live() && this.onMessage(data),
+      close: () => live() && this.onClose(),
+    });
+    this.timers.push(
+      this.clock.setTimeout(() => {
+        if (live() && !this.opened) this.lost();
+      }, CONNECT_TIMEOUT_MS),
+    );
+  }
+
   private onOpen(): void {
     if (this.ended) return;
     this.opened = true;
     this.lastReceived = this.clock.now();
-    this.send(joinMessage(this.opts.name, this.opts.code));
+    const peerId = this.current.peerId;
+    const rejoin = this.retry && peerId ? { peerId, term: this.succession?.term } : undefined;
+    this.write(joinMessage(this.opts.name, this.opts.code, rejoin));
     this.intervals.push(
-      this.clock.setInterval(() => this.send({ type: "ping", timestamp: this.clock.now() }), HEARTBEAT_MS),
+      this.clock.setInterval(() => this.write({ type: "ping", timestamp: this.clock.now() }), HEARTBEAT_MS),
       this.clock.setInterval(() => this.checkPulse(), 1_000),
     );
+    if (this.retry) this.timers.push(this.clock.setTimeout(() => this.lost(), REJOIN_WELCOME_MS));
   }
 
   private checkPulse(): void {
-    if (this.clock.now() - this.lastReceived > PEER_TIMEOUT_MS) this.finish({ kind: "offAir" });
+    if (this.clock.now() - this.lastReceived > PEER_TIMEOUT_MS) this.lost();
   }
 
   private onClose(): void {
-    if (!this.ended) this.finish({ kind: "offAir" });
+    if (!this.ended) this.lost();
   }
 
   private onMessage(data: unknown): void {
@@ -197,13 +232,14 @@ export class GuestSession {
     this.lastReceived = this.clock.now();
     const msg = decode(data);
     if (!msg) return;
-    if (this.current.phase.kind === "connecting") this.beforeWelcome(msg);
+    if (this.current.phase.kind === "connecting" || this.retry) this.beforeWelcome(msg);
     else this.inRoom(msg);
   }
 
   private beforeWelcome(msg: IncomingMessage): void {
-    if (msg.type === "rejected") this.finish({ kind: "rejected", reason: msg.reason });
-    else if (msg.type === "host_lost") this.finish({ kind: "offAir" });
+    if (this.retry && msg.type === "welcome") this.rejoined(msg.peerId, msg.participants);
+    else if (msg.type === "rejected" && !this.retry) this.finish({ kind: "rejected", reason: msg.reason });
+    else if (msg.type === "rejected" || msg.type === "host_lost") this.lost();
     else if (msg.type === "welcome") {
       this.joinedAt = this.clock.now();
       this.peak = msg.participants.length;
@@ -213,6 +249,7 @@ export class GuestSession {
         roomName: msg.roomName,
         note: msg.note,
         participants: msg.participants,
+        reconnecting: false,
       });
       const others = msg.participants.map((p) => p.id).filter((id) => id !== msg.peerId);
       this.emit({ type: "welcome", others });
@@ -245,9 +282,66 @@ export class GuestSession {
           people: this.peak,
         });
       case "host_lost":
-        return this.finish({ kind: "offAir" });
+        return this.lost();
       default:
+        return this.track(msg);
     }
+  }
+
+  /** Guarda la sucesión de `room_state` y si el anfitrión anunció un traspaso. */
+  private track(msg: IncomingMessage): void {
+    if (msg.type === "room_state") {
+      this.succession = { term: msg.term, handover: msg.handover, members: msg.members };
+    } else if (msg.type === "host_handover") {
+      this.following = true;
+    }
+  }
+
+  /**
+   * Perdió al anfitrión (cierre, `host_lost`, sin pulso o un intento
+   * fallido): en una frecu con traspaso sigue el plan; si no, o si se acabó,
+   * queda fuera del aire.
+   */
+  private lost(): void {
+    if (this.ended) return;
+    if (!this.retry && !this.startRetry()) return this.finish({ kind: "offAir" });
+    this.dropSocket();
+    const retry = this.retry;
+    if (!retry || retry.step >= retry.waits.length) return this.finish({ kind: "offAir" });
+    this.wait = this.clock.setTimeout(() => {
+      this.wait = null;
+      this.connect();
+    }, retry.waits[retry.step++]);
+  }
+
+  /** Arma los pasos para volver: los del traspaso si lo anunció, o el plan de caída. */
+  private startRetry(): boolean {
+    const succession = this.succession;
+    const self = this.current.peerId;
+    if (this.current.phase.kind !== "joined" || !succession?.handover || !self) return false;
+    const host = this.current.participants.find((p) => p.isHost)?.id ?? succession.members[0] ?? "";
+    const waits = this.following ? [...FOLLOW_WAITS] : failoverWaits(succession.members, host, self);
+    this.retry = { waits, step: 0 };
+    this.update({ ...this.current, reconnecting: true });
+    return true;
+  }
+
+  /** Llegó el `welcome` de vuelta: sigue en la frecu con [participants]. */
+  private rejoined(peerId: string, participants: Participant[]): void {
+    this.retry = null;
+    this.following = false;
+    this.clearTimers();
+    const before = this.current.participants.map((p) => p.id).filter((id) => id !== this.current.peerId);
+    const now = new Set(participants.map((p) => p.id));
+    const sameId = peerId === this.current.peerId;
+    this.peak = Math.max(this.peak, participants.length);
+    this.update({ ...this.current, peerId, participants, reconnecting: false });
+    this.emit({
+      type: "rejoined",
+      sameId,
+      others: participants.map((p) => p.id).filter((id) => id !== peerId),
+      gone: before.filter((id) => !now.has(id)),
+    });
   }
 
   private peerJoined(participant: Participant): void {
@@ -266,20 +360,35 @@ export class GuestSession {
     this.emit({ type: "state" });
   }
 
-  /** Termina la sesión: suelta el socket y los temporizadores, y avisa una vez. */
-  private finish(phase: Phase): void {
-    if (this.ended) return;
+  private clearTimers(): void {
     for (const t of this.timers) this.clock.clearTimeout(t);
-    for (const i of this.intervals) this.clock.clearInterval(i);
     this.timers = [];
+  }
+
+  /** Suelta el socket vigente con su latido; lo que llegue por él ya no cuenta. */
+  private dropSocket(): void {
+    this.generation++;
+    this.clearTimers();
+    for (const i of this.intervals) this.clock.clearInterval(i);
     this.intervals = [];
     const socket = this.socket;
-    this.update({ ...this.current, phase });
+    this.socket = null;
+    this.opened = false;
     try {
       socket?.close();
     } catch {
       // Ya estaba cerrado.
     }
+  }
+
+  /** Termina la sesión: suelta el socket y los temporizadores, y avisa una vez. */
+  private finish(phase: Phase): void {
+    if (this.ended) return;
+    if (this.wait !== null) this.clock.clearTimeout(this.wait);
+    this.wait = null;
+    this.retry = null;
+    this.dropSocket();
+    this.update({ ...this.current, phase, reconnecting: false });
   }
 
   private emit(event: SessionEvent): void {

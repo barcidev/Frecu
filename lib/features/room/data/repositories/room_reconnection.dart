@@ -6,6 +6,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/network/network_return.dart';
 import 'package:frecu/features/room/data/datasources/room_succession.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
+import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
@@ -152,8 +153,10 @@ class HostTakeover {
 
   /// Abre en [server] la frecu de [state] para [me], con el turno [term] y
   /// la IPv4 [address], en [port]: guarda un lugar a cada persona menos a
-  /// [previousHostId], a quienes responde `host_changed` con [reason]. Si el puerto aún está ocupado (el anterior lo está
-  /// soltando), reintenta [attempts] veces cada [retry].
+  /// [previousHostId], a quienes responde `host_changed` con [reason], y
+  /// también a los invitados web ([webGuests]), fuera de la sucesión. Si el
+  /// puerto aún está ocupado (el anterior lo está soltando), reintenta
+  /// [attempts] veces cada [retry].
   static Future<void> openServer(
     SignalingServerDataSource server, {
     required RoomSuccession state,
@@ -163,6 +166,7 @@ class HostTakeover {
     required int term,
     required int port,
     HostChangeReason reason = HostChangeReason.left,
+    List<Participant> webGuests = const [],
     int attempts = 10,
     Duration retry = const Duration(milliseconds: 300),
   }) async {
@@ -183,6 +187,7 @@ class HostTakeover {
         host: me,
         previous: previousHostId,
         reason: reason.name,
+        webGuests: webGuests,
       );
       try {
         await server.start(
