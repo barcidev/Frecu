@@ -72,7 +72,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
 
 ## Tareas
 
-- [ ] T1: Servicio con tipo `mediaProjection` y acción `stopShare`
+- [x] T1: Servicio con tipo `mediaProjection` y acción `stopShare`
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, android/app/src/main/AndroidManifest.xml, lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/pages/room_notification.dart
   - ac: AC5
   - verify: flutter test test/features/room/data/foreground_service_datasource_test.dart test/features/room/presentation/room_notification_test.dart

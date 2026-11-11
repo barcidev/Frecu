@@ -40,6 +40,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Compartir el audio del teléfono (Android 10+): el servicio de la frecu
+         pasa a mediaProjection mientras se capta (FrecuShareAudio.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -104,10 +107,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
         <!-- La frecu activa: voz con la pantalla apagada y tarjeta de reproductor
-             (FrecuRoomService.kt). Ubicación solo mientras se comparte. -->
+             (FrecuRoomService.kt). Ubicación y mediaProjection solo mientras
+             se comparten la ubicación o el audio del teléfono. -->
         <service
             android:name=".FrecuRoomService"
-            android:foregroundServiceType="microphone|location"
+            android:foregroundServiceType="microphone|location|mediaProjection"
             android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:

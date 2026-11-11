@@ -410,22 +410,25 @@ class RoomNotification {
       case RoomNotificationAction.route:
         unawaited(ref.read(voiceNotifierProvider.notifier).cycleAudioRoute());
       case RoomNotificationAction.sosGo || RoomNotificationAction.sosAck:
-        final alerts = ref.read(sosAlertsProvider);
-        if (alerts.isEmpty) return;
-        unawaited(
-          ref
-              .read(sosAlertsProvider.notifier)
-              .dismiss(
-                alerts.first.senderId,
-                onMyWay: action == RoomNotificationAction.sosGo,
-              ),
-        );
+        _dismissSos(ref, onMyWay: action == RoomNotificationAction.sosGo);
       case RoomNotificationAction.invite:
         _onInvite?.call();
-      case RoomNotificationAction.leave:
-        // Lo atiende la pantalla, que sabe salir y cerrar.
+      case RoomNotificationAction.leave || RoomNotificationAction.stopShare:
+        // Salir lo atiende la pantalla, que sabe salir y cerrar; «Detener»,
+        // el servicio nativo (evento `stopped` del audio compartido).
         break;
     }
+  }
+
+  /// Responde al primer SOS sin atender, si lo hay.
+  void _dismissSos(WidgetRef ref, {required bool onMyWay}) {
+    final alerts = ref.read(sosAlertsProvider);
+    if (alerts.isEmpty) return;
+    unawaited(
+      ref
+          .read(sosAlertsProvider.notifier)
+          .dismiss(alerts.first.senderId, onMyWay: onMyWay),
+    );
   }
 
   void _refresh() {

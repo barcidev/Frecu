@@ -6,6 +6,13 @@
   "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:eb5d9df363fe24bf88b6d267c77c45078645db12c4dd73fa256a3c044792589d",
+    "at": "2026-11-11T18:50:48.698Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 9,
@@ -38,7 +45,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b5a0330e54db9949be077f92cedb6a2ef7345ee8",
+      "startedAt": "2026-11-11T18:50:49.181Z",
+      "doneAt": "2026-11-11T18:52:48.482Z",
+      "summary": "El servicio suma el tipo mediaProjection con setMediaProjection y atiende stopShare en nativo; manifiesto con su permiso y tipo; RoomNotificationAction.stopShare no llega a actions."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -48,12 +65,5 @@
     "AC": 18,
     "T": 4,
     "R": 11
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:eb5d9df363fe24bf88b6d267c77c45078645db12c4dd73fa256a3c044792589d",
-    "at": "2026-11-11T18:50:48.698Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
