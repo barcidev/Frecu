@@ -2,25 +2,25 @@
   "schema": 1,
   "id": "20261111-captura-y-recepcion-nativas-en-android-segunda",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "implementing",
   "branch": "feature/captura-y-recepcion-nativas-en-android-segunda",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
-  "revision": 1,
+  "revision": 3,
   "approved": {
-    "revision": 1,
-    "hash": "sha256:eb5d9df363fe24bf88b6d267c77c45078645db12c4dd73fa256a3c044792589d",
-    "at": "2026-11-11T18:50:48.698Z",
+    "revision": 3,
+    "hash": "sha256:90a30788384172a2b0575afd142edba27f422f6a9cb7b7438b9c0912030ac74a",
+    "at": "2026-11-11T19:10:38.306Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
   "size": {
-    "level": "M",
-    "score": 9,
+    "level": "L",
+    "score": 11,
     "adjust": 0,
     "reasons": [
-      "6 archivos",
+      "7 archivos",
       "2 módulos",
-      "4 tareas"
+      "5 tareas"
     ]
   },
   "items": {
@@ -78,12 +78,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0d70d8caf55202b93c30672836ae4f15ae4f7019",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:58:40.787Z",
       "doneAt": "2026-11-11T18:59:17.966Z",
-      "summary": "docs/plataforma.md documenta el contrato de frecu/share_audio, el permiso, la captura, el envío sin micrófono y la recepción estéreo; docs/tiendas.md suma el tipo mediaProjection y su video."
+      "summary": "docs/plataforma.md documenta el contrato de frecu/share_audio, el permiso, la captura, el envío sin micrófono y la recepción estéreo; docs/tiendas.md suma el tipo mediaProjection y su video.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -93,7 +93,7 @@
   "maxIds": {
     "A": 5,
     "AC": 18,
-    "T": 4,
+    "T": 5,
     "R": 11,
     "S": 1
   }

@@ -69,6 +69,7 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
 - modificar lib/features/room/presentation/pages/room_notification.dart — `case` de `stopShare` en el `switch`
 - modificar docs/plataforma.md — contrato del canal, permiso y tipo de servicio
 - modificar docs/tiendas.md — declaración y video del tipo `mediaProjection`
+- modificar test/platform/platform_manifest_test.dart — la prueba aprobada espera `microphone|location|mediaProjection` (AC5)
 
 ## Tareas
 
@@ -88,6 +89,11 @@ La parte nativa de Android para compartir el audio del teléfono: pedir el permi
   - files: docs/plataforma.md, docs/tiendas.md
   - ac: AC5, AC8, AC18
   - verify: flutter analyze
+- [ ] T5: La prueba del manifiesto espera el tipo `mediaProjection` del servicio
+  - files: test/platform/platform_manifest_test.dart
+  - ac: AC5
+  - verify: flutter test test/platform/platform_manifest_test.dart
+  - type: fix
 
 ## Riesgos
 
