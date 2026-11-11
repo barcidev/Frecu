@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "20261111-quien-se-reconecta-conserva-su-lugar-en-la",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/quien-se-reconecta-conserva-su-lugar-en-la",
+  "baseCommit": "962acef09a31fcf89da28496b1cff47de0a744b5",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 15,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:3396ef2b7f636cd69691ae46dcc5e25681e4b893c5135d47c2d3ac5ca2b78830",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:84ccef2857f8058ec130fcc61fd7d8e6125c6dd7469781a27e839e07417b37c8",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:78e4ad092ffc2c249638c01b3a0f4145ec9bcaf7a1452072e96ec59c5c590665",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:174fd14e7f37ad483a284cd5cac90b860cefeff2fb7326989194475692ca1b3a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d80e90a8ce2fa0f9c6ad64aa3f6fb6e3221f6381bb01ef9fa2de0c78b28a45f7",
+    "at": "2026-11-11T17:05:47.668Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
