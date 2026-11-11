@@ -6,6 +6,13 @@
   "branch": "feature/pantalla-de-la-frecu-con-el-audio-compartido",
   "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:e8722db37037a65c1c6e8a3d5190fba255382a6bdeccffc4a28678b5fd0ce746",
+    "at": "2026-11-11T19:59:33.252Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 13,
@@ -42,7 +49,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "1af08c06f6018b3b03f9fefd28e8f9d313ff88d8",
+      "startedAt": "2026-11-11T19:59:33.702Z",
+      "doneAt": "2026-11-11T20:04:13.899Z",
+      "summary": "Cuarto botón «Compartir audio» en la cabecera (encendido o apagado); RoomPage lee sharedAudioProvider al entrar, pone la franja con ducked entre la malla y los controles, muestra el aviso de inicio y compacta el PTT al 76 %."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -52,12 +69,5 @@
     "AC": 19,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:e8722db37037a65c1c6e8a3d5190fba255382a6bdeccffc4a28678b5fd0ce746",
-    "at": "2026-11-11T19:59:33.252Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -11,6 +11,7 @@ import 'package:frecu/core/design/motion/reduced_motion.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
 import 'package:frecu/core/design/widgets/fr_banner.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
+import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/haptics/haptics.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/location/presentation/location_labels.dart';
@@ -55,6 +56,9 @@ import 'package:frecu/features/room/presentation/widgets/room_sheets.dart';
 import 'package:frecu/features/room/presentation/widgets/room_talk.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:frecu/features/settings/presentation/providers/vibration_provider.dart';
+import 'package:frecu/features/share_audio/presentation/providers/share_audio_provider.dart';
+import 'package:frecu/features/share_audio/presentation/widgets/share_audio_sheet.dart';
+import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_strip.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
 /// Pantalla de la frecu activa (comunicador de voz).
@@ -107,6 +111,16 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     MeshNode(id: id, name: name, slot: _slots[id] ?? 0),
   );
 
+  /// Personas de la frecu (último build).
+  List<Participant> _people = const [];
+
+  /// Nombre de una persona de la frecu por su id.
+  String _nameOf(String id) =>
+      _people.where((p) => p.id == id).firstOrNull?.displayName ?? '';
+
+  /// Color de la firma de una persona de la frecu por su id.
+  Color _colorOfId(String id) => _colorOf(id, _nameOf(id));
+
   /// Resumen del cierre; mientras no es nulo se ve la pantalla de cierre.
   RoomClosure? _closure;
 
@@ -147,6 +161,10 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     _bluetooth.start(ref);
     _nfc.start(ref);
     _notification.start(ref, onInvite: _inviteFromNotification);
+    // El audio compartido se escucha desde que se entra, aunque nadie
+    // comparta todavía: así no se pierde el `share_audio` ni la oferta de
+    // quien ya comparte.
+    ref.read(sharedAudioProvider);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_startVoice()),
     );
@@ -466,6 +484,37 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     }
   }
 
+  /// «Nombre empezó a compartir audio» cuando empieza a compartir otra
+  /// persona (`.sa-toast` del prototipo, sobre la malla).
+  void _listenForShare() {
+    ref.listen<String?>(
+      sharedAudioProvider.select((share) => share.theirs?.sharerId),
+      (previous, next) {
+        if (next == null || next == previous || _closure != null) return;
+        final name = _nameOf(next);
+        final size = MediaQuery.sizeOf(context);
+        final padding = MediaQuery.paddingOf(context);
+        showFrToast(
+          context,
+          FrToast.signature(
+            name: name,
+            color: _colorOfId(next),
+            message: t.shareAudio.started(name: name),
+          ),
+          // A 178 px de arriba, como el prototipo; nunca más abajo que un
+          // toast normal.
+          bottom: math.max(
+            112,
+            size.height - padding.vertical - _shareToastTop - 46,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Distancia del aviso de compartir al borde de arriba.
+  static const double _shareToastTop = 178;
+
   void _showEvent(RoomIslandEvent event) {
     if (!mounted || _closure != null) return;
     _eventTimer?.cancel();
@@ -524,6 +573,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     _listenForEvents();
     _haptics.listen(ref);
     _messages.listen(ref);
+    _listenForShare();
     final fr = context.fr;
     final closure = _closure;
     return PopScope<Object?>(
@@ -557,6 +607,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       voiceState,
       silence,
     );
+    _people = participants;
     final talk = _talkOf(participants, localId, status, voiceState, silence);
     final host = participants.any((p) => p.id == localId && p.isHost);
     _host = host;
@@ -587,7 +638,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     );
   }
 
-  /// Isla, cabecera, malla y controles.
+  /// Isla, cabecera, malla, franja del audio compartido y controles.
   Widget _roomColumn({
     required Room? room,
     required List<Participant> participants,
@@ -598,6 +649,9 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     required bool host,
     required VoidCallback? onInvite,
   }) {
+    final (:supported, :look, :sharing) = ref.watch(
+      sharedAudioProvider.select(_shareLook),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -612,24 +666,52 @@ class _RoomPageState extends ConsumerState<RoomPage> {
               : () => unawaited(_messages.open(context, ref)),
           onLeave: () =>
               unawaited(_confirmLeave(host: host, others: talk.count - 1)),
+          onShareAudio: supported && room != null
+              ? () => unawaited(ShareAudioSheet.show(context, nameOf: _nameOf))
+              : null,
+          shareAudio: look,
         ),
         Expanded(
           child: _meshArea(participants, localId, status, voiceState, onInvite),
         ),
-        _controls(voiceState, talk),
+        SharedAudioStrip(
+          nameOf: _nameOf,
+          colorOf: _colorOfId,
+          // Baja mientras alguien habla, propio o ajeno, como el audio.
+          ducked:
+              voiceState.speakingPeers.isNotEmpty || voiceState.selfSpeaking,
+        ),
+        _controls(voiceState, talk, compact: sharing),
       ],
     );
   }
 
-  /// Pastilla de ruta, selector de modo y núcleo PTT.
-  Widget _controls(VoiceState voice, RoomTalk talk) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: MicControlSection(
-      voiceState: voice,
-      talk: talk,
-      onRoute: () => unawaited(AudioRouteSheet.show(context)),
-    ),
+  /// Lo que la cabecera y los controles necesitan del audio compartido: si
+  /// se puede compartir, cómo se ve el botón y si hay franja.
+  static ({bool supported, HeaderShareAudio look, bool sharing}) _shareLook(
+    SharedAudioState share,
+  ) => (
+    supported: share.supported,
+    look: share.mine
+        ? HeaderShareAudio.mine
+        : share.theirs != null
+        ? HeaderShareAudio.theirs
+        : HeaderShareAudio.idle,
+    sharing: share.share != null,
   );
+
+  /// Pastilla de ruta, selector de modo y núcleo PTT, al 76 % ([compact])
+  /// con la franja del audio compartido.
+  Widget _controls(VoiceState voice, RoomTalk talk, {required bool compact}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: MicControlSection(
+          voiceState: voice,
+          talk: talk,
+          compact: compact,
+          onRoute: () => unawaited(AudioRouteSheet.show(context)),
+        ),
+      );
 
   /// Isla de estado; solo ella se reconstruye con el reloj al aire y la
   /// cuenta atrás de la reconexión.

@@ -7,10 +7,23 @@ import 'package:frecu/features/room/domain/entities/room.dart';
 import 'package:frecu/features/room/domain/entities/room_note.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
+/// Cómo se ve el botón «Compartir audio» de la cabecera.
+enum HeaderShareAudio {
+  /// Nadie comparte.
+  idle,
+
+  /// Este teléfono comparte: encendido con la señal.
+  mine,
+
+  /// Comparte otra persona: apagado, pero sigue abriendo la hoja.
+  theirs,
+}
+
 /// Cabecera de la frecu activa (`.room-h` del prototipo): el nombre de la
-/// frecu con su anfitrión y los botones de mensajes, invitar y salir. La nota
-/// no va aquí, para no quitarle ancho al título: la muestra `RoomNoteChip` en
-/// la esquina inferior izquierda de la malla.
+/// frecu con su anfitrión y los botones de compartir audio (si el teléfono
+/// puede), mensajes, invitar y salir. La nota no va aquí, para no quitarle
+/// ancho al título: la muestra `RoomNoteChip` en la esquina inferior
+/// izquierda de la malla.
 class RoomHeader extends StatelessWidget {
   /// Crea la cabecera de [room].
   const RoomHeader({
@@ -20,6 +33,8 @@ class RoomHeader extends StatelessWidget {
     required this.onInvite,
     required this.onLeave,
     this.onMessages,
+    this.onShareAudio,
+    this.shareAudio = HeaderShareAudio.idle,
     super.key,
   });
 
@@ -40,6 +55,13 @@ class RoomHeader extends StatelessWidget {
 
   /// Abre los mensajes rápidos; nulo sin frecu.
   final VoidCallback? onMessages;
+
+  /// Abre la hoja «Compartir audio»; nulo si el teléfono no puede compartir
+  /// (iPhone, Android 9 o menos), y entonces no hay cuarto botón.
+  final VoidCallback? onShareAudio;
+
+  /// Cómo se ve el botón «Compartir audio».
+  final HeaderShareAudio shareAudio;
 
   @override
   Widget build(BuildContext context) {
@@ -79,20 +101,37 @@ class RoomHeader extends StatelessWidget {
   }
 
   Widget _buttons() {
+    final onShareAudio = this.onShareAudio;
+    // Con el cuarto botón, los cuatro son de 40 px y van más juntos.
+    final compact = onShareAudio != null;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 6,
+      spacing: compact ? 4 : 6,
       children: [
+        if (onShareAudio != null)
+          FrIconButton.drawn(
+            key: const Key('share_audio_button'),
+            icon: FrIcons.cast,
+            semanticLabel: t.shareAudio.button,
+            selected: shareAudio == HeaderShareAudio.mine,
+            variant: shareAudio == HeaderShareAudio.theirs
+                ? FrIconButtonVariant.muted
+                : FrIconButtonVariant.filled,
+            compact: true,
+            onPressed: onShareAudio,
+          ),
         FrIconButton.drawn(
           key: const Key('messages_button'),
           icon: FrIcons.msg,
           semanticLabel: t.messages.button,
+          compact: compact,
           onPressed: onMessages,
         ),
         FrIconButton.drawn(
           key: const Key('invite_button'),
           icon: FrIcons.qr,
           semanticLabel: t.room.header.invite,
+          compact: compact,
           onPressed: onInvite,
         ),
         FrIconButton.drawn(
@@ -100,6 +139,7 @@ class RoomHeader extends StatelessWidget {
           icon: FrIcons.exit,
           semanticLabel: t.room.leave,
           variant: FrIconButtonVariant.danger,
+          compact: compact,
           onPressed: onLeave,
         ),
       ],
