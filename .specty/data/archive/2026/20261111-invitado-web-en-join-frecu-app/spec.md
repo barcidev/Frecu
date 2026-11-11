@@ -57,3 +57,23 @@ La página del invitado web (Worker `frecu-cloud` de `cloud/`) pasa a servirse e
 ## Riesgos
 
 - R1: Si la zona frecu.app no está en la cuenta del Worker, el deploy real falla al crear el dominio — se ve en el deploy de la sesión principal y no rompe workers.dev.
+
+## Cierre
+
+### Resumen
+
+La landing (`/unirse`) lleva al invitado web a `https://join.frecu.app/j/<id>#…` (`UNIRSE_BASE` y el ejemplo del campo), y el Worker `frecu-cloud` declara `join.frecu.app` como dominio personalizado en `cloud/wrangler.toml` (`routes` en la raíz). `cloud/README.md` y `docs/protocolo.md` indican compilar la app con `FRECU_CLOUD_URL=https://join.frecu.app` y que el Worker sigue en workers.dev para las versiones anteriores. Verificado: `bash web/verificar.sh --deploy` (25 pruebas de node y dry-run de frecu-web), `npx wrangler deploy --dry-run` en `cloud/` sin avisos (wrangler lee `routes` como `[{pattern: "join.frecu.app", custom_domain: true}]`) y `npm test` de `cloud/`.
+
+### Desviaciones
+
+- La prueba de la base de `web/test/unirse.test.mjs` lleva ahora el id `AC1:`; las demás conservan los ids `AC4`/`AC5` de la épica original y solo cambian de host.
+
+### Decisiones
+
+- No se redirige `unirse.frecu.app`: nunca se publicó.
+- No se cambió código Dart ni `PRODUCT.md` (no muestra la URL).
+
+### Pendientes
+
+- Desplegar de verdad `cloud/` (crea `join.frecu.app`) y `web/` con la confirmación del usuario, y comprobar que `https://join.frecu.app/j/<id>` responde.
+- Compilar la app con `--dart-define=FRECU_CLOUD_URL=https://join.frecu.app`.

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-invitado-web-en-join-frecu-app",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/invitado-web-en-join-frecu-app",
   "baseCommit": "0afbe1f493c17c8f4983707125742672e26f666e",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:c9e8bdcc5121a7b5204a87b8023136379937fa5605bffbf445364af6bddf3f5e",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9661c5d47a0422731ef94334fd5ec2aa2cccebef",
+      "attempts": 1,
       "startedAt": "2026-11-11T22:28:35.445Z",
       "doneAt": "2026-11-11T22:29:08.139Z",
-      "summary": "wrangler.toml declara join.frecu.app como dominio personalizado (routes en la raíz); cloud/README.md y docs/protocolo.md usan FRECU_CLOUD_URL=https://join.frecu.app y explican que sigue en workers.dev; dry-run sin avisos"
+      "summary": "wrangler.toml declara join.frecu.app como dominio personalizado (routes en la raíz); cloud/README.md y docs/protocolo.md usan FRECU_CLOUD_URL=https://join.frecu.app y explican que sigue en workers.dev; dry-run sin avisos",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T22:29:22.618Z"
 }
