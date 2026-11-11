@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "1d60c421f808fa8b433cfbfdab5d6aa10fff3a32",
+      "attempts": 1,
       "startedAt": "2026-11-11T17:33:17.553Z",
       "doneAt": "2026-11-11T17:35:39.101Z",
-      "summary": "tuneOpus fusiona maxaveragebitrate/maxplaybackrate=48000, useinbandfec=1 y stereo=0 en el fmtp de Opus (o lo añade tras su rtpmap), respeta CRLF/LF y es idempotente; 5 pruebas"
+      "summary": "tuneOpus fusiona maxaveragebitrate/maxplaybackrate=48000, useinbandfec=1 y stereo=0 en el fmtp de Opus (o lo añade tras su rtpmap), respeta CRLF/LF y es idempotente; 5 pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b8a5c6cc0dc17e477da2a0bc77b2c9ff721d4824",
+      "startedAt": "2026-11-11T17:35:39.436Z",
+      "doneAt": "2026-11-11T17:36:41.800Z",
+      "summary": "PeerConnectionDataSource pasa la oferta y la respuesta por tuneOpus antes de setLocalDescription y envía esa misma; prueba con mocks de oferta y respuesta"
     }
   },
   "pending": {

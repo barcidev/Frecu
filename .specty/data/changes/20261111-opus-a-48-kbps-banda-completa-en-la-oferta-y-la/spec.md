@@ -51,7 +51,7 @@ Cada enlace de voz pide a Opus banda completa a ~48 kbps, con corrección de err
   - files: lib/features/room/data/datasources/opus_sdp.dart, test/features/room/data/opus_sdp_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/opus_sdp_test.dart
-- [ ] T2: La oferta y la respuesta locales y enviadas pasan por `tuneOpus`
+- [x] T2: La oferta y la respuesta locales y enviadas pasan por `tuneOpus`
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/opus_negotiation_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/opus_negotiation_test.dart test/features/room/data/peer_connection_datasource_test.dart test/features/room/data/voice_mesh_test.dart
