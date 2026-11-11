@@ -55,12 +55,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8fc6184b48ca53fb896e85fe43795a98e48024cb",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:18:57.333Z",
       "doneAt": "2026-11-11T20:19:38.004Z",
-      "summary": "TURN_API, CLOUDFLARE_STUN y turnCredentials pasan a cloud/src/turn.ts; index.ts solo exporta Room y el manejador; worker.test.ts importa de src/turn. wrangler dev arranca y sirve /j/<id>."
+      "summary": "TURN_API, CLOUDFLARE_STUN y turnCredentials pasan a cloud/src/turn.ts; index.ts solo exporta Room y el manejador; worker.test.ts importa de src/turn. wrangler dev arranca y sirve /j/<id>.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b42c653e44631401e100fffd0957840e4806a32c",
+      "startedAt": "2026-11-11T20:19:38.334Z",
+      "doneAt": "2026-11-11T20:24:17.155Z",
+      "summary": "cloud/guest/protocol.ts: tipos de los mensajes del invitado, joinMessage, encode y decode con un lector por tipo (valida campos, valores por defecto del participante, nota 0–23, sobre host_lost). test/session.test.ts lee los fixtures de contrato como JSON (resolveJsonModule en tsconfig)."
     }
   },
   "pending": {

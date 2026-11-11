@@ -77,7 +77,7 @@ slice: C3
   - files: cloud/src/turn.ts, cloud/src/index.ts, cloud/test/worker.test.ts
   - ac: AC1
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: Protocolo del invitado y mensajes de contrato (P242)
+- [x] T2: Protocolo del invitado y mensajes de contrato (P242)
   - files: cloud/guest/protocol.ts, cloud/tsconfig.json, cloud/test/session.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm test
