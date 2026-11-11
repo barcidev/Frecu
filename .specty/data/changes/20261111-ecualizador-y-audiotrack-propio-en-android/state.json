@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261111-ecualizador-y-audiotrack-propio-en-android",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/ecualizador-y-audiotrack-propio-en-android",
+  "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:89a3d25cf79451cf702b7065b4d6eb24055e0c53de1afe4082412ac8323ed395",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:91a504d9bbdc16734d927dcbea9c24a1e06f4dccfc410beb8ae7937e45078184",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:f3db5aab78d123d8441843c2165224edbace83521d3094f08624f86235deb6b5",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:fbefe2e50152e7150b0f0b64756cc640ee5fb3ef26f167d0024421063616bdb9",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 3,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6ea50ce2d9e8772e93774e7747b9acb1ef8b25ef97a26aea4d025d36d83aaba8",
+    "at": "2026-11-11T20:52:14.450Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
