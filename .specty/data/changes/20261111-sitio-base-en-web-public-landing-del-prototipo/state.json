@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261111-sitio-base-en-web-public-landing-del-prototipo",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/sitio-base-en-web-public-landing-del-prototipo",
+  "baseCommit": "b8a1b141deac4c72826124e6d81c1ea27bf7dd02",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:8135d45836f1b07957f910cc0074d444a35b63f33a5c4fcfd8192c65ae4e9fce",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:665c20007b68d150012b1f39f7244e0b566801214609755b35bfa9069fe0fdcc",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:2a3e3814b72a3f1e2c9177bdf55546cc97510c355c93ccc459c184162f763318",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 1,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:65d29baf506bd41dcc6a77d766dcafac807664f2a069b2a23334a1e4418f6d0e",
+    "at": "2026-11-11T19:22:07.913Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
