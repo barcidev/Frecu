@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-ecualizar-el-audio-compartido-con-firma-tipo",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/ecualizar-el-audio-compartido-con-firma-tipo",
   "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:bedb7dd8881b4b32c1ea3c4e1567bf813cee0fffe1b1a7558b06dcc2c1aec3a3",
+    "at": "2026-11-11T20:38:41.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -55,11 +62,5 @@
     "C": 3,
     "R": 4
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:bedb7dd8881b4b32c1ea3c4e1567bf813cee0fffe1b1a7558b06dcc2c1aec3a3",
-    "at": "2026-11-11T20:38:41.603Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-11T21:03:36.063Z"
 }

@@ -69,3 +69,27 @@ Quien escucha el audio que comparte otra persona lo oye siempre ecualizado al re
 - R2: Dos `AudioTrack` de música abiertos (el de la fábrica, en silencio, y el propio): si el sistema los rutea distinto o el del propio se vacía, puede haber cortes — búfer de 4 veces el mínimo, 40 ms antes de empezar y escritura sin bloqueo (si se llena, se descarta el resto del tramo).
 - R3: La pre-ganancia de −6 dB hace que el audio compartido suene algo más bajo que antes a igual volumen — se compensa subiendo el volumen propio; se ajusta tras oírlo (A3).
 - R4: En Android los tests no ejercitan lo nativo; las pruebas de `share_audio_listener_test.dart` usan un receptor falso sin `setTone`, cuya llamada falla dentro de `_quietly` y solo deja un aviso en el registro, sin cambiar lo que comprueban.
+
+## Cierre
+
+### Resumen
+
+El audio compartido se ecualiza siempre en el teléfono de quien escucha, con una firma tipo Bose: pre-ganancia −6 dB, paso alto, estante bajo de graves llenos, campanas que limpian 300 Hz y suavizan 2,5 kHz, estante alto de aire y un limitador estéreo enlazado (−3/−1 dBFS). Dart calcula en puro las curvas del altavoz del teléfono y de audífonos según el volumen elegido, con loudness de hasta +4 dB en los graves a volumen bajo, y las envía por `setTone` (C1). Android deja en silencio la fábrica de recepción y reproduce los tramos de un `AudioTrackSink` por un `AudioTrack` propio de música en estéreo, con la curva de su `routedDevice` (C2). iOS la aplica en el render de `StereoPlayoutDevice`, con la curva de la ruta de `AVAudioSession` (C3). Los cambios de curva no hacen clics. `Biquad` y `SoftLimiter` quedan compartidos con la ecualización de la voz, que no cambia. Con todo develop incorporado pasan `flutter analyze`, las 1415 pruebas y `flutter build apk --debug`.
+
+### Desviaciones
+
+- Empezó como cambio estándar; `propose` lo rechazó por tamaño (3 módulos) y pasó a épica de 3 cortes.
+- Con audífonos se suma un paso alto subsónico a 20 Hz, para que las dos curvas tengan los mismos filtros y se interpolen sin clics.
+- El auricular del teléfono usa la curva del altavoz (`builtIn`), por ser un parlante pequeño sin graves profundos.
+- C1: Freezed con `makeCollectionsUnmodifiable: false`, como `RoomSuccession`, para que compile.
+
+### Decisiones
+
+- El usuario eligió ecualizar en quien escucha, siempre activa y con firma tipo Bose (no se copia su DSP, que es propio).
+- En Android ningún gancho de la fábrica de libwebrtc 150 cambia lo que suena (comprobado con `javap`), por eso el `AudioTrack` propio.
+- La salida real la detecta lo nativo; Dart envía las dos curvas y no toca `VoiceRepository`.
+
+### Pendientes
+
+- Oírlo en teléfonos reales: en el Samsung, que suene una sola vez, en estéreo, sin cortes ni clics, con volumen y bajada al 25 % (P269); en un iPhone, la curva por altavoz y audífonos (P266).
+- Archivos largos: `share_audio_repository_impl.dart` en 499 líneas (P263), `FrecuShareAudio.kt`, `AppDelegate.swift` y `ShareAudioReceiver.swift` pasan de 300 (P265).
