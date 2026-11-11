@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-invitado-web-entra-por-alias-codigo-con-el",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/invitado-web-entra-por-alias-codigo-con-el",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
   "revision": 1,
@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e7841ea20a4fdc2d186b14322b261d528694bfcb",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:10:19.063Z",
       "doneAt": "2026-11-11T23:11:55.725Z",
-      "summary": "invite.ts: parseLink lee /<alias>#<código>, resolveAlias pide /a/<alias> (Invite con room, nombre y nota, u offAir) y shareContent arma el texto de la app con el enlace corto; i18n shareText es/en; pruebas AC6 en guest-alias.test.ts."
+      "summary": "invite.ts: parseLink lee /<alias>#<código>, resolveAlias pide /a/<alias> (Invite con room, nombre y nota, u offAir) y shareContent arma el texto de la app con el enlace corto; i18n shareText es/en; pruebas AC6 en guest-alias.test.ts.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "55b34076e5be2af776306859764045fbcd551320",
+      "startedAt": "2026-11-11T23:11:56.072Z",
+      "doneAt": "2026-11-11T23:13:42.308Z",
+      "summary": "invitado.ts resuelve el alias antes de pintar (404 → «Esta frecu no está al aire», reintento resuelve otra vez); call.ts comparte con shareContent el enlace corto; README. Probado en wrangler dev y Chrome sin interfaz."
     }
   },
   "pending": {

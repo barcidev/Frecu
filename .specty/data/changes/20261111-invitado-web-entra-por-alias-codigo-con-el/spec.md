@@ -55,7 +55,7 @@ Quien abre `join.frecu.app/7KQ2X9#4827` en el navegador entra a la frecu igual q
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/test/guest-alias.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: La página entra por alias, muestra fuera del aire si no existe y comparte el enlace corto
+- [x] T2: La página entra por alias, muestra fuera del aire si no existe y comparte el enlace corto
   - files: cloud/guest/invitado.ts, cloud/guest/call.ts, cloud/README.md
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm test && npx wrangler deploy --dry-run

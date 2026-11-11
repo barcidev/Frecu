@@ -52,8 +52,9 @@ cierra a los invitados (`1001`). Mensajes de más de 64 KB o
 binarios cierran al invitado (`1009` / `1003`). Una sala sin anfitrión durante
 24 h olvida su secreto.
 
-El código de la frecu viaja en el fragmento de `/j/<id>#c=…`: el navegador no
-lo manda al servidor, así que no llega a los registros del Worker.
+El código de la frecu viaja en el fragmento de `/j/<id>#c=…` o de
+`/<alias>#<código>`: el navegador no lo manda al servidor, así que no llega a
+los registros del Worker.
 
 ## Página del invitado web
 
@@ -71,6 +72,12 @@ framework de UI:
 - `wrangler.toml` sirve `build/public/` como assets; `/rooms/*` y `/j/*` pasan
   siempre por el Worker, que valida el id y responde `invitado.html` con
   `script-src 'self'` (sin scripts en línea) y nada de terceros.
+- Por el enlace corto (`/<alias>#4827` o `#c=4827`, el alias sin importar
+  mayúsculas), la página pide `/a/<alias>` y entra con el `room` real, el
+  nombre y la nota que da el Worker; con `404` muestra «Esta frecu no está al
+  aire». Su «Compartir enlace» comparte el texto de la app con el enlace corto
+  («Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>»);
+  por `/j/<id>`, el enlace largo.
 
 
 ```bash

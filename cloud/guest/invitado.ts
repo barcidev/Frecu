@@ -1,5 +1,6 @@
 /**
- * Página del invitado web: `/j/<id>#c=…&n=…&name=…`.
+ * Página del invitado web: `/j/<id>#c=…&n=…&name=…` o el enlace corto
+ * `/<alias>#<código>`, cuyo id, nombre y nota se piden a `/a/<alias>`.
  *
  * Se carga en `<head>` sin `defer`: pone el tema del sistema antes del primer
  * pintado y arma la página en `DOMContentLoaded`, cuando ya cargaron
@@ -18,7 +19,8 @@ import {
   esc,
   loadName,
   noteFromSemitone,
-  parseInvite,
+  parseLink,
+  resolveAlias,
   saveName,
   supportsVoice,
   type Invite,
@@ -107,9 +109,35 @@ function boot(): void {
 
 let page: { t: Strings; lang: Lang };
 
-/** La invitación del enlace actual, con el aviso [error] si no pudo entrar. */
+/** Cuenta las navegaciones: una respuesta de `/a/<alias>` atrasada no pinta encima. */
+let shown = 0;
+
+/**
+ * La invitación del enlace actual, con el aviso [error] si no pudo entrar.
+ * Con el enlace corto, primero resuelve el alias: si no está al aire, lo dice.
+ */
 function showInvite(error?: Notice): void {
-  render(parseInvite(location.pathname, location.hash), page.t, page.lang, error);
+  const seq = ++shown;
+  const parsed = parseLink(location.pathname, location.hash);
+  if ("error" in parsed || "id" in parsed) {
+    render(parsed, page.t, page.lang, error);
+    return;
+  }
+  void resolveAlias(parsed, (url, init) => fetch(url, init)).then((resolved) => {
+    if (seq !== shown || active) return;
+    if ("error" in resolved) showAliasOffAir();
+    else render(resolved, page.t, page.lang, error);
+  });
+}
+
+/** El alias no tiene frecu: «Esta frecu no está al aire»; «Intentar de nuevo» lo resuelve otra vez. */
+function showAliasOffAir(): void {
+  const app = document.getElementById("app");
+  if (!app) return;
+  app.innerHTML = offAirView(page.t, page.lang);
+  hydrate(app);
+  window.scrollTo(0, 0);
+  app.querySelector('[data-gw="retry"]')?.addEventListener("click", () => showInvite());
 }
 
 if (document.readyState === "loading") {
