@@ -70,3 +70,38 @@ El enlace que se comparte de una frecu por internet pasa de `https://join.frecu.
 - R1: La épica «Invitado web» tiene pendiente su corte C7 (pruebas en teléfonos reales) sobre el mismo `cloud/guest/`. C3 cambia `invite.ts`, así que conviene que C7 se haga después de esta épica o que se coordinen.
 - R2: Un alias que choca con una ruta existente (`j`, `a`, `rooms`). No pasa: los alias tienen 6 caracteres y las rutas cortas son de 1 o 5 letras. Aun así, las rutas fijas se evalúan antes.
 - R3: Las versiones viejas de la app no mandan `room_info` ni conocen `alias`. Sus frecus siguen con el enlace largo, y si alguien abre su alias, la página muestra la frecu sin nombre ni nota.
+
+## Cierre
+
+### Resumen
+
+- Las frecus por internet comparten `join.frecu.app/<alias>#<código>`, con un alias de 6 caracteres sin letras confundibles, en lugar del enlace largo con id de 32 caracteres y parámetros.
+- **C1, el Worker:**
+  - Durable Object `Alias` con migración `v2`.
+  - El alias se reserva al conectar el anfitrión, se mantiene al reconectar y en el traspaso, y se libera al cerrar.
+  - `room_info` guarda el nombre y la nota.
+  - `GET /a/<alias>` responde JSON, y `GET /<alias>` sirve la página del invitado con las metas OG escapadas («<nombre> · <nota>»).
+- **C2, la app:** el anfitrión recibe el alias y publica `room_info`. La hoja de invitar muestra y comparte «Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>».
+- **C3, el invitado web:** entra por `/<alias>#<código>` con el nombre y la nota del Worker, muestra «fuera del aire» si el alias no existe y comparte el enlace corto.
+- **C4, la landing:** /unirse y el escáner aceptan el enlace corto y el alias suelto.
+- Verificado en develop:
+  - `web/verificar.sh --deploy`;
+  - en `cloud/`, typecheck, 225 pruebas de vitest y dry-run;
+  - las 1431 pruebas de `flutter test`.
+
+### Desviaciones
+
+- C3 lee el enlace corto con una función nueva, `parseLink`. `parseInvite` sigue leyendo solo el enlace largo.
+- No hubo que cambiar los textos `shareText` de la app: ya tenían la frase pedida.
+
+### Decisiones
+
+- El código va en el fragmento (`#4827`), que nunca llega al Worker.
+- El QR de la app (`frecu://join`) no cambia.
+- Los enlaces largos `/j/<id>#c=…` siguen funcionando, para las versiones viejas de la app y para los QR.
+
+### Pendientes
+
+- Desplegar el Worker de `cloud/`, que trae la migración `v2` y el dominio `join.frecu.app`, y la landing de `web/`. Lo decide el usuario.
+- Probar en teléfonos reales con el Worker desplegado, junto con el C7 de la épica «Invitado web».
+- Solo el anfitrión conoce el alias: si un invitado de la app invita a alguien, comparte el enlace largo.
