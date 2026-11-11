@@ -78,7 +78,7 @@ En iPhone, quien está en una frecu oye en estéreo y con calidad de música el 
   - files: ios/Runner/ShareAudioReceiver.swift, ios/Runner/AppDelegate.swift, ios/Runner.xcodeproj/project.pbxproj
   - ac: AC10, AC11, AC18, AC19, AC20
   - verify: flutter build ios --simulator --debug
-- [ ] T2: Documentar la recepción en iOS
+- [x] T2: Documentar la recepción en iOS
   - files: docs/audio.md
   - ac: AC18
   - verify: grep -q "frecu/share_audio" docs/audio.md

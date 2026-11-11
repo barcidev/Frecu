@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-recepcion-en-estereo-en-ios-depende-de-c2-ios",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/recepcion-en-estereo-en-ios-depende-de-c2-ios",
   "baseCommit": "92eac7ca1bb328a8824b13ea5c59e82795289652",
   "revision": 1,
@@ -46,12 +46,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "750e6386b9c9b651feb91584fe8313529329daf7",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:48:40.980Z",
       "doneAt": "2026-11-11T18:52:56.992Z",
-      "summary": "ShareAudioReceiver.swift: canal frecu/share_audio de solo recepción con una segunda fábrica cuyo RTCAudioDevice reproduce en estéreo con AVAudioEngine sin tocar la sesión; registrado en AppDelegate y en el proyecto de Xcode. Compila."
+      "summary": "ShareAudioReceiver.swift: canal frecu/share_audio de solo recepción con una segunda fábrica cuyo RTCAudioDevice reproduce en estéreo con AVAudioEngine sin tocar la sesión; registrado en AppDelegate y en el proyecto de Xcode. Compila.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "64913afa45e33c464cd664e827ead2562c11743c",
+      "startedAt": "2026-11-11T18:52:57.353Z",
+      "doneAt": "2026-11-11T18:53:09.260Z",
+      "summary": "docs/audio.md documenta la recepción del audio compartido en iPhone: segunda fábrica con RTCAudioDevice sobre AVAudioEngine, métodos del canal, volumen y límites (estéreo solo en rutas estéreo, HFP mono, VPIO)."
     }
   },
   "pending": {
