@@ -6,6 +6,13 @@
   "branch": "feature/worker-alias-por-frecu-durable-object-alias",
   "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f9ad213843be61da8c2294eb78368381e870736424f8df94ebf8b5b8d09070c5",
+    "at": "2026-11-11T22:54:09.233Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 10,
@@ -36,7 +43,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4e16fb43bbd1c5fc6ae23e6f900d82bd35eca5e6",
+      "startedAt": "2026-11-11T22:54:09.663Z",
+      "doneAt": "2026-11-11T22:56:09.387Z",
+      "summary": "Durable Object Alias (SQLite) con claim/release/roomId, randomAlias sin sesgo, normalizeAlias y reserveAlias con reintentos; binding ALIAS y migración v2; tipos regenerados; pruebas AC1"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -46,12 +63,5 @@
     "AC": 4,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f9ad213843be61da8c2294eb78368381e870736424f8df94ebf8b5b8d09070c5",
-    "at": "2026-11-11T22:54:09.233Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

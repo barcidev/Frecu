@@ -66,7 +66,7 @@ El Worker le da a cada frecu por internet un alias corto (`7KQ2X9`) mientras est
 
 ## Tareas
 
-- [ ] T1: Durable Object `Alias` con reserva única y su binding
+- [x] T1: Durable Object `Alias` con reserva única y su binding
   - files: cloud/src/alias.ts, cloud/src/index.ts, cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/test/alias.test.ts
   - ac: AC1
   - verify: cd cloud && npm run typecheck && npm test

@@ -35,10 +35,20 @@ enabled = true
 name = "ROOMS"
 class_name = "Room"
 
+# Un Durable Object por alias corto (`join.frecu.app/<alias>`): lo reserva para
+# una sala mientras está al aire (src/alias.ts).
+[[durable_objects.bindings]]
+name = "ALIAS"
+class_name = "Alias"
+
 # Durable Object con almacenamiento SQLite (disponible en el plan gratis).
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Alias"]
 
 # Secretos de Cloudflare Realtime TURN (los valores no van aquí):
 #   npx wrangler secret put TURN_KEY_ID

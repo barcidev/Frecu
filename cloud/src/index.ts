@@ -1,3 +1,4 @@
+export { Alias } from "./alias";
 export { Room } from "./room";
 import { turnCredentials } from "./turn";
 
