@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Mesh, type IceServer, type PeerLike, type SessionDescription, type StreamLike, type TrackLike } from "../guest/mesh";
-import type { IceMessage, SdpMessage } from "../guest/protocol";
-import type { Clock } from "../guest/session";
+import { joinMessage, type IceMessage, type SdpMessage } from "../guest/protocol";
+import { GuestSession, type Clock, type GuestSocket, type SessionEvent, type SocketEvents } from "../guest/session";
 
 /* ---------- Dobles ---------- */
 
@@ -171,5 +171,216 @@ describe("AC2: al conceder el micrófono se rehace cada enlace", () => {
     expect(old.closed).toBe(true);
     expect(fresh.local?.type).toBe("offer");
     expect(sent.map((m) => m.type)).toEqual(["offer", "offer"]);
+  });
+});
+
+/* ---------- T2: espera tras una caída fuera de la pestaña y vuelta con su id ---------- */
+
+/** Socket falso: guarda lo enviado y deja simular lo que llega. */
+class FakeSocket implements GuestSocket {
+  sent: Record<string, unknown>[] = [];
+  closed = false;
+  constructor(private readonly on: SocketEvents) {}
+  send(data: string): void {
+    this.sent.push(JSON.parse(data));
+  }
+  close(): void {
+    this.closed = true;
+  }
+  open(): void {
+    this.on.open();
+  }
+  receive(msg: unknown): void {
+    this.on.message(JSON.stringify(msg));
+  }
+  drop(): void {
+    this.on.close();
+  }
+  types(): unknown[] {
+    return this.sent.map((m) => m.type);
+  }
+}
+
+const WELCOME = {
+  type: "welcome",
+  peerId: "peer_3",
+  roomName: "Ruta del domingo",
+  note: 7,
+  participants: [
+    { id: "peer_1", displayName: "Andrés", isHost: true },
+    { id: "peer_2", displayName: "Ana", remote: true },
+    { id: "peer_3", displayName: "Sofi", remote: true, web: true },
+  ],
+};
+
+function sessionSetup(o: { away?: boolean } = {}) {
+  const clock = new FakeClock();
+  const sockets: FakeSocket[] = [];
+  const away = { value: o.away ?? true };
+  const session = new GuestSession({
+    url: "wss://frecu.example/rooms/abc/guest",
+    name: "Sofi",
+    code: "7788",
+    clock,
+    holdDrop: () => away.value,
+    openSocket: (_url, on) => {
+      const s = new FakeSocket(on);
+      sockets.push(s);
+      return s;
+    },
+  });
+  const events: SessionEvent[] = [];
+  session.subscribe((e) => events.push(e));
+  session.start();
+  sockets[0].open();
+  sockets[0].receive(WELCOME);
+  const last = () => sockets[sockets.length - 1];
+  return { clock, session, sockets, events, away, last };
+}
+
+describe("AC5: join con su peerId", () => {
+  it("AC5: joinMessage lleva el peerId solo si se lo dan", () => {
+    expect(joinMessage("Sofi", "7788")).not.toHaveProperty("peerId");
+    expect(joinMessage("Sofi", "7788", "peer_3")).toMatchObject({ type: "join", client: "web", peerId: "peer_3" });
+  });
+});
+
+describe("AC5: una caída fuera de la pestaña espera y vuelve con su mismo id", () => {
+  it("AC5: el cierre del socket no termina la sesión: queda en espera sin latido", () => {
+    const { clock, session, sockets, events } = sessionSetup();
+    sockets[0].drop();
+    expect(session.state.phase.kind).toBe("joined");
+    expect(session.state.reconnecting).toBe(true);
+    expect(events.at(-1)).toEqual({ type: "suspended" });
+    expect(sockets[0].closed).toBe(true);
+    const sent = sockets[0].sent.length;
+    clock.advance(60_000);
+    expect(sockets[0].sent.length).toBe(sent);
+    expect(session.state.phase.kind).toBe("joined");
+    expect(sockets).toHaveLength(1);
+  });
+
+  it("AC5: 15 s sin pulso también dejan la sesión en espera", () => {
+    const { clock, session, events } = sessionSetup();
+    clock.advance(16_000);
+    expect(session.state.phase.kind).toBe("joined");
+    expect(events.filter((e) => e.type === "suspended")).toHaveLength(1);
+  });
+
+  it("AC5: resume abre otro socket y envía join con su peerId", () => {
+    const { session, sockets, last } = sessionSetup();
+    sockets[0].drop();
+    expect(session.resume()).toBe(true);
+    expect(sockets).toHaveLength(2);
+    last().open();
+    expect(last().sent[0]).toMatchObject({ type: "join", displayName: "Sofi", accessCode: "7788", peerId: "peer_3" });
+  });
+
+  it("AC5: con el mismo id vuelve a la frecu y conserva la hora de llegada", () => {
+    const { clock, session, sockets, events, last } = sessionSetup();
+    clock.advance(10_000);
+    sockets[0].drop();
+    session.resume();
+    last().open();
+    last().receive({ ...WELCOME, participants: WELCOME.participants.slice(0, 3) });
+    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: true, others: ["peer_1", "peer_2"] });
+    expect(session.state.reconnecting).toBe(false);
+    expect(session.state.peerId).toBe("peer_3");
+    clock.advance(5_000);
+    last().receive({ type: "room_closed", reason: "host_closed" });
+    expect(session.state.phase).toMatchObject({ kind: "closed", durationMs: 15_000, people: 3 });
+  });
+
+  it("AC5: con otro id lo avisa para rehacer toda la malla", () => {
+    const { session, sockets, events, last } = sessionSetup();
+    sockets[0].drop();
+    session.resume();
+    last().open();
+    last().receive({
+      ...WELCOME,
+      peerId: "peer_4",
+      participants: [WELCOME.participants[0], { id: "peer_4", displayName: "Sofi", web: true }],
+    });
+    expect(events.at(-1)).toEqual({ type: "rejoined", sameId: false, others: ["peer_1"] });
+    expect(session.state.peerId).toBe("peer_4");
+  });
+
+  it("AC5: lo que llega por el socket viejo ya no cuenta", () => {
+    const { session, sockets, last } = sessionSetup();
+    sockets[0].drop();
+    session.resume();
+    sockets[0].receive({ type: "room_closed", reason: "host_closed" });
+    sockets[0].drop();
+    expect(session.state.phase.kind).toBe("joined");
+    last().open();
+    expect(last().types()).toEqual(["join"]);
+  });
+
+  it("AC5: si el socket no abre (404) al volver, queda fuera del aire", () => {
+    const { session, sockets, last } = sessionSetup();
+    sockets[0].drop();
+    session.resume();
+    last().drop();
+    expect(session.state.phase.kind).toBe("offAir");
+  });
+
+  it("AC5: si no abre en 5 s al volver, queda fuera del aire", () => {
+    const { clock, session, sockets } = sessionSetup();
+    sockets[0].drop();
+    session.resume();
+    clock.advance(5_000);
+    expect(session.state.phase.kind).toBe("offAir");
+  });
+
+  it("AC5: si lo rechazan al volver, termina con el motivo", () => {
+    const { session, sockets, last } = sessionSetup();
+    sockets[0].drop();
+    session.resume();
+    last().open();
+    last().receive({ type: "rejected", reason: "roomFull" });
+    expect(session.state.phase).toEqual({ kind: "rejected", reason: "roomFull" });
+  });
+
+  it("AC5: resume sin estar en espera no hace nada", () => {
+    const { session, sockets } = sessionSetup();
+    expect(session.resume()).toBe(false);
+    expect(sockets).toHaveLength(1);
+  });
+
+  it("AC5: salir mientras espera termina en left", () => {
+    const { session, sockets } = sessionSetup();
+    sockets[0].drop();
+    session.leave();
+    expect(session.state.phase.kind).toBe("left");
+    expect(session.resume()).toBe(false);
+  });
+});
+
+describe("AC6: una caída con la pestaña a la vista sigue siendo fuera del aire", () => {
+  it("AC6: sin holdDrop, cerrar el socket tras el welcome es fuera del aire", () => {
+    const { session, sockets } = sessionSetup({ away: false });
+    sockets[0].drop();
+    expect(session.state.phase.kind).toBe("offAir");
+    expect(session.resume()).toBe(false);
+  });
+
+  it("AC6: una caída antes del welcome nunca espera", () => {
+    const clock = new FakeClock();
+    const sockets: FakeSocket[] = [];
+    const session = new GuestSession({
+      url: "wss://frecu.example/rooms/abc/guest",
+      name: "Sofi",
+      code: "7788",
+      clock,
+      holdDrop: () => true,
+      openSocket: (_url, on) => {
+        const s = new FakeSocket(on);
+        sockets.push(s);
+        return s;
+      },
+    });
+    session.start();
+    sockets[0].drop();
+    expect(session.state.phase.kind).toBe("offAir");
   });
 });

@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ac95f7551b226c65b327668b3f5caec0ee87e009",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:50:28.240Z",
       "doneAt": "2026-11-11T20:51:29.264Z",
-      "summary": "Malla: recvonly solo al ofrecer; setStream, renew (rehace el enlace, o al llegar la answer si su offer está en curso) y redo; pruebas en away.test.ts"
+      "summary": "Malla: recvonly solo al ofrecer; setStream, renew (rehace el enlace, o al llegar la answer si su offer está en curso) y redo; pruebas en away.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f5c652e9cdaf171fc6fd38030549f3935d7b2312",
+      "startedAt": "2026-11-11T20:51:29.586Z",
+      "doneAt": "2026-11-11T20:52:58.522Z",
+      "summary": "Sesión: holdDrop deja la caída tras el welcome en espera (reconnecting, suspended); resume() abre otro socket con join.peerId y avisa rejoined con sameId; sockets viejos ignorados; joinMessage con peerId opcional"
     }
   },
   "pending": {

@@ -63,7 +63,7 @@ Quien niega el micrófono entra igual a escuchar, con la sala «Sin micrófono»
   - files: cloud/guest/mesh.ts, cloud/test/away.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: Espera tras una caída fuera de la pestaña y vuelta con su peerId
+- [x] T2: Espera tras una caída fuera de la pestaña y vuelta con su peerId
   - files: cloud/guest/protocol.ts, cloud/guest/session.ts, cloud/test/away.test.ts
   - ac: AC5, AC6
   - verify: cd cloud && npm run typecheck && npm test

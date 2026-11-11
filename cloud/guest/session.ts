@@ -77,12 +77,18 @@ export interface SessionState {
   note?: number;
   /** Participantes en el orden del anfitrión, con la persona propia. */
   participants: Participant[];
+  /** Se cayó la señalización y espera volver a su lugar (la fase sigue `joined`). */
+  reconnecting: boolean;
 }
 
 export type SessionEvent =
   | { type: "state" }
   /** Entró: [others] son quienes ya estaban, a quienes ofrece. */
   | { type: "welcome"; others: string[] }
+  /** Se cayó fuera de la pestaña: espera a `resume()`. */
+  | { type: "suspended" }
+  /** Volvió tras `resume()`: [sameId] si conserva su id; [others], a quienes ofrecer. */
+  | { type: "rejoined"; sameId: boolean; others: string[] }
   | { type: "peer_joined"; peerId: string }
   | { type: "peer_left"; peerId: string }
   | { type: "signal"; message: SdpMessage | IceMessage };
@@ -93,6 +99,8 @@ export interface SessionOptions {
   code: string;
   openSocket: OpenSocket;
   clock?: Clock;
+  /** Si una caída tras el `welcome` espera a `resume()` en vez de terminar (fuera de la pestaña). */
+  holdDrop?: () => boolean;
 }
 
 /** `wss://<host>/rooms/<id>/guest` (o `ws://` si la página va por http). */
@@ -120,7 +128,11 @@ export class GuestSession {
   private lastReceived = 0;
   private joinedAt = 0;
   private peak = 0;
-  private current: SessionState = { phase: { kind: "connecting" }, peerId: null, participants: [] };
+  /** En espera tras una caída, sin socket. */
+  private suspended = false;
+  /** Volviendo con su id: espera el `welcome`. */
+  private rejoining = false;
+  private current: SessionState = { phase: { kind: "connecting" }, peerId: null, participants: [], reconnecting: false };
 
   constructor(private readonly opts: SessionOptions) {
     this.clock = opts.clock ?? systemClock;
@@ -138,15 +150,34 @@ export class GuestSession {
 
   /** Abre el socket; el `join` sale al abrir. */
   start(): void {
-    if (this.socket) return;
-    this.socket = this.opts.openSocket(this.opts.url, {
-      open: () => this.onOpen(),
-      message: (data) => this.onMessage(data),
-      close: () => this.onClose(),
+    if (this.socket || this.suspended || this.ended) return;
+    this.connect();
+  }
+
+  /**
+   * En espera tras una caída: abre otro socket y vuelve con su `peerId`.
+   * Devuelve si lo intentó.
+   */
+  resume(): boolean {
+    if (!this.suspended || this.ended) return false;
+    this.suspended = false;
+    this.rejoining = true;
+    this.connect();
+    return true;
+  }
+
+  /** Un socket nuevo; los avisos de los anteriores ya no cuentan. */
+  private connect(): void {
+    this.opened = false;
+    const socket: GuestSocket = this.opts.openSocket(this.opts.url, {
+      open: () => this.socket === socket && this.onOpen(),
+      message: (data) => this.socket === socket && this.onMessage(data),
+      close: () => this.socket === socket && this.onClose(),
     });
+    this.socket = socket;
     this.timers.push(
       this.clock.setTimeout(() => {
-        if (!this.opened) this.finish({ kind: "offAir" });
+        if (this.socket === socket && !this.opened) this.finish({ kind: "offAir" });
       }, CONNECT_TIMEOUT_MS),
     );
   }
@@ -177,7 +208,8 @@ export class GuestSession {
     if (this.ended) return;
     this.opened = true;
     this.lastReceived = this.clock.now();
-    this.send(joinMessage(this.opts.name, this.opts.code));
+    const peerId = this.rejoining ? (this.current.peerId ?? undefined) : undefined;
+    this.send(joinMessage(this.opts.name, this.opts.code, peerId));
     this.intervals.push(
       this.clock.setInterval(() => this.send({ type: "ping", timestamp: this.clock.now() }), HEARTBEAT_MS),
       this.clock.setInterval(() => this.checkPulse(), 1_000),
@@ -185,11 +217,30 @@ export class GuestSession {
   }
 
   private checkPulse(): void {
-    if (this.clock.now() - this.lastReceived > PEER_TIMEOUT_MS) this.finish({ kind: "offAir" });
+    if (this.clock.now() - this.lastReceived > PEER_TIMEOUT_MS) this.drop();
   }
 
   private onClose(): void {
-    if (!this.ended) this.finish({ kind: "offAir" });
+    this.drop();
+  }
+
+  /** Cayó la señalización: espera si ya estaba dentro y `holdDrop` lo pide; si no, fuera del aire. */
+  private drop(): void {
+    if (this.ended) return;
+    const inside = this.current.phase.kind === "joined" && !this.rejoining;
+    if (inside && this.opts.holdDrop?.()) this.suspend();
+    else this.finish({ kind: "offAir" });
+  }
+
+  private suspend(): void {
+    this.stopTimers();
+    const socket = this.socket;
+    this.socket = null;
+    this.opened = false;
+    this.suspended = true;
+    this.update({ ...this.current, reconnecting: true });
+    closeQuietly(socket);
+    this.emit({ type: "suspended" });
   }
 
   private onMessage(data: unknown): void {
@@ -197,26 +248,33 @@ export class GuestSession {
     this.lastReceived = this.clock.now();
     const msg = decode(data);
     if (!msg) return;
-    if (this.current.phase.kind === "connecting") this.beforeWelcome(msg);
+    if (this.current.phase.kind === "connecting" || this.rejoining) this.beforeWelcome(msg);
     else this.inRoom(msg);
   }
 
   private beforeWelcome(msg: IncomingMessage): void {
     if (msg.type === "rejected") this.finish({ kind: "rejected", reason: msg.reason });
     else if (msg.type === "host_lost") this.finish({ kind: "offAir" });
-    else if (msg.type === "welcome") {
-      this.joinedAt = this.clock.now();
-      this.peak = msg.participants.length;
-      this.update({
-        phase: { kind: "joined" },
-        peerId: msg.peerId,
-        roomName: msg.roomName,
-        note: msg.note,
-        participants: msg.participants,
-      });
-      const others = msg.participants.map((p) => p.id).filter((id) => id !== msg.peerId);
-      this.emit({ type: "welcome", others });
-    }
+    else if (msg.type === "welcome") this.welcomed(msg);
+  }
+
+  /** El `welcome`: la primera vez fija la hora de llegada; al volver la conserva. */
+  private welcomed(msg: Extract<IncomingMessage, { type: "welcome" }>): void {
+    const again = this.rejoining;
+    const sameId = msg.peerId === this.current.peerId;
+    this.rejoining = false;
+    if (!again) this.joinedAt = this.clock.now();
+    this.peak = Math.max(again ? this.peak : 0, msg.participants.length);
+    this.update({
+      phase: { kind: "joined" },
+      peerId: msg.peerId,
+      roomName: msg.roomName ?? (again ? this.current.roomName : undefined),
+      note: msg.note ?? (again ? this.current.note : undefined),
+      participants: msg.participants,
+      reconnecting: false,
+    });
+    const others = msg.participants.map((p) => p.id).filter((id) => id !== msg.peerId);
+    this.emit(again ? { type: "rejoined", sameId, others } : { type: "welcome", others });
   }
 
   private inRoom(msg: IncomingMessage): void {
@@ -269,20 +327,30 @@ export class GuestSession {
   /** Termina la sesión: suelta el socket y los temporizadores, y avisa una vez. */
   private finish(phase: Phase): void {
     if (this.ended) return;
+    this.stopTimers();
+    this.suspended = false;
+    this.rejoining = false;
+    const socket = this.socket;
+    this.update({ ...this.current, phase, reconnecting: false });
+    closeQuietly(socket);
+  }
+
+  private stopTimers(): void {
     for (const t of this.timers) this.clock.clearTimeout(t);
     for (const i of this.intervals) this.clock.clearInterval(i);
     this.timers = [];
     this.intervals = [];
-    const socket = this.socket;
-    this.update({ ...this.current, phase });
-    try {
-      socket?.close();
-    } catch {
-      // Ya estaba cerrado.
-    }
   }
 
   private emit(event: SessionEvent): void {
     for (const fn of this.listeners) fn(event);
+  }
+}
+
+function closeQuietly(socket: GuestSocket | null): void {
+  try {
+    socket?.close();
+  } catch {
+    // Ya estaba cerrado.
   }
 }

@@ -35,6 +35,8 @@ export interface JoinMessage {
   accessCode: string;
   protocolVersion: number;
   client: typeof WEB_CLIENT;
+  /** Volver a su lugar tras una caída (su id de antes). */
+  peerId?: string;
 }
 
 export interface SdpMessage {
@@ -91,15 +93,17 @@ export type OutgoingMessage =
   | { type: "ping"; timestamp: number }
   | { type: "leave" };
 
-/** `join` del invitado web: nombre, código, versión y `client: "web"`. */
-export function joinMessage(displayName: string, accessCode: string): JoinMessage {
-  return {
+/** `join` del invitado web: nombre, código, versión, `client: "web"` y, al volver, su [peerId]. */
+export function joinMessage(displayName: string, accessCode: string, peerId?: string): JoinMessage {
+  const msg: JoinMessage = {
     type: "join",
     displayName,
     accessCode,
     protocolVersion: PROTOCOL_VERSION,
     client: WEB_CLIENT,
   };
+  if (peerId) msg.peerId = peerId;
+  return msg;
 }
 
 /** Texto JSON del mensaje, para el socket. */
