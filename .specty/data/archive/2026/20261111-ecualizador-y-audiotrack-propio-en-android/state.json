@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-ecualizador-y-audiotrack-propio-en-android",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ecualizador-y-audiotrack-propio-en-android",
   "baseCommit": "6e12a16222f3a313a1d3549d82ac03e03e62affd",
-  "revision": 1,
+  "revision": 3,
   "approved": {
     "revision": 1,
     "hash": "sha256:6ea50ce2d9e8772e93774e7747b9acb1ef8b25ef97a26aea4d025d36d83aaba8",
@@ -60,12 +60,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0615598c458771d918db83564fc7de65c16ec796",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:56:37.287Z",
       "doneAt": "2026-11-11T20:57:02.910Z",
-      "summary": "docs/audio.md describe la cadena de quien oye en Android (sumidero, fábrica silenciada, ecualizador, limitador, AudioTrack propio y salida real); docs/plataforma.md corrige la recepción y añade setTone al contrato."
+      "summary": "docs/audio.md describe la cadena de quien oye en Android (sumidero, fábrica silenciada, ecualizador, limitador, AudioTrack propio y salida real); docs/plataforma.md corrige la recepción y añade setTone al contrato.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -77,5 +77,6 @@
     "AC": 6,
     "T": 3,
     "R": 4
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T20:57:34.545Z"
 }

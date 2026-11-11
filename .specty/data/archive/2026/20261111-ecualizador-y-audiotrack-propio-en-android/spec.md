@@ -74,3 +74,25 @@ En Android, quien oye el audio que comparte otra persona lo oye ecualizado con l
 - R2: Dos `AudioTrack` de música abiertos (el de la fábrica, en silencio, y el propio): con relojes o rutas distintos, el propio podría vaciarse o llenarse y dar cortes — 40 ms antes de empezar, búfer de 4 veces el mínimo y descarte si se llena.
 - R3: Crear el `AudioTrack` propio en el hilo de WebRTC (primer tramo o cambio de frecuencia) tarda unos milisegundos una sola vez; la fábrica está en silencio, así que no se oye.
 - R4: La latencia sube un poco (búfer del propio sobre el de la fábrica); en música no importa y la voz no pasa por aquí.
+
+## Cierre
+
+### Resumen
+
+En Android, quien oye el audio compartido ya no lo oye por la fábrica de recepción (silenciada con `setSpeakerMute(true)`), sino por un `AudioTrack` propio de música en coma flotante estéreo alimentado por un `AudioTrackSink` en cada pista recibida (`ShareAudioPlayer.kt`). Cada tramo pasa por `ShareAudioEq.kt`: pre-ganancia, los filtros de la curva de `setTone` según la salida real (`routedDevice`) y el limitador suave estéreo enlazado (−3 / −1 dBFS). `setVolume` se aplica en el `AudioTrack` propio y `setTone` llega por el canal. `VoiceEq.kt` comparte ahora `Biquad` (con estantes y `tune`) y `SoftLimiter`, con la misma curva y valores de la voz. Verificado compilando (`flutter build apk --debug`) y con `flutter analyze`; AC5 y AC6 quedan para el Samsung.
+
+### Desviaciones
+
+- `follow` de `ShareAudioEq` se partió en `sameShape` y `step` por la regla de complejidad.
+- La curva guardada en `ShareAudioReceiver` se olvida al soltar la fábrica, igual que Dart la olvida al cerrar el enlace.
+
+### Decisiones
+
+- El tramo se procesa en el mismo hilo del sumidero y se escribe con `WRITE_NON_BLOCKING`: el búfer del `AudioTrack` propio (4 veces el mínimo) hace de cola corta y, si se llena, se descarta el resto del tramo; no hay hilo ni cola aparte.
+- Un reproductor por enlace (con su ecualizador), como las pistas; el `setTone` y el `setVolume` van a todos.
+- `Biquad.tune` recalcula los coeficientes en su sitio (sin crear objetos en el hilo de audio) y la transición converge cuando la diferencia baja de 1e-4.
+- Un cambio de filtros o de frecuencia de muestreo se aplica de golpe (como la primera curva).
+
+### Pendientes
+
+- P269: probar AC5 y AC6 en el Samsung (suena una sola vez, en estéreo, sin cortes ni eco; la curva se oye; volumen y bajada al 25 %; sin clics al cambiar de salida o de volumen).
