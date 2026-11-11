@@ -60,12 +60,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0f768911714039a44eafc0976299c0afd1bd77d2",
+      "attempts": 1,
       "startedAt": "2026-11-11T21:19:15.231Z",
       "doneAt": "2026-11-11T21:40:52.415Z",
-      "summary": "jsQR 1.4.0 (dist/jsQR.js de npm, integridad sha512 igual a npm view) en web/public/vendor-qr con su LICENSE Apache-2.0; prueba de node que comprueba su sha256 y decodifica un QR frecu://join (matriz generada con qrcode 1.5.4, corrección H) hasta su destino"
+      "summary": "jsQR 1.4.0 (dist/jsQR.js de npm, integridad sha512 igual a npm view) en web/public/vendor-qr con su LICENSE Apache-2.0; prueba de node que comprueba su sha256 y decodifica un QR frecu://join (matriz generada con qrcode 1.5.4, corrección H) hasta su destino",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "web/test/escaner.test.mjs"
+      ],
+      "attempts": 1,
+      "baseCommit": "85889e498ed9baa9be10b44e71b213a27fa8f18e",
+      "startedAt": "2026-11-11T21:40:52.726Z",
+      "doneAt": "2026-11-11T21:44:34.805Z",
+      "summary": "«Escanear QR» es la acción principal de /unirse; escaner.js abre el escáner de la app sobre la cámara trasera, lee con BarcodeDetector o jsQR, muestra «Frecu encontrada» y apaga la cámara al cerrar. Probado en Chrome sin interfaz con video falso."
     }
   },
   "pending": {

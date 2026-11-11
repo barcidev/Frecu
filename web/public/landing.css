@@ -198,6 +198,31 @@ html.lp-intro-out :is(.lp-top, main, .lp-foot) { animation: lp-intro-in 600ms va
 .lp-join-aviso:empty { display: none; }
 .lp-join-aviso .banner { animation: lp-aviso 320ms var(--e-out); }
 @keyframes lp-aviso { from { opacity: 0; transform: translateY(-6px); } }
+
+/* /unirse · «Escanear QR», la acción principal; el campo queda como alternativa. */
+.lp-join-scan { margin-top: 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.lp-join-scan[hidden] { display: none; }
+.lp-join-scan-btn { min-width: 240px; }
+.lp-join-scan-nota { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--tx-3); font: 400 14px/1.45 var(--f-ui); }
+.lp-join-scan-nota svg { flex: none; }
+.lp-join-o { align-self: stretch; display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--tx-3); font: 500 12px/1 var(--f-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.lp-join-o::before, .lp-join-o::after { content: ""; flex: 1; height: 1px; background: var(--line-1); }
+.lp-join-scan:not([hidden]) + .lp-join-form { margin-top: 18px; }
+
+/* El escáner de la app (vendor/screens.css: .v-scan, .reticle, .scan-card) a pantalla completa. */
+html.lp-scan-abierto, html.lp-scan-abierto body { overflow: hidden; }
+.lp-scan.view { position: fixed; inset: 0; z-index: 1000; padding: 0; }
+.lp-scan video.cam { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.lp-scan .scan-top { top: max(8px, env(safe-area-inset-top)); }
+.lp-scan .appbar .ibtn, .lp-scan-hueco { flex: none; width: 44px; }
+.lp-scan .reticle { top: 46%; }
+.lp-scan .scan-bottom { left: 16px; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 440px; }
+.lp-scan-aviso:empty { display: none; }
+.lp-scan-aviso, .lp-scan .scan-bottom > .banner { align-self: stretch; text-align: left; }
+.lp-scan .banner { animation: lp-aviso 320ms var(--e-out); }
+.lp-scan .scan-card .lp-scan-nombre { display: block; margin: 7px 0 6px; font: 660 18px/1.2 var(--f-ui); font-stretch: 108%; overflow-wrap: anywhere; }
+.lp-scan-sin .reticle .beam { display: none; }
+.lp-scan-sin .reticle .cn { animation: none; opacity: .45; }
 .lp-join-noscript { margin: 0; color: var(--tx-3); font-size: 14px; }
 .lp-join-tips { list-style: none; padding: 0 !important; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
 .lp-join-tips li { display: flex; gap: 12px; align-items: flex-start; margin: 0; }
@@ -279,3 +304,7 @@ html.lp-intro-out :is(.lp-top, main, .lp-foot) { animation: lp-intro-in 600ms va
 .lp-feat.pro { box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .35), inset 0 1px 0 var(--spec); }
 .lp-pro { position: absolute; top: 22px; right: 22px; height: 24px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; background: var(--signal); color: var(--signal-ink); font-weight: 700; }
 .lp-fine b { color: var(--tx-1); font-weight: 600; }
+@media (max-width: 600px) {
+  .lp-join-scan { align-items: stretch; margin-top: 28px; }
+  .lp-join-scan-btn { min-width: 0; }
+}

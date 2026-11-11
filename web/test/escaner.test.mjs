@@ -70,3 +70,46 @@ test('AC7: jsQR no inventa un QR en una imagen sin código', () => {
   const data = new Uint8ClampedArray(lado * lado * 4).fill(200);
   assert.equal(jsQR(data, lado, lado), null);
 });
+
+test('AC7: con BarcodeDetector (qr_code) el escáner no carga jsQR', async () => {
+  const { elegirLector } = await import('../public/escaner.js');
+  class BarcodeDetector {
+    static async getSupportedFormats() { return ['qr_code', 'ean_13']; }
+    constructor(o) { assert.deepEqual(o, { formats: ['qr_code'] }); }
+    async detect() { return [{ rawValue: 'frecu://join?c=1' }]; }
+  }
+  let cargado = false;
+  const lector = await elegirLector({ BarcodeDetector, cargarJsQR: async () => { cargado = true; } });
+  assert.equal(await lector({}), 'frecu://join?c=1');
+  assert.equal(cargado, false);
+});
+
+test('AC7: sin BarcodeDetector, o sin qr_code, carga jsQR y lee con él', async () => {
+  const { elegirLector } = await import('../public/escaner.js');
+  const jsQR = require(fileURLToPath(JSQR));
+  const { texto, filas } = qrDePrueba();
+  const img = imagen(filas);
+  const canvas = { width: img.width, height: img.height };
+  const ctx = { getImageData: () => img };
+  class SoloEan { static async getSupportedFormats() { return ['ean_13']; } }
+  for (const BarcodeDetector of [undefined, SoloEan]) {
+    let cargas = 0;
+    const lector = await elegirLector({ BarcodeDetector, cargarJsQR: async () => { cargas++; return jsQR; } });
+    assert.equal(cargas, 1);
+    assert.equal(await lector(canvas, ctx), texto);
+  }
+});
+
+test('AC8: sin BarcodeDetector ni jsQR no hay lector', async () => {
+  const { elegirLector } = await import('../public/escaner.js');
+  assert.equal(await elegirLector({ BarcodeDetector: undefined, cargarJsQR: async () => { throw new Error('404'); } }), null);
+  assert.equal(await elegirLector({ BarcodeDetector: undefined, cargarJsQR: async () => undefined }), null);
+});
+
+test('AC2: el cuadro que se decodifica se reduce a 640 px de lado mayor, sin agrandar', async () => {
+  const { medidasReducidas, PAUSA_MS } = await import('../public/escaner.js');
+  assert.deepEqual(medidasReducidas(1920, 1080), { ancho: 640, alto: 360 });
+  assert.deepEqual(medidasReducidas(720, 1280), { ancho: 360, alto: 640 });
+  assert.deepEqual(medidasReducidas(320, 240), { ancho: 320, alto: 240 });
+  assert.ok(PAUSA_MS >= 100 && PAUSA_MS <= 125, 'entre 8 y 10 lecturas por segundo');
+});

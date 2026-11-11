@@ -122,6 +122,7 @@ function montar() {
 
   form.addEventListener('submit', (e) => { e.preventDefault(); entrar(); });
   campo.addEventListener('input', limpiar);
+  montarEscaneo(form, campo, limpiar);
 
   // «Pegar» solo si el navegador deja leer el portapapeles; si lo niega, no pasa nada.
   if (pegar && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
@@ -133,6 +134,26 @@ function montar() {
       } catch (e) { campo.focus(); }
     });
   }
+}
+
+/**
+ * «Escanear QR» es la acción principal: con JavaScript aparece sobre el campo,
+ * que pasa a «Entrar» secundario. El escáner (`escaner.js`) se carga al tocarlo.
+ */
+function montarEscaneo(form, campo, limpiar) {
+  const bloque = document.querySelector('[data-escaneo]');
+  if (!bloque) return;
+  const boton = bloque.querySelector('[data-escanear]');
+  bloque.hidden = false;
+  form.querySelector('[data-entrar-enlace]').classList.replace('btn-primary', 'btn-secondary');
+  boton.addEventListener('click', async () => {
+    limpiar();
+    const { abrirEscaner } = await import('./escaner.js');
+    abrirEscaner({
+      alEntrar: (destino) => location.assign(destino),
+      alCerrar: (motivo) => (motivo === 'pegar' ? campo : boton).focus(),
+    });
+  });
 }
 
 if (typeof document !== 'undefined') {

@@ -82,7 +82,7 @@ En `frecu.app/unirse` el invitado puede escanear ahí mismo el QR que le muestra
   - files: web/public/vendor-qr/jsQR.js, web/public/vendor-qr/LICENSE, web/test/escaner.test.mjs, web/test/qr-invitacion.txt
   - ac: AC7
   - verify: node --test web/test/escaner.test.mjs
-- [ ] T3: Escáner a pantalla completa en `/unirse`
+- [x] T3: Escáner a pantalla completa en `/unirse`
   - files: web/public/unirse.html, web/public/unirse.js, web/public/escaner.js, web/public/landing.css
   - ac: AC1, AC2, AC3, AC4, AC8, AC11
   - verify: bash web/verificar.sh
