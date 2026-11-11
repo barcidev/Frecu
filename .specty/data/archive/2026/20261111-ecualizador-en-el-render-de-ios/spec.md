@@ -61,3 +61,24 @@ En un iPhone, el audio compartido que se oye pasa en el render de `StereoPlayout
 - R2: Si `trylock` falla muchas veces seguidas (escrituras continuas), la curva tarda un tramo más en llegar — las escrituras son breves y poco frecuentes (volumen y ruta).
 - R3: La pre-ganancia de −6 dB baja el audio compartido respecto a hoy (R3 de la épica) — se compensa con el volumen propio y se ajusta tras oírlo.
 - R4: Editar `project.pbxproj` a mano — se replica la entrada de `ShareAudioReceiver.swift` con ids nuevos y lo comprueba la compilación.
+
+## Cierre
+
+### Resumen
+
+En iOS, `setTone` ya está implementado: `ShareAudioEq.swift` (nuevo, en el target `Runner`) guarda las dos curvas y el render de `StereoPlayoutDevice`, tras convertir de Int16 y antes del nodo, aplica la de la salida real (`currentRoute` al crear el dispositivo y con `routeChangeNotification`): pre-ganancia → filtros RBJ por canal → `SoftLimiter` enlazado en estéreo (−3 / −1 dBFS a ±1). Cada 128 muestras acerca los parámetros con 50 ms y re-sintoniza conservando el estado; el render no asigna ni espera (`os_unfair_lock` con `trylock`, búferes reservados en `init`). `Biquad` gana estantes, `make` por tipo y `retune`; `SoftLimiter` sale de `VoiceEq` con las mismas operaciones. Compila con `flutter build ios --simulator --debug --no-codesign`.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- El auricular del teléfono (`.builtInReceiver`) usa la curva `builtIn`, como la A2 de la épica y el contrato `setTone`, no la de audífonos.
+- Interpolación por bloques de 128 muestras dentro de cada tramo del render en lugar de una vez por tramo, para pasos más pequeños.
+- Un `setTone` con una curva no válida responde `bad_args` y no cambia nada.
+
+### Pendientes
+
+- AC6 a mano: oír en un iPhone real la curva y el limitador en altavoz, cable y Bluetooth, sin clics al cambiar de salida o de volumen, y la voz igual que antes.
+- `AppDelegate.swift` (380) y `ShareAudioReceiver.swift` (422) pasan de 300 líneas: valorar archivos propios para la cadena de la voz y el dispositivo de reproducción.
