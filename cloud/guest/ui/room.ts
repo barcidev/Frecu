@@ -1,0 +1,554 @@
+/**
+ * La sala del navegador: `webRoom()` de `docs/diseno/prototipo/invitado-web.js`
+ * (la `roomView()` del prototipo sin selector de salida, con el botón de
+ * hablar algo menor). Isla, cabecera, malla, nota, «Por internet», PTT o
+ * «Abierto», botón de hablar, barra espaciadora y hoja de salir.
+ *
+ * Los lienzos `mesh` y `ptt` del motor leen su estado por referencia: la
+ * sala cambia esos objetos en su sitio y solo vuelve a escribir la isla, las
+ * leyendas, la cabecera y el botón.
+ */
+
+import type { Lang, Strings } from "../i18n";
+import { esc, noteFromSemitone } from "../invite";
+import type { LinkState } from "../mesh";
+import type { Participant } from "../protocol";
+import type { TalkMode, TalkState } from "../talk";
+
+/* ---------- Globales del motor del prototipo (vendor/) ---------- */
+
+interface SigParams {
+  a: number;
+  b: number;
+  phase: number;
+}
+declare const UI: {
+  btn(label: string, o?: { v?: string; icon?: string; cls?: string; attrs?: string }): string;
+  ibtn(icon: string, o?: { cls?: string; attrs?: string; label?: string }): string;
+  sig(name: string, o?: { size?: number; color?: string; mode?: string; level?: string }): string;
+  seg(items: { label: string; icon?: string }[], on?: number, o?: { attrs?: string }): string;
+  note(n: { name: string; oct: number }, cls?: string): string;
+  isle(kind: string, html: string): string;
+};
+declare const I: (name: string, cls?: string) => string;
+declare const st: (state: object) => string;
+declare function hydrate(root: ParentNode): void;
+declare function placeSeg(seg: Element, animate?: boolean): void;
+declare function sigParams(name: string): SigParams;
+declare function voice(t: number, seed?: number): number;
+declare const Loop: { t: number };
+declare const Theme: { c(key: string): string };
+
+/* ---------- Modelo ---------- */
+
+export interface RoomModel {
+  joined: boolean;
+  selfId: string | null;
+  selfName: string;
+  roomName: string;
+  note?: number;
+  participants: Participant[];
+  links: ReadonlyMap<string, LinkState>;
+  talk: TalkState | null;
+  /** Si hay teclado (para la pista de la barra espaciadora). */
+  keyboard: boolean;
+}
+
+export interface RoomHandlers {
+  press(): void;
+  release(): void;
+  tap(): void;
+  setMode(mode: TalkMode): void;
+  leave(): void;
+  /** Cualquier toque en la sala (reintenta el audio que no suena). */
+  poke(): void;
+}
+
+/* ---------- Malla: lugares y colores como la app ---------- */
+
+const SLOT_DEGREES = [90, 150, 210, 270, 330, 30];
+const FREE_ORDER = [3, 1, 5, 2, 4];
+const SLOT_COLOR: Record<number, string> = { 3: "p1", 1: "p2", 5: "p3", 2: "p4", 4: "p5" };
+const MESH_CY = 304 / 2 - 14;
+const MESH_R = 104;
+
+/**
+ * Lugar de cada participante, como `assignMeshSlots` de la app: la persona
+ * propia en el 0, quien ya estaba conserva el suyo y quien llega toma el
+ * primer libre de `[3, 1, 5, 2, 4]`.
+ */
+export function assignSlots(
+  previous: ReadonlyMap<string, number>,
+  ids: readonly string[],
+  selfId: string | null,
+): Map<string, number> {
+  const slots = new Map<string, number>();
+  const taken = () => new Set(slots.values());
+  if (selfId !== null && ids.includes(selfId)) slots.set(selfId, 0);
+  for (const id of ids) {
+    const slot = previous.get(id);
+    if (canKeep(slot, id, slots)) slots.set(id, slot);
+  }
+  for (const id of ids) {
+    if (slots.has(id)) continue;
+    const free = FREE_ORDER.find((s) => !taken().has(s));
+    if (free === undefined) break;
+    slots.set(id, free);
+  }
+  return slots;
+}
+
+/** Quien ya estaba conserva su lugar si no es el propio y sigue libre. */
+function canKeep(slot: number | undefined, id: string, slots: ReadonlyMap<string, number>): slot is number {
+  if (slot === undefined || slot === 0 || slots.has(id)) return false;
+  return ![...slots.values()].includes(slot);
+}
+
+interface MeshNode {
+  id: string;
+  name: string;
+  ck: string;
+  readonly color: string;
+  sig: SigParams;
+  state: "ok" | "link" | "rec" | "weak";
+  me: boolean;
+  host: boolean;
+  muted: boolean;
+  levelFn: ((t: number) => number) | null;
+  born: number;
+}
+
+interface PttState {
+  mode: TalkMode;
+  dis: boolean;
+  tx: boolean;
+  muted: boolean;
+  level: number;
+  levelFn: ((t: number) => number) | null;
+  rx: { readonly color: string; readonly level: number } | null;
+}
+
+/* ---------- Pantalla ---------- */
+
+export class RoomScreen {
+  private model!: RoomModel;
+  private slots = new Map<string, number>();
+  private readonly mesh: { nodes: (MeshNode | null)[]; status: string } = {
+    nodes: [null, null, null, null, null, null],
+    status: "ok",
+  };
+  private readonly ptt: PttState = { mode: "ptt", dis: true, tx: false, muted: false, level: 0, levelFn: null, rx: null };
+  private isleKey = "";
+  private timer = 0;
+  private sheetOpen = false;
+  private readonly cleanup: (() => void)[] = [];
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly t: Strings,
+    private readonly lang: Lang,
+    private readonly handlers: RoomHandlers,
+  ) {}
+
+  /** Pinta la sala y engancha sus controles. */
+  mount(model: RoomModel): void {
+    this.model = model;
+    this.syncNodes();
+    this.syncPtt();
+    this.root.innerHTML = this.view();
+    hydrate(this.root);
+    this.updateDynamic();
+    this.bind();
+    this.timer = window.setInterval(() => this.tick(), 1000);
+  }
+
+  /** Refleja [model] sin rehacer la vista. */
+  update(model: RoomModel): void {
+    this.model = model;
+    this.syncNodes();
+    this.syncPtt();
+    this.updateDynamic();
+  }
+
+  /** Suelta los oyentes de la ventana y el reloj. */
+  destroy(): void {
+    clearInterval(this.timer);
+    for (const fn of this.cleanup.splice(0)) fn();
+    this.root.querySelectorAll(".gw-sheet, .gw-scrim").forEach((n) => n.remove());
+  }
+
+  /* ---------- Vista ---------- */
+
+  private view(): string {
+    const t = this.t;
+    const seg = UI.seg(
+      [
+        { label: t.modePtt, icon: "walkie" },
+        { label: t.modeOpen, icon: "openMic" },
+      ],
+      0,
+      { attrs: 'data-gw="mode"' },
+    );
+    return `<section class="view v-room wr" data-screen="room">
+      <div class="isle-wrap" data-gw="isle"></div>
+      <div class="room-h">
+        <div class="rl"><span class="rn"><b data-gw="name"></b><span class="t-label-s" data-gw="host"></span></span></div>
+        <div class="rr">${UI.ibtn("exit", { cls: "danger", attrs: 'type="button" data-gw="leave"', label: t.leave })}</div>
+      </div>
+      <div class="mesh"><canvas data-c="mesh" data-st="${st(this.mesh)}" aria-hidden="true"></canvas><div class="labels" data-gw="labels"></div>${this.noteChip()}<div class="net-tag">${I("globe", "s16")}<span class="t-label-s">${t.internet}</span></div></div>
+      <div class="ctrls">${seg}</div>
+      <div class="ptt-zone"><div class="ptt" data-ptt><canvas data-c="ptt" data-st="${st(this.ptt)}" aria-hidden="true"></canvas>
+        <button type="button" class="ptt-core" data-gw="ptt" aria-label="${t.talk}"></button></div>
+        <span class="ptt-hint t-label-s" data-gw="hint"></span></div>
+    </section>`;
+  }
+
+  private noteChip(): string {
+    if (this.model.note === undefined) return "";
+    const note = noteFromSemitone(this.model.note, this.lang);
+    return `<span class="chip note-chip"><small class="t-label-s c3">${Math.round(note.hz)} Hz</small>${UI.note(note)}</span>`;
+  }
+
+  /** Isla, cabecera, leyendas, selector y botón. */
+  private updateDynamic(): void {
+    const { model, t } = this;
+    this.text("name", model.roomName);
+    const host = model.participants.find((p) => p.isHost);
+    this.text("host", !model.joined ? t.connecting : host ? t.hostedBy(host.displayName) : t.internet);
+    this.renderIsle();
+    const labels = this.el("labels");
+    if (labels) labels.innerHTML = this.labels();
+    this.renderPtt();
+    this.renderSeg();
+  }
+
+  private renderIsle(): void {
+    const [kind, html] = this.isle();
+    const key = `${kind}|${html}`;
+    const wrap = this.el("isle");
+    if (!wrap || key === this.isleKey) return;
+    this.isleKey = key;
+    wrap.outerHTML = UI.isle(kind, html).replace('class="isle-wrap"', 'class="isle-wrap" data-gw="isle"');
+    const fresh = this.el("isle");
+    if (fresh) hydrate(fresh);
+    this.tick();
+  }
+
+  private isle(): [string, string] {
+    const { model, t } = this;
+    const count = model.participants.length;
+    const talk = model.talk;
+    if (!model.joined) {
+      return ["", `<canvas class="wave-loader" style="width:34px;height:16px" data-c="wave"></canvas><span class="t-label">${t.islandConnecting}</span>`];
+    }
+    if (talk?.transmitting && talk.mode === "ptt") {
+      return ["tx", `<i class="dot"></i><span class="t-label">${t.islandOnAir} · <span data-timer>00:00</span></span>`];
+    }
+    const speaker = this.speaker();
+    if (speaker) {
+      const ck = this.colorKey(speaker.id);
+      const name = esc(speaker.displayName);
+      return ["", `${UI.sig(name, { size: 24, color: ck, mode: "speak", level: "voice" })}<span class="t-label" style="color:var(--${ck})">${t.islandReceiving(name)}</span>`];
+    }
+    if (talk?.mode === "open") {
+      return ["", `<i class="dot"></i><span class="t-label">${talk.muted ? t.islandMuted(count) : t.islandOpen(count)}</span>`];
+    }
+    return ["", `<i class="dot"></i><span class="t-label">${t.islandOnline(count)}</span>`];
+  }
+
+  /** La primera persona (que no sea la propia) que está hablando. */
+  private speaker(): Participant | undefined {
+    return this.model.participants.find((p) => p.isSpeaking && p.id !== this.model.selfId);
+  }
+
+  private colorKey(id: string): string {
+    const slot = this.slots.get(id);
+    if (slot === 0) return "signal-fg";
+    return (slot !== undefined && SLOT_COLOR[slot]) || "tx-2";
+  }
+
+  /** Leyendas bajo cada lugar, como `meshLabels()` del prototipo. */
+  private labels(): string {
+    return this.mesh.nodes
+      .map((n, i) => {
+        const rad = (SLOT_DEGREES[i] * Math.PI) / 180;
+        const x = Math.round(Math.cos(rad) * MESH_R);
+        const y = Math.round(MESH_CY + Math.sin(rad) * MESH_R);
+        const pos = `left:calc(50% + ${x}px);top:${y + (n ? 33 : 30)}px`;
+        if (!n) return `<span class="nl free" style="${pos}"><b class="t-label-s">${this.t.free}</b></span>`;
+        const [cls, sub] = this.legend(n);
+        const nc = n.ck === "signal" ? "signal-fg" : n.ck;
+        return `<span class="nl ${cls}" style="${pos};--nc:var(--${nc})"><b>${esc(n.name)}</b><span class="t-label-s">${sub}</span></span>`;
+      })
+      .join("");
+  }
+
+  private legend(n: MeshNode): [string, string] {
+    const t = this.t;
+    let cls = "";
+    let sub = this.baseLegend(n);
+    if (n.levelFn) [cls, sub] = ["speak", n.me ? t.onAir : t.speaking];
+    if (n.state === "weak") [cls, sub] = ["weak", t.noAudio];
+    if (n.state === "rec") [cls, sub] = ["rec", t.reconnecting];
+    if (n.muted) sub = t.muted;
+    if (n.state === "link") sub = t.connecting;
+    return [cls, sub];
+  }
+
+  /** «Tú», «Anfitrión», «Navegador» o «Por internet». */
+  private baseLegend(n: MeshNode): string {
+    const t = this.t;
+    if (n.me) return t.you;
+    if (n.host) return t.host;
+    const p = this.model.participants.find((x) => x.id === n.id);
+    if (p?.web) return t.browser;
+    return p?.remote ? t.internet : "";
+  }
+
+  /* ---------- Botón de hablar ---------- */
+
+  private pttCopy(): [string, string, string] {
+    const { model, t } = this;
+    const talk = model.talk;
+    if (!model.joined || !talk) return ["mic", t.coreStandby, t.hintConnecting];
+    if (!talk.available) return ["micOff", t.coreNoMic, t.hintNoMic];
+    if (talk.mode === "open") return talk.muted ? ["micOff", t.coreSilence, t.hintMuted] : ["openMic", t.coreOpen, t.hintOpen];
+    if (talk.transmitting) return ["mic", t.coreOnAir, t.hintOnAir];
+    const speaker = this.speaker();
+    if (speaker) return ["mic", t.coreHold, t.hintReceiving(esc(speaker.displayName))];
+    return ["mic", t.coreHold, model.keyboard ? t.hintIdleKeys : t.hintIdle];
+  }
+
+  private renderPtt(): void {
+    const [icon, label, hint] = this.pttCopy();
+    const core = this.el("ptt");
+    const zone = this.root.querySelector<HTMLElement>("[data-ptt]");
+    if (!core || !zone) return;
+    const p = this.ptt;
+    zone.classList.toggle("tx", p.tx);
+    zone.classList.toggle("open", p.mode === "open");
+    zone.classList.toggle("muted", p.muted);
+    zone.classList.toggle("dis", p.dis);
+    if (!p.tx) zone.classList.remove("down");
+    core.disabled = p.dis;
+    core.innerHTML = `${I(icon, "s34")}<span class="tm t-dot" data-timer>00:00</span><span class="pl t-label">${label}</span>`;
+    this.text("hint", hint, true);
+    this.tick();
+  }
+
+  private renderSeg(): void {
+    const seg = this.el("mode");
+    if (!seg) return;
+    const on = this.model.talk?.mode === "open" ? 1 : 0;
+    const off = !this.model.talk?.available;
+    seg.querySelectorAll("button").forEach((b, i) => {
+      b.classList.toggle("on", i === on);
+      b.disabled = off;
+    });
+    seg.classList.toggle("dis", off);
+    placeSeg(seg);
+  }
+
+  /** «Al aire · mm:ss» en la isla y en el botón. */
+  private tick(): void {
+    const since = this.model.talk?.since;
+    if (since == null) return;
+    const s = Math.max(0, Math.floor((Date.now() - since) / 1000));
+    const txt = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    this.root.querySelectorAll("[data-timer]").forEach((n) => {
+      n.textContent = txt;
+    });
+  }
+
+  /* ---------- Estado de los lienzos ---------- */
+
+  private syncNodes(): void {
+    const m = this.model;
+    const ids = m.joined ? m.participants.map((p) => p.id) : ["self"];
+    this.slots = assignSlots(this.slots, ids, m.joined ? m.selfId : "self");
+    const next: (MeshNode | null)[] = [null, null, null, null, null, null];
+    for (const [id, slot] of this.slots) next[slot] = this.node(id, slot);
+    this.mesh.nodes.splice(0, 6, ...next);
+  }
+
+  private node(id: string, slot: number): MeshNode {
+    const m = this.model;
+    const p = m.participants.find((x) => x.id === id);
+    const me = slot === 0;
+    const node = this.reuse(id, slot, p?.displayName ?? m.selfName);
+    node.host = p?.isHost ?? false;
+    node.muted = me ? this.selfMuted() : (p?.isMuted ?? false);
+    node.state = me ? (m.joined ? "ok" : "link") : nodeState(m.links.get(id));
+    node.levelFn = this.levelFor(p, me, slot);
+    return node;
+  }
+
+  /** El nodo que ya estaba en [slot] si es la misma persona (así no vuelve a nacer). */
+  private reuse(id: string, slot: number, name: string): MeshNode {
+    const me = slot === 0;
+    const old = this.mesh.nodes[slot];
+    const same = old !== null && old.name === name && (old.id === id || (old.me && me));
+    const node = same ? old : newNode(id, name, me ? "signal" : (SLOT_COLOR[slot] ?? "tx-2"), me);
+    node.id = id;
+    return node;
+  }
+
+  private selfMuted(): boolean {
+    const talk = this.model.talk;
+    return talk?.mode === "open" && talk.muted;
+  }
+
+  private levelFor(p: Participant | undefined, me: boolean, slot: number): ((t: number) => number) | null {
+    const talk = this.model.talk;
+    if (me) {
+      if (!talk?.transmitting) return null;
+      return talk.mode === "open" ? (t) => voice(t, 5) * 0.7 : (t) => voice(t, 5);
+    }
+    return p?.isSpeaking ? (t) => voice(t, slot) : null;
+  }
+
+  private syncPtt(): void {
+    const talk = this.model.talk;
+    const p = this.ptt;
+    p.mode = talk?.mode ?? "ptt";
+    p.dis = !this.model.joined || !talk?.available;
+    p.tx = talk?.transmitting ?? false;
+    p.muted = talk?.mode === "open" && talk.muted;
+    p.levelFn = p.tx ? (t) => voice(t, 5) * (p.mode === "open" ? 0.7 : 1) : null;
+    const speaker = this.speaker();
+    const slot = speaker ? (this.slots.get(speaker.id) ?? 1) : 1;
+    const ck = speaker ? this.colorKey(speaker.id) : "p2";
+    p.rx = speaker ? { get color() { return Theme.c(ck); }, get level() { return voice(Loop.t, slot); } } : null;
+  }
+
+  /* ---------- Entradas ---------- */
+
+  private bind(): void {
+    const core = this.el("ptt");
+    const zone = this.root.querySelector<HTMLElement>("[data-ptt]");
+    if (core && zone) this.bindPtt(core, zone);
+    this.el("mode")?.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button[data-i]");
+      if (b && !b.disabled) this.handlers.setMode(b.dataset.i === "1" ? "open" : "ptt");
+    });
+    this.el("leave")?.addEventListener("click", () => this.openSheet());
+    this.root.addEventListener("pointerdown", () => this.handlers.poke());
+    this.bindKeys();
+  }
+
+  private bindPtt(core: HTMLButtonElement, zone: HTMLElement): void {
+    const up = () => {
+      zone.classList.remove("down");
+      this.handlers.release();
+    };
+    core.addEventListener("pointerdown", (e) => {
+      if (core.disabled || e.button > 0) return;
+      e.preventDefault();
+      if (this.model.talk?.mode === "open") return this.handlers.tap();
+      core.setPointerCapture?.(e.pointerId);
+      zone.classList.add("down");
+      this.handlers.press();
+    });
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) core.addEventListener(ev, up);
+    core.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Enter o espacio con el foco en el botón, en «Abierto».
+    core.addEventListener("click", (e) => {
+      if (e.detail === 0 && this.model.talk?.mode === "open") this.handlers.tap();
+    });
+  }
+
+  /** La barra espaciadora mantiene el botón en PTT, fuera de un campo de texto. */
+  private bindKeys(): void {
+    const typing = (e: KeyboardEvent) => (e.target as Element | null)?.closest?.("input, textarea, [contenteditable]");
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || typing(e) || this.sheetOpen) return;
+      e.preventDefault();
+      if (!e.repeat && this.model.talk?.mode === "ptt") this.handlers.press();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      e.preventDefault();
+      this.handlers.release();
+    };
+    const away = () => this.handlers.release();
+    const hidden = () => {
+      if (document.visibilityState === "hidden") this.handlers.release();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", away);
+    document.addEventListener("visibilitychange", hidden);
+    this.cleanup.push(
+      () => window.removeEventListener("keydown", down),
+      () => window.removeEventListener("keyup", up),
+      () => window.removeEventListener("blur", away),
+      () => document.removeEventListener("visibilitychange", hidden),
+    );
+  }
+
+  /* ---------- Hoja de salir (`SH.leave` del prototipo) ---------- */
+
+  private openSheet(): void {
+    if (this.sheetOpen) return;
+    this.sheetOpen = true;
+    this.handlers.release();
+    const t = this.t;
+    this.root.insertAdjacentHTML(
+      "beforeend",
+      `<div class="scrim gw-scrim" data-gw="cancel"></div><div class="sheet gw-sheet" role="dialog" aria-modal="true" aria-labelledby="gw-leave-t"><span class="grab"></span>
+      <div class="gw-leave"><span class="pic">${I("exit", "s28")}</span>
+        <h3 id="gw-leave-t">${t.leaveTitle}</h3><p class="p-screen">${t.leaveBody}</p></div>
+      ${UI.btn(t.leaveConfirm, { v: "danger-solid", icon: "exit", attrs: 'type="button" data-gw="confirm"' })}
+      ${UI.btn(t.cancel, { v: "secondary", attrs: 'type="button" data-gw="cancel"' })}</div>`,
+    );
+    const sheet = this.root.querySelector<HTMLElement>(".gw-sheet");
+    if (sheet) hydrate(sheet);
+    this.root.querySelectorAll('[data-gw="cancel"]').forEach((n) => n.addEventListener("click", () => this.closeSheet()));
+    this.root.querySelector('[data-gw="confirm"]')?.addEventListener("click", () => this.handlers.leave());
+    this.root.querySelector<HTMLElement>('.gw-sheet [data-gw="confirm"]')?.focus();
+  }
+
+  private closeSheet(): void {
+    this.sheetOpen = false;
+    this.root.querySelectorAll(".gw-sheet, .gw-scrim").forEach((n) => n.remove());
+  }
+
+  /* ---------- Ayudas ---------- */
+
+  private el<T extends HTMLElement = HTMLButtonElement>(name: string): T | null {
+    return this.root.querySelector<T>(`[data-gw="${name}"]`);
+  }
+
+  /** Pone texto (escapado por `textContent`) o HTML ya escapado. */
+  private text(name: string, value: string, html = false): void {
+    const n = this.el<HTMLElement>(name);
+    if (!n) return;
+    if (html) n.innerHTML = value;
+    else n.textContent = value;
+  }
+}
+
+function newNode(id: string, name: string, ck: string, me: boolean): MeshNode {
+  return {
+    id,
+    name,
+    ck,
+    get color() {
+      return Theme.c(ck === "signal" ? "signal" : ck);
+    },
+    sig: sigParams(name),
+    state: "ok",
+    me,
+    host: false,
+    muted: false,
+    levelFn: null,
+    born: Loop.t,
+  };
+}
+
+function nodeState(link: LinkState | undefined): MeshNode["state"] {
+  if (link === "connected") return "ok";
+  if (link === "reconnecting") return "rec";
+  if (link === "disconnected") return "weak";
+  return "link";
+}

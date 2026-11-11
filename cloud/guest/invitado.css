@@ -34,3 +34,28 @@ a.btn { text-decoration: none; }
   .gw .view { box-shadow: 1px 0 0 var(--line-1), -1px 0 0 var(--line-1); }
 }
 .wj-link { margin-top: 12px; }
+
+/* Sala en el navegador (`webRoom()` del prototipo): sin selector de salida y botón de hablar algo menor */
+.v-room.wr .ctrls { justify-content: center; }
+.v-room.wr .ctrls .seg { max-width: 260px; }
+.v-room.wr .ctrls .seg.dis { opacity: .5; }
+.v-room.wr .ptt { transform: scale(.86); margin: -18px 0 -20px; }
+.v-room.wr .ptt-zone { padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
+.v-room.wr .ptt-core { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.v-room.wr .mesh .nl { width: 104px; }
+
+/* Hoja de salir (`SH.leave`): fija a la pantalla, no al alto de la página */
+.gw > .gw-scrim { position: fixed; }
+.gw > .gw-sheet {
+  position: fixed; left: max(8px, calc(50% - 232px)); right: max(8px, calc(50% - 232px));
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+.gw-leave { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 10px 6px 4px; }
+.gw-leave .pic { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 18px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-1); color: var(--alert); }
+.gw-leave h3 { font: 680 22px/1.2 var(--f-ui); font-stretch: 116%; }
+.gw-leave .p-screen { font-size: 14.5px; }
+
+/* Fuera del aire y fin de la transmisión (`offAir()` del prototipo) */
+.gw-closed { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.gw-closed .p-screen { max-width: 300px; }
+.gw-stats { margin-top: 26px; }

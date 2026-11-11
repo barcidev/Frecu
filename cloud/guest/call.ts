@@ -1,0 +1,244 @@
+/**
+ * La llamada del invitado web: micrófono, sesión, TURN, malla, hablar y
+ * sala, más el socket y las voces del navegador. `invitado.ts` la arranca
+ * con «Entrar a la frecu» y muestra a dónde llegó al terminar.
+ */
+
+import type { Lang, Strings } from "./i18n";
+import type { Invite } from "./invite";
+import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
+import type { IceMessage, SdpMessage } from "./protocol";
+import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
+import { Talk } from "./talk";
+import { RoomScreen, type RoomModel } from "./ui/room";
+
+/** Idioma, textos y qué hacer al terminar. */
+export interface CallUi {
+  t: Strings;
+  lang: Lang;
+  onEnd(phase: Phase, note?: number): void;
+}
+
+/** El micrófono con cancelación de eco, supresión de ruido y ganancia automática; `null` si no hay permiso. */
+export async function requestMic(): Promise<MediaStream | null> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+  } catch {
+    // Permiso negado o sin micrófono: la malla igual escucha (C4 le da su pantalla).
+    return null;
+  }
+}
+
+/* ---------- La llamada: sesión, TURN, malla, hablar y sala ---------- */
+
+export class Call {
+  private readonly session: GuestSession;
+  private readonly screen: RoomScreen;
+  private readonly iceServers: Promise<IceServer[]>;
+  private readonly links = new Map<string, LinkState>();
+  private readonly early: (SdpMessage | IceMessage)[] = [];
+  private mesh: Mesh | null = null;
+  private talk: Talk | null = null;
+  private done = false;
+
+  constructor(
+    private readonly app: HTMLElement,
+    private readonly invite: Invite,
+    private readonly name: string,
+    private readonly stream: MediaStream | null,
+    private readonly audio: AudioOut,
+    private readonly ui: CallUi,
+  ) {
+    this.session = new GuestSession({
+      url: guestSocketUrl(location, invite.id),
+      name,
+      code: invite.code,
+      openSocket: browserSocket,
+    });
+    this.iceServers = fetchIceServers((url, init) => fetch(url, init), invite.id);
+    this.screen = new RoomScreen(app, ui.t, ui.lang, {
+      press: () => this.talk?.press(),
+      release: () => this.talk?.release(),
+      tap: () => this.talk?.tap(),
+      setMode: (mode) => this.talk?.setMode(mode),
+      leave: () => this.leave(),
+      poke: () => this.audio.retry(),
+    });
+  }
+
+  start(): void {
+    this.screen.mount(this.model());
+    window.scrollTo(0, 0);
+    this.session.subscribe((e) => this.onEvent(e));
+    this.session.start();
+  }
+
+  leave(): void {
+    this.session.leave();
+  }
+
+  private onEvent(e: SessionEvent): void {
+    if (this.done) return;
+    switch (e.type) {
+      case "welcome":
+        return this.joined(e.others);
+      case "peer_joined":
+        return this.talk?.announce();
+      case "peer_left":
+        this.mesh?.close(e.peerId);
+        this.audio.remove(e.peerId);
+        this.links.delete(e.peerId);
+        return this.refresh();
+      case "signal":
+        if (this.mesh) void this.mesh.handle(e.message);
+        else this.early.push(e.message);
+        return;
+      default:
+        return this.refresh();
+    }
+  }
+
+  /** Con el `welcome`: hablar, y la malla en cuanto haya servidores ICE. */
+  private joined(others: string[]): void {
+    const peerId = this.session.state.peerId ?? "";
+    const track = this.stream?.getAudioTracks()[0] ?? null;
+    this.talk = new Talk({ peerId, track, send: (m) => this.session.send(m), onChange: () => this.refresh() });
+    this.refresh();
+    void this.iceServers.then((iceServers) => {
+      if (this.done) return;
+      this.mesh = new Mesh({
+        localId: peerId,
+        iceServers,
+        localStream: this.stream as StreamLike | null,
+        createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
+        send: (m) => this.session.send(m),
+        onTrack: (id, stream) => this.audio.attach(id, stream as MediaStream),
+        onLink: (id, link) => {
+          this.links.set(id, link);
+          this.refresh();
+        },
+      });
+      for (const id of others) void this.mesh.connectTo(id);
+      for (const m of this.early.splice(0)) void this.mesh.handle(m);
+    });
+  }
+
+  private refresh(): void {
+    if (this.done) return;
+    const phase = this.session.state.phase;
+    if (phase.kind === "connecting" || phase.kind === "joined") this.screen.update(this.model());
+    else this.end(phase);
+  }
+
+  private model(): RoomModel {
+    const st = this.session.state;
+    return {
+      joined: st.phase.kind === "joined",
+      selfId: st.peerId,
+      selfName: this.name,
+      roomName: st.roomName ?? this.invite.roomName ?? this.ui.t.aFrecu,
+      note: st.note ?? this.invite.note,
+      participants: st.participants,
+      links: this.links,
+      talk: this.talk?.state ?? null,
+      keyboard: matchMedia("(hover: hover) and (pointer: fine)").matches,
+    };
+  }
+
+  /** Suelta el micrófono, los enlaces y el audio, y avisa a dónde llegó. */
+  private end(phase: Phase): void {
+    this.done = true;
+    this.mesh?.closeAll();
+    this.stream?.getTracks().forEach((track) => track.stop());
+    this.audio.clear();
+    this.screen.destroy();
+    this.ui.onEnd(phase, this.session.state.note ?? this.invite.note);
+  }
+}
+
+/** El WebSocket del navegador, con los avisos que espera la sesión. */
+function browserSocket(url: string, on: SocketEvents): GuestSocket {
+  const ws = new WebSocket(url);
+  ws.onopen = () => on.open();
+  ws.onmessage = (e) => on.message(e.data);
+  ws.onclose = () => on.close();
+  ws.onerror = () => on.close();
+  return {
+    send: (data) => ws.send(data),
+    close: () => ws.close(),
+  };
+}
+
+/**
+ * Las voces de la frecu: un `<audio playsinline>` por persona, fuera de la
+ * vista. Se crean y arrancan en el toque de «Entrar» (Safari no reproduce
+ * sin un gesto); los que no suenan se reintentan con un toque en la sala.
+ */
+export class AudioOut {
+  private static instance: AudioOut | null = null;
+  private readonly box: HTMLElement;
+  private readonly spare: HTMLAudioElement[] = [];
+  private readonly used = new Map<string, HTMLAudioElement>();
+  private readonly stalled = new Set<HTMLAudioElement>();
+
+  static shared(): AudioOut {
+    AudioOut.instance ??= new AudioOut();
+    return AudioOut.instance;
+  }
+
+  private constructor() {
+    this.box = document.createElement("div");
+    this.box.hidden = true;
+    document.body.appendChild(this.box);
+  }
+
+  /** En el gesto: deja listos los `<audio>` para las 5 personas posibles. */
+  unlock(): void {
+    while (this.spare.length + this.used.size < 5) {
+      const el = document.createElement("audio");
+      el.autoplay = true;
+      el.setAttribute("playsinline", "");
+      this.box.appendChild(el);
+      el.play().catch(() => undefined);
+      this.spare.push(el);
+    }
+  }
+
+  attach(peerId: string, stream: MediaStream): void {
+    const el = this.used.get(peerId) ?? this.spare.pop() ?? this.create();
+    this.used.set(peerId, el);
+    if (el.srcObject !== stream) el.srcObject = stream;
+    el.play().catch(() => this.stalled.add(el));
+  }
+
+  retry(): void {
+    for (const el of this.stalled) {
+      this.stalled.delete(el);
+      el.play().catch(() => this.stalled.add(el));
+    }
+  }
+
+  remove(peerId: string): void {
+    const el = this.used.get(peerId);
+    if (!el) return;
+    this.used.delete(peerId);
+    this.stalled.delete(el);
+    el.srcObject = null;
+    this.spare.push(el);
+  }
+
+  clear(): void {
+    for (const id of [...this.used.keys()]) this.remove(id);
+  }
+
+  private create(): HTMLAudioElement {
+    const el = document.createElement("audio");
+    el.autoplay = true;
+    el.setAttribute("playsinline", "");
+    this.box.appendChild(el);
+    return el;
+  }
+}

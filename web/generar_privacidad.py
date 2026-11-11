@@ -103,7 +103,7 @@ def generar() -> str:
 <body>
 <header class="lp-top scrolled">
   <div class="lp-wrap lp-top-in">
-    <a class="lp-brand" href="./" aria-label="Frecu, inicio"><img src="favicon.svg" alt="" width="30" height="30"><b>frecu</b></a>
+    <a class="lp-brand" href="./" aria-label="Frecu, inicio"><img src="favicon.svg" alt="" width="30" height="30"><b>Frecu</b></a>
     <div class="lp-top-r"><a class="lp-nav-a" href="#en" lang="en">English</a></div>
   </div>
 </header>
@@ -111,7 +111,7 @@ def generar() -> str:
 <span class="kicker t-label"><i></i>Legal</span>
 {cuerpo}
 </main>
-<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>frecu</b></a><span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span></div></footer>
+<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span></div></footer>
 </body>
 </html>
 '''
