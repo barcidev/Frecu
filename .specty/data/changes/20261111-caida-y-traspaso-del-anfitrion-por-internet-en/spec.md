@@ -72,7 +72,7 @@ Cuando el anfitrión de una frecu por internet pasa la frecu (`host_handover`) o
   - files: cloud/guest/protocol.ts, cloud/guest/handover.ts, cloud/guest/session.ts, cloud/test/failover.test.ts
   - ac: AC1, AC2, AC6
   - verify: cd cloud && npm test && npm run typecheck
-- [ ] T3: Malla y sala al volver con el nuevo anfitrión
+- [x] T3: Malla y sala al volver con el nuevo anfitrión
   - files: cloud/guest/call.ts, cloud/guest/ui/room.ts, cloud/guest/handover.ts, cloud/test/failover.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm test && npm run typecheck

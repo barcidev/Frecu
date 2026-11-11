@@ -53,12 +53,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "85133bf2bdb94186e37013e0abce11e6acaa9cbc",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:54:28.836Z",
       "doneAt": "2026-11-11T20:57:11.828Z",
-      "summary": "protocol.ts lee room_state y host_handover y el join de vuelta lleva peerId y term; handover.ts arma las esperas; session.ts, al caer con traspaso, reintenta con un socket nuevo por paso, marca reconnecting y emite rejoined."
+      "summary": "protocol.ts lee room_state y host_handover y el join de vuelta lleva peerId y term; handover.ts arma las esperas; session.ts, al caer con traspaso, reintenta con un socket nuevo por paso, marca reconnecting y emite rejoined.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5b4f5d29383c134123e84bba7e7dd8e617b6aed7",
+      "startedAt": "2026-11-11T20:57:12.147Z",
+      "doneAt": "2026-11-11T20:59:19.338Z",
+      "summary": "handover.ts suma relink; call.ts, al volver con su id, cierra solo a quien se fue, rehace los enlaces caídos y reenvía talk_state (con otro id rehace la malla); la sala muestra «Reconectando» en la isla y la cabecera."
     }
   },
   "pending": {

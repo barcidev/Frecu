@@ -7,6 +7,8 @@
  * Sin DOM: lo usan la sesión y la llamada.
  */
 
+import type { LinkState } from "./mesh";
+
 /** Reintentos al anfitrión antes de seguir la sucesión (`FailoverPlan.hostRetries`). */
 export const HOST_RETRIES = 2;
 /** Pasos por cada persona de la sucesión (`FailoverPlan.triesEach`). */
@@ -41,4 +43,28 @@ export function failoverWaits(members: readonly string[], lostHost: string, self
   tries(HOST_RETRIES);
   for (const id of members) if (id !== lostHost && id !== self) tries(TRIES_EACH);
   return waits;
+}
+
+/**
+ * Qué hacer con la malla al volver ([others]: quienes están; [gone]: quienes
+ * ya no, como el anfitrión que se fue). Con su mismo id se cierran solo los
+ * de [gone] y se rehacen (cerrar y volver a ofrecer) los enlaces caídos o
+ * que no tenía; los conectados, o que conectan, siguen. Con otro id se
+ * cierra todo y se ofrece a todos, como quien llega.
+ */
+export function relink(opts: {
+  sameId: boolean;
+  others: readonly string[];
+  gone: readonly string[];
+  links: ReadonlyMap<string, LinkState>;
+}): { close: string[]; redo: string[] } {
+  const { sameId, others, gone, links } = opts;
+  if (!sameId) {
+    return { close: [...new Set([...gone, ...links.keys()])], redo: [...others] };
+  }
+  const alive = (id: string) => {
+    const link = links.get(id);
+    return link === "connected" || link === "connecting";
+  };
+  return { close: [...gone], redo: others.filter((id) => !alive(id)) };
 }

@@ -1,8 +1,10 @@
 // AC1: CUANDO el invitado web está en una frecu con sucesión (`room_state` con `handover`) y llega `{"t":"host_lost"}`, se cierra su socket o pasan 15 s sin mensajes ENTONCES no termina: queda reconectando y sigue el plan de caída de la app, en cada paso abre el mismo socket de invitado y envía `join` con su `peerId` y el `term` conocido. Si ningún paso recibe `welcome`, ve «Esta frecu no está al aire».
 // AC2: CUANDO llega `host_handover` ENTONCES, al caer el socket del anfitrión que sale, vuelve al mismo socket con su id y su turno con esperas de 1, 2, 4, 8 y 15 s, y si ninguna funciona ve «Esta frecu no está al aire».
+// AC3: CUANDO vuelve con su mismo id ENTONCES sigue en la frecu sin rehacer los enlaces que siguen conectados: solo cierra el del anfitrión que se fue (y de quien ya no está), vuelve a ofrecer a quien tenía el enlace caído o no lo tenía, y reenvía su `talk_state`. Si recibe otro id, rehace la malla como quien llega.
 // AC6: CUANDO el invitado web lee `room_state` y `host_handover` ENTONCES toma el turno, si hay traspaso y el orden de la sucesión; y su `join` de vuelta lleva `peerId` y `term`, como el de la app.
 import { describe, expect, it } from "vitest";
-import { FOLLOW_WAITS, REJOIN_WELCOME_MS, failoverWaits } from "../guest/handover";
+import { FOLLOW_WAITS, REJOIN_WELCOME_MS, failoverWaits, relink } from "../guest/handover";
+import type { LinkState } from "../guest/mesh";
 import { decode, encode, joinMessage } from "../guest/protocol";
 import {
   CONNECT_TIMEOUT_MS,
@@ -377,5 +379,28 @@ describe("AC2: traspaso voluntario", () => {
     last().receive({ type: "welcome", peerId: "peer_3", participants: [{ ...ANA, isHost: true }, SOFI, LEO] });
     expect(session.state.reconnecting).toBe(false);
     expect(events).toContainEqual({ type: "rejoined", sameId: true, others: ["peer_2", "peer_4"], gone: ["peer_1"] });
+  });
+});
+
+describe("AC3: la malla al volver", () => {
+  const links = new Map<string, LinkState>([
+    ["peer_1", "connected"],
+    ["peer_2", "connected"],
+    ["peer_4", "disconnected"],
+    ["peer_5", "reconnecting"],
+    ["peer_6", "connecting"],
+  ]);
+
+  it("AC3: con su mismo id cierra solo a quien se fue y rehace los enlaces caídos o que no tenía", () => {
+    expect(
+      relink({ sameId: true, others: ["peer_2", "peer_4", "peer_5", "peer_6", "peer_7"], gone: ["peer_1"], links }),
+    ).toEqual({ close: ["peer_1"], redo: ["peer_4", "peer_5", "peer_7"] });
+  });
+
+  it("AC3: con otro id cierra todos los enlaces y ofrece a todos, como quien llega", () => {
+    expect(relink({ sameId: false, others: ["peer_2", "peer_4"], gone: ["peer_1"], links })).toEqual({
+      close: ["peer_1", "peer_2", "peer_4", "peer_5", "peer_6"],
+      redo: ["peer_2", "peer_4"],
+    });
   });
 });

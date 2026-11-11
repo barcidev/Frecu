@@ -48,6 +48,8 @@ export interface RoomModel {
   roomName: string;
   note?: number;
   participants: Participant[];
+  /** Cambia de anfitrión: la isla y la cabecera dicen «Reconectando». */
+  reconnecting: boolean;
   links: ReadonlyMap<string, LinkState>;
   talk: TalkState | null;
   /** Si hay teclado (para la pista de la barra espaciadora). */
@@ -214,7 +216,7 @@ export class RoomScreen {
     const { model, t } = this;
     this.text("name", model.roomName);
     const host = model.participants.find((p) => p.isHost);
-    this.text("host", !model.joined ? t.connecting : host ? t.hostedBy(host.displayName) : t.internet);
+    this.text("host", !model.joined ? t.connecting : model.reconnecting ? t.reconnecting : host ? t.hostedBy(host.displayName) : t.internet);
     this.renderIsle();
     const labels = this.el("labels");
     if (labels) labels.innerHTML = this.labels();
@@ -238,8 +240,9 @@ export class RoomScreen {
     const { model, t } = this;
     const count = model.participants.length;
     const talk = model.talk;
-    if (!model.joined) {
-      return ["", `<canvas class="wave-loader" style="width:34px;height:16px" data-c="wave"></canvas><span class="t-label">${t.islandConnecting}</span>`];
+    if (!model.joined || model.reconnecting) {
+      const label = model.joined ? t.reconnecting : t.islandConnecting;
+      return ["", `<canvas class="wave-loader" style="width:34px;height:16px" data-c="wave"></canvas><span class="t-label">${label}</span>`];
     }
     if (talk?.transmitting && talk.mode === "ptt") {
       return ["tx", `<i class="dot"></i><span class="t-label">${t.islandOnAir} · <span data-timer>00:00</span></span>`];
