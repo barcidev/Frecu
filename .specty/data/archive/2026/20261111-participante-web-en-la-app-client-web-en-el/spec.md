@@ -82,3 +82,27 @@ La app reconoce a quien entra desde el navegador: el anfitrión lo marca `web` a
 ## Riesgos
 
 - R1: Sin lugar en la sucesión, el contador de ids de un anfitrión nuevo (`InheritedRoom.lastPeerNumber`) puede repetir el id que tenía el invitado web — C5 lo tiene en cuenta al volver tras un traspaso.
+
+## Cierre
+
+### Resumen
+
+El `join` admite `client` (aditivo) y el anfitrión marca `web: true` al invitado desde el navegador, que no entra en la sucesión ni puede recibir la frecu. La malla muestra «Navegador» con un globo bajo su nombre y la app avisa «<nombre> entró desde el navegador». Los mensajes de contrato de `cloud/test/fixtures/protocolo/` (`join` web y de la app, `welcome` y `peer_joined` con un participante web) los lee una prueba de Dart; `docs/protocolo.md` y `docs/dominio.md` lo documentan.
+
+### Desviaciones
+
+- `FrToast` (fuera del plan, S1) corta el texto en una línea con elipsis: «<nombre largo> entró desde el navegador» desbordaba la fila.
+- `meshCaption` se partió en leyendas de alerta y de papel, y la igualdad de `MeshNode` pasó a un registro de campos, para no superar la complejidad máxima al sumar `web`.
+- `share_audio_provider.g.dart` entró al alcance porque su hash generado llegó desactualizado de develop; al final quedó igual que en develop.
+
+### Decisiones
+
+- `web` sale solo de `join.client == "web"`; el invitado web también lleva `remote: true` y «Navegador» reemplaza a «Por internet».
+- El aviso del invitado web es el toast del prototipo (con globo) en lugar del evento «se unió» de la isla.
+- La hoja «¿Quién lleva la frecu?», `HostSilence` y el plan de caída no cambian: ya salen de `succession.members`. `handOver` hacia un participante web devuelve `false`.
+
+### Pendientes
+
+- C5: tras un traspaso o una caída, el anfitrión nuevo no le guarda lugar al invitado web y su contador de ids (`InheritedRoom.lastPeerNumber`) puede repetir el id que tenía.
+- Las pruebas de vitest del invitado (C1/C3) deben leer los mismos mensajes de contrato.
+- Ver «Navegador» y el aviso en teléfonos reales (AC12 de la épica).
