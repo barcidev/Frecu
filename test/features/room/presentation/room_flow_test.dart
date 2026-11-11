@@ -3,7 +3,7 @@
 // AC3: CUANDO un participante o el anfitrión abandona la sala ENTONCES la conexión se cierra limpiamente y se actualiza el estado de la sala en los participantes restantes.
 // AC1 (C4): CUANDO el usuario está en una frecu activa ENTONCES ve la malla de 6 lugares con un nodo por participante, su firma, su nombre y su papel; la persona propia está en el lugar 0, quien llega toma el primer lugar libre y cada lugar vacío muestra «Libre», que al tocarlo abre la invitación QR.
 // AC3 (C4): CUANDO la frecu está reconectando ENTONCES las etiquetas de la malla dicen «Reconectando».
-// AC5 (C4): CUANDO la frecu activa tiene nota ENTONCES la cabecera muestra un chip con su frecuencia redondeada y la nota con su alteración y su octava, el nombre de la frecu y «Eres el anfitrión» o «Anfitrión · <nombre>»; en inglés la nota sale con su nombre en inglés; sin nota la cabecera se muestra sin chip.
+// AC1 (C1): CUANDO se muestra la cabecera de una frecu, en cualquier teléfono y con o sin nota, ENTONCES no aparece la tarjeta de la nota ni sus Hz, y se leen el nombre de la frecu y la línea del anfitrión.
 // AC6 (C4): CUANDO el usuario está en la frecu activa ENTONCES la pantalla es un `FrScaffold` con la cabecera (ruta de audio, invitar y salir), la malla y los controles actuales, y salir funciona como antes.
 import 'dart:async';
 
@@ -344,10 +344,10 @@ void main() {
       },
     );
 
-    // AC5
+    // AC1
     testWidgets(
-      'AC5: la cabecera muestra la nota Mi4 con 330 Hz, el nombre de la frecu '
-      'y que eres el anfitrión',
+      'AC1: con la nota Mi4 la cabecera no muestra la tarjeta de la nota ni '
+      'sus Hz, y sí el nombre de la frecu y que eres el anfitrión',
       (tester) async {
         reduceMotion(tester);
         final semantics = tester.ensureSemantics();
@@ -372,11 +372,9 @@ void main() {
         unawaited(router.push(RoomRoute(roomId: 'room-123')));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('room_note_chip')), findsOneWidget);
-        expect(find.text('330 HZ'), findsOneWidget);
-        expect(find.text('Mi'), findsOneWidget);
-        expect(find.text('4'), findsOneWidget);
-        expect(find.bySemanticsLabel('Nota Mi4, 330 Hz'), findsOneWidget);
+        expect(find.byType(RoomPage), findsOneWidget);
+        expect(find.textContaining('HZ'), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('Nota Mi4')), findsNothing);
         expect(find.text('Frecu Test'), findsOneWidget);
         expect(find.text('ERES EL ANFITRIÓN'), findsOneWidget);
         expect(find.text('TÚ · ANFITRIÓN'), findsOneWidget);
@@ -385,9 +383,10 @@ void main() {
       },
     );
 
-    // AC5
+    // AC1
     testWidgets(
-      'AC5: en inglés la nota sale con su nombre en inglés, F♯5 con 740 Hz',
+      'AC1: en inglés, con la nota F♯5, la cabecera no muestra la nota ni sus '
+      'Hz, y sí el nombre de la frecu y su anfitrión',
       (tester) async {
         reduceMotion(tester);
         await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
@@ -411,20 +410,20 @@ void main() {
         unawaited(router.push(RoomRoute(roomId: 'room-123')));
         await tester.pumpAndSettle();
 
-        expect(find.text('740 HZ'), findsOneWidget);
-        expect(find.text('F'), findsOneWidget);
-        expect(find.text('♯'), findsOneWidget);
-        expect(find.text('5'), findsOneWidget);
-        expect(find.bySemanticsLabel('Note F♯5, 740 Hz'), findsOneWidget);
+        expect(find.byType(RoomPage), findsOneWidget);
+        expect(find.textContaining('HZ'), findsNothing);
+        expect(find.text('♯'), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('Note F♯5')), findsNothing);
+        expect(find.text('Frecu Test'), findsOneWidget);
         expect(find.text('HOST · ANDRÉS'), findsOneWidget);
 
         semantics.dispose();
       },
     );
 
-    // AC5
+    // AC1
     testWidgets(
-      'AC5: sin nota (unión por IP) la cabecera se muestra sin chip, con el '
+      'AC1: sin nota (unión por IP) la cabecera tampoco muestra Hz, y sí el '
       'nombre de la frecu y el anfitrión',
       (tester) async {
         reduceMotion(tester);
@@ -441,7 +440,7 @@ void main() {
         unawaited(router.push(RoomRoute(roomId: 'room-123')));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('room_note_chip')), findsNothing);
+        expect(find.byType(RoomPage), findsOneWidget);
         expect(find.textContaining('HZ'), findsNothing);
         expect(find.text('Frecu Test'), findsOneWidget);
         expect(find.text('ANFITRIÓN · ANDRÉS'), findsOneWidget);
