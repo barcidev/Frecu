@@ -6,6 +6,13 @@
   "branch": "feature/app-recibe-el-alias-publica-room-info-y",
   "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:39e5e0b5b8424186b5de3dbb8ee73c588097892b4ba4f25b81f9e05d3118bdbd",
+    "at": "2026-11-11T23:11:51.840Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 13,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "0491e872c4b2f6286527fe7f9ae486b0f50412f7",
+      "startedAt": "2026-11-11T23:11:52.296Z",
+      "doneAt": "2026-11-11T23:12:33.341Z",
+      "summary": "CloudConfig.shortInviteLink(alias, code), visibleLink (sin https://) e isAlias, con pruebas AC5"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 5,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:39e5e0b5b8424186b5de3dbb8ee73c588097892b4ba4f25b81f9e05d3118bdbd",
-    "at": "2026-11-11T23:11:51.840Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

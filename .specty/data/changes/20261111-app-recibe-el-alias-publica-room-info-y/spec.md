@@ -58,7 +58,7 @@ El anfitrión de una frecu por internet recibe del Worker el alias de 6 caracter
 
 ## Tareas
 
-- [ ] T1: `CloudConfig.shortInviteLink` e `isAlias`
+- [x] T1: `CloudConfig.shortInviteLink` e `isAlias`
   - files: lib/core/constants/cloud_config.dart, test/core/constants/cloud_short_link_test.dart
   - ac: AC5
   - verify: flutter test test/core/constants/cloud_short_link_test.dart test/core/constants/cloud_config_test.dart

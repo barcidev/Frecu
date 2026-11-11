@@ -57,6 +57,22 @@ class CloudConfig {
     fragment: Uri(queryParameters: fragment).query,
   );
 
+  /// Enlace corto para invitar a la frecu del [alias] que dio el Worker
+  /// (`https://join.frecu.app/7KQ2X9#4827`): el [code] va en el fragmento,
+  /// que no llega al Worker.
+  Uri shortInviteLink(String alias, String code) =>
+      _base.replace(path: '${_base.path}/$alias', fragment: code);
+
+  /// [link] como se lee en un mensaje: sin `https://`
+  /// (`join.frecu.app/7KQ2X9#4827`).
+  static String visibleLink(Uri link) =>
+      link.toString().replaceFirst(RegExp('^https?://'), '');
+
+  /// Si [value] tiene la forma de un alias: 6 caracteres de
+  /// `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sin 0, O, 1, I ni L).
+  static bool isAlias(String value) =>
+      RegExp(r'^[2-9A-HJKMNP-Z]{6}$').hasMatch(value);
+
   /// Id nuevo de frecu por internet: 128 bits en hexadecimal.
   static String newRoomId([Random? random]) => _hex(16, random);
 
