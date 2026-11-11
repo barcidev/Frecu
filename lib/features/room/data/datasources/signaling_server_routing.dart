@@ -86,11 +86,7 @@ extension _Routing on SignalingServerDataSource {
           from,
           message.copyWith(peerId: from),
         ),
-        SignalingShareAudioMessage() => _echo(
-          message,
-          from,
-          message.copyWith(peerId: from),
-        ),
+        SignalingShareAudioMessage() => _arbitrateShare(from, message),
         SignalingQuickMessage() => _echo(
           message,
           from,
@@ -103,6 +99,22 @@ extension _Routing on SignalingServerDataSource {
         ),
         _ => null,
       };
+
+  /// Deja compartir audio a una persona a la vez. Un `active: true` sin
+  /// nadie compartiendo, o de quien ya comparte, se guarda y se reparte; de
+  /// otra persona no se reparte: a ella se le devuelve el vigente. Un
+  /// `active: false` solo cuenta de quien comparte.
+  void _arbitrateShare(String from, SignalingShareAudioMessage message) {
+    final current = _sharing;
+    final stamped = message.copyWith(peerId: from);
+    if (current != null && current.peerId != from) {
+      if (message.active) _sendToPeer(from, current);
+      return;
+    }
+    if (!message.active && current == null) return;
+    _sharing = message.active ? stamped : null;
+    _echo(message, from, stamped);
+  }
 
   /// Atiende lo que [from] le pide al servidor: un `ping` se responde con
   /// `pong`, y con `leave` sale al instante, sin guardarle el lugar.

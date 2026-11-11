@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b2675f00f2c103e813ae842bbb2a9a33a6ccaae6",
+      "attempts": 1,
       "startedAt": "2026-11-11T18:49:03.923Z",
       "doneAt": "2026-11-11T18:52:57.861Z",
-      "summary": "Mensajes share_audio, share_offer, share_answer y share_ice (tipos propios, forma de los de voz); el servidor reparte share_audio a los demás y enruta los share_* a su destino con el id del socket; los switch exhaustivos los nombran sin hacer nada."
+      "summary": "Mensajes share_audio, share_offer, share_answer y share_ice (tipos propios, forma de los de voz); el servidor reparte share_audio a los demás y enruta los share_* a su destino con el id del socket; los switch exhaustivos los nombran sin hacer nada.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b28302bf3db307101ee25d9e8e1a71b54c5835ba",
+      "startedAt": "2026-11-11T18:52:58.182Z",
+      "doneAt": "2026-11-11T18:55:04.560Z",
+      "summary": "El servidor guarda el share_audio vigente: reparte el de quien comparte, a otra persona que pide compartir le devuelve el vigente, ignora active false ajenos y lo olvida al detenerse, al salir o al parar."
     }
   },
   "pending": {

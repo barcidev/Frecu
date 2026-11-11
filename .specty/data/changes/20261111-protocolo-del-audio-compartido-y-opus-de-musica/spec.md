@@ -69,7 +69,7 @@ La señalización aprende a llevar el audio compartido: quién comparte (`share_
   - files: lib/features/room/data/models/signaling_message.dart, lib/features/room/data/models/signaling_message.freezed.dart, lib/features/room/data/models/signaling_message.g.dart, lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/repositories/room_repository_messages.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/datasources/peer_connection_signaling.dart, lib/features/room/data/datasources/host_probe.dart, test/features/room/data/share_audio_signaling_test.dart
   - ac: AC6, AC7
   - verify: flutter test test/features/room/data/share_audio_signaling_test.dart test/features/room/data/signaling_message_test.dart test/features/room/data/signaling_access_test.dart test/features/room/data/signaling_server_test.dart
-- [ ] T2: Una persona a la vez: el anfitrión arbitra `share_audio`
+- [x] T2: Una persona a la vez: el anfitrión arbitra `share_audio`
   - files: lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/share_audio_arbitration_test.dart
   - ac: AC6
   - verify: flutter test test/features/room/data/share_audio_arbitration_test.dart test/features/room/data/share_audio_signaling_test.dart
