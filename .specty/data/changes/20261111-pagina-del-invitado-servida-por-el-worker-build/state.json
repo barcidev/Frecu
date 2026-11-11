@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "20261111-pagina-del-invitado-servida-por-el-worker-build",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/pagina-del-invitado-servida-por-el-worker-build",
+  "baseCommit": "af36b032969d9a2d00b39af80e146b6a12989f0e",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "14 archivos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:7489d59aa8e9f0076dde57d21c3b15346d961dc2fddab7dd4fcd454dbe5b2ad1",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f8cb8e5a1f4a1ced946beaf659138652ab54d299c8d558bdc5882746bfbc8a1f",
+      "decision": "implicit"
+    },
+    "A8": {
+      "hash": "sha256:46d3047cef769ebd3a47bb70109301da0c6eee8a56d7fe497fe04dbc44f673a4",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:29dbbc01142127ecde63a4ff01e9f95ff98c1f37359c30c88004a2de8b99f90c",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4a31d9af99ad795135d5c6f7ac658992974302b5a4f0dd8cfa5c2c2c945988ab",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:621638af14e6071ef0c43d3d02166cc380fac0703598ea71be5b73d131f2c59e",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:865fee21c4b890c1590d264b1264b86d717d05514ea9d4eaaef926091c3e0fcb",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:ea1214d11ffc89bec2336e19852666a916f8ea6eba6e76f988fc468ec094478b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 8,
+    "AC": 2,
+    "T": 4,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d107342a46a669f2174bd85d7716735f05215ab14786404de3aaa78e22a3d1ae",
+    "at": "2026-11-11T20:02:14.122Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
