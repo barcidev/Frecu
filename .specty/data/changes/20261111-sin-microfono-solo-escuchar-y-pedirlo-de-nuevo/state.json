@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/sin-microfono-solo-escuchar-y-pedirlo-de-nuevo",
+  "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 11,
+    "adjust": 0,
+    "reasons": [
+      "10 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5637b0dd78db45dfd687218d472490699e4bb38a448629466057fd41fb145f1e",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:9b7a6bd8ac13bdf1aab91ef329d488f6d4fce814a8657e5c340cee4c4cbe8ba5",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:cf4e7c33f5684d913ab5c658950f167df7ca7109552d1f5a6df511154c4de4e2",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:a45a7f9c47570260c081d29ac2e333ef7608f25945b2facca19fe06252e29258",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 8,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:d7d83fc81e2b416c4cecceb0d6b92051fecc4aac750289bfc90d2c02bc86a196",
+    "at": "2026-11-11T20:50:27.916Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
