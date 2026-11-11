@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "95597e79b6c1aa6bb4109da3df919e7e6481aaa7",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:46:06.767Z",
       "doneAt": "2026-11-11T19:48:43.680Z",
-      "summary": "Provider SharedAudio (keepAlive) con estado freezed, shareAudioAvailableProvider (Android/iOS), ShareAudioOutcome, setVolume/toggleMuted y SharedAudioClock «mm:ss», con repositorio falso y pruebas"
+      "summary": "Provider SharedAudio (keepAlive) con estado freezed, shareAudioAvailableProvider (Android/iOS), ShareAudioOutcome, setVolume/toggleMuted y SharedAudioClock «mm:ss», con repositorio falso y pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6f31f2e778e11f2b67a86afec3dfa42659da0928",
+      "startedAt": "2026-11-11T19:48:44.022Z",
+      "doneAt": "2026-11-11T19:50:03.238Z",
+      "summary": "ShareAudioSheet.show(context, nameOf:) con RoomSheetHeader, lista de lo que se comparte y lo que no, botón Compartir audio con aviso del permiso, banner ocupado con el nombre y botón desactivado, banner de fallo, y Detener si ya comparte este teléfono; con pruebas"
     }
   },
   "pending": {
