@@ -85,7 +85,7 @@ slice: C3
   - files: cloud/guest/session.ts, cloud/test/session.test.ts
   - ac: AC1, AC2, AC4, AC5
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T4: Malla WebRTC, Opus y TURN
+- [x] T4: Malla WebRTC, Opus y TURN
   - files: cloud/guest/mesh.ts, cloud/test/mesh.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test

@@ -73,12 +73,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4cb7dfc987b5df87fbe9b128cd64b242ac645dcb",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:24:17.457Z",
       "doneAt": "2026-11-11T20:26:10.210Z",
-      "summary": "cloud/guest/session.ts: GuestSession (socket y reloj inyectados) con join web, fases, rechazos, fuera del aire, latido de 5/15 s, participantes y talk_state, señal WebRTC, leave y room_closed con duración y personas; probada con dobles."
+      "summary": "cloud/guest/session.ts: GuestSession (socket y reloj inyectados) con join web, fases, rechazos, fuera del aire, latido de 5/15 s, participantes y talk_state, señal WebRTC, leave y room_closed con duración y personas; probada con dobles.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "431c8675b9dd7a0665cfc367a3aac6d739843eb0",
+      "startedAt": "2026-11-11T20:26:10.500Z",
+      "doneAt": "2026-11-11T20:28:29.231Z",
+      "summary": "cloud/guest/mesh.ts: Mesh (un PeerLike por persona, cola por persona, ICE tempranos, recvonly sin micrófono, offer sobre enlace negociado, estado ICE y 15 s), tuneOpus como la app y fetchIceServers con 5 s y STUN de respaldo."
     }
   },
   "pending": {
