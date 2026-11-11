@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-salir-de-una-frecu-por-internet-que-siga-sin-mi",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/salir-de-una-frecu-por-internet-que-siga-sin-mi",
   "baseCommit": "524fab24338451653c9d3db54882fc8649a83862",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:221ab10eb726d70241c617ea2a2543d5976feece075dd88a8ebe736bc1e4b304",
@@ -38,12 +38,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "37a683344296d2d3b68a257edf57243234b2df59",
+      "attempts": 1,
       "startedAt": "2026-11-11T23:25:23.804Z",
       "doneAt": "2026-11-11T23:27:16.395Z",
-      "summary": "_heirs ya no exige frecu local: por internet el anfitrión ve «Que siga sin mí» con solo quienes tienen la app; con solo invitados web, la hoja de cerrar. La cabecera abre la hoja como Atrás en la prueba; P299 no se reproduce en widget."
+      "summary": "_heirs ya no exige frecu local: por internet el anfitrión ve «Que siga sin mí» con solo quienes tienen la app; con solo invitados web, la hoja de cerrar. La cabecera abre la hoja como Atrás en la prueba; P299 no se reproduce en widget.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -55,5 +55,6 @@
     "AC": 4,
     "T": 1,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-11T23:27:28.194Z"
 }

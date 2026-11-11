@@ -52,3 +52,22 @@ En una frecu por internet, el anfitrión que sale ve «¿Qué pasa con la frecu?
 ## Riesgos
 
 - R1: P299 tiene otra causa en el teléfono — AC4 lo comprueba en el Samsung antes de aceptar; si la causa es el sensor de proximidad, se anota y se decide con el usuario.
+
+## Cierre
+
+### Resumen
+
+En una frecu por internet, el anfitrión que sale ya ve «¿Qué pasa con la frecu?» con «Que siga sin mí» y, al seguir, «¿Quién lleva la frecu?» solo con quienes tienen la app. El getter `_heirs` de `room_page.dart` ya no exige una frecu local, solo `room.handover` y una sucesión con más personas. Con solo invitados web, la hoja sigue siendo «Cerrar la frecu para todos». La prueba `leave_internet_ui_test.dart` cubre AC1–AC3. Con «Compartir audio», micrófono abierto, cinco personas y cambios de quién habla durante el toque, el botón de la cabecera abre la misma hoja que Atrás. Las pruebas de `test/features/room/presentation` (286) y `specty check` pasan. AC4 queda para el Samsung real.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- No se tocó la cabecera ni `_confirmLeave` por P299: en pruebas de widget el botón abre la hoja con los mismos valores que Atrás, y no hay una causa en el código de Flutter que arreglar.
+
+### Pendientes
+
+- P299 sin causa confirmada: la sospecha es el bloqueo `PROXIMITY_SCREEN_OFF_WAKE_LOCK` de `FrecuProximity`, activo con altavoz y «Teléfono en la oreja», que puede cancelar un toque cerca del sensor, arriba de la pantalla. Comprobarlo en el Samsung (logcat de proximidad, o repetir con «Teléfono en la oreja» apagado).
+- AC4: probar en el Samsung el traspaso por internet al iPhone desde la cabecera, con invitados web.
