@@ -16,6 +16,10 @@ npx wrangler@4.160.0 dev
 
 Sirve el sitio en local aplicando `_headers` y la página 404, igual que en Cloudflare.
 
+## Intro de arranque
+
+La landing (`index.html`, con `data-intro` en `<html>`) abre con la intro de la app acortada a unos 3 s: la portadora se pliega en la marca (`drawSplash` del motor) y aparece «Frecu» con «Voz de grupo. Sin internet.», siempre de noche. `tema.js` la decide antes del primer pintado (una vez por pestaña con `sessionStorage`, nunca con `prefers-reduced-motion`) y `landing.js` crea la capa; se salta con un clic, una tecla, la rueda o al deslizar. Sin JavaScript no aparece y el contenido sigue en el HTML.
+
 ## Unirse desde el navegador
 
 `public/unirse.html` (`/unirse`) recibe el enlace de una invitación (`https://<host>/j/<id>#c=<código>&…`), lo valida en el navegador con `public/unirse.js` y lleva al invitado web en `UNIRSE_BASE` (`https://unirse.frecu.app`), con el fragmento tal cual: el código no se manda a ningún servidor. La validación es la función pura `leerInvitacion`, probada sin dependencias:

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261111-ajustes-de-la-landing-frecu-con-mayuscula",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ajustes-de-la-landing-frecu-con-mayuscula",
   "baseCommit": "83058f41551aa2de287f833dcc24aac3c4fd6f2f",
   "revision": 1,
@@ -55,12 +55,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a5973f8fc649cd6e51261f75f69f9aea99401a92",
+      "attempts": 1,
       "startedAt": "2026-11-11T20:30:33.861Z",
       "doneAt": "2026-11-11T20:34:30.525Z",
-      "summary": "Página /unirse (unirse.js con UNIRSE_BASE y leerInvitacion, 9 pruebas con node --test web/test/*.test.mjs) y botón «Unirse a una frecu» en la barra y el héroe; revisada en Chrome a 1440 y 375: errores, redirección y sin errores de CSP."
+      "summary": "Página /unirse (unirse.js con UNIRSE_BASE y leerInvitacion, 9 pruebas con node --test web/test/*.test.mjs) y botón «Unirse a una frecu» en la barra y el héroe; revisada en Chrome a 1440 y 375: errores, redirección y sin errores de CSP.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "825302080a305a94bb26d9753708f68052fc0e92",
+      "startedAt": "2026-11-11T20:34:30.843Z",
+      "doneAt": "2026-11-11T20:36:35.476Z",
+      "summary": "Intro de arranque en la landing: tema.js la decide antes del primer pintado, landing.js dibuja el splash del motor a 1,75× con «Frecu» y su lema y la funde con el fundido de Portadora (~3 s); revisada en Chrome a 1440 y 375: salto, recarga, movimiento reducido, sin JS y día."
     }
   },
   "pending": {

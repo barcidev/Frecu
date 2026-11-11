@@ -173,6 +173,21 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-prose .todo { background: rgba(var(--warn-rgb), .18); color: var(--warn-tx); border-radius: 4px; padding: 0 4px; }
 .lp-prose .lp-upd { color: var(--tx-3); }
 
+/* ---------- Intro de arranque (como frecu_intro.dart, acortada para web) ----------
+   tema.js pone .lp-intro en <html>; landing.js crea la capa y, al irse, pone .lp-intro-out:
+   la capa baja su opacidad y el contenido entra con el fundido de Portadora. */
+html.lp-intro, html.lp-intro body { background: #060708; }
+html.lp-intro:not(.lp-intro-out) :is(.lp-top, main, .lp-foot) { opacity: 0; }
+.lp-intro-layer { position: fixed; inset: 0; z-index: 100; background: #060708; transition: opacity 500ms var(--e-out); }
+.lp-intro-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-intro-mark { position: absolute; left: 0; right: 0; top: calc(40% + 150px * var(--k, 1)); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; opacity: 0; animation: lp-intro-mark 500ms var(--e-out) 1.35s forwards; }
+.lp-intro-mark b { color: var(--tx-1); font: 790 calc(46px * var(--k, 1))/1 var(--f-ui); font-stretch: 125%; letter-spacing: -.04em; }
+.lp-intro-mark span { color: var(--tx-2); font: 400 15px/1 var(--f-ui); }
+@keyframes lp-intro-mark { from { opacity: 0; transform: translateY(14px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+html.lp-intro-out .lp-intro-layer { opacity: 0; pointer-events: none; }
+html.lp-intro-out :is(.lp-top, main, .lp-foot) { animation: lp-intro-in 600ms var(--e-out) both; }
+@keyframes lp-intro-in { from { opacity: 0; transform: scale(1.03); filter: blur(6px); } }
+
 /* ---------- Responsive ---------- */
 /* ---------- /unirse ---------- */
 .lp-join-page .lp-join-lead { font-size: 18px; max-width: 560px; }

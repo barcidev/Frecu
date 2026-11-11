@@ -74,7 +74,7 @@ En frecu.app la palabra de marca junto al logo pasa a «Frecu». La landing gana
   - files: web/public/unirse.html, web/public/unirse.js, web/test/unirse.test.mjs, web/public/index.html, web/public/landing.css, web/public/sitemap.xml, web/verificar.sh, web/README.md
   - ac: AC2, AC3, AC4, AC5, AC6
   - verify: bash web/verificar.sh
-- [ ] T3: Intro de arranque en la landing
+- [x] T3: Intro de arranque en la landing
   - files: web/public/index.html, web/public/tema.js, web/public/landing.js, web/public/landing.css, web/README.md
   - ac: AC7, AC8, AC9, AC10
   - verify: bash web/verificar.sh --deploy
