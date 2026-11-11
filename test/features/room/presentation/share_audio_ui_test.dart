@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/app/app.dart';
 import 'package:frecu/app/router/app_router.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
+import 'package:frecu/core/design/icons/fr_icon.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/widgets/fr_icon_button.dart';
 import 'package:frecu/core/result/result.dart';
@@ -301,6 +302,77 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(strip().ducked, isFalse);
+    });
+  });
+
+  group('AC9 y AC10: malla', () {
+    Finder label(String id) => find.byKey(ValueKey('mesh_label_$id'));
+
+    testWidgets('AC9: si este teléfono comparte, la malla dice «Tú · '
+        'compartes audio» bajo su nombre', (tester) async {
+      await enterRoom(tester);
+      expect(find.text('TÚ · COMPARTES AUDIO'), findsNothing);
+
+      await share(tester, 'peer_1');
+
+      expect(
+        find.descendant(
+          of: label('peer_1'),
+          matching: find.text('TÚ · COMPARTES AUDIO'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: label('peer_1'), matching: find.byType(FrIcon)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('AC10: si Ana comparte, la malla dice «Comparte audio» '
+        'solo bajo su nombre', (tester) async {
+      await enterRoom(tester);
+
+      await share(tester, 'peer_2');
+
+      expect(
+        find.descendant(
+          of: label('peer_2'),
+          matching: find.text('COMPARTE AUDIO'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('COMPARTE AUDIO'), findsOneWidget);
+      await settle(tester);
+    });
+
+    testWidgets('AC10: mientras Ana habla, su leyenda dice que habla y '
+        'vuelve a «Comparte audio» al terminar', (tester) async {
+      await enterRoom(tester);
+      await share(tester, 'peer_2');
+      await settle(tester);
+
+      speaking.add({'peer_2'});
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('COMPARTE AUDIO'), findsNothing);
+
+      speaking.add(const {});
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('COMPARTE AUDIO'), findsOneWidget);
+    });
+
+    testWidgets('AC17: en inglés la malla dice «Sharing audio»', (
+      tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.es));
+      await enterRoom(tester);
+
+      await share(tester, 'peer_2');
+
+      expect(find.text('SHARING AUDIO'), findsOneWidget);
+      await settle(tester);
     });
   });
 

@@ -71,7 +71,7 @@ Monta en la pantalla de la frecu lo que C7 dejó listo, como en el prototipo apr
   - files: lib/features/room/presentation/widgets/room_header.dart, lib/features/room/presentation/pages/room_page.dart, lib/features/room/presentation/widgets/mic_control_section.dart, test/features/room/presentation/share_audio_ui_test.dart
   - ac: AC2, AC9, AC10, AC13, AC17, AC19
   - verify: flutter test test/features/room/presentation/share_audio_ui_test.dart test/features/room/presentation/room_sheets_test.dart test/features/room/presentation/room_flow_test.dart
-- [ ] T2: «Comparte audio» bajo el nombre en la malla
+- [x] T2: «Comparte audio» bajo el nombre en la malla
   - files: lib/features/room/presentation/widgets/room_mesh.dart, lib/features/room/presentation/widgets/room_mesh_labels.dart, lib/features/room/presentation/pages/room_page.dart, test/features/room/presentation/share_audio_ui_test.dart
   - ac: AC9, AC10, AC17
   - verify: flutter test test/features/room/presentation/share_audio_ui_test.dart test/features/room/presentation/room_mesh_test.dart

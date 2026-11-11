@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:frecu/core/design/fr_theme.dart';
+import 'package:frecu/core/design/icons/fr_icon.dart';
+import 'package:frecu/core/design/icons/fr_icon_data.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
+import 'package:frecu/core/design/tokens/fr_type.dart';
 
 /// Nombre de un lugar de la malla y, debajo, su leyenda en `labelS`.
 class MeshLabel extends StatelessWidget {
@@ -14,6 +17,7 @@ class MeshLabel extends StatelessWidget {
     this.nameSpacing,
     this.caption,
     this.captionColor,
+    this.captionIcon,
     super.key,
   });
 
@@ -34,6 +38,9 @@ class MeshLabel extends StatelessWidget {
 
   /// Color de la leyenda.
   final Color? captionColor;
+
+  /// Ícono de 12 px antes de la leyenda, en su color (`.sa-sub`).
+  final FrIconData? captionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -61,17 +68,31 @@ class MeshLabel extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: 3),
-          SizedBox(
-            height: 12,
-            child: Text(
-              caption,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: type.labelS.copyWith(color: captionColor),
-            ),
-          ),
+          SizedBox(height: 12, child: _caption(type, caption)),
         ],
+      ],
+    );
+  }
+
+  /// La leyenda, con su ícono delante si lo tiene.
+  Widget _caption(FrType type, String caption) {
+    final icon = captionIcon;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[
+          FrIcon(icon, size: 12, color: captionColor),
+          const SizedBox(width: 4),
+        ],
+        Flexible(
+          child: Text(
+            caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: type.labelS.copyWith(color: captionColor),
+          ),
+        ),
       ],
     );
   }

@@ -743,27 +743,13 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       children: [
         Positioned.fill(
           child: Center(
-            // Solo la malla se reconstruye con los niveles de voz.
-            child: Consumer(
-              builder: (context, ref, _) {
-                final location = ref.watch(locationSharingProvider);
-                return RoomMesh(
-                  participants: participants,
-                  localParticipantId: localId,
-                  speakingPeers: voice.speakingPeers,
-                  localTalking: voice.selfSpeaking,
-                  levels: voiceLevelsOf(ref, localId),
-                  status: status,
-                  onInvite: onInvite,
-                  distances: {
-                    for (final id in location.peers.keys)
-                      if (location.towards(id) case final towards?)
-                        id: towardsLabel(towards),
-                  },
-                  behind: location.behind,
-                  cutRemotes: cutRemotes,
-                );
-              },
+            child: _mesh(
+              participants,
+              localId,
+              status,
+              voice,
+              onInvite,
+              cutRemotes: cutRemotes,
             ),
           ),
         ),
@@ -777,6 +763,44 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       ],
     );
   }
+
+  /// La malla; solo ella se reconstruye con los niveles de voz.
+  Widget _mesh(
+    List<Participant> participants,
+    String? localId,
+    RoomStatus? status,
+    VoiceState voice,
+    VoidCallback? onInvite, {
+    required bool cutRemotes,
+  }) => Consumer(
+    builder: (context, ref, _) {
+      final location = ref.watch(locationSharingProvider);
+      final share = ref.watch(
+        sharedAudioProvider.select((audio) => audio.share),
+      );
+      return RoomMesh(
+        participants: participants,
+        localParticipantId: localId,
+        speakingPeers: voice.speakingPeers,
+        localTalking: voice.selfSpeaking,
+        levels: voiceLevelsOf(ref, localId),
+        status: status,
+        onInvite: onInvite,
+        distances: {
+          for (final id in location.peers.keys)
+            if (location.towards(id) case final towards?)
+              id: towardsLabel(towards),
+        },
+        behind: location.behind,
+        cutRemotes: cutRemotes,
+        sharingPeerId: share == null
+            ? null
+            : share.mine
+            ? localId
+            : share.sharerId,
+      );
+    },
+  );
 
   /// Etiquetas bajo la malla: la tarjeta de la nota abajo a la izquierda
   /// (fuera de la cabecera, para no quitarle ancho al título) y, simétrica,

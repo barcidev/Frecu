@@ -52,12 +52,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "1af08c06f6018b3b03f9fefd28e8f9d313ff88d8",
+      "attempts": 1,
       "startedAt": "2026-11-11T19:59:33.702Z",
       "doneAt": "2026-11-11T20:04:13.899Z",
-      "summary": "Cuarto botón «Compartir audio» en la cabecera (encendido o apagado); RoomPage lee sharedAudioProvider al entrar, pone la franja con ducked entre la malla y los controles, muestra el aviso de inicio y compacta el PTT al 76 %."
+      "summary": "Cuarto botón «Compartir audio» en la cabecera (encendido o apagado); RoomPage lee sharedAudioProvider al entrar, pone la franja con ducked entre la malla y los controles, muestra el aviso de inicio y compacta el PTT al 76 %.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ec43b8f20608097c463dd155966f863fbd528075",
+      "startedAt": "2026-11-11T20:04:14.205Z",
+      "doneAt": "2026-11-11T20:06:34.550Z",
+      "summary": "La malla dice «Tú · compartes audio» o «Comparte audio» con el ícono de nota bajo el nombre de quien comparte (RoomMesh.sharingPeerId, MeshLabel.captionIcon); hablar y los problemas de enlace siguen mandando."
     }
   },
   "pending": {
