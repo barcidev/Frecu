@@ -6,6 +6,13 @@
   "branch": "feature/fuentes-propias-archivo-martian-mono-y-doto-en",
   "baseCommit": "fd55171dcd746ddd9d874d8027777a6aa59080e0",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0b0b179f256b6ae73f65b514bea79bd1868865b13c87656335be472a8d8a31a2",
+    "at": "2026-11-11T19:33:34.291Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 9,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d6a7bff450da3d097a2efbefdd10a1f298301784",
+      "startedAt": "2026-11-11T19:33:34.685Z",
+      "doneAt": "2026-11-11T19:34:12.597Z",
+      "summary": "Las tres fuentes en woff2 con su OFL en web/public/fonts/; fuentes.css con @font-face según los ejes reales (Archivo ancho 62–125 %); index.html sin Google Fonts, precarga Archivo y enlaza fuentes.css antes de vendor/base.css."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 2,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:0b0b179f256b6ae73f65b514bea79bd1868865b13c87656335be472a8d8a31a2",
-    "at": "2026-11-11T19:33:34.291Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
