@@ -6,6 +6,13 @@
   "branch": "feature/seo-de-la-landing-de-frecu-app",
   "baseCommit": "689163ad0265064026fad6425c876a952f3d3bb4",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3d97610078f713a04e43f440a1a1c47ad62b64dd3635e24e965c791c345e4999",
+    "at": "2026-11-11T20:06:20.645Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 12,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "58f88077b12c089ac5eb68f21f0a2534403c4b3e",
+      "startedAt": "2026-11-11T20:06:21.064Z",
+      "doneAt": "2026-11-11T20:09:18.274Z",
+      "summary": "web/generar_og.py captura con Chrome sin interfaz web/og/og.html (marca, kicker, titular y teléfono con la frecu) en og.png 1200×630 y reduce el ícono a apple-touch-icon.png 180×180; --comprobar valida tamaños. Revisada a ojo."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 7,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:3d97610078f713a04e43f440a1a1c47ad62b64dd3635e24e965c791c345e4999",
-    "at": "2026-11-11T20:06:20.645Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

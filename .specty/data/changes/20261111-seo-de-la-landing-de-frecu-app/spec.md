@@ -62,7 +62,7 @@ Antes de publicar `frecu.app`, la landing y la política quedan listas para busc
 
 ## Tareas
 
-- [ ] T1: Imagen para compartir e ícono de iPhone
+- [x] T1: Imagen para compartir e ícono de iPhone
   - files: web/generar_og.py, web/og/og.html, web/og/og.js, web/public/og.png, web/public/apple-touch-icon.png
   - ac: AC1
   - verify: python3 web/generar_og.py --comprobar
