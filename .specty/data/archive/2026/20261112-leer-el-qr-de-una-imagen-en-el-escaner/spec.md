@@ -59,3 +59,24 @@ El escáner de QR permite elegir una imagen de la galería y leer la invitación
 ## Riesgos
 
 - R1: `analyzeImage` no funciona en el simulador iOS — solo se prueba en teléfono real; anotado como pendiente.
+
+## Cierre
+
+### Resumen
+
+El escáner de QR tiene un botón «Elegir imagen» (icono de galería) entre el título y la linterna. Elige una imagen de la galería con `image_picker` (PHPicker en iOS, Photo Picker en Android, sin permisos nuevos) y la analiza con `MobileScannerController.analyzeImage`, reutilizando la validación de la lectura con cámara. Avisa «sin QR», «QR ajeno» e «imagen ilegible», también cuando la cámara está denegada o no disponible. Se hizo en tres cortes: C1 prototipo e icono, C2 selector de imágenes y C3 la pantalla del escáner.
+
+### Desviaciones
+
+- El contrato `QrImagePicker` tiene además `isSupported`, para cumplir `one_member_abstracts` sin `// ignore:`.
+- El corte C2 amplió su alcance a `.flutter-plugins-dependencies`, versionado, que `pub add` modifica.
+- La spec original se rechazó por tamaño (3 módulos) y se pasó a épica.
+
+### Decisiones
+
+- `FrIcons.gallery` va fuera de `FrIcons.values`, como los iconos del audio compartido, para no tocar las pruebas del catálogo.
+- El selector y el análisis de imagen se inyectan (`QrImagePicker`, `imageAnalyzer`) para probarlos con dobles.
+
+### Pendientes
+
+- AC10: probar a mano en un Android y un iPhone reales que un QR leído desde la galería une igual que con la cámara. `analyzeImage` no funciona en el simulador iOS (P321).

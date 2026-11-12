@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261112-leer-el-qr-de-una-imagen-en-el-escaner",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/leer-el-qr-de-una-imagen-en-el-escaner",
   "baseCommit": "1e15d19812033f4923be9990767819ba5900fa69",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:89ce8c62d1fa282dab581f09d2a3b656fdaef737034f5700cd3d62a73ae8d141",
+    "at": "2026-11-12T17:06:33.014Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -43,11 +50,5 @@
     "C": 3,
     "R": 1
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:89ce8c62d1fa282dab581f09d2a3b656fdaef737034f5700cd3d62a73ae8d141",
-    "at": "2026-11-12T17:06:33.014Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-12T17:24:34.101Z"
 }
