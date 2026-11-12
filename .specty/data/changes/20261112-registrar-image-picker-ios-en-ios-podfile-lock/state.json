@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261112-registrar-image-picker-ios-en-ios-podfile-lock",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/registrar-image-picker-ios-en-ios-podfile-lock",
+  "baseCommit": "06341019b325691abc0cfea530c10ae5bb38ebca",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:25c02b544f12500c8590eea4f44e93090497b6f8d6bfe6000e7ec795812948c6",
+    "at": "2026-11-12T19:24:02.415Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
