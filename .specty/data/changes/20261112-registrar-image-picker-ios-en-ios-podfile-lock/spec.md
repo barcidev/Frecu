@@ -14,6 +14,6 @@ La compilación para el simulador de iOS falla con «Module 'image_picker_ios' n
 
 ## Tareas
 
-- [ ] T1: Regenerar ios/Podfile.lock con pod install
+- [x] T1: Regenerar ios/Podfile.lock con pod install
   - files: ios/Podfile.lock
   - verify: grep -q image_picker_ios ios/Podfile.lock

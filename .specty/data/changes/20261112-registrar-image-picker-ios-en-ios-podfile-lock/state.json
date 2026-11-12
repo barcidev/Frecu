@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261112-registrar-image-picker-ios-en-ios-podfile-lock",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/registrar-image-picker-ios-en-ios-podfile-lock",
   "baseCommit": "06341019b325691abc0cfea530c10ae5bb38ebca",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:25c02b544f12500c8590eea4f44e93090497b6f8d6bfe6000e7ec795812948c6",
+    "at": "2026-11-12T19:24:02.415Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5b6ba722445f2d5ef1b0c3537e3484c7a5884f7a",
+      "startedAt": "2026-11-12T19:24:02.794Z",
+      "doneAt": "2026-11-12T19:24:24.499Z",
+      "summary": "pod install registró image_picker_ios en ios/Podfile.lock (+6 líneas)"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:25c02b544f12500c8590eea4f44e93090497b6f8d6bfe6000e7ec795812948c6",
-    "at": "2026-11-12T19:24:02.415Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
