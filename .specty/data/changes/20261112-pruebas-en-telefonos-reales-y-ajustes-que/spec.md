@@ -38,7 +38,7 @@ Verificar en teléfonos reales (Safari en iPhone físico y Chrome en Android, co
 
 ## Tareas
 
-- [ ] T1: Verificar suite automatizada base de `cloud/` y revisar hallazgos previos (`P281`, `P282`)
+- [x] T1: Verificar suite automatizada base de `cloud/` y revisar hallazgos previos (`P281`, `P282`)
   - files: cloud/guest/call.ts
   - ac: AC4
   - verify: cd cloud && npm run typecheck && npm test

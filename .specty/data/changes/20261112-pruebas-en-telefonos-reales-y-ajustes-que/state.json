@@ -6,6 +6,13 @@
   "branch": "feature/pruebas-en-telefonos-reales-y-ajustes-que",
   "baseCommit": "7e9cce27a278d829ffd4a63102b34d56237a60bd",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071",
+    "at": "2026-11-12T23:37:08.116Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 1,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "350494c903b7117b23e6658cf800b1c3cf883d69",
+      "startedAt": "2026-11-12T23:37:08.500Z",
+      "doneAt": "2026-11-12T23:37:30.810Z",
+      "summary": "Suite base de cloud/ (12 archivos, 230 pruebas y typecheck) verificada; revisados P282 (pool fijo de 5+1 <audio>, sin fuga) y P281 (comportamiento consistente con la app hasta peer_left)"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -34,12 +51,5 @@
     "AC": 4,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071",
-    "at": "2026-11-12T23:37:08.116Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
