@@ -57,3 +57,23 @@ El invitado web acepta `relay=1` (en el fragmento o en la consulta) y entonces c
 ## Riesgos
 
 - R1: El invitado nuevo solo existe en dispositivos reales cuando el usuario despliegue el Worker.
+
+## Cierre
+
+### Resumen
+
+El invitado web acepta `relay=1` (fragmento `#4827&relay=1` / `#c=…&relay=1`, o `?relay=1`): `call.ts` crea sus pares de voz y audio compartido con `iceTransportPolicy: 'relay'`, deja una línea en la consola y muestra la etiqueta «relay». `parseLink` admite `&relay=1` tras el código del alias. Pruebas en `cloud/test/relay.test.ts`; `npm test` pasa (230). Opción documentada en `cloud/README.md`.
+
+### Desviaciones (respecto al plan)
+
+- Ninguna de fondo; las tareas se partieron en código (T1) y pruebas con README (T2).
+
+### Decisiones
+
+- El fragmento del alias sigue siendo el código y la opción va tras `&`; `withRelay` devuelve la misma configuración cuando está apagada.
+- La etiqueta no se traduce (es técnica) y es fija, sin tocar la sala.
+
+### Pendientes
+
+- Falta desplegar el invitado web (Worker) para usar la opción en dispositivos reales; lo decide el usuario.
+- AC5 es de lectura manual del README.

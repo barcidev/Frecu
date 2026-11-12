@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-invitado-web-opcion-relay-1-en-cloud-guest-mesh",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/invitado-web-opcion-relay-1-en-cloud-guest-mesh",
   "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:64e6d47fc12846feb2bd34eddf7d293958cbbdf39ca85ca797740a684d89e445",
@@ -43,12 +43,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5b41910a53b17f345bafa5be375e77d56259593b",
+      "attempts": 1,
       "startedAt": "2026-11-12T19:00:31.808Z",
       "doneAt": "2026-11-12T19:00:58.900Z",
-      "summary": "relay.test.ts (AC4, AC6) y opción documentada en cloud/README.md"
+      "summary": "relay.test.ts (AC4, AC6) y opción documentada en cloud/README.md",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -60,5 +60,6 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T19:01:06.484Z"
 }
