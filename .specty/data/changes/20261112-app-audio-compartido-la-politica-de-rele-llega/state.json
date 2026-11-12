@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "20261112-app-audio-compartido-la-politica-de-rele-llega",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/app-audio-compartido-la-politica-de-rele-llega",
+  "baseCommit": "1f22335fe131859237f5f4361ddbe032371256fd",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0764244069898c757671c7c8bf9de827f4dfdc91f1a6b3eeb9fa975112cd7d31",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 4,
+    "T": 2
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:75dd52576be8126247f6bf639effb0f2ae57902eda909a06be9189e192f9e7e8",
+    "at": "2026-11-12T19:09:53.571Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
