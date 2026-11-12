@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261112-leer-el-qr-de-una-imagen-en-el-escaner",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/leer-el-qr-de-una-imagen-en-el-escaner",
+  "baseCommit": "1e15d19812033f4923be9990767819ba5900fa69",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9d32a33fb8f1e10009eb71fd6bd919a063cc391ffa50ca92e99feadf8f676be7",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:00989c7dc1025722e82008e3560ad624ceb1c9c78811b37fddac6c5ecdc978a7",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:c24326e697a397ca37a05f92ecfc46b3d0cda963731f72f0dfd6d488c23e8dd0",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:401615ee69263c4b02bfd5fcba112d6916ede8879001c76a147f3d607445de5f",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 10,
+    "C": 3,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:89ce8c62d1fa282dab581f09d2a3b656fdaef737034f5700cd3d62a73ae8d141",
+    "at": "2026-11-12T17:06:33.014Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
