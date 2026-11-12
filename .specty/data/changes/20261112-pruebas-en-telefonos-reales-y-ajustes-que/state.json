@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261112-pruebas-en-telefonos-reales-y-ajustes-que",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/pruebas-en-telefonos-reales-y-ajustes-que",
+  "baseCommit": "7e9cce27a278d829ffd4a63102b34d56237a60bd",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 1,
+    "adjust": 0,
+    "reasons": [
+      "1 archivo"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:430f2dee85f54805c833c17f4f16b4bf9d092a737312ea8eede98e9354ccd3e7",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:dacf02fb77be59cc74cd80f3d34909357f78f6d8c5366c5886b256990720fcee",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 4,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071",
+    "at": "2026-11-12T23:37:08.116Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}

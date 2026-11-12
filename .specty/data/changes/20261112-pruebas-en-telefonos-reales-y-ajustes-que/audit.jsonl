@@ -1,0 +1,3 @@
+{"ts":"2026-11-12T23:34:19.578Z","actor":"agent","tool":"antigravity","event":"change.created","data":{"kind":"standard","type":"feat","branch":"feature/pruebas-en-telefonos-reales-y-ajustes-que","epic":"20261111-invitado-web","slice":"C7"}}
+{"ts":"2026-11-12T23:36:56.611Z","actor":"agent","tool":"antigravity","event":"spec.proposed","data":{"revision":1,"hash":"sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071","size":"S","warnings":2}}
+{"ts":"2026-11-12T23:37:08.128Z","actor":"agent","tool":"antigravity","by":"Jorge Palacio Barcinilla","event":"spec.approved","data":{"revision":1,"hash":"sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071","channel":"delegated","delegated":true}}
