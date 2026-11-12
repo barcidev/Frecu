@@ -53,7 +53,7 @@ El escáner muestra un botón «Elegir imagen» entre el título y la linterna: 
   - files: lib/features/lobby/presentation/pages/scan_qr_page.dart, lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json
   - ac: AC2, AC3, AC4, AC6, AC7, AC8, AC9
   - verify: flutter analyze
-- [ ] T2: Pruebas con dobles
+- [x] T2: Pruebas con dobles
   - files: test/features/lobby/presentation/scan_qr_image_test.dart
   - ac: AC2, AC3, AC4, AC6, AC7, AC8, AC9, AC10
   - verify: flutter test test/features/lobby/presentation/scan_qr_image_test.dart test/features/lobby/presentation/scan_qr_page_test.dart

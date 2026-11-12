@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261112-scanqrpage-boton-en-scantopbar-lectura-de-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/scanqrpage-boton-en-scantopbar-lectura-de-la",
   "baseCommit": "9f8b0a8823ecc9b2e02fe6909cdb1e01b6f3dc67",
   "revision": 1,
@@ -35,12 +35,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ffbe32130555c795c8f572dfda24da16ce76f7ec",
+      "attempts": 1,
       "startedAt": "2026-11-12T17:17:39.633Z",
       "doneAt": "2026-11-12T17:19:08.601Z",
-      "summary": "Botón Elegir imagen en ScanTopBar, _pickImage con imageAnalyzer y avisos (también sin cámara), textos es/en"
+      "summary": "Botón Elegir imagen en ScanTopBar, _pickImage con imageAnalyzer y avisos (también sin cámara), textos es/en",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "775212ab2628c64125d1b2e391b01b13267f24d6",
+      "startedAt": "2026-11-12T17:19:08.913Z",
+      "doneAt": "2026-11-12T17:20:30.950Z",
+      "summary": "Pruebas con dobles de selector y analizador: AC2-AC9; AC10 manual anotado como pendiente"
     }
   },
   "pending": {
