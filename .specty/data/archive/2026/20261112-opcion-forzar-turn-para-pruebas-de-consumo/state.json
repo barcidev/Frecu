@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261112-opcion-forzar-turn-para-pruebas-de-consumo",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/opcion-forzar-turn-para-pruebas-de-consumo",
   "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a2dae1299da0b4919306e685ef533ca39ae0d7d704eb6ef4909948fb889c776b",
+    "at": "2026-11-12T18:58:28.599Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -39,11 +46,5 @@
     "C": 3,
     "R": 2
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a2dae1299da0b4919306e685ef533ca39ae0d7d704eb6ef4909948fb889c776b",
-    "at": "2026-11-12T18:58:28.599Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-12T19:15:53.900Z"
 }

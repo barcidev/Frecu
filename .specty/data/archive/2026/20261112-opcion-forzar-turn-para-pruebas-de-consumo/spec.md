@@ -48,3 +48,27 @@ Poder medir el peor caso de consumo de datos: una opción de compilación de la 
 
 - R1: Solo las frecus por internet reciben credenciales TURN; en una frecu local con la bandera no hay candidatos y no hay voz. La prueba de consumo vale solo en modo internet.
 - R2: El invitado web se sirve desde `join.frecu.app`: la opción solo existe en dispositivos reales cuando el usuario despliegue el Worker con el invitado nuevo.
+
+## Cierre
+
+### Resumen
+
+Se puede medir el peor caso de consumo de TURN. La app, compilada con `--dart-define=FRECU_FORCE_RELAY=true`, usa `iceTransportPolicy: 'relay'` en la voz y, en Android, en el audio compartido; avisa por el log si no hay servidores TURN. El invitado web hace lo mismo con `relay=1` (`#4827&relay=1`, `/j/<id>#c=4827&relay=1` o `?relay=1`) y muestra una etiqueta «relay». Sin la opción nada cambia. Es solo para pruebas de consumo y está descrita en docs/protocolo.md y cloud/README.md.
+
+### Desviaciones
+
+- La épica salió de una spec estándar rechazada por tamaño (6 módulos) y se dividió en tres cortes.
+- C2 no cubre iOS: `specty propose` rechazó el corte con tres módulos, así que solo se hizo Android (Kotlin). El Swift de iOS (`ShareAudioReceiver.swift`) ignora hoy `iceTransportPolicy`.
+- La política del audio compartido vive en el constructor de los datasources y no en `ShareAudioRepositoryImpl`, que pasaba de 500 líneas.
+- `parseLink` del invitado web toma el código del primer tramo de dígitos antes de `&`, para que el enlace corto admita `relay=1`.
+
+### Decisiones
+
+- La opción de la app se fija al compilar (`bool.fromEnvironment`), para que ninguna build de publicación la active por error.
+- Un enlace compartido normal nunca activa el relé: el invitado web exige `relay=1`.
+
+### Pendientes
+
+- Audio compartido en iOS (Swift): leer `iceTransportPolicy` y aplicar `config.iceTransportPolicy = .relay` (P327).
+- Probar la voz y el audio compartido forzados en teléfonos reales con TURN (P325, P328).
+- Desplegar el Worker con el invitado web nuevo para usar `relay=1` (P323, decide el usuario).
