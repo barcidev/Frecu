@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "20261112-invitado-web-opcion-relay-1-en-cloud-guest-mesh",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/invitado-web-opcion-relay-1-en-cloud-guest-mesh",
+  "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:64e6d47fc12846feb2bd34eddf7d293958cbbdf39ca85ca797740a684d89e445",
+    "at": "2026-11-12T18:59:59.026Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:e507522f7659753f22cbeb1278d793d6a64a04c70de1b5d1d3a4a9935f54c5a5",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:1bec63d79fe33c40d4425ce979bbda2312793317925bbc500781b151059e4259",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "854881a237f5bd4ac2986c6f810cf3830068d1b3",
+      "attempts": 1,
+      "startedAt": "2026-11-12T18:59:59.401Z",
+      "doneAt": "2026-11-12T19:00:31.512Z",
+      "summary": "relayRequested/withRelay en mesh.ts, parseLink admite &relay=1, call.ts aplica la política en los dos createPeer con log y etiqueta",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "5b41910a53b17f345bafa5be375e77d56259593b",
+      "attempts": 1,
+      "startedAt": "2026-11-12T19:00:31.808Z",
+      "doneAt": "2026-11-12T19:00:58.900Z",
+      "summary": "relay.test.ts (AC4, AC6) y opción documentada en cloud/README.md",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 6,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-12T19:01:06.484Z"
+}
