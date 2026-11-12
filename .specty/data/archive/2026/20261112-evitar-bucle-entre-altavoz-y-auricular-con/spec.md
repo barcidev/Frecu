@@ -19,3 +19,9 @@ Cuando el sensor de proximidad acerca la mano o la oreja y apaga la pantalla, An
 - [x] T1: Evitar bucle entre altavoz y auricular al apagarse la pantalla por proximidad o cambiar de ruta
   - files: lib/features/room/presentation/pages/room_proximity.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/presentation/room_session_test.dart
   - verify: flutter test test/features/room/presentation/room_session_test.dart test/features/room/data/voice_repository_test.dart test/features/room/data/voice_mesh_test.dart && flutter analyze
+
+## Cierre
+
+### Resumen
+
+Mantener el sensor de proximidad activo cuando se apaga la pantalla por proximidad, ignorar lecturas repetidas y encolar los cambios de ruta de audio actualizando la ruta activa de inmediato

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261112-evitar-bucle-entre-altavoz-y-auricular-con",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/evitar-bucle-entre-altavoz-y-auricular-con",
   "baseCommit": "6fa56f2dab3f23c75f7f7251e3789a4a49941beb",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f83526465af72fdde050023106f630621733984d",
+      "attempts": 1,
       "startedAt": "2026-11-12T18:09:42.046Z",
       "doneAt": "2026-11-12T18:12:40.168Z",
-      "summary": "Mantener el sensor de proximidad activo cuando se apaga la pantalla por proximidad, ignorar lecturas repetidas y encolar los cambios de ruta de audio actualizando la ruta activa de inmediato"
+      "summary": "Mantener el sensor de proximidad activo cuando se apaga la pantalla por proximidad, ignorar lecturas repetidas y encolar los cambios de ruta de audio actualizando la ruta activa de inmediato",
+      "scopeExtra": []
     }
   },
   "pending": {
