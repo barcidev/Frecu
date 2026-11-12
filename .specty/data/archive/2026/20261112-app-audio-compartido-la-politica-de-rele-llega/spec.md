@@ -50,3 +50,23 @@ Con `FRECU_FORCE_RELAY` activa, los enlaces del audio compartido (Android envía
   - files: android/app/src/main/kotlin/com/frecu/frecu/ShareAudioLinks.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt
   - ac: AC3
   - verify: flutter build apk --debug
+
+## Cierre
+
+### Resumen
+
+Con `FRECU_FORCE_RELAY` el provider de audio compartido crea los datasources con `iceTransportPolicy: 'relay'`; el canal lo lleva en `createOffer` y `createAnswer` y Kotlin (`ShareAudioLinks.configuration`) aplica `IceTransportsType.RELAY`. Sin la bandera el canal no lleva el parámetro. Pruebas AC3 y AC4 del canal; `flutter analyze` limpio y `flutter build apk --debug` compila.
+
+### Desviaciones
+
+- La política vive en los datasources (constructor) y no en `ShareAudioRepositoryImpl`: el repositorio quedaba en 511 líneas (máximo 500).
+- iOS (`ShareAudioReceiver.swift`) queda fuera: el corte superaba el máximo de 2 módulos. iOS ignora la clave hasta el corte nuevo.
+
+### Decisiones
+
+- Parámetro opcional del canal, solo presente con la bandera.
+
+### Pendientes
+
+- Corte nuevo de la épica: aplicar `.relay` en `ShareAudioReceiver.swift`.
+- Probar en teléfonos reales con TURN (el nativo no se prueba en simulador).

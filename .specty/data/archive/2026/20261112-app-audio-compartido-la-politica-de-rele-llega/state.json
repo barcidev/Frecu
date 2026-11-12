@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-app-audio-compartido-la-politica-de-rele-llega",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/app-audio-compartido-la-politica-de-rele-llega",
   "baseCommit": "1f22335fe131859237f5f4361ddbe032371256fd",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:75dd52576be8126247f6bf639effb0f2ae57902eda909a06be9189e192f9e7e8",
@@ -40,12 +40,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 2,
       "baseCommit": "29cfd570f7c214297006cc6f10b76cf7be000492",
+      "attempts": 2,
       "startedAt": "2026-11-12T19:12:00.926Z",
       "doneAt": "2026-11-12T19:13:17.208Z",
-      "summary": "Kotlin aplica IceTransportsType.RELAY cuando el canal trae iceTransportPolicy relay (oferta y respuesta)"
+      "summary": "Kotlin aplica IceTransportsType.RELAY cuando el canal trae iceTransportPolicy relay (oferta y respuesta)",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -56,5 +56,6 @@
     "A": 1,
     "AC": 4,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T19:13:52.073Z"
 }
