@@ -57,3 +57,22 @@ El escáner muestra un botón «Elegir imagen» entre el título y la linterna: 
   - files: test/features/lobby/presentation/scan_qr_image_test.dart
   - ac: AC2, AC3, AC4, AC6, AC7, AC8, AC9, AC10
   - verify: flutter test test/features/lobby/presentation/scan_qr_image_test.dart test/features/lobby/presentation/scan_qr_page_test.dart
+
+## Cierre
+
+### Resumen
+
+El escáner tiene el botón «Elegir imagen» (icono de galería) entre el título y la linterna: abre la galería con `QrImagePicker`, analiza la imagen con `imageAnalyzer` (por defecto `MobileScannerController.analyzeImage`) y reutiliza `_onBarcode`. Avisos «sin QR», «QR ajeno» e «imagen ilegible» también sin cámara; textos en es y en; ocho pruebas con dobles.
+
+### Desviaciones
+
+- Ninguna; se partió `build` y `_pickImage` en métodos (`_overlay`, `_readImage`, `_actions`) por los límites de Specty.
+
+### Decisiones
+
+- El aviso de imagen sustituye a la indicación y se borra al leer otro QR, elegir otra imagen o pulsar «Escanear otro QR».
+- Sin analizador disponible se avisa «imagen ilegible».
+
+### Pendientes
+
+- AC10: probar a mano en Android e iPhone reales (P321); `analyzeImage` no funciona en el simulador iOS.
