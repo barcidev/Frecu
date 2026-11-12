@@ -6,6 +6,13 @@
   "branch": "feature/selector-de-imagenes-dependencia-image-picker",
   "baseCommit": "a778213164b9c8a3c4d43f6bf772a7cca5e66eb3",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0624d3c27f02ef72ccc63f4d98aae3333d38c92aee452f146ff9282006fada06",
+    "at": "2026-11-12T17:11:50.908Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -25,7 +32,19 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ],
+      "attempts": 2,
+      "baseCommit": "eae3c4be3100993ba1337b254909ca695fbeb61f",
+      "startedAt": "2026-11-12T17:11:51.284Z",
+      "doneAt": "2026-11-12T17:13:49.975Z",
+      "summary": "Dependencia image_picker, contrato QrImagePicker, datasource solo galería y provider"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -33,13 +52,7 @@
   "maxIds": {
     "A": 2,
     "AC": 3,
-    "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:0624d3c27f02ef72ccc63f4d98aae3333d38c92aee452f146ff9282006fada06",
-    "at": "2026-11-12T17:11:50.908Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "T": 2,
+    "S": 1
   }
 }

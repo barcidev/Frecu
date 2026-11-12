@@ -44,7 +44,7 @@ Interfaz de dominio `QrImagePicker` (`Future<Result<String?>> pick()`), implemen
 
 ## Tareas
 
-- [ ] T1: Dependencia, contrato, datasource y provider
+- [x] T1: Dependencia, contrato, datasource y provider
   - files: pubspec.yaml, pubspec.lock, lib/features/lobby/domain/repositories/qr_image_picker.dart, lib/features/lobby/data/datasources/image_picker_datasource.dart, lib/features/lobby/presentation/providers/qr_image_picker_provider.dart, lib/features/lobby/presentation/providers/qr_image_picker_provider.g.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze
