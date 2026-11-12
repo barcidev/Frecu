@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "20261112-corregir-volumen-del-audio-compartido-en-ios",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/corregir-volumen-del-audio-compartido-en-ios",
+  "baseCommit": "7e9cce27a278d829ffd4a63102b34d56237a60bd",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0a8c20b98344b9c6c6b537fe05847027dba75ec2d853a251f5c9b7b837d1483a",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 4,
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:af5b70d0985a1d4a97411cb1d13ffe31836565c2def573b7494ef7d7d1892033",
+    "at": "2026-11-12T23:49:00.629Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
