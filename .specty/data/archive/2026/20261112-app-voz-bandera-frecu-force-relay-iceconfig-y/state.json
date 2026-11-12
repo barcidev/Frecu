@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-app-voz-bandera-frecu-force-relay-iceconfig-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/app-voz-bandera-frecu-force-relay-iceconfig-y",
   "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:cf5070f2630d0b8aca5980a53d5f616191aa7a114f1480c4471bb843940a08b0",
@@ -44,12 +44,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "899035b21b0c84f68969630af4f0dc3d9e2faada",
+      "attempts": 1,
       "startedAt": "2026-11-12T19:01:00.984Z",
       "doneAt": "2026-11-12T19:01:13.742Z",
-      "summary": "Opción FRECU_FORCE_RELAY documentada en docs/protocolo.md"
+      "summary": "Opción FRECU_FORCE_RELAY documentada en docs/protocolo.md",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -61,5 +61,6 @@
     "AC": 2,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T19:03:41.097Z"
 }

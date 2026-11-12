@@ -51,3 +51,21 @@ Una compilación con `--dart-define=FRECU_FORCE_RELAY=true` fuerza que la voz us
 ## Riesgos
 
 - R1: sin TURN la voz no conecta con la bandera activa — aviso en el log y solo en compilaciones de prueba.
+
+## Cierre
+
+### Resumen
+
+`IceConfig.forceRelay` (`FRECU_FORCE_RELAY`) hace que `PeerConnectionDataSource` ponga `iceTransportPolicy: 'relay'` en cada enlace de voz, avise en el log si no hay TURN y deje una línea al iniciarse. Documentado en docs/protocolo.md como opción solo para pruebas de consumo.
+
+### Desviaciones
+
+- `_peerConnectionFor` se dividió en `_listenTo` y `_addLocalMedia` para respetar los límites de líneas y complejidad.
+
+### Decisiones
+
+- El aviso se emite al crear cada enlace (cuando ya se conocen los `iceServers`), no al iniciar.
+
+### Pendientes
+
+- Probar el consumo con la bandera en teléfonos reales con TURN.
