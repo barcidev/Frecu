@@ -43,7 +43,7 @@ La barra del escáner del prototipo muestra, entre el título y la linterna, un 
   - files: docs/diseno/prototipo/components.js, docs/diseno/prototipo/screens.js
   - ac: AC1
   - verify: grep -q "gallery" docs/diseno/prototipo/components.js && grep -q "Elegir imagen" docs/diseno/prototipo/screens.js
-- [ ] T2: FrIcons.gallery en la app, fuera de values
+- [x] T2: FrIcons.gallery en la app, fuera de values
   - files: lib/core/design/icons/fr_icons.dart
   - ac: AC1
   - verify: flutter analyze lib/core/design/icons/fr_icons.dart

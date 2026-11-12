@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261112-prototipo-y-icono-boton-elegir-imagen-con-icono",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/prototipo-y-icono-boton-elegir-imagen-con-icono",
   "baseCommit": "1e15d19812033f4923be9990767819ba5900fa69",
   "revision": 1,
@@ -30,12 +30,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6f680399891368e0a01dd2d60c4995181b7b4cae",
+      "attempts": 1,
       "startedAt": "2026-11-12T17:07:34.408Z",
       "doneAt": "2026-11-12T17:07:42.198Z",
-      "summary": "Trazo gallery y botón Elegir imagen en la barra del escáner del prototipo"
+      "summary": "Trazo gallery y botón Elegir imagen en la barra del escáner del prototipo",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5916166bf47a88a9fe9138d83082a60d1a3d8b12",
+      "startedAt": "2026-11-12T17:07:42.521Z",
+      "doneAt": "2026-11-12T17:07:53.118Z",
+      "summary": "FrIcons.gallery fuera de values"
     }
   },
   "pending": {
