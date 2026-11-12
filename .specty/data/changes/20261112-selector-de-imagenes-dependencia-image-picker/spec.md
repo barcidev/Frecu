@@ -48,7 +48,7 @@ Interfaz de dominio `QrImagePicker` (`Future<Result<String?>> pick()`), implemen
   - files: pubspec.yaml, pubspec.lock, lib/features/lobby/domain/repositories/qr_image_picker.dart, lib/features/lobby/data/datasources/image_picker_datasource.dart, lib/features/lobby/presentation/providers/qr_image_picker_provider.dart, lib/features/lobby/presentation/providers/qr_image_picker_provider.g.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze
-- [ ] T2: Pruebas del selector
+- [x] T2: Pruebas del selector
   - files: test/features/lobby/data/image_picker_datasource_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/lobby/data/image_picker_datasource_test.dart
