@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261112-invitado-web-opcion-relay-1-en-cloud-guest-mesh",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/invitado-web-opcion-relay-1-en-cloud-guest-mesh",
   "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
   "revision": 1,
@@ -34,12 +34,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "854881a237f5bd4ac2986c6f810cf3830068d1b3",
+      "attempts": 1,
       "startedAt": "2026-11-12T18:59:59.401Z",
       "doneAt": "2026-11-12T19:00:31.512Z",
-      "summary": "relayRequested/withRelay en mesh.ts, parseLink admite &relay=1, call.ts aplica la política en los dos createPeer con log y etiqueta"
+      "summary": "relayRequested/withRelay en mesh.ts, parseLink admite &relay=1, call.ts aplica la política en los dos createPeer con log y etiqueta",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5b41910a53b17f345bafa5be375e77d56259593b",
+      "startedAt": "2026-11-12T19:00:31.808Z",
+      "doneAt": "2026-11-12T19:00:58.900Z",
+      "summary": "relay.test.ts (AC4, AC6) y opción documentada en cloud/README.md"
     }
   },
   "pending": {

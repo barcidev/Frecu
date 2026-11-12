@@ -49,7 +49,7 @@ El invitado web acepta `relay=1` (en el fragmento o en la consulta) y entonces c
   - files: cloud/guest/mesh.ts, cloud/guest/invite.ts, cloud/guest/call.ts, cloud/guest/invitado.css
   - ac: AC4, AC6
   - verify: cd cloud && npm run typecheck
-- [ ] T2: pruebas vitest y README
+- [x] T2: pruebas vitest y README
   - files: cloud/test/relay.test.ts, cloud/README.md
   - ac: AC4, AC5, AC6
   - verify: cd cloud && npm test
