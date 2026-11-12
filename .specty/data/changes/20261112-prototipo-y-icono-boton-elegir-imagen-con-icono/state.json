@@ -6,6 +6,13 @@
   "branch": "feature/prototipo-y-icono-boton-elegir-imagen-con-icono",
   "baseCommit": "1e15d19812033f4923be9990767819ba5900fa69",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2ae009f3e2c6e686a9bfbd8915b77f01d66b066cd60f54e204d0173fd3684027",
+    "at": "2026-11-12T17:07:34.092Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 1,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6f680399891368e0a01dd2d60c4995181b7b4cae",
+      "startedAt": "2026-11-12T17:07:34.408Z",
+      "doneAt": "2026-11-12T17:07:42.198Z",
+      "summary": "Trazo gallery y botón Elegir imagen en la barra del escáner del prototipo"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 1,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:2ae009f3e2c6e686a9bfbd8915b77f01d66b066cd60f54e204d0173fd3684027",
-    "at": "2026-11-12T17:07:34.092Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -39,7 +39,7 @@ La barra del escáner del prototipo muestra, entre el título y la linterna, un 
 
 ## Tareas
 
-- [ ] T1: Botón «Elegir imagen» en la barra del escáner del prototipo
+- [x] T1: Botón «Elegir imagen» en la barra del escáner del prototipo
   - files: docs/diseno/prototipo/components.js, docs/diseno/prototipo/screens.js
   - ac: AC1
   - verify: grep -q "gallery" docs/diseno/prototipo/components.js && grep -q "Elegir imagen" docs/diseno/prototipo/screens.js
