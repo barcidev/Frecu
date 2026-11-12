@@ -14,6 +14,21 @@ import { systemClock, type Clock } from "./session";
 export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
 /** Espera máxima a TURN. */
 export const TURN_TIMEOUT_MS = 5_000;
+/**
+ * `relay=1` en el fragmento (`#4827&relay=1`, `#c=…&relay=1`) o en la consulta
+ * (`?relay=1`): solo para pruebas de consumo. Cualquier otro valor, o su
+ * ausencia, no la activa.
+ */
+export function relayRequested(hash: string, search: string): boolean {
+  const has = (raw: string, lead: string): boolean => new URLSearchParams(raw.startsWith(lead) ? raw.slice(1) : raw).get("relay") === "1";
+  return has(hash, "#") || has(search, "?");
+}
+
+/** La configuración de un par; con [on], solo candidatos del relé TURN. Sin [on], la misma. */
+export function withRelay<T extends object>(config: T, on: boolean): T & { iceTransportPolicy?: "relay" } {
+  return on ? { ...config, iceTransportPolicy: "relay" } : config;
+}
+
 /** Un enlace que no conecta en este tiempo queda desconectado. */
 export const LINK_TIMEOUT_MS = 15_000;
 

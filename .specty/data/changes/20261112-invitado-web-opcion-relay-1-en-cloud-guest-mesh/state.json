@@ -6,6 +6,13 @@
   "branch": "feature/invitado-web-opcion-relay-1-en-cloud-guest-mesh",
   "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:64e6d47fc12846feb2bd34eddf7d293958cbbdf39ca85ca797740a684d89e445",
+    "at": "2026-11-12T18:59:59.026Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "854881a237f5bd4ac2986c6f810cf3830068d1b3",
+      "startedAt": "2026-11-12T18:59:59.401Z",
+      "doneAt": "2026-11-12T19:00:31.512Z",
+      "summary": "relayRequested/withRelay en mesh.ts, parseLink admite &relay=1, call.ts aplica la política en los dos createPeer con log y etiqueta"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -34,12 +51,5 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:64e6d47fc12846feb2bd34eddf7d293958cbbdf39ca85ca797740a684d89e445",
-    "at": "2026-11-12T18:59:59.026Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

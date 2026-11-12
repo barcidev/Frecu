@@ -45,7 +45,7 @@ El invitado web acepta `relay=1` (en el fragmento o en la consulta) y entonces c
 
 ## Tareas
 
-- [ ] T1: relayRequested, withRelay, parseLink, call.ts y etiqueta
+- [x] T1: relayRequested, withRelay, parseLink, call.ts y etiqueta
   - files: cloud/guest/mesh.ts, cloud/guest/invite.ts, cloud/guest/call.ts, cloud/guest/invitado.css
   - ac: AC4, AC6
   - verify: cd cloud && npm run typecheck

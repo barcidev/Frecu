@@ -58,7 +58,9 @@ export function parseLink(pathname: string, hash: string): ParsedInvite | ShortI
   const alias = ALIAS_PATH.exec(pathname.toUpperCase())?.[1];
   if (!alias) return parseInvite(pathname, hash);
   const body = hash.startsWith("#") ? hash.slice(1) : hash;
-  const code = /^\d+$/.test(body) ? body : (new URLSearchParams(body).get("c") ?? "");
+  // El fragmento del alias es el código; `&relay=1` (pruebas de consumo) puede seguirlo.
+  const lead = body.split("&", 1)[0] ?? "";
+  const code = /^\d+$/.test(lead) ? lead : (new URLSearchParams(body).get("c") ?? "");
   return code.length === 0 ? { error: "missingCode" } : { alias, code };
 }
 
