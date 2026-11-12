@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261112-esperar-servidores-ice-antes-de-unir-la-malla",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/esperar-servidores-ice-antes-de-unir-la-malla",
   "baseCommit": "6fa56f2dab3f23c75f7f7251e3789a4a49941beb",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f6bc30d43cf4cd9bb6d7b249ea25cc094803c72ac372b2925d34aa5e9d0b3f6c",
+    "at": "2026-11-12T17:55:06.650Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 3,
+      "baseCommit": "a42426faeb10b6c694e890d2070a4c6bc6a78bb2",
+      "startedAt": "2026-11-12T17:55:07.067Z",
+      "doneAt": "2026-11-12T17:59:20.380Z",
+      "summary": "VoiceRepositoryImpl espera el primer joinMesh con iceServers antes de abrir enlaces por welcome, conserva _iceServers al reconectar con un peerId nuevo y rehace los enlaces si llegan servidores ICE para el mismo par."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f6bc30d43cf4cd9bb6d7b249ea25cc094803c72ac372b2925d34aa5e9d0b3f6c",
-    "at": "2026-11-12T17:55:06.650Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

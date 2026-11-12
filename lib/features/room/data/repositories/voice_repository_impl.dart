@@ -130,6 +130,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
   /// Id con el que la voz está en la malla; nulo fuera de una frecu.
   String? _meshPeerId;
 
+  /// Servidores STUN y TURN de la frecu activa; vacío en la red local.
+  List<IceServer> _iceServers = const [];
+
   /// Permiso, sesión de audio y micrófono de la frecu, una sola vez.
   Future<Result<void>>? _audio;
 
@@ -201,16 +204,24 @@ class VoiceRepositoryImpl implements VoiceRepository {
     required List<String> peerIds,
     List<IceServer> iceServers = const [],
   }) async {
+    final upgradedIce = _iceServers.isEmpty && iceServers.isNotEmpty;
+    if (iceServers.isNotEmpty || _meshPeerId == null) {
+      _iceServers = iceServers;
+    }
     // Los enlaces nuevos (también los de quien llega después) los usan.
     _peerConnection.iceServers = [
-      for (final server in iceServers)
+      for (final server in _iceServers)
         {
           'urls': server.urls,
           if (server.username != null) 'username': server.username,
           if (server.credential != null) 'credential': server.credential,
         },
     ];
-    if (localPeerId.isEmpty || localPeerId == _meshPeerId) return;
+    if (localPeerId.isEmpty) return;
+    if (localPeerId == _meshPeerId) {
+      if (upgradedIce) await _upgradeIceLinks(localPeerId, peerIds);
+      return;
+    }
     _meshPeerId = localPeerId;
     _setSpeakingPeers(const {});
     _setMutedPeers(const {});
@@ -245,6 +256,8 @@ class VoiceRepositoryImpl implements VoiceRepository {
   Future<void> leaveMesh() async {
     _epoch++;
     _meshPeerId = null;
+    _iceServers = const [];
+    _peerConnection.iceServers = const [];
     _audio = null;
     _resumeOpenMic = false;
     _dropped = false;
@@ -611,6 +624,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
       return;
     }
     _dropped = false;
+    // Al abrir o unirse a la frecu, la primera entrada la hace `joinMesh`
+    // (después de pedir STUN y TURN si es por internet).
+    if (previous == null && _audio == null) return;
     // Al reconectar, el id viejo propio puede seguir en la lista un rato:
     // no se le ofrece.
     unawaited(
@@ -621,8 +637,27 @@ class VoiceRepositoryImpl implements VoiceRepository {
             if (participant.id != peerId && participant.id != previous)
               participant.id,
         ],
+        iceServers: _iceServers,
       ),
     );
+  }
+
+  /// Si la malla de [localPeerId] ya se había abierto sin servidores ICE y
+  /// llegan después, rehace sus enlaces con los `iceServers` nuevos.
+  Future<void> _upgradeIceLinks(
+    String localPeerId,
+    List<String> peerIds,
+  ) async {
+    final targets = {
+      ..._peerConnection.peerConnections.keys,
+      ...peerIds,
+    }..remove(localPeerId);
+    for (final peerId in targets) {
+      _peerConnection.closePeer(peerId);
+    }
+    await Future.wait([
+      for (final peerId in targets) _peerConnection.connectToPeer(peerId),
+    ]);
   }
 
   /// Al volver como [peerId] a su mismo lugar, vuelve a ofrecer a quien de
