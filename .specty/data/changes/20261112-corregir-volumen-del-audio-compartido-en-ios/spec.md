@@ -42,7 +42,7 @@ Corregir el control de volumen del audio compartido en iOS (`ShareAudioReceiver`
 
 ## Tareas
 
-- [ ] T1: Extraer `StereoPlayoutDevice` y `PlayoutRenderer`, aplicar ganancia suavizada tras `eq.process(...)` sin `node.volume` y cubrir con pruebas en `RunnerTests`
+- [x] T1: Extraer `StereoPlayoutDevice` y `PlayoutRenderer`, aplicar ganancia suavizada tras `eq.process(...)` sin `node.volume` y cubrir con pruebas en `RunnerTests`
   - files: ios/Runner/ShareAudioReceiver.swift, ios/Runner/StereoPlayoutDevice.swift, ios/Runner.xcodeproj/project.pbxproj, ios/RunnerTests/RunnerTests.swift
   - ac: AC1, AC2, AC3, AC4
   - verify: xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=E9AA03C3-D2DF-4CC8-8879-CFB221FD21FC' -only-testing:RunnerTests
