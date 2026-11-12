@@ -64,3 +64,23 @@ Al elegir los audífonos Bluetooth en la hoja de salida, las voces y el audio co
 - R1: Fijar el dispositivo de comunicación por fuera de audioswitch puede pelear con él — audioswitch se sigue llamando primero (su estado queda igual que hoy) y lo nativo va detrás en el hilo principal; si audioswitch cambia después, `_reapplyRouteSoon` vuelve a aplicar ambos.
 - R2: Releer dispositivos en iOS con cada aviso puede mover la ruta sola — solo cambia si llega o se va un Bluetooth o un cable, igual que hoy; una relectura fallida no emite.
 - R3: Sin teléfonos conectados no se puede comprobar el sonido — la lógica queda cubierta con pruebas unitarias y lo que falta probar queda en la memoria de Specty.
+
+## Cierre
+
+### Resumen
+
+En Android 12 o más, después de audioswitch, la ruta elegida se fija también como dispositivo de comunicación (`setCommunicationDevice`) por el canal nativo nuevo `frecu/audio_route` (`FrecuAudioRoute.kt`, instalado en `MainActivity`): `bluetooth` (el del nombre del Bluetooth A2DP que lista `audio_session`, si está), `earpiece` (cable o USB antes que el auricular) y `speaker`. Si no aplica o falla, queda lo de audioswitch. En iOS, `AudioSessionDataSource.devicesStream` vuelve a leer `getDevices()` con cada `onDeviceChange` de flutter_webrtc (incluye cambio de categoría y de altavoz) y al activar la sesión, sin emitir una lista vacía si la lectura falla; así aparecen los audífonos HFP. 9 pruebas nuevas (AC1–AC5), pruebas de voz en verde y el APK de depuración compila.
+
+### Desviaciones
+
+- El constructor de `AudioSessionDataSource` pasó a parámetros con nombre (con formales privados `this._session` y `this._webRtcDeviceChanges`); solo lo crea `voice_provider.dart`, sin argumentos.
+
+### Decisiones
+
+- Se sigue llamando primero a audioswitch para que su estado no cambie respecto a hoy; lo nativo va después, en cola en el hilo principal, y `_reapplyRouteSoon` lo repite si audioswitch cambia de salida.
+- No se toca `ShareAudioPlayer.kt`: el audio compartido salía por el auricular, que no es una salida de medios, así que sigue al dispositivo de comunicación (A2).
+
+### Pendientes
+
+- P317: probar en el Samsung con audífonos Bluetooth (voces, audio compartido y volver a altavoz/auricular); si el audio compartido no va al Bluetooth, fijar la salida del `AudioTrack` de `ShareAudioPlayer`.
+- P318: probar en un iPhone real que los audífonos aparecen en la hoja y suenan voces y audio compartido.

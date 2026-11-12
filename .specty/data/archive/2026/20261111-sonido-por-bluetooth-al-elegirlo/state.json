@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261111-sonido-por-bluetooth-al-elegirlo",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/sonido-por-bluetooth-al-elegirlo",
   "baseCommit": "1b47fb9c72a83a06a1e5fc9d9a1a97eb8fa5f2cf",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:e9df9202df92c34388021446ec41b99be9e41171f8269e0426b6ddedfd30dc77",
@@ -47,12 +47,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b7097e9b1985c0ac935256fa496c304d817a8570",
+      "attempts": 1,
       "startedAt": "2026-11-12T01:43:21.643Z",
       "doneAt": "2026-11-12T01:46:39.750Z",
-      "summary": "Android 12+ fija el dispositivo de comunicación tras audioswitch por frecu/audio_route (FrecuAudioRoute.kt); iOS relee los dispositivos con cada aviso de flutter_webrtc y al activar la sesión. 9 pruebas nuevas; el APK compila."
+      "summary": "Android 12+ fija el dispositivo de comunicación tras audioswitch por frecu/audio_route (FrecuAudioRoute.kt); iOS relee los dispositivos con cada aviso de flutter_webrtc y al activar la sesión. 9 pruebas nuevas; el APK compila.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 6,
     "T": 1,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T01:46:49.817Z"
 }
