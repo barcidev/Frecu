@@ -20,3 +20,9 @@ Criterio: al unirse a una frecu por internet donde el `welcome` llega antes de `
 - [x] T1: Esperar y conservar los servidores ICE al unir y reconectar la malla de voz
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/internet_voice_mesh_test.dart
   - verify: flutter test test/features/room/data/internet_voice_mesh_test.dart test/features/room/data/voice_mesh_test.dart test/features/room/data/voice_repository_test.dart && flutter analyze
+
+## Cierre
+
+### Resumen
+
+VoiceRepositoryImpl espera el primer joinMesh con iceServers antes de abrir enlaces por welcome, conserva _iceServers al reconectar con un peerId nuevo y rehace los enlaces si llegan servidores ICE para el mismo par.
