@@ -43,7 +43,7 @@ Una compilación con `--dart-define=FRECU_FORCE_RELAY=true` fuerza que la voz us
   - files: lib/core/constants/ice_config.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/force_relay_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/force_relay_test.dart
-- [ ] T2: Documentar la opción en docs/protocolo.md
+- [x] T2: Documentar la opción en docs/protocolo.md
   - files: docs/protocolo.md
   - ac: AC1
   - verify: flutter analyze
