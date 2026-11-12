@@ -42,7 +42,7 @@ Con `FRECU_FORCE_RELAY` activa, los enlaces del audio compartido (Android envía
 
 ## Tareas
 
-- [ ] T1: Dart, política por el canal y pruebas
+- [x] T1: Dart, política por el canal y pruebas
   - files: lib/features/share_audio/data/datasources/share_audio_capture_datasource.dart, lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, lib/features/share_audio/presentation/providers/share_audio_repository_provider.dart, test/features/share_audio/data/share_audio_fakes.dart, test/features/share_audio/data/share_audio_channel_test.dart, test/features/share_audio/data/share_audio_sender_test.dart, test/features/share_audio/data/share_audio_listener_test.dart
   - ac: AC3, AC4
   - verify: flutter test test/features/share_audio

@@ -7,7 +7,11 @@ import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dar
 /// canal; los SDP vuelven sin ajustar.
 class SharedAudioReceiverDataSource {
   /// Crea la fuente sobre el canal compartido.
-  SharedAudioReceiverDataSource(this._channel);
+  SharedAudioReceiverDataSource(this._channel, {this.iceTransportPolicy});
+
+  /// `relay` fuerza solo candidatos de relevo (`FRECU_FORCE_RELAY`); `null`
+  /// deja la política por defecto.
+  final String? iceTransportPolicy;
 
   final ShareAudioChannel _channel;
 
@@ -22,6 +26,7 @@ class SharedAudioReceiverDataSource {
       'peerId': peerId,
       'sdp': sdp,
       'iceServers': iceServers,
+      'iceTransportPolicy': ?iceTransportPolicy,
     });
     if (answer == null) throw StateError('No share answer for $peerId');
     return answer;

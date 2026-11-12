@@ -16,9 +16,14 @@ part 'share_audio_repository_provider.g.dart';
 ShareAudioRepository shareAudioRepository(Ref ref) {
   final channel = ShareAudioChannel();
   final peerConnection = ref.watch(peerConnectionDataSourceProvider);
+  // Con FRECU_FORCE_RELAY, los enlaces aparte piden solo candidatos de relevo.
+  final policy = peerConnection.forceRelay ? 'relay' : null;
   final repository = ShareAudioRepositoryImpl(
-    capture: ShareAudioCaptureDataSource(channel),
-    receiver: SharedAudioReceiverDataSource(channel),
+    capture: ShareAudioCaptureDataSource(channel, iceTransportPolicy: policy),
+    receiver: SharedAudioReceiverDataSource(
+      channel,
+      iceTransportPolicy: policy,
+    ),
     events: channel.events,
     signaling: ref.watch(signalingClientProvider),
     rooms: ref.watch(roomRepositoryProvider),

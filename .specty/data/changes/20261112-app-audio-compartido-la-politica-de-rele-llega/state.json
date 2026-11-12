@@ -6,6 +6,13 @@
   "branch": "feature/app-audio-compartido-la-politica-de-rele-llega",
   "baseCommit": "1f22335fe131859237f5f4361ddbe032371256fd",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:75dd52576be8126247f6bf639effb0f2ae57902eda909a06be9189e192f9e7e8",
+    "at": "2026-11-12T19:09:53.571Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 13,
@@ -21,7 +28,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "927037cd01280f0764e29eccb0547f96f66cfe40",
+      "startedAt": "2026-11-12T19:09:53.908Z",
+      "doneAt": "2026-11-12T19:12:00.639Z",
+      "summary": "los datasources de audio compartido llevan iceTransportPolicy relay por el canal con la bandera (la pasa el provider desde peerConnection.forceRelay); pruebas AC3/AC4 del canal"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -30,12 +47,5 @@
     "A": 1,
     "AC": 4,
     "T": 2
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:75dd52576be8126247f6bf639effb0f2ae57902eda909a06be9189e192f9e7e8",
-    "at": "2026-11-12T19:09:53.571Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
