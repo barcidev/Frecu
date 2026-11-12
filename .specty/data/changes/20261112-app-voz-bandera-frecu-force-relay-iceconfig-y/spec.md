@@ -39,7 +39,7 @@ Una compilación con `--dart-define=FRECU_FORCE_RELAY=true` fuerza que la voz us
 
 ## Tareas
 
-- [ ] T1: IceConfig y política relay en PeerConnectionDataSource con pruebas
+- [x] T1: IceConfig y política relay en PeerConnectionDataSource con pruebas
   - files: lib/core/constants/ice_config.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/force_relay_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/force_relay_test.dart
