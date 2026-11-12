@@ -47,3 +47,21 @@ La barra del escáner del prototipo muestra, entre el título y la linterna, un 
   - files: lib/core/design/icons/fr_icons.dart
   - ac: AC1
   - verify: flutter analyze lib/core/design/icons/fr_icons.dart
+
+## Cierre
+
+### Resumen
+
+La barra del escáner del prototipo muestra el botón «Elegir imagen» con icono de galería entre el título y la linterna, y la app tiene `FrIcons.gallery` fuera de `values`.
+
+### Desviaciones (respecto al plan)
+
+- Ninguna.
+
+### Decisiones
+
+- El trazo es el mismo en `components.js` y `fr_icons.dart` (marco, sol y montañas), para que el prototipo y la app coincidan.
+
+### Pendientes
+
+- Conectar el botón en `ScanQrPage` y el selector de imágenes (cortes C2 y C3).

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-prototipo-y-icono-boton-elegir-imagen-con-icono",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/prototipo-y-icono-boton-elegir-imagen-con-icono",
   "baseCommit": "1e15d19812033f4923be9990767819ba5900fa69",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:2ae009f3e2c6e686a9bfbd8915b77f01d66b066cd60f54e204d0173fd3684027",
@@ -39,12 +39,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5916166bf47a88a9fe9138d83082a60d1a3d8b12",
+      "attempts": 1,
       "startedAt": "2026-11-12T17:07:42.521Z",
       "doneAt": "2026-11-12T17:07:53.118Z",
-      "summary": "FrIcons.gallery fuera de values"
+      "summary": "FrIcons.gallery fuera de values",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -55,5 +55,6 @@
     "A": 1,
     "AC": 1,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T17:08:53.666Z"
 }
