@@ -2,30 +2,59 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 
 /// Datasource para la configuración y control de la sesión de audio nativa.
 class AudioSessionDataSource {
-  /// Constructor con inyección opcional de sesión, setters de speaker y
-  /// cambios del gestor de audio de WebRTC.
-  AudioSessionDataSource([
+  /// Constructor con inyección opcional de sesión, setters de speaker, del
+  /// dispositivo de comunicación de Android, cambios del gestor de audio de
+  /// WebRTC y plataforma.
+  AudioSessionDataSource({
     this._session,
     Future<void> Function(bool enabled)? speakerphoneSetter,
     Future<void> Function()? speakerphoneWithBluetoothSetter,
-    Stream<void>? webRtcDeviceChanges,
-  ]) : _speakerphoneSetter = speakerphoneSetter ?? _setSpeakerphone,
+    Future<bool> Function(String route, String? name)? communicationRouteSetter,
+    this._webRtcDeviceChanges,
+    bool? isAndroid,
+    bool? isIos,
+  }) : _speakerphoneSetter = speakerphoneSetter ?? _setSpeakerphone,
        _speakerphoneWithBluetoothSetter =
            speakerphoneWithBluetoothSetter ??
            Helper.setSpeakerphoneOnButPreferBluetooth,
-       _webRtcDeviceChanges = webRtcDeviceChanges;
+       _communicationRouteSetter =
+           communicationRouteSetter ?? _setCommunicationRoute,
+       _isAndroid = isAndroid ?? Platform.isAndroid,
+       _isIos = isIos ?? Platform.isIOS;
 
   AudioSession? _session;
   final Future<void> Function(bool enabled) _speakerphoneSetter;
   final Future<void> Function() _speakerphoneWithBluetoothSetter;
+  final Future<bool> Function(String route, String? name)
+  _communicationRouteSetter;
   final Stream<void>? _webRtcDeviceChanges;
+  final bool _isAndroid;
+  final bool _isIos;
+
+  /// Relecturas de la lista de dispositivos pedidas al activar la sesión.
+  final StreamController<void> _refreshes = StreamController<void>.broadcast();
 
   static StreamController<void>? _deviceChanges;
+
+  static const MethodChannel _routeChannel = MethodChannel('frecu/audio_route');
+
+  /// Fija el dispositivo de comunicación de Android 12+ (`speaker`,
+  /// `earpiece` o `bluetooth`); `false` si no aplica.
+  static Future<bool> _setCommunicationRoute(
+    String route,
+    String? name,
+  ) async =>
+      await _routeChannel.invokeMethod<bool>('setRoute', {
+        'route': route,
+        'name': name,
+      }) ??
+      false;
 
   /// Cada vez que el gestor de audio de WebRTC ve otros dispositivos o elige
   /// otra salida (en Android, audioswitch, que puede elegir por su cuenta
@@ -61,10 +90,54 @@ class AudioSessionDataSource {
   static const String _earpiece = 'earpiece';
   static const String _wired = 'wired-headset';
 
-  /// Stream reactivo del conjunto de dispositivos de audio detectados.
+  /// Stream reactivo del conjunto de dispositivos de audio detectados. En iOS,
+  /// `audio_session` no relee la lista cuando cambia la categoría o se fuerza
+  /// el altavoz (y así nunca aparecía el HFP): se vuelve a leer con cada aviso
+  /// de flutter_webrtc y al activar la sesión.
   Stream<Set<AudioDevice>> get devicesStream async* {
     _session ??= await AudioSession.instance;
-    yield* _session!.devicesStream;
+    final session = _session!;
+    if (!_isIos) {
+      yield* session.devicesStream;
+      return;
+    }
+    yield* _withRefreshes(session.devicesStream);
+  }
+
+  Stream<Set<AudioDevice>> _withRefreshes(Stream<Set<AudioDevice>> source) {
+    final subscriptions = <StreamSubscription<Object?>>[];
+    late final StreamController<Set<AudioDevice>> controller;
+    Future<void> refresh(void _) async {
+      final devices = await _readDevices();
+      if (devices != null && !controller.isClosed) controller.add(devices);
+    }
+
+    controller = StreamController<Set<AudioDevice>>(
+      onListen: () => subscriptions.addAll([
+        source.listen(controller.add, onError: controller.addError),
+        webRtcDeviceChanges.listen(refresh, onError: (Object _) {}),
+        _refreshes.stream.listen(refresh),
+      ]),
+      onCancel: () async {
+        for (final subscription in subscriptions) {
+          await subscription.cancel();
+        }
+        subscriptions.clear();
+      },
+    );
+    return controller.stream;
+  }
+
+  /// La lista actual, o nula si no se pudo leer (no se emite una lista vacía
+  /// que quitaría el Bluetooth).
+  Future<Set<AudioDevice>?> _readDevices() async {
+    try {
+      _session ??= await AudioSession.instance;
+      return await _session!.getDevices();
+    } on Object catch (e) {
+      AppLogger.w('Failed to refresh audio devices: $e');
+      return null;
+    }
   }
 
   /// Obtiene los dispositivos de audio disponibles actualmente.
@@ -86,6 +159,7 @@ class AudioSessionDataSource {
     } on Object catch (e) {
       AppLogger.w('Failed to set speakerphone on: $e');
     }
+    await _setCommunicationDevice(enable ? 'speaker' : 'earpiece');
   }
 
   /// Activa el altavoz prefiriendo dispositivos Bluetooth conectados si existen.
@@ -95,6 +169,27 @@ class AudioSessionDataSource {
       AppLogger.i('Speakerphone set with Bluetooth preference');
     } on Object catch (e) {
       AppLogger.w('Failed to set speakerphone with Bluetooth preference: $e');
+    }
+    if (!_isAndroid) return;
+    final devices = await _readDevices() ?? const <AudioDevice>{};
+    final media = devices
+        .where((d) => d.type == AudioDeviceType.bluetoothA2dp)
+        .map((d) => d.name.trim())
+        .where((name) => name.isNotEmpty);
+    await _setCommunicationDevice('bluetooth', media.firstOrNull);
+  }
+
+  /// En Android, después de audioswitch, fija el dispositivo de comunicación:
+  /// en Android 12+ audioswitch pide el Bluetooth con `startBluetoothSco`, que
+  /// no siempre lo activa, y la voz (y el audio compartido con ella) caía al
+  /// auricular. Si falla o no aplica, queda lo que hizo audioswitch.
+  Future<void> _setCommunicationDevice(String route, [String? name]) async {
+    if (!_isAndroid) return;
+    try {
+      final applied = await _communicationRouteSetter(route, name);
+      AppLogger.i('Communication device $route applied: $applied');
+    } on Object catch (e) {
+      AppLogger.w('Failed to set communication device $route: $e');
     }
   }
 
@@ -121,6 +216,8 @@ class AudioSessionDataSource {
     } on Object catch (e, st) {
       AppLogger.w('Failed to activate audio session: $e\n$st');
     }
+    // Con la categoría nueva (Bluetooth permitido) la lista cambia.
+    _refreshes.add(null);
   }
 
   /// Desactiva la sesión de audio liberando el foco de audio del sistema.

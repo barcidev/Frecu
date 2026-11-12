@@ -54,7 +54,7 @@ Al elegir los audífonos Bluetooth en la hoja de salida, las voces y el audio co
 
 ## Tareas
 
-- [ ] T1: Dispositivo de comunicación en Android y relectura de dispositivos en iOS
+- [x] T1: Dispositivo de comunicación en Android y relectura de dispositivos en iOS
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuAudioRoute.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt, lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/audio_session_datasource_test.dart, docs/audio.md
   - ac: AC1, AC2, AC3, AC4, AC5, AC6
   - verify: flutter test test/features/room/data/audio_session_datasource_test.dart test/features/room/data/voice_repository_test.dart
