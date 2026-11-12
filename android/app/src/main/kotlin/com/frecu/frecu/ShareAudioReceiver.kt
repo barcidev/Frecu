@@ -45,11 +45,17 @@ internal class ShareAudioReceiver(
      * Enlace de solo recepción con la oferta remota [sdp]; devuelve la
      * respuesta sin ajustar (Dart la ajusta y la aplica con `setLocalAnswer`).
      */
-    fun createAnswer(peerId: String, sdp: String, iceServers: Any?, result: MethodChannel.Result) {
+    fun createAnswer(
+        peerId: String,
+        sdp: String,
+        iceServers: Any?,
+        policy: String?,
+        result: MethodChannel.Result,
+    ) {
         close(peerId)
         val factory = factory ?: create()
         val connection = factory.createPeerConnection(
-            ShareAudioLinks.configuration(iceServers),
+            ShareAudioLinks.configuration(iceServers, policy),
             observer(peerId) { track -> ShareAudioLinks.reply { onTrack(peerId, track) } },
         ) ?: return result.error("peer", "Could not create the share link", null)
         links[peerId] = connection

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261112-app-audio-compartido-la-politica-de-rele-llega",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/app-audio-compartido-la-politica-de-rele-llega",
   "baseCommit": "1f22335fe131859237f5f4361ddbe032371256fd",
   "revision": 2,
@@ -31,12 +31,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "927037cd01280f0764e29eccb0547f96f66cfe40",
+      "attempts": 1,
       "startedAt": "2026-11-12T19:09:53.908Z",
       "doneAt": "2026-11-12T19:12:00.639Z",
-      "summary": "los datasources de audio compartido llevan iceTransportPolicy relay por el canal con la bandera (la pasa el provider desde peerConnection.forceRelay); pruebas AC3/AC4 del canal"
+      "summary": "los datasources de audio compartido llevan iceTransportPolicy relay por el canal con la bandera (la pasa el provider desde peerConnection.forceRelay); pruebas AC3/AC4 del canal",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 2,
+      "baseCommit": "29cfd570f7c214297006cc6f10b76cf7be000492",
+      "startedAt": "2026-11-12T19:12:00.926Z",
+      "doneAt": "2026-11-12T19:13:17.208Z",
+      "summary": "Kotlin aplica IceTransportsType.RELAY cuando el canal trae iceTransportPolicy relay (oferta y respuesta)"
     }
   },
   "pending": {

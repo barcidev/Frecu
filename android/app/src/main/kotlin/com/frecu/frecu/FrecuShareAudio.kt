@@ -59,6 +59,9 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * Los SDP van y vuelven sin ajustar: Dart les aplica `tuneOpusMusic`.
  */
 object FrecuShareAudio {
+    /** `relay` si la compilación fuerza el relevo por TURN (`FRECU_FORCE_RELAY`). */
+    private val MethodCall.policy: String? get() = argument<String>("iceTransportPolicy")
+
     private const val TAG = "FrecuShareAudio"
     private const val METHODS = "frecu/share_audio"
     private const val EVENTS = "frecu/share_audio/events"
@@ -170,7 +173,7 @@ object FrecuShareAudio {
                 sendTrack?.setEnabled(call.argument<Boolean>("enabled") ?: true)
                 result.success(null)
             }
-            "createOffer" -> createOffer(peerId, call.argument("iceServers"), result)
+            "createOffer" -> createOffer(peerId, call.argument("iceServers"), call.policy, result)
             "setLocalOffer" -> describe(
                 senders[peerId], SessionDescription.Type.OFFER, call, result, local = true,
             )
@@ -183,7 +186,7 @@ object FrecuShareAudio {
                 if (peerId == null || sdp == null || receiving == null) {
                     result.error("peer", "Missing the share offer", null)
                 } else {
-                    receiving.createAnswer(peerId, sdp, call.argument("iceServers"), result)
+                    receiving.createAnswer(peerId, sdp, call.argument("iceServers"), call.policy, result)
                 }
             }
             "setLocalAnswer" -> describe(
@@ -392,7 +395,12 @@ object FrecuShareAudio {
         ShareAudioLinks.reply { emit(mapOf("type" to "level", "value" to value)) }
     }
 
-    private fun createOffer(peerId: String?, iceServers: Any?, result: MethodChannel.Result) {
+    private fun createOffer(
+        peerId: String?,
+        iceServers: Any?,
+        policy: String?,
+        result: MethodChannel.Result,
+    ) {
         val factory = sendFactory
         val track = sendTrack
         if (peerId == null || factory == null || track == null) {
@@ -400,7 +408,7 @@ object FrecuShareAudio {
         }
         closePeer(peerId)
         val connection = factory.createPeerConnection(
-            ShareAudioLinks.configuration(iceServers),
+            ShareAudioLinks.configuration(iceServers, policy),
             observer(peerId),
         )
             ?: return result.error("peer", "Could not create the share link", null)

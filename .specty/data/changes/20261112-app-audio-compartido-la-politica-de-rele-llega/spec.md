@@ -46,7 +46,7 @@ Con `FRECU_FORCE_RELAY` activa, los enlaces del audio compartido (Android envía
   - files: lib/features/share_audio/data/datasources/share_audio_capture_datasource.dart, lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, lib/features/share_audio/presentation/providers/share_audio_repository_provider.dart, test/features/share_audio/data/share_audio_fakes.dart, test/features/share_audio/data/share_audio_channel_test.dart, test/features/share_audio/data/share_audio_sender_test.dart, test/features/share_audio/data/share_audio_listener_test.dart
   - ac: AC3, AC4
   - verify: flutter test test/features/share_audio
-- [ ] T2: Kotlin aplica la política
+- [x] T2: Kotlin aplica la política
   - files: android/app/src/main/kotlin/com/frecu/frecu/ShareAudioLinks.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt
   - ac: AC3
   - verify: flutter build apk --debug
