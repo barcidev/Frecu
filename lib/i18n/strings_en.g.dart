@@ -1001,6 +1001,9 @@ class _Translations$lobby$join$scan$en extends Translations$lobby$join$scan$es {
 	@override String get torch => 'Flashlight';
 	@override String get hint => 'Point at the QR the host shows on their phone.';
 	@override String get invalid => 'This QR isn\'t a Frecu invite.';
+	@override String get pickImage => 'Choose image';
+	@override String get noQrInImage => 'There is no QR in that image.';
+	@override String get imageUnreadable => 'Couldn\'t read the image.';
 	@override String get found => 'Room found';
 	@override String get foundInternet => 'Room found · over the internet';
 	@override String get noNote => 'Room without a note';
@@ -1499,6 +1502,9 @@ extension on TranslationsEn {
 			'lobby.join.scan.torch' => 'Flashlight',
 			'lobby.join.scan.hint' => 'Point at the QR the host shows on their phone.',
 			'lobby.join.scan.invalid' => 'This QR isn\'t a Frecu invite.',
+			'lobby.join.scan.pickImage' => 'Choose image',
+			'lobby.join.scan.noQrInImage' => 'There is no QR in that image.',
+			'lobby.join.scan.imageUnreadable' => 'Couldn\'t read the image.',
 			'lobby.join.scan.found' => 'Room found',
 			'lobby.join.scan.foundInternet' => 'Room found · over the internet',
 			'lobby.join.scan.noNote' => 'Room without a note',
@@ -1935,11 +1941,11 @@ extension on TranslationsEn {
 			'splash.mesh' => 'P2P mesh',
 			'splash.skip' => 'Tap to enter',
 			'messages.button' => 'Messages',
+			_ => null,
+		} ?? switch (path) {
 			'messages.kicker' => 'For the whole frecu',
 			'messages.title' => 'Quick messages',
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kinds.behind' => 'I fell behind',
 			'messages.kinds.stop' => 'Stop at the next one',
 			'messages.kinds.fuel' => 'I need fuel',

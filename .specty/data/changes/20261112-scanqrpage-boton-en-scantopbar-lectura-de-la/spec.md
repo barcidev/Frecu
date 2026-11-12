@@ -49,7 +49,7 @@ El escáner muestra un botón «Elegir imagen» entre el título y la linterna: 
 
 ## Tareas
 
-- [ ] T1: Textos, botón, lectura de imagen y avisos en ScanQrPage
+- [x] T1: Textos, botón, lectura de imagen y avisos en ScanQrPage
   - files: lib/features/lobby/presentation/pages/scan_qr_page.dart, lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json
   - ac: AC2, AC3, AC4, AC6, AC7, AC8, AC9
   - verify: flutter analyze
