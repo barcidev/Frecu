@@ -95,6 +95,8 @@ class VoiceRepositoryImpl implements VoiceRepository {
   StreamSubscription<Set<AudioDevice>>? _devicesSubscription;
   StreamSubscription<void>? _webRtcDevicesSubscription;
   Timer? _reapplyRoute;
+  int _routeTicket = 0;
+  Future<void> _routeQueue = Future.value();
 
   final StreamController<bool> _isTalkingController =
       StreamController<bool>.broadcast();
@@ -373,23 +375,39 @@ class VoiceRepositoryImpl implements VoiceRepository {
   }
 
   @override
-  Future<Result<void>> setAudioRoute(AudioRoute route) async {
-    try {
-      switch (route) {
-        case AudioRoute.speaker:
-          await _audioSession.setSpeakerphoneOn(true);
-        case AudioRoute.earpiece:
-          await _audioSession.setSpeakerphoneOn(false);
-        case AudioRoute.bluetooth:
-          await _audioSession.setSpeakerphoneOnButPreferBluetooth();
+  Future<Result<void>> setAudioRoute(AudioRoute route) {
+    _reapplyRoute?.cancel();
+    _activeAudioRoute = route;
+    _emit(_audioRouteController, route);
+    return _enqueueAudioRoute(route);
+  }
+
+  Future<Result<void>> _enqueueAudioRoute(AudioRoute route) {
+    final ticket = ++_routeTicket;
+    final completer = Completer<Result<void>>();
+    _routeQueue = _routeQueue.whenComplete(() async {
+      if (ticket != _routeTicket) {
+        completer.complete(const Result.success(null));
+        return;
       }
-      _activeAudioRoute = route;
-      _emit(_audioRouteController, route);
-      return const Result.success(null);
-    } on Object catch (e, st) {
-      AppLogger.e('Error changing audio route', e, st);
-      return Result.failure(Failure.audio(message: e.toString()));
-    }
+      try {
+        switch (route) {
+          case AudioRoute.speaker:
+            await _audioSession.setSpeakerphoneOn(true);
+          case AudioRoute.earpiece:
+            await _audioSession.setSpeakerphoneOn(false);
+          case AudioRoute.bluetooth:
+            await _audioSession.setSpeakerphoneOnButPreferBluetooth();
+        }
+        completer.complete(const Result.success(null));
+      } on Object catch (e, st) {
+        AppLogger.e('Error changing audio route', e, st);
+        completer.complete(
+          Result.failure(Failure.audio(message: e.toString())),
+        );
+      }
+    });
+    return completer.future;
   }
 
   /// Vuelve a aplicar la ruta elegida cuando audioswitch se calma; elegir la
@@ -397,7 +415,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
   void _reapplyRouteSoon() {
     _reapplyRoute?.cancel();
     _reapplyRoute = Timer(const Duration(milliseconds: 250), () {
-      unawaited(setAudioRoute(_activeAudioRoute));
+      unawaited(_enqueueAudioRoute(_activeAudioRoute));
     });
   }
 
