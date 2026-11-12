@@ -52,3 +52,23 @@ Interfaz de dominio `QrImagePicker` (`Future<Result<String?>> pick()`), implemen
   - files: test/features/lobby/data/image_picker_datasource_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/lobby/data/image_picker_datasource_test.dart
+
+## Cierre
+
+### Resumen
+
+Dependencia image_picker, contrato `QrImagePicker` (`pick()` y `isSupported`), `ImagePickerDataSource` solo galería con selector inyectable, provider `qrImagePicker` y tres pruebas (elige, cancela, falla).
+
+### Desviaciones
+
+- Se añadió `isSupported` al contrato para cumplir `one_member_abstracts` sin `// ignore:`.
+- Se amplió el alcance a `.flutter-plugins-dependencies` (generado por `pub add`).
+- Las pruebas se escribieron en T2, no antes del código de T1.
+
+### Decisiones
+
+- Fallos del plugin se devuelven como `Failure.unexpected`.
+
+### Pendientes
+
+- Usar el selector en el escáner y leer el QR de la imagen (cortes siguientes).
