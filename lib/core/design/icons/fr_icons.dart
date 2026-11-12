@@ -236,6 +236,15 @@ abstract final class FrIcons {
     FrIconPath('M13.5 3L5.5 13.5H11L10 21l8.5-11H13z'),
   ]);
 
+  /// Galería: elegir una imagen.
+  static const gallery = FrIconData('gallery', [
+    FrIconRect(3.5, 4.5, 17, 15, rx: 3),
+    FrIconCircle(9, 9.8, 1.6),
+    FrIconPath(
+      'M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0L15.5 17M13.5 15l1.8-1.8a1.6 1.6 0 0 1 2.2 0L20 15.7',
+    ),
+  ]);
+
   /// Señal.
   static const signal = FrIconData('signal', [
     FrIconCircle(12, 12, 1.8),

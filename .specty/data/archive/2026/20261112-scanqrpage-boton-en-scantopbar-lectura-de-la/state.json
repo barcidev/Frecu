@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "20261112-scanqrpage-boton-en-scantopbar-lectura-de-la",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/scanqrpage-boton-en-scantopbar-lectura-de-la",
+  "baseCommit": "9f8b0a8823ecc9b2e02fe6909cdb1e01b6f3dc67",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cf7cbc5d185d949ecd4e2a45265bb44091d740e58a99e320ee1d24b02c96971b",
+    "at": "2026-11-12T17:17:39.220Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:715fb3c621b156165e8f621ec6a4ca94b9ddbc70a996d3771d4585b43afb2cd2",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ef83dece5d1202fc5334775995b53c8602783b7c0bf08d566ca6ddc99a11a338",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "ffbe32130555c795c8f572dfda24da16ce76f7ec",
+      "attempts": 1,
+      "startedAt": "2026-11-12T17:17:39.633Z",
+      "doneAt": "2026-11-12T17:19:08.601Z",
+      "summary": "Botón Elegir imagen en ScanTopBar, _pickImage con imageAnalyzer y avisos (también sin cámara), textos es/en",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "775212ab2628c64125d1b2e391b01b13267f24d6",
+      "attempts": 1,
+      "startedAt": "2026-11-12T17:19:08.913Z",
+      "doneAt": "2026-11-12T17:20:30.950Z",
+      "summary": "Pruebas con dobles de selector y analizador: AC2-AC9; AC10 manual anotado como pendiente",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 10,
+    "T": 2
+  },
+  "closingSubmittedAt": "2026-11-12T17:22:22.655Z"
+}
