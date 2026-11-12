@@ -79,6 +79,16 @@ framework de UI:
   («Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>»);
   por `/j/<id>`, el enlace largo.
 
+- `relay=1` (**solo para pruebas de consumo**): obliga a que todos los
+  enlaces WebRTC del invitado (voz y audio compartido) usen solo candidatos del
+  relé TURN (`iceTransportPolicy: 'relay'`), para medir el peor caso de datos.
+  Va en el fragmento o en la consulta: `/<alias>#4827&relay=1` (el fragmento del
+  alias es el código; también `?relay=1`), `/j/<id>#c=4827&relay=1`. Deja una
+  línea en la consola y una etiqueta «relay» discreta abajo a la izquierda. Un
+  enlace compartido normal nunca la lleva; sin ella, nada cambia. Solo sirve en
+  frecus por internet (las locales no dan TURN). La app tiene su equivalente
+  con `--dart-define=FRECU_FORCE_RELAY=true`.
+
 
 ```bash
 npm install

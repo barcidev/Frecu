@@ -8,7 +8,7 @@
 import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import { shareContent, shareLink, type Invite, type StorageLike } from "./invite";
-import { Mesh, fetchIceServers, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
+import { Mesh, fetchIceServers, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
 import { Messages } from "./messages";
 import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
@@ -65,6 +65,9 @@ export class Call {
   /** Pidiendo el micrófono otra vez. */
   private asking = false;
   private micBlocked = false;
+  /** `relay=1` en el enlace: solo candidatos del relé TURN (pruebas de consumo). */
+  private readonly relayOnly = relayRequested(location.hash, location.search);
+  private relayTag: HTMLElement | null = null;
 
   constructor(
     private readonly app: HTMLElement,
@@ -108,10 +111,22 @@ export class Call {
 
   start(): void {
     this.screen.mount(this.model());
+    if (this.relayOnly) this.showRelayTag();
     window.scrollTo(0, 0);
     this.session.subscribe((e) => this.onEvent(e));
     this.session.start();
     this.tab.start();
+  }
+
+  /** Etiqueta discreta y una línea de log: la opción `relay=1` está activa. */
+  private showRelayTag(): void {
+    console.info("Frecu: relay=1, solo candidatos del relé TURN (pruebas de consumo)");
+    const tag = document.createElement("div");
+    tag.className = "gw-relay";
+    tag.textContent = "relay";
+    tag.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tag);
+    this.relayTag = tag;
   }
 
   leave(): void {
@@ -176,7 +191,7 @@ export class Call {
     this.share = new SharedAudio({
       localId: peerId,
       iceServers: this.iceServers,
-      createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
+      createPeer: (config) => new RTCPeerConnection(withRelay(config, this.relayOnly)) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onStream: (stream) => {
         if (stream) this.sharedOut.attach(stream as MediaStream | MediaStreamTrack);
@@ -220,7 +235,7 @@ export class Call {
       localId: this.session.state.peerId ?? "",
       iceServers: this.ice,
       localStream: this.stream as StreamLike | null,
-      createPeer: (config) => new RTCPeerConnection(config) as unknown as PeerLike,
+      createPeer: (config) => new RTCPeerConnection(withRelay(config, this.relayOnly)) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onTrack: (id, stream) => this.audio.attach(id, stream as MediaStream),
       onLink: (id, link) => {
@@ -397,6 +412,7 @@ export class Call {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.audio.clear();
     this.screen.destroy();
+    this.relayTag?.remove();
     this.ui.onEnd(phase, this.session.state.note ?? this.invite.note);
   }
 }

@@ -6,7 +6,11 @@ import 'package:frecu/features/share_audio/data/datasources/share_audio_channel.
 /// solo envío por persona, aparte de la voz. Los SDP vuelven sin ajustar.
 class ShareAudioCaptureDataSource {
   /// Crea la fuente sobre el canal compartido.
-  ShareAudioCaptureDataSource(this._channel);
+  ShareAudioCaptureDataSource(this._channel, {this.iceTransportPolicy});
+
+  /// `relay` fuerza solo candidatos de relevo (`FRECU_FORCE_RELAY`); `null`
+  /// deja la política por defecto.
+  final String? iceTransportPolicy;
 
   final ShareAudioChannel _channel;
 
@@ -33,6 +37,7 @@ class ShareAudioCaptureDataSource {
     final sdp = await _channel.invoke<String>('createOffer', {
       'peerId': peerId,
       'iceServers': iceServers,
+      'iceTransportPolicy': ?iceTransportPolicy,
     });
     if (sdp == null) throw StateError('No share offer for $peerId');
     return sdp;

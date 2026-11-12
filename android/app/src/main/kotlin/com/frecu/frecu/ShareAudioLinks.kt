@@ -41,7 +41,7 @@ internal object ShareAudioLinks {
     }
 
     /** STUN y TURN como los de la voz: `{urls, username?, credential?}`. */
-    fun configuration(raw: Any?): PeerConnection.RTCConfiguration {
+    fun configuration(raw: Any?, policy: String? = null): PeerConnection.RTCConfiguration {
         val servers = (raw as? List<*>).orEmpty().mapNotNull { item ->
             val server = item as? Map<*, *> ?: return@mapNotNull null
             val urls = when (val value = server["urls"]) {
@@ -57,6 +57,8 @@ internal object ShareAudioLinks {
         }
         return PeerConnection.RTCConfiguration(servers).apply {
             sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
+            // FRECU_FORCE_RELAY: solo candidatos de relevo (TURN).
+            if (policy == "relay") iceTransportsType = PeerConnection.IceTransportsType.RELAY
         }
     }
 
