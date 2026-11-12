@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-corregir-volumen-del-audio-compartido-en-ios",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/corregir-volumen-del-audio-compartido-en-ios",
   "baseCommit": "7e9cce27a278d829ffd4a63102b34d56237a60bd",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:af5b70d0985a1d4a97411cb1d13ffe31836565c2def573b7494ef7d7d1892033",
@@ -30,12 +30,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "73eddc8c998fbcc8028f0051f805d098704c8e6e",
+      "attempts": 1,
       "startedAt": "2026-11-12T23:49:01.042Z",
       "doneAt": "2026-11-12T23:51:40.654Z",
-      "summary": "Extrae StereoPlayoutDevice y PlayoutRenderer a StereoPlayoutDevice.swift, aplica ganancia suavizada tras eq.process sin node.volume y agrega pruebas en RunnerTests"
+      "summary": "Extrae StereoPlayoutDevice y PlayoutRenderer a StereoPlayoutDevice.swift, aplica ganancia suavizada tras eq.process sin node.volume y agrega pruebas en RunnerTests",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -46,5 +46,6 @@
     "A": 1,
     "AC": 4,
     "T": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-12T23:52:09.178Z"
 }

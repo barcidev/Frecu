@@ -46,3 +46,22 @@ Corregir el control de volumen del audio compartido en iOS (`ShareAudioReceiver`
   - files: ios/Runner/ShareAudioReceiver.swift, ios/Runner/StereoPlayoutDevice.swift, ios/Runner.xcodeproj/project.pbxproj, ios/RunnerTests/RunnerTests.swift
   - ac: AC1, AC2, AC3, AC4
   - verify: xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=E9AA03C3-D2DF-4CC8-8879-CFB221FD21FC' -only-testing:RunnerTests
+
+## Cierre
+
+### Resumen
+
+Se corrigió el control de volumen del audio compartido en iOS aplicando la ganancia suavizada directamente en `PlayoutRenderer.render(...)` después de `eq.process(...)`, sin asignar memoria en el hilo de render y sin depender de `AVAudioSourceNode.volume`. Además, se extrajeron `StereoPlayoutDevice` y `PlayoutRenderer` a `ios/Runner/StereoPlayoutDevice.swift` para mantener `ShareAudioReceiver.swift` por debajo del límite de líneas y se añadieron pruebas unitarias en `ios/RunnerTests/RunnerTests.swift`.
+
+### Desviaciones
+
+- Ninguna respecto al alcance y diseño propuestos.
+
+### Decisiones
+
+- Se eliminó la escritura de `node.volume` (y se dejó `engine.mainMixerNode.outputVolume` en su valor por defecto `1.0`) para evitar doble atenuación y mantener un único punto de control de ganancia en `PlayoutRenderer`.
+- Se usó `os_unfair_lock` + `os_unfair_lock_trylock` en `PlayoutRenderer` con suavizado exponencial por muestra (`tau = 15 ms` a `48 kHz`), manteniendo el mismo patrón no bloqueante de `ShareAudioEq`.
+
+### Pendientes
+
+- P331: Validar manualmente en un iPhone físico (AC4) que al mover la barra de volumen del audio compartido la salida sube, baja y se silencia sin clics ni afectar la voz (el dispositivo físico figuraba offline durante esta sesión).
