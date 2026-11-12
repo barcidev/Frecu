@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "20261112-app-voz-bandera-frecu-force-relay-iceconfig-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/app-voz-bandera-frecu-force-relay-iceconfig-y",
+  "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:019950215b4e618e6762c03c8d1b8555b6e8bc289b80ba6ce17fa2911544fc6b",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:59c0c541b19776118f966cf741ba50139951ff33e62bf93d87ca3bcafa7604fa",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 2,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cf5070f2630d0b8aca5980a53d5f616191aa7a114f1480c4471bb843940a08b0",
+    "at": "2026-11-12T18:59:39.036Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
