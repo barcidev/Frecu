@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "20261111-sonido-por-bluetooth-al-elegirlo",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/sonido-por-bluetooth-al-elegirlo",
+  "baseCommit": "1b47fb9c72a83a06a1e5fc9d9a1a97eb8fa5f2cf",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c3642f03231a5c77e182d64524deaf74c4158ae67f72f1b1c1d1d417b065a6ca",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e04f3ed7e07a3c94f4a359896e1ef367c6dea44cd3d63c1ad4b4187a2c46d0e3",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:71e35e6fea29ff69ce44b100238ac38eafaa7053c06f0697e105c07d092412b8",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:82bfa2aadd068e6f40b07f7909c25dae8da4d6ed066d5dffbad46102793540e8",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:fd06b3672293cdba40b53be16cfeb4739c128118fd1f47ad4c32b1ed8144f199",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 6,
+    "T": 1,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e9df9202df92c34388021446ec41b99be9e41171f8269e0426b6ddedfd30dc77",
+    "at": "2026-11-12T01:43:21.288Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
