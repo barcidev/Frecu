@@ -33,6 +33,12 @@ extension _Reconnection on RoomRepositoryImpl {
 
   /// Cuenta la espera de la reconexión en el estado y en la notificación.
   void _onReconnectWait(Duration retryIn, int attempt) {
+    if (_following) {
+      if (_status != const RoomStatus.connecting()) {
+        _setStatus(const RoomStatus.connecting());
+      }
+      return;
+    }
     _setStatus(RoomStatus.reconnecting(retryIn: retryIn, attempt: attempt));
     if (retryIn == Duration.zero) return;
     unawaited(

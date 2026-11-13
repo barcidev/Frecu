@@ -17,6 +17,6 @@ Evitar que al recibir o seguir un traspaso voluntario (`host_handover`), los inv
 
 ## Tareas
 
-- [ ] T1: Evitar `RoomStatus.reconnecting` y la espera «anfitrión no responde» al seguir un traspaso voluntario, con pruebas de datos, proveedor y widget
+- [x] T1: Evitar `RoomStatus.reconnecting` y la espera «anfitrión no responde» al seguir un traspaso voluntario, con pruebas de datos, proveedor y widget
   - files: lib/features/room/data/repositories/room_repository_takeover.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, test/features/room/data/room_handover_test.dart, test/features/room/presentation/host_silence_test.dart
   - verify: flutter test test/features/room/data/room_handover_test.dart test/features/room/presentation/host_silence_test.dart

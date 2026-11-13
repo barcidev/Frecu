@@ -59,6 +59,7 @@ extension _Takeover on RoomRepositoryImpl {
     if (session != _session) return;
     _isHost = false;
     _following = true;
+    _setStatus(const RoomStatus.connecting());
     _target = _JoinTarget(
       uri: back,
       host: rival.address,
@@ -110,6 +111,7 @@ extension _Takeover on RoomRepositoryImpl {
     _takeover.previousHost = host?.displayName;
     if (to != _localParticipantId) {
       _following = true;
+      _setStatus(const RoomStatus.connecting());
       _target = target.toward(
         address,
         port: message.port,
@@ -210,6 +212,7 @@ extension _Takeover on RoomRepositoryImpl {
     await _server.stop();
     _isHost = false;
     _following = true;
+    _setStatus(const RoomStatus.connecting());
     _outranked = const HostRival(host: '', term: 0, address: '', port: 0);
     _target = _JoinTarget(
       uri: cloudConfig.guestSocket(internetId),
