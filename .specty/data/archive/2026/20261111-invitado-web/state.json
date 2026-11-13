@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261111-invitado-web",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/invitado-web",
   "baseCommit": "39d8aa4cfabca4859e47184a64e66013f9b32eec",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f0aa92b7cbb1e7594c9493b762e6943d2a372092630ef1e4fac0887e1fb58ddf",
+    "at": "2026-11-11T19:54:56.119Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -51,11 +58,5 @@
     "C": 7,
     "R": 5
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f0aa92b7cbb1e7594c9493b762e6943d2a372092630ef1e4fac0887e1fb58ddf",
-    "at": "2026-11-11T19:54:56.119Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-13T06:46:35.148Z"
 }

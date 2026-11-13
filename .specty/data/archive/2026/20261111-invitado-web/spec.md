@@ -92,3 +92,26 @@ Quien recibe el enlace de una frecu por internet entra desde el navegador del te
 - R3: Los navegadores dentro de otras apps (WhatsApp, Instagram) pueden no dar el micrófono o bloquear el audio — se detecta la falta de `getUserMedia` y se ofrece «Copiar enlace» para abrirlo en Chrome o Safari (AC2).
 - R4: Safari no reproduce audio sin un gesto del usuario — el toque en «Entrar» crea y arranca los `<audio>`. Si alguno no suena, un toque en la sala lo reintenta.
 - R5: Micrófono abierto con altavoz en el navegador produce eco — se piden `echoCancellation` y `noiseSuppression`, y se comprueba en AC12.
+
+## Cierre
+
+### Resumen
+
+Se completaron e integraron en `develop` los 7 cortes de la épica (`C1`–`C7`): página del invitado web en TypeScript puro (`cloud/guest/`) servida por el Worker de `cloud/` con esbuild y CSP estricta, participante web en la app (`client: "web"`, `Participant.web`, exclusión de la sucesión y fixtures de contrato en `cloud/test/fixtures/protocolo/`), malla WebRTC con PTT/abierto y TURN, flujo sin micrófono (`recvonly`) con Wake Lock y reconexión al volver a la pestaña, tolerancia a caída y traspaso por internet, mensajes rápidos, SOS, audio compartido con volumen propio y «Compartir enlace», además de los ajustes finales de `C7` (`cloud/test/` con 236 pruebas pasando y `flutter analyze && flutter test` limpios).
+
+### Desviaciones
+
+- En `C7`, la prueba en iPhone real mostró que la barra de volumen del audio compartido en Safari no tenía efecto; se corrigió `SharedAudioOut` / `ShareStrip` en `cloud/guest/ui/strip.ts` y `cloud/guest/share.ts` (forzar `GainNode` en iOS/iPadOS aunque `el.volume` sea escribible en JS, fijar `muted = true` y `volume = 0` antes de asignar `srcObject`, reanudar `AudioContext` en `attach`/`setLevel`, silenciar con `level <= 0` y actualizar sin foco) junto con 6 pruebas en `cloud/test/strip.test.ts`.
+- El dominio propio del Worker (`join.frecu.app`) y los enlaces cortos (`/<alias>#<código>`) quedaron integrados fuera del alcance original en cortes complementarios previos al cierre de `C7`.
+
+### Decisiones
+
+- Mantener `cloud/guest/` sin framework de UI ni dependencias de terceros, empaquetado con `esbuild` en `cloud/public/` y probado con `vitest` y `dart` sobre fixtures compartidos.
+- Identificar al invitado web con `client: "web"` y `web: true` de forma aditiva (`v=1`), excluyéndolo siempre de `RoomSuccession` y `seatHold` de anfitrión.
+- Forzar la ruta `GainNode` de Web Audio en dispositivos iOS/iPadOS sin confiar solo en `volumeWorks(el)`.
+- Dejar el despliegue en producción del Worker (`join.frecu.app`) bajo decisión explícita del usuario.
+
+### Pendientes
+
+- Despliegue del Worker (`P289`, `P322`, `P323`) y pruebas en producción con datos móviles, enlace corto y traspaso voluntario (`P271`, `P300`, `P301`, `P303`, `P310`).
+- Mejoras y seguridad ya registradas en `specty memory`: `P258` (detector de voz real en micrófono abierto), `P259` (`DOWNLOAD_URL` a tiendas), `P270` (omitir `hostSecret` en `room_state` enviado a invitados web), `P273` (dividir `cloud/guest/mesh.ts`) y `P281` (decidir visibilidad de la franja de audio compartido durante «Reconectando»).
