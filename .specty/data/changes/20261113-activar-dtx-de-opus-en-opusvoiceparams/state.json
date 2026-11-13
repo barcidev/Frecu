@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-activar-dtx-de-opus-en-opusvoiceparams",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "feature/activar-dtx-de-opus-en-opusvoiceparams",
+  "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:efb698f1a6be828dad65771b6d03e425a5d42381428e1579e6616d26bb5a7cdb",
+    "at": "2026-11-13T07:15:59.083Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
