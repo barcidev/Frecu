@@ -39,7 +39,7 @@ Eliminar los textos en desuso `room.internet.*` y `room.sheets.invite.internet.a
   - files: lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/internet_room_ui_test.dart
   - ac: AC1, AC3
   - verify: flutter analyze && flutter test test/features/room/presentation/internet_room_ui_test.dart
-- [ ] T2: Eliminar `room.internet.*` y `room.sheets.invite.internet.andWifi` de los i18n y regenerar `slang`
+- [x] T2: Eliminar `room.internet.*` y `room.sheets.invite.internet.andWifi` de los i18n y regenerar `slang`
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart
   - ac: AC2, AC3
   - verify: dart run slang && flutter analyze && flutter test test/features/room/presentation/internet_room_ui_test.dart

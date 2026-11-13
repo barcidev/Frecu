@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-unificar-notenames-y-limpiar-textos-room",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/unificar-notenames-y-limpiar-textos-room",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
   "revision": 1,
@@ -31,12 +31,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "42af149779ab24ce27febfb6f644dd76cbc5fcec",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:18:51.470Z",
       "doneAt": "2026-11-13T08:30:55.601Z",
-      "summary": "Quitada la rama y Wi-Fi de InviteSheet en frecus por internet y desvinculado internet_room_ui_test.dart de t.room.internet"
+      "summary": "Quitada la rama y Wi-Fi de InviteSheet en frecus por internet y desvinculado internet_room_ui_test.dart de t.room.internet",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ac791fd8299044e392236925ea25b9ad83e65154",
+      "startedAt": "2026-11-13T08:30:55.908Z",
+      "doneAt": "2026-11-13T08:31:34.345Z",
+      "summary": "Eliminadas las claves room.internet.* y room.sheets.invite.internet.andWifi en i18n y regenerados los archivos de slang"
     }
   },
   "pending": {
