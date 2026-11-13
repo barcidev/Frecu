@@ -23,11 +23,12 @@ import 'package:frecu/i18n/strings.g.dart';
 /// PTT.
 class MicControlSection extends ConsumerWidget {
   /// Crea los controles con el estado de voz y el de habla; [onRoute] abre
-  /// la hoja de ruta de audio.
+  /// la hoja de ruta de audio y [compact] achica el núcleo.
   const MicControlSection({
     required this.voiceState,
     required this.talk,
     required this.onRoute,
+    this.compact = false,
     super.key,
   });
 
@@ -39,6 +40,13 @@ class MicControlSection extends ConsumerWidget {
 
   /// Abre la hoja de ruta de audio.
   final VoidCallback onRoute;
+
+  /// Con la franja del audio compartido, el núcleo ocupa y se ve al 76 %
+  /// (`.sa-compact .ptt` del prototipo) para que todo quepa.
+  final bool compact;
+
+  /// Escala del núcleo compacto.
+  static const double compactScale = 0.76;
 
   /// Ancho máximo del selector (`.ctrls .seg`).
   static const double _selectorWidth = 204;
@@ -80,7 +88,15 @@ class MicControlSection extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        _core(voice),
+        // Siempre el mismo árbol: el núcleo no pierde su estado al
+        // compactarse.
+        Align(
+          heightFactor: compact ? compactScale : 1,
+          child: Transform.scale(
+            scale: compact ? compactScale : 1,
+            child: _core(voice),
+          ),
+        ),
       ],
     );
   }

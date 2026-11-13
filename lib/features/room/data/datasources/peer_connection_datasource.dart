@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:frecu/core/constants/ice_config.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
@@ -41,7 +42,9 @@ class PeerConnectionDataSource {
     this.userMediaFactory,
     this.mediaWaitLimit = const Duration(seconds: 20),
     this.linkWaitLimit = const Duration(seconds: 15),
-  }) {
+    bool? forceRelay,
+  }) : forceRelay = forceRelay ?? IceConfig.forceRelay {
+    AppLogger.i('FRECU_FORCE_RELAY=${this.forceRelay}');
     _signalingSub = signalingClient.messages.listen(
       _handleSignalingMessage,
       onError: (Object error) => AppLogger.w('Signaling error: $error'),
@@ -70,10 +73,21 @@ class PeerConnectionDataSource {
   /// (solo direcciones locales), con STUN y TURN en una frecu por internet.
   List<Map<String, dynamic>> iceServers = const [];
 
+  /// Si los enlaces de voz usan solo candidatos de relevo (TURN): solo para
+  /// pruebas de consumo (`FRECU_FORCE_RELAY`).
+  final bool forceRelay;
+
   Map<String, dynamic> get _config => {
     'iceServers': iceServers,
     'sdpSemantics': 'unified-plan',
+    if (forceRelay) 'iceTransportPolicy': 'relay',
   };
+
+  bool get _hasTurn => iceServers.any((server) {
+    final urls = server['urls'];
+    final list = urls is List ? urls : [urls];
+    return list.any((u) => u is String && RegExp('^turns?:').hasMatch(u));
+  });
 
   static const Map<String, dynamic> _constraints = {
     'audio': {
@@ -338,6 +352,7 @@ class PeerConnectionDataSource {
     await _waitForMedia();
     if (!token.isCurrent) return null;
 
+    _warnIfRelayWithoutTurn();
     final pc = peerConnectionFactory != null
         ? await peerConnectionFactory!(_config)
         : await createPeerConnection(_config);
@@ -349,6 +364,20 @@ class PeerConnectionDataSource {
     _peerConnections[remotePeerId] = pc;
     _setLink(remotePeerId, PeerConnectionState.connecting);
 
+    _listenTo(pc, remotePeerId);
+    await _addLocalMedia(pc);
+    return pc;
+  }
+
+  void _warnIfRelayWithoutTurn() {
+    if (forceRelay && !_hasTurn) {
+      AppLogger.w(
+        'FRECU_FORCE_RELAY activa sin servidores TURN: la voz no conectará',
+      );
+    }
+  }
+
+  void _listenTo(RTCPeerConnection pc, String remotePeerId) {
     pc
       ..onIceCandidate = (candidate) {
         final value = candidate.candidate;
@@ -370,7 +399,9 @@ class PeerConnectionDataSource {
         final link = _linkOf(state);
         if (link != null) _setLink(remotePeerId, link);
       };
+  }
 
+  Future<void> _addLocalMedia(RTCPeerConnection pc) async {
     final stream = _localStream;
     final tracks = stream?.getTracks() ?? const <MediaStreamTrack>[];
     if (stream != null && tracks.isNotEmpty) {
@@ -389,7 +420,6 @@ class PeerConnectionDataSource {
         AppLogger.w('Could not add a receive-only audio transceiver: $e');
       }
     }
-    return pc;
   }
 
   static PeerConnectionState? _linkOf(RTCIceConnectionState state) =>

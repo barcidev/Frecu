@@ -26,6 +26,7 @@ class RoomProximity {
   AppLifecycleListener? _lifecycle;
   bool _foreground = true;
   bool _enabled = false;
+  bool _near = false;
 
   /// Pasó al auricular por el sensor (y debe volver al altavoz al alejar).
   bool _switched = false;
@@ -36,7 +37,11 @@ class RoomProximity {
     _sensor = ref.read(proximityProvider);
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
-        _foreground = state == AppLifecycleState.resumed;
+        if (state == AppLifecycleState.resumed) {
+          _foreground = true;
+        } else if (!_near && !_switched) {
+          _foreground = false;
+        }
         _sync(ref);
       },
     );
@@ -50,7 +55,10 @@ class RoomProximity {
       ..add(
         ref.listenManual<AudioRoute>(
           voiceNotifierProvider.select((voice) => voice.audioRoute),
-          (_, _) => _sync(ref),
+          (_, next) {
+            if (next != AudioRoute.earpiece) _switched = false;
+            _sync(ref);
+          },
           fireImmediately: true,
         ),
       );
@@ -62,9 +70,8 @@ class RoomProximity {
     if (sensor == null) return;
     final route = ref.read(voiceNotifierProvider).audioRoute;
     final wanted =
-        _foreground &&
         (ref.read(preferencesProvider).value?.earpieceOnRaise ?? true) &&
-        (route == AudioRoute.speaker ||
+        ((_foreground && route == AudioRoute.speaker) ||
             (_switched && route == AudioRoute.earpiece));
     if (wanted == _enabled) return;
     _enabled = wanted;
@@ -74,11 +81,14 @@ class RoomProximity {
     } else {
       unawaited(_readings?.cancel());
       _readings = null;
+      _near = false;
       _restore(ref);
     }
   }
 
   void _onReading(WidgetRef ref, bool near) {
+    if (!_enabled || near == _near) return;
+    _near = near;
     final voice = ref.read(voiceNotifierProvider);
     if (near && voice.audioRoute == AudioRoute.speaker) {
       _switched = true;
@@ -96,7 +106,7 @@ class RoomProximity {
   void _restore(WidgetRef ref) {
     if (!_switched) return;
     _switched = false;
-    if (ref.read(voiceNotifierProvider).audioRoute != AudioRoute.earpiece) {
+    if (ref.read(voiceNotifierProvider).audioRoute == AudioRoute.bluetooth) {
       return;
     }
     unawaited(
@@ -116,6 +126,8 @@ class RoomProximity {
     _lifecycle = null;
     unawaited(_readings?.cancel());
     _readings = null;
+    _near = false;
+    _switched = false;
     if (_enabled) unawaited(_sensor?.setEnabled(enabled: false));
     _enabled = false;
   }

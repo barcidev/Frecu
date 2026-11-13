@@ -1,6 +1,6 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLOUDFLARE_STUN, TURN_API } from "../src/index";
+import { CLOUDFLARE_STUN, TURN_API } from "../src/turn";
 import { MAX_GUESTS, sha256Hex } from "../src/room";
 
 const BASE = "https://frecu.test";
@@ -85,7 +85,10 @@ async function upgrade(
 async function connectHost(id: string, secret = "secreto"): Promise<TestSocket> {
   const res = await upgrade(`/rooms/${id}/host?secret=${secret}`);
   expect(res.status).toBe(101);
-  return new TestSocket(res.webSocket!);
+  const host = new TestSocket(res.webSocket!);
+  // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
+  expect((await host.nextJson()).t).toBe("alias");
+  return host;
 }
 
 async function connectGuest(
@@ -343,19 +346,82 @@ describe("TURN", () => {
 });
 
 describe("página /j", () => {
-  it("sirve HTML en español con el botón hacia frecu://join", async () => {
+  /** Directiva de la CSP, sin su nombre. */
+  function directive(csp: string, name: string): string {
+    const d = csp
+      .split(";")
+      .map((p) => p.trim())
+      .find((p) => p.startsWith(`${name} `));
+    return d ? d.slice(name.length + 1) : "";
+  }
+
+  it("AC1: sirve la página del invitado con su CSP, sin scripts en línea", async () => {
     const id = newRoomId();
     const res = await worker().fetch(`${BASE}/j/${id}`);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/html");
     expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Permissions-Policy")).toContain("microphone=(self)");
+
+    const csp = res.headers.get("Content-Security-Policy") ?? "";
+    expect(directive(csp, "default-src")).toBe("'none'");
+    expect(directive(csp, "script-src")).toBe("'self'");
+    expect(directive(csp, "font-src")).toBe("'self'");
+    expect(directive(csp, "connect-src")).toBe("'self' wss://frecu.test");
+    expect(directive(csp, "frame-ancestors")).toBe("'none'");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
+
     const html = await res.text();
-    expect(html).toContain('lang="es"');
-    expect(html).toContain("Abrir en Frecu");
-    expect(html).toContain("frecu://join?");
-    expect(html).toContain(`q.set("x", "${id}")`);
-    // El código sale del fragmento, nunca de la URL que ve el servidor.
-    expect(html).toContain("location.hash");
-    for (const key of ['"c"', '"n"', '"name"']) expect(html).toContain(key);
+    expect(html).toContain('<main class="gw" id="app">');
+    expect(html).toContain('src="/invitado.js"');
+    // Nada en línea: todo <script> carga un archivo y no hay manejadores on…=.
+    for (const tag of html.match(/<script\b[^>]*>/g) ?? []) {
+      expect(tag).toMatch(/\ssrc="\//);
+    }
+    expect(html).not.toMatch(/\son[a-z]+=/);
+    // Nada de terceros: ninguna URL absoluta.
+    expect(html).not.toMatch(/(src|href)="(https?:)?\/\//);
+    // El servidor no toca la página: el id y el código se leen en el navegador.
+    expect(html).not.toContain(id);
+  });
+
+  it("AC1: HEAD también responde la página; otros métodos, 405", async () => {
+    const id = newRoomId();
+    const head = await worker().fetch(`${BASE}/j/${id}`, { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(head.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+    const post = await worker().fetch(`${BASE}/j/${id}`, { method: "POST" });
+    expect(post.status).toBe(405);
+  });
+
+  it("AC1: los scripts, estilos y fuentes que pide la página salen del mismo Worker", async () => {
+    const html = await (await worker().fetch(`${BASE}/j/${newRoomId()}`)).text();
+    const paths = [...html.matchAll(/(?:src|href)="(\/[^"]*)"/g)].map((m) => m[1]);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        "/invitado.js",
+        "/invitado.css",
+        "/fuentes.css",
+        "/vendor/engine.js",
+        "/vendor/components.js",
+        "/vendor/base.css",
+        "/vendor/ui.css",
+        "/vendor/screens.css",
+      ]),
+    );
+    const css = await (await env.ASSETS.fetch(`${BASE}/fuentes.css`)).text();
+    const fonts = [...css.matchAll(/url\('([^']+)'\)/g)].map((m) => `/${m[1]}`);
+    expect(fonts).toHaveLength(3);
+    for (const path of [...paths, ...fonts]) {
+      const res = await env.ASSETS.fetch(`${BASE}${path}`);
+      expect(res.status, path).toBe(200);
+      await res.body?.cancel();
+    }
+    for (const lic of ["archivo", "martianmono", "doto"]) {
+      const res = await env.ASSETS.fetch(`${BASE}/fonts/${lic}/OFL.txt`);
+      expect(res.status, lic).toBe(200);
+      await res.body?.cancel();
+    }
   });
 });

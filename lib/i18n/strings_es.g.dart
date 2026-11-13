@@ -857,6 +857,12 @@ class Translations$room$mesh$es {
 	/// es: 'Sin audio'
 	String get noAudio => 'Sin audio';
 
+	/// es: 'Navegador'
+	String get browser => 'Navegador';
+
+	/// es: '$name entró desde el navegador'
+	String browserJoined({required Object name}) => '${name} entró desde el navegador';
+
 	/// es: 'Libre'
 	String get free => 'Libre';
 
@@ -1776,6 +1782,15 @@ class Translations$lobby$join$scan$es {
 	/// es: 'Este QR no es una invitación de Frecu.'
 	String get invalid => 'Este QR no es una invitación de Frecu.';
 
+	/// es: 'Elegir imagen'
+	String get pickImage => 'Elegir imagen';
+
+	/// es: 'No hay ningún QR en esa imagen.'
+	String get noQrInImage => 'No hay ningún QR en esa imagen.';
+
+	/// es: 'No se pudo leer la imagen.'
+	String get imageUnreadable => 'No se pudo leer la imagen.';
+
 	/// es: 'Frecu encontrada'
 	String get found => 'Frecu encontrada';
 
@@ -2638,6 +2653,9 @@ extension on Translations {
 			'lobby.join.scan.torch' => 'Linterna',
 			'lobby.join.scan.hint' => 'Apunta al QR que muestra el anfitrión en su teléfono.',
 			'lobby.join.scan.invalid' => 'Este QR no es una invitación de Frecu.',
+			'lobby.join.scan.pickImage' => 'Elegir imagen',
+			'lobby.join.scan.noQrInImage' => 'No hay ningún QR en esa imagen.',
+			'lobby.join.scan.imageUnreadable' => 'No se pudo leer la imagen.',
 			'lobby.join.scan.found' => 'Frecu encontrada',
 			'lobby.join.scan.foundInternet' => 'Frecu encontrada · por internet',
 			'lobby.join.scan.noNote' => 'Frecu sin nota',
@@ -2817,6 +2835,8 @@ extension on Translations {
 			'room.mesh.weak' => 'Señal débil',
 			'room.mesh.internet' => 'Por internet',
 			'room.mesh.noAudio' => 'Sin audio',
+			'room.mesh.browser' => 'Navegador',
+			'room.mesh.browserJoined' => ({required Object name}) => '${name} entró desde el navegador',
 			'room.mesh.free' => 'Libre',
 			'room.mesh.invite' => 'Invitar',
 			'room.header.youAreHost' => 'Eres el anfitrión',
@@ -3072,13 +3092,13 @@ extension on Translations {
 			'splash.mesh' => 'Malla P2P',
 			'splash.skip' => 'Toca para entrar',
 			'messages.button' => 'Mensajes',
+			_ => null,
+		} ?? switch (path) {
 			'messages.kicker' => 'Para toda la frecu',
 			'messages.title' => 'Mensajes rápidos',
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
 			'messages.kinds.behind' => 'Me quedé atrás',
 			'messages.kinds.stop' => 'Parada en la próxima',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kinds.fuel' => 'Necesito combustible',
 			'messages.kinds.ok' => 'Todo bien',
 			'messages.kinds.onMyWay' => 'Voy en camino',

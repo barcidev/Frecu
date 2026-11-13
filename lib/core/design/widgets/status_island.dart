@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frecu/core/design/fr_theme.dart';
+import 'package:frecu/core/design/icons/fr_icon.dart';
+import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/motion/fr_noise.dart';
 import 'package:frecu/core/design/motion/fr_spring_curve.dart';
 import 'package:frecu/core/design/motion/reduced_motion.dart';
@@ -30,6 +32,7 @@ enum _IslandKind {
   reconnecting,
   connecting,
   event,
+  sharing,
 }
 
 /// Isla de estado de la frecu: cápsula de 36 px, siempre oscura (también en
@@ -98,6 +101,15 @@ class StatusIsland extends StatelessWidget {
     : tone = StatusIslandTone.neutral,
       labelColor = null,
       _kind = _IslandKind.event,
+      _name = null;
+
+  /// Compartiendo audio: la nota en la señal. Dentro del mismo estado el
+  /// texto (con su reloj) cambia sin volver a entrar.
+  const StatusIsland.sharing({required this.label, super.key})
+    : tone = StatusIslandTone.neutral,
+      leading = null,
+      labelColor = null,
+      _kind = _IslandKind.sharing,
       _name = null;
 
   /// Texto; se muestra en mayúsculas y se anuncia tal cual.
@@ -258,6 +270,10 @@ class StatusIsland extends StatelessWidget {
     ),
     _IslandKind.connecting => const WaveLoader(width: 34, height: 16),
     _IslandKind.event => leading,
+    _IslandKind.sharing => Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: FrIcon(FrIcons.music, size: 16, color: _c.signalFg),
+    ),
     _IslandKind.custom =>
       leading ??
           switch (tone) {

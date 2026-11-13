@@ -1,0 +1,14 @@
+{
+  "type": "peer_joined",
+  "participant": {
+    "id": "peer_3",
+    "displayName": "Sofi",
+    "isHost": false,
+    "isSpeaking": false,
+    "isMuted": false,
+    "connectionState": "connected",
+    "remote": true,
+    "ownsNetwork": false,
+    "web": true
+  }
+}

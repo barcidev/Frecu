@@ -252,7 +252,7 @@ const V = {
     <div class="dock">${UI.btn('Abrir frecu', { icon: 'antenna', attrs: s.net ? 'data-create="net"' : 'data-create' })}</div></section>`,
 
   scan: (s = {}) => `<section class="view v-scan" data-screen="scan" data-theme="dark"><canvas class="cam" data-c="cam"></canvas>
-    <div class="scan-top"><div class="appbar">${UI.ibtn('back', { attrs: 'data-back', label: 'Atrás' })}<span class="ttl"><b>Escanear invitación</b><span class="t-label-s c3">QR de la frecu</span></span>${UI.ibtn('flash', { label: 'Linterna', attrs: 'data-flash' })}</div></div>
+    <div class="scan-top"><div class="appbar">${UI.ibtn('back', { attrs: 'data-back', label: 'Atrás' })}<span class="ttl"><b>Escanear invitación</b><span class="t-label-s c3">QR de la frecu</span></span>${UI.ibtn('gallery', { label: 'Elegir imagen', attrs: 'data-gallery' })}${UI.ibtn('flash', { label: 'Linterna', attrs: 'data-flash' })}</div></div>
     <div class="reticle ${s.lock ? 'lock' : ''}"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="beam"></span><span class="found"><i>${I('check', 's28')}</i></span></div>
     <div class="scan-bottom">${s.lock
       ? `<div class="scan-card"><span><span class="t-label-s cs">${s.net ? 'Frecu encontrada · por internet' : 'Frecu encontrada'}</span><b style="display:block;font:660 18px/1.2 var(--f-ui);font-stretch:108%;margin:7px 0 6px">${ROOM.name}</b><span class="t-label-s c3">${noteTxt(ROOM.note)} · ${s.net ? 'Anfitrión · Andrés' : ROOM.ip}</span></span>${UI.btn('Unirme', { cls: 'btn-s', attrs: s.net ? 'data-join="net"' : 'data-join="qr"' })}</div>`

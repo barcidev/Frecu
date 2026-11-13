@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261111-enlace-corto-de-la-frecu-por-internet",
+  "kind": "epic",
+  "phase": "done",
+  "branch": "feature/enlace-corto-de-la-frecu-por-internet",
+  "baseCommit": "40d91e791c15903aca07235a49e4117ff4234e77",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d8b1469034564ae1f22cbc0694c2651da04a124e9bc1bf4a7b797eff541d131f",
+    "at": "2026-11-11T22:50:16.891Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:87f7ba9c5d07908b322b502e3adff644a4830f17f8d8fa6d144e9b43df2f645c",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ca3a8ed9af4c091092d7968a3441cc87c16055be579b3ef49f9ebd2e5634d6bb",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:62a5e3c1167d7fe6c2f6045c915f8dd19bc24b036de6e82a7406e88efe02741a",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:19ca2ce13254b118f1c6b0ee410fe33235646668065b5d3fd86caace127bea2b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "C": 4,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-11T23:25:03.719Z"
+}

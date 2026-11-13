@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Únete a una frecu · Frecu</title>
+<meta name="description" content="Escanea el QR del anfitrión o pega el enlace de la invitación y entra a la frecu desde el navegador.">
+<link rel="canonical" href="https://frecu.app/unirse">
+<meta name="theme-color" content="#060708">
+<meta property="og:site_name" content="Frecu">
+<meta property="og:locale" content="es_CO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://frecu.app/unirse">
+<meta property="og:title" content="Únete a una frecu · Frecu">
+<meta property="og:description" content="Escanea el QR del anfitrión o pega el enlace de la invitación y entra a la frecu desde el navegador.">
+<meta property="og:image" content="https://frecu.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/fuentes.css">
+<link rel="stylesheet" href="/vendor/base.css">
+<link rel="stylesheet" href="/vendor/ui.css">
+<link rel="stylesheet" href="/vendor/screens.css">
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<header class="lp-top scrolled">
+  <div class="lp-wrap lp-top-in">
+    <a class="lp-brand" href="/" aria-label="Frecu, inicio"><img src="/favicon.svg" alt="" width="30" height="30"><b>Frecu</b></a>
+    <div class="lp-top-r"><a class="lp-nav-a" href="/">Inicio</a></div>
+  </div>
+</header>
+<main class="lp-prose lp-join-page">
+<span class="kicker t-label"><i></i>Invitación</span>
+<h1>Únete a una frecu.</h1>
+<p class="lp-join-lead">El anfitrión de la frecu muestra un QR o comparte un enlace. Escanéalo aquí mismo o pega el enlace, y entra desde el navegador.</p>
+
+<div class="lp-join-scan" data-escaneo hidden>
+  <button class="btn btn-primary lp-join-scan-btn" type="button" data-escanear><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M4 12h16"/></svg><span class="lbl">Escanear QR</span></button>
+  <p class="lp-join-scan-nota"><svg class="ic s16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>La cámara se pedirá solo al escanear. La imagen no sale de tu navegador.</p>
+  <div class="lp-join-o" aria-hidden="true"><span>o pega el enlace</span></div>
+</div>
+
+<form class="lp-join-form" data-unirse novalidate>
+  <label class="field">
+    <span class="field-l"><span class="t-label">Pega el enlace de la invitación</span></span>
+    <span class="field-box"><input class="mono" type="text" name="enlace" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="join.frecu.app/7KQ2X9#4827" aria-describedby="lp-join-aviso"></span>
+  </label>
+  <div class="lp-join-acts">
+    <button class="btn btn-secondary btn-s" type="button" data-pegar hidden>Pegar</button>
+    <button class="btn btn-primary btn-s" type="submit" data-entrar-enlace>Entrar</button>
+  </div>
+  <div class="lp-join-aviso" id="lp-join-aviso" data-aviso role="alert"></div>
+  <noscript><p class="lp-join-noscript">Para entrar desde aquí necesitas JavaScript. También puedes abrir el enlace de la invitación directamente.</p></noscript>
+</form>
+
+<ul class="lp-join-tips">
+  <li><svg class="ic s18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span><b>¿Te mostraron un QR?</b> Toca «Escanear QR» y apunta al código. También sirve la cámara de tu teléfono.</span></li>
+  <li><svg class="ic s18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><b>¿Tienes Frecu?</b> Ábrelo en la app: es más completo.</span></li>
+</ul>
+</main>
+<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="/"><b>Frecu</b></a><nav aria-label="Enlaces legales"><a href="/privacidad">Privacidad</a></nav><span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span></div></footer>
+<script type="module" src="/unirse.js"></script>
+</body>
+</html>

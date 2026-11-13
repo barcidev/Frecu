@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<!-- Plantilla de web/public/og.png (1200 × 630). La captura web/generar_og.py; no se publica. -->
+<title>Frecu · imagen para compartir</title>
+<link rel="stylesheet" href="../public/fuentes.css">
+<link rel="stylesheet" href="../public/vendor/base.css">
+<link rel="stylesheet" href="../public/vendor/ui.css">
+<link rel="stylesheet" href="../public/vendor/screens.css">
+<link rel="stylesheet" href="../public/landing.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body::before { mask-image: radial-gradient(ellipse 85% 75% at 70% 40%, #000 25%, transparent 100%); }
+  .og { position: relative; z-index: 1; width: 1200px; height: 630px; display: grid; grid-template-columns: 1fr 440px; padding: 0 0 0 72px; }
+  .og-copy { display: flex; flex-direction: column; justify-content: center; padding-bottom: 8px; }
+  .og-copy .lp-brand { gap: 12px; }
+  .og-copy .lp-brand canvas { width: 46px; height: 46px; }
+  .og-copy .lp-brand b { font-size: 36px; }
+  .og-copy .kicker { margin-top: 64px; }
+  .og-copy h1 { margin-top: 22px; font: 770 82px/.95 var(--f-ui); font-stretch: 125%; letter-spacing: -.04em; }
+  .og-copy h1 em { font-style: normal; color: var(--signal-fg); white-space: nowrap; }
+  .og-url { margin-top: 52px; display: flex; align-items: center; gap: 10px; color: var(--tx-2); font: 500 15px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .1em; text-transform: uppercase; }
+  .og-url i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px rgba(var(--signal-rgb), .6); }
+  .og-visual { position: relative; display: grid; place-items: center; }
+  .og-visual .lp-dial { width: 600px; height: 600px; top: 50%; }
+</style>
+</head>
+<body>
+<main class="og">
+  <div class="og-copy">
+    <span class="lp-brand"><canvas data-c="brand"></canvas><b>Frecu</b></span>
+    <span class="kicker t-label"><i></i>Sin internet · sin cobertura</span>
+    <h1>Todo tu grupo en la <em>misma frecu.</em></h1>
+    <span class="og-url"><i></i>frecu.app</span>
+  </div>
+  <div class="og-visual">
+    <canvas class="lp-dial" data-c="lpdial"></canvas>
+    <div class="lp-phone lp-hero-phone" data-og-phone style="--s:.68"></div>
+  </div>
+</main>
+<script src="../public/vendor/engine.js"></script>
+<script src="../public/vendor/components.js"></script>
+<script src="../public/vendor/screens.js"></script>
+<script src="og.js"></script>
+</body>
+</html>

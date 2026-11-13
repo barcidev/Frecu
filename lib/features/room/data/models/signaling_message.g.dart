@@ -15,6 +15,7 @@ SignalingJoinMessage _$SignalingJoinMessageFromJson(
       (json['protocolVersion'] as num?)?.toInt() ?? signalingProtocolVersion,
   peerId: json['peerId'] as String?,
   term: (json['term'] as num?)?.toInt(),
+  client: json['client'] as String?,
   type: json['type'] as String? ?? 'join',
 );
 
@@ -26,6 +27,7 @@ Map<String, dynamic> _$SignalingJoinMessageToJson(
   'protocolVersion': instance.protocolVersion,
   'peerId': ?instance.peerId,
   'term': ?instance.term,
+  'client': ?instance.client,
   'type': instance.type,
 };
 

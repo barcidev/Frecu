@@ -490,6 +490,8 @@ class _Translations$room$mesh$en extends Translations$room$mesh$es {
 	@override String get weak => 'Weak signal';
 	@override String get internet => 'Over the internet';
 	@override String get noAudio => 'No audio';
+	@override String get browser => 'Browser';
+	@override String browserJoined({required Object name}) => '${name} joined from a browser';
 	@override String get free => 'Free';
 	@override String get invite => 'Invite';
 }
@@ -999,6 +1001,9 @@ class _Translations$lobby$join$scan$en extends Translations$lobby$join$scan$es {
 	@override String get torch => 'Flashlight';
 	@override String get hint => 'Point at the QR the host shows on their phone.';
 	@override String get invalid => 'This QR isn\'t a Frecu invite.';
+	@override String get pickImage => 'Choose image';
+	@override String get noQrInImage => 'There is no QR in that image.';
+	@override String get imageUnreadable => 'Couldn\'t read the image.';
 	@override String get found => 'Room found';
 	@override String get foundInternet => 'Room found · over the internet';
 	@override String get noNote => 'Room without a note';
@@ -1497,6 +1502,9 @@ extension on TranslationsEn {
 			'lobby.join.scan.torch' => 'Flashlight',
 			'lobby.join.scan.hint' => 'Point at the QR the host shows on their phone.',
 			'lobby.join.scan.invalid' => 'This QR isn\'t a Frecu invite.',
+			'lobby.join.scan.pickImage' => 'Choose image',
+			'lobby.join.scan.noQrInImage' => 'There is no QR in that image.',
+			'lobby.join.scan.imageUnreadable' => 'Couldn\'t read the image.',
 			'lobby.join.scan.found' => 'Room found',
 			'lobby.join.scan.foundInternet' => 'Room found · over the internet',
 			'lobby.join.scan.noNote' => 'Room without a note',
@@ -1676,6 +1684,8 @@ extension on TranslationsEn {
 			'room.mesh.weak' => 'Weak signal',
 			'room.mesh.internet' => 'Over the internet',
 			'room.mesh.noAudio' => 'No audio',
+			'room.mesh.browser' => 'Browser',
+			'room.mesh.browserJoined' => ({required Object name}) => '${name} joined from a browser',
 			'room.mesh.free' => 'Free',
 			'room.mesh.invite' => 'Invite',
 			'room.header.youAreHost' => 'You\'re the host',
@@ -1931,13 +1941,13 @@ extension on TranslationsEn {
 			'splash.mesh' => 'P2P mesh',
 			'splash.skip' => 'Tap to enter',
 			'messages.button' => 'Messages',
+			_ => null,
+		} ?? switch (path) {
 			'messages.kicker' => 'For the whole frecu',
 			'messages.title' => 'Quick messages',
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
 			'messages.kinds.behind' => 'I fell behind',
 			'messages.kinds.stop' => 'Stop at the next one',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kinds.fuel' => 'I need fuel',
 			'messages.kinds.ok' => 'All good',
 			'messages.kinds.onMyWay' => 'On my way',

@@ -47,7 +47,9 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * [AudioPlaybackCaptureConfiguration]. La fábrica de envío no abre el
  * micrófono (`setAudioRecordEnabled(false)`): su hilo de captura llama a
  * [JavaAudioDeviceModule.AudioBufferCallback] con el búfer en ceros, y ahí se
- * escriben 10 ms de la captura con una lectura bloqueante que marca el ritmo.
+ * escriben 10 ms de la captura (la capacidad del búfer: 1920 bytes en estéreo
+ * a 48 kHz) con una lectura bloqueante que marca el ritmo. En ese camino
+ * WebRTC pasa `bytes = 0`, así que el tamaño sale del búfer, no de `bytes`.
  * Sin procesado de voz (eco, ruido, ganancia, paso alto) ni la cadena de
  * [WindFilter]: estéreo a 48 kHz tal cual.
  *
@@ -57,6 +59,9 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * Los SDP van y vuelven sin ajustar: Dart les aplica `tuneOpusMusic`.
  */
 object FrecuShareAudio {
+    /** `relay` si la compilación fuerza el relevo por TURN (`FRECU_FORCE_RELAY`). */
+    private val MethodCall.policy: String? get() = argument<String>("iceTransportPolicy")
+
     private const val TAG = "FrecuShareAudio"
     private const val METHODS = "frecu/share_audio"
     private const val EVENTS = "frecu/share_audio/events"
@@ -168,7 +173,7 @@ object FrecuShareAudio {
                 sendTrack?.setEnabled(call.argument<Boolean>("enabled") ?: true)
                 result.success(null)
             }
-            "createOffer" -> createOffer(peerId, call.argument("iceServers"), result)
+            "createOffer" -> createOffer(peerId, call.argument("iceServers"), call.policy, result)
             "setLocalOffer" -> describe(
                 senders[peerId], SessionDescription.Type.OFFER, call, result, local = true,
             )
@@ -181,7 +186,7 @@ object FrecuShareAudio {
                 if (peerId == null || sdp == null || receiving == null) {
                     result.error("peer", "Missing the share offer", null)
                 } else {
-                    receiving.createAnswer(peerId, sdp, call.argument("iceServers"), result)
+                    receiving.createAnswer(peerId, sdp, call.argument("iceServers"), call.policy, result)
                 }
             }
             "setLocalAnswer" -> describe(
@@ -191,6 +196,7 @@ object FrecuShareAudio {
                 receiver?.setVolume(call.argument<Number>("volume")?.toDouble() ?: 1.0)
                 result.success(null)
             }
+            "setTone" -> setTone(call, result)
             "addIce" -> {
                 addIce(peerId, call)
                 result.success(null)
@@ -331,8 +337,10 @@ object FrecuShareAudio {
 
     /**
      * Hilo de captura de WebRTC: escribe 10 ms de la captura sobre el búfer
-     * en ceros. La lectura bloqueante marca el ritmo; sin captura, espera
-     * 10 ms para no girar sin pausa.
+     * en ceros. Lee la capacidad del búfer, no `bytes`: sin la grabación de
+     * WebRTC llega en 0 y una lectura de 0 bytes nunca consumiría la captura.
+     * La lectura bloqueante marca el ritmo; sin captura, espera 10 ms para no
+     * girar sin pausa.
      */
     @Suppress("UNUSED_PARAMETER")
     private fun onCaptureBuffer(
@@ -354,7 +362,7 @@ object FrecuShareAudio {
             try {
                 val target = buffer.duplicate()
                 target.clear()
-                record.read(target, minOf(bytes, target.capacity()), AudioRecord.READ_BLOCKING)
+                record.read(target, target.capacity(), AudioRecord.READ_BLOCKING)
             } catch (e: Exception) {
                 0
             }
@@ -387,7 +395,12 @@ object FrecuShareAudio {
         ShareAudioLinks.reply { emit(mapOf("type" to "level", "value" to value)) }
     }
 
-    private fun createOffer(peerId: String?, iceServers: Any?, result: MethodChannel.Result) {
+    private fun createOffer(
+        peerId: String?,
+        iceServers: Any?,
+        policy: String?,
+        result: MethodChannel.Result,
+    ) {
         val factory = sendFactory
         val track = sendTrack
         if (peerId == null || factory == null || track == null) {
@@ -395,7 +408,7 @@ object FrecuShareAudio {
         }
         closePeer(peerId)
         val connection = factory.createPeerConnection(
-            ShareAudioLinks.configuration(iceServers),
+            ShareAudioLinks.configuration(iceServers, policy),
             observer(peerId),
         )
             ?: return result.error("peer", "Could not create the share link", null)
@@ -464,6 +477,18 @@ object FrecuShareAudio {
         } else {
             connection.setRemoteDescription(observer, description)
         }
+    }
+
+    /** Las curvas `{builtIn, headphones}` del audio compartido en quien oye. */
+    private fun setTone(call: MethodCall, result: MethodChannel.Result) {
+        val builtIn = ShareTone.parse(call.argument<Any>("builtIn"))
+        val headphones = ShareTone.parse(call.argument<Any>("headphones"))
+        if (builtIn == null || headphones == null) {
+            result.error("tone", "Could not read the shared audio tone", null)
+            return
+        }
+        receiver?.setTone(builtIn, headphones)
+        result.success(null)
     }
 
     private fun addIce(peerId: String?, call: MethodCall) {

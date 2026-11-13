@@ -4,8 +4,8 @@
 >
 > **Por comprobar:** en Android, el escáner QR usa Google ML Kit, que según su documentación puede enviar a Google métricas de uso y diagnóstico cuando hay internet. Revisa la «divulgación de datos de Google Play» de ML Kit; si aplica, menciónalo aquí, en «Lo que no hacemos» y en el formulario de seguridad de los datos de Play.
 
-**Última actualización:** [fecha de publicación]
-**Responsable:** [nombre o empresa] · [correo de contacto]
+**Última actualización:** 11 de noviembre de 2026
+**Responsable:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Resumen
 
@@ -47,9 +47,15 @@ Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del
 - No usamos analítica, publicidad ni rastreo.
 - No guardamos nada en la nube: en la red local la voz va cifrada (WebRTC, DTLS-SRTP) directo entre los teléfonos, y por internet solo pasa por Cloudflare mientras la frecu está abierta.
 
+## Este sitio web
+
+frecu.app no usa cookies, ni scripts de analítica, ni servicios de terceros: las fuentes, los estilos y los scripts salen del propio sitio. Cloudflare, que lo sirve, procesa tu dirección IP y datos técnicos de cada visita (como el navegador y la página pedida) para entregarte la página y para estadísticas agregadas de tráfico.
+
+En frecu.app/unirse puedes usar la cámara para leer el QR de la invitación. El navegador te pide el permiso solo al tocar «Escanear QR»; la imagen se procesa solo en tu navegador y no se guarda ni se envía a nadie, tampoco a nosotros ni a Cloudflare. La cámara se apaga al cerrar el escáner o salir de la página. En el resto del sitio la cámara está bloqueada.
+
 ## Menores
 
-Frecu no está dirigida a menores de [13] años y no recoge datos de nadie.
+Frecu no está dirigida a menores de 13 años y no recoge datos de nadie.
 
 ## Cambios
 
@@ -57,7 +63,7 @@ Si esta política cambia, publicaremos la nueva versión en esta misma página c
 
 ## Contacto
 
-[correo de contacto]
+contacto@frecu.app
 
 ---
 
@@ -65,8 +71,8 @@ Si esta política cambia, publicaremos la nueva versión en esta misma página c
 
 > **Draft — review before publishing.** Fill in the bracketed fields and publish it at a public URL.
 
-**Last updated:** [publication date]
-**Controller:** [name or company] · [contact email]
+**Last updated:** November 11, 2026
+**Controller:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Summary
 
@@ -108,9 +114,15 @@ You can delete them by uninstalling the app or clearing its data in your phone's
 - No analytics, advertising or tracking.
 - Nothing stored in the cloud: on a local network, voice travels encrypted (WebRTC, DTLS-SRTP) directly between the phones, and over the internet it only passes through Cloudflare while the frecu is open.
 
+## This website
+
+frecu.app uses no cookies, analytics scripts or third-party services: fonts, styles and scripts are served by the site itself. Cloudflare, which serves it, processes your IP address and technical data from each visit (such as your browser and the page requested) to deliver the page and for aggregate traffic statistics.
+
+On frecu.app/unirse you can use the camera to read the invitation QR code. Your browser asks for permission only when you tap “Escanear QR” (Scan QR); the image is processed only in your browser and is neither stored nor sent to anyone, including us and Cloudflare. The camera turns off when you close the scanner or leave the page. On the rest of the site the camera is blocked.
+
 ## Children
 
-Frecu is not directed at children under [13] and collects no data from anyone.
+Frecu is not directed at children under 13 and collects no data from anyone.
 
 ## Changes
 
@@ -118,4 +130,4 @@ If this policy changes, we will publish the new version on this page with its da
 
 ## Contact
 
-[contact email]
+contacto@frecu.app

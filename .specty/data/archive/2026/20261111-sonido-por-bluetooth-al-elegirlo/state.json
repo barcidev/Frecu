@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "20261111-sonido-por-bluetooth-al-elegirlo",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/sonido-por-bluetooth-al-elegirlo",
+  "baseCommit": "1b47fb9c72a83a06a1e5fc9d9a1a97eb8fa5f2cf",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e9df9202df92c34388021446ec41b99be9e41171f8269e0426b6ddedfd30dc77",
+    "at": "2026-11-12T01:43:21.288Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c3642f03231a5c77e182d64524deaf74c4158ae67f72f1b1c1d1d417b065a6ca",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e04f3ed7e07a3c94f4a359896e1ef367c6dea44cd3d63c1ad4b4187a2c46d0e3",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:71e35e6fea29ff69ce44b100238ac38eafaa7053c06f0697e105c07d092412b8",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:82bfa2aadd068e6f40b07f7909c25dae8da4d6ed066d5dffbad46102793540e8",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:fd06b3672293cdba40b53be16cfeb4739c128118fd1f47ad4c32b1ed8144f199",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "b7097e9b1985c0ac935256fa496c304d817a8570",
+      "attempts": 1,
+      "startedAt": "2026-11-12T01:43:21.643Z",
+      "doneAt": "2026-11-12T01:46:39.750Z",
+      "summary": "Android 12+ fija el dispositivo de comunicación tras audioswitch por frecu/audio_route (FrecuAudioRoute.kt); iOS relee los dispositivos con cada aviso de flutter_webrtc y al activar la sesión. 9 pruebas nuevas; el APK compila.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 6,
+    "T": 1,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-12T01:46:49.817Z"
+}

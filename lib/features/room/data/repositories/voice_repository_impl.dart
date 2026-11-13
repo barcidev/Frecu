@@ -95,6 +95,8 @@ class VoiceRepositoryImpl implements VoiceRepository {
   StreamSubscription<Set<AudioDevice>>? _devicesSubscription;
   StreamSubscription<void>? _webRtcDevicesSubscription;
   Timer? _reapplyRoute;
+  int _routeTicket = 0;
+  Future<void> _routeQueue = Future.value();
 
   final StreamController<bool> _isTalkingController =
       StreamController<bool>.broadcast();
@@ -129,6 +131,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
 
   /// Id con el que la voz está en la malla; nulo fuera de una frecu.
   String? _meshPeerId;
+
+  /// Servidores STUN y TURN de la frecu activa; vacío en la red local.
+  List<IceServer> _iceServers = const [];
 
   /// Permiso, sesión de audio y micrófono de la frecu, una sola vez.
   Future<Result<void>>? _audio;
@@ -201,16 +206,24 @@ class VoiceRepositoryImpl implements VoiceRepository {
     required List<String> peerIds,
     List<IceServer> iceServers = const [],
   }) async {
+    final upgradedIce = _iceServers.isEmpty && iceServers.isNotEmpty;
+    if (iceServers.isNotEmpty || _meshPeerId == null) {
+      _iceServers = iceServers;
+    }
     // Los enlaces nuevos (también los de quien llega después) los usan.
     _peerConnection.iceServers = [
-      for (final server in iceServers)
+      for (final server in _iceServers)
         {
           'urls': server.urls,
           if (server.username != null) 'username': server.username,
           if (server.credential != null) 'credential': server.credential,
         },
     ];
-    if (localPeerId.isEmpty || localPeerId == _meshPeerId) return;
+    if (localPeerId.isEmpty) return;
+    if (localPeerId == _meshPeerId) {
+      if (upgradedIce) await _upgradeIceLinks(localPeerId, peerIds);
+      return;
+    }
     _meshPeerId = localPeerId;
     _setSpeakingPeers(const {});
     _setMutedPeers(const {});
@@ -245,6 +258,8 @@ class VoiceRepositoryImpl implements VoiceRepository {
   Future<void> leaveMesh() async {
     _epoch++;
     _meshPeerId = null;
+    _iceServers = const [];
+    _peerConnection.iceServers = const [];
     _audio = null;
     _resumeOpenMic = false;
     _dropped = false;
@@ -373,23 +388,39 @@ class VoiceRepositoryImpl implements VoiceRepository {
   }
 
   @override
-  Future<Result<void>> setAudioRoute(AudioRoute route) async {
-    try {
-      switch (route) {
-        case AudioRoute.speaker:
-          await _audioSession.setSpeakerphoneOn(true);
-        case AudioRoute.earpiece:
-          await _audioSession.setSpeakerphoneOn(false);
-        case AudioRoute.bluetooth:
-          await _audioSession.setSpeakerphoneOnButPreferBluetooth();
+  Future<Result<void>> setAudioRoute(AudioRoute route) {
+    _reapplyRoute?.cancel();
+    _activeAudioRoute = route;
+    _emit(_audioRouteController, route);
+    return _enqueueAudioRoute(route);
+  }
+
+  Future<Result<void>> _enqueueAudioRoute(AudioRoute route) {
+    final ticket = ++_routeTicket;
+    final completer = Completer<Result<void>>();
+    _routeQueue = _routeQueue.whenComplete(() async {
+      if (ticket != _routeTicket) {
+        completer.complete(const Result.success(null));
+        return;
       }
-      _activeAudioRoute = route;
-      _emit(_audioRouteController, route);
-      return const Result.success(null);
-    } on Object catch (e, st) {
-      AppLogger.e('Error changing audio route', e, st);
-      return Result.failure(Failure.audio(message: e.toString()));
-    }
+      try {
+        switch (route) {
+          case AudioRoute.speaker:
+            await _audioSession.setSpeakerphoneOn(true);
+          case AudioRoute.earpiece:
+            await _audioSession.setSpeakerphoneOn(false);
+          case AudioRoute.bluetooth:
+            await _audioSession.setSpeakerphoneOnButPreferBluetooth();
+        }
+        completer.complete(const Result.success(null));
+      } on Object catch (e, st) {
+        AppLogger.e('Error changing audio route', e, st);
+        completer.complete(
+          Result.failure(Failure.audio(message: e.toString())),
+        );
+      }
+    });
+    return completer.future;
   }
 
   /// Vuelve a aplicar la ruta elegida cuando audioswitch se calma; elegir la
@@ -397,7 +428,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
   void _reapplyRouteSoon() {
     _reapplyRoute?.cancel();
     _reapplyRoute = Timer(const Duration(milliseconds: 250), () {
-      unawaited(setAudioRoute(_activeAudioRoute));
+      unawaited(_enqueueAudioRoute(_activeAudioRoute));
     });
   }
 
@@ -611,6 +642,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
       return;
     }
     _dropped = false;
+    // Al abrir o unirse a la frecu, la primera entrada la hace `joinMesh`
+    // (después de pedir STUN y TURN si es por internet).
+    if (previous == null && _audio == null) return;
     // Al reconectar, el id viejo propio puede seguir en la lista un rato:
     // no se le ofrece.
     unawaited(
@@ -621,8 +655,27 @@ class VoiceRepositoryImpl implements VoiceRepository {
             if (participant.id != peerId && participant.id != previous)
               participant.id,
         ],
+        iceServers: _iceServers,
       ),
     );
+  }
+
+  /// Si la malla de [localPeerId] ya se había abierto sin servidores ICE y
+  /// llegan después, rehace sus enlaces con los `iceServers` nuevos.
+  Future<void> _upgradeIceLinks(
+    String localPeerId,
+    List<String> peerIds,
+  ) async {
+    final targets = {
+      ..._peerConnection.peerConnections.keys,
+      ...peerIds,
+    }..remove(localPeerId);
+    for (final peerId in targets) {
+      _peerConnection.closePeer(peerId);
+    }
+    await Future.wait([
+      for (final peerId in targets) _peerConnection.connectToPeer(peerId),
+    ]);
   }
 
   /// Al volver como [peerId] a su mismo lugar, vuelve a ofrecer a quien de

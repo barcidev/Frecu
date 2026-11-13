@@ -20,6 +20,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/lobby/domain/usecases/parse_invite_from_qr.dart';
 import 'package:frecu/features/lobby/presentation/extensions/display_name_extension.dart';
+import 'package:frecu/features/lobby/presentation/providers/qr_image_picker_provider.dart';
 import 'package:frecu/features/lobby/presentation/widgets/ip_join_sheet.dart';
 import 'package:frecu/features/lobby/presentation/widgets/pin_join_sheet.dart';
 import 'package:frecu/features/lobby/presentation/widgets/room_note_label.dart';
@@ -69,7 +70,16 @@ enum ScanCameraIssue {
 class ScanQrPage extends ConsumerStatefulWidget {
   /// Constructor constante con escáner inyectable para pruebas; con
   /// [invite] abre con esa invitación ya leída.
-  const ScanQrPage({super.key, this.scannerBuilder, this.invite});
+  const ScanQrPage({
+    super.key,
+    this.scannerBuilder,
+    this.invite,
+    this.imageAnalyzer,
+  });
+
+  /// Analiza la imagen en `path` y devuelve los códigos que halla; por
+  /// defecto, `MobileScannerController.analyzeImage`. Inyectable para pruebas.
+  final Future<BarcodeCapture?> Function(String path)? imageAnalyzer;
 
   /// Constructor opcional para construir el widget del escáner en pruebas.
   final ScannerWidgetBuilder? scannerBuilder;
@@ -99,6 +109,10 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
 
   /// El último QR leído no era una invitación.
   bool _invalid = false;
+
+  /// Aviso de la última imagen elegida (sin QR o ilegible); nulo si no hay.
+  String? _imageNotice;
+  bool _picking = false;
   bool _joining = false;
   bool _torch = false;
   Failure? _failure;
@@ -199,6 +213,7 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
 
   void _onBarcode(String raw) {
     if (_invite != null) return;
+    if (_imageNotice != null) setState(() => _imageNotice = null);
     switch (_parser.parse(raw)) {
       case Success(:final data):
         setState(() {
@@ -211,10 +226,55 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
     }
   }
 
+  /// Abre la galería y lee el QR de la imagen elegida como si lo viera la
+  /// cámara; los fallos se avisan sin cerrar la pantalla.
+  Future<void> _pickImage() async {
+    if (_invite != null || _joining || _picking) return;
+    _picking = true;
+    try {
+      final picked = await ref.read(qrImagePickerProvider).pick();
+      if (!mounted) return;
+      final path = picked.dataOrNull;
+      if (picked.isFailure) {
+        _notify(t.lobby.join.scan.imageUnreadable);
+      } else if (path != null) {
+        await _readImage(path);
+      }
+    } on Object catch (error, stack) {
+      AppLogger.w('Could not read the QR image', error, stack);
+      _notify(t.lobby.join.scan.imageUnreadable);
+    } finally {
+      _picking = false;
+    }
+  }
+
+  /// Analiza la imagen en `path`: una invitación se trata como la de la
+  /// cámara y sin QR se avisa.
+  Future<void> _readImage(String path) async {
+    final analyze = widget.imageAnalyzer ?? _camera?.analyzeImage;
+    if (analyze == null) throw StateError('No image analyzer');
+    final capture = await analyze(path);
+    if (!mounted || _invite != null) return;
+    final raw = capture?.barcodes
+        .map((barcode) => barcode.rawValue)
+        .whereType<String>()
+        .firstOrNull;
+    if (raw == null) {
+      _notify(t.lobby.join.scan.noQrInImage);
+    } else {
+      _onBarcode(raw);
+    }
+  }
+
+  void _notify(String message) {
+    if (mounted) setState(() => _imageNotice = message);
+  }
+
   /// Suelta la invitación leída y vuelve a buscar.
   void _scanAnother() {
     if (_joining) return;
     setState(() {
+      _imageNotice = null;
       _invite = null;
       _failure = null;
       _invalid = false;
@@ -355,30 +415,11 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
                     ScanTopBar(
                       torch: _torch,
                       onTorch: issue == null ? _toggleTorch : null,
+                      onPickImage: invite == null && !_joining
+                          ? _pickImage
+                          : null,
                     ),
-                    if (issue != null)
-                      Positioned.fill(
-                        top: ScanTopBar.height,
-                        child: Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(26, 0, 26, 34),
-                            child: ScanCameraUnavailable(
-                              issue: issue,
-                              onOpenSettings: _openSettings,
-                              onJoinByIp: _joinByIp,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Positioned(
-                        left: 20,
-                        right: 20,
-                        bottom: 34,
-                        child: invite == null
-                            ? ScanHint(invalid: _invalid, onJoinByIp: _joinByIp)
-                            : _found(invite),
-                      ),
+                    _overlay(invite, issue),
                   ],
                 ),
               ),
@@ -386,6 +427,39 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
           ),
         ),
       ),
+    );
+  }
+
+  /// El aviso de la cámara, la indicación o la tarjeta de la invitación.
+  Widget _overlay(RoomInvite? invite, ScanCameraIssue? issue) {
+    if (issue != null) {
+      return Positioned.fill(
+        top: ScanTopBar.height,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(26, 0, 26, 34),
+            child: ScanCameraUnavailable(
+              issue: issue,
+              notice:
+                  _imageNotice ?? (_invalid ? t.lobby.join.scan.invalid : null),
+              onOpenSettings: _openSettings,
+              onJoinByIp: _joinByIp,
+            ),
+          ),
+        ),
+      );
+    }
+    return Positioned(
+      left: 20,
+      right: 20,
+      bottom: 34,
+      child: invite == null
+          ? ScanHint(
+              invalid: _invalid,
+              notice: _imageNotice,
+              onJoinByIp: _joinByIp,
+            )
+          : _found(invite),
     );
   }
 
@@ -453,7 +527,12 @@ class ScanCameraLifecycle {
 /// Barra del escáner: Atrás, el título y la linterna.
 class ScanTopBar extends StatelessWidget {
   /// Crea la barra; la linterna está encendida si [torch].
-  const ScanTopBar({required this.torch, required this.onTorch, super.key});
+  const ScanTopBar({
+    required this.torch,
+    required this.onTorch,
+    this.onPickImage,
+    super.key,
+  });
 
   /// Alto de la barra.
   static const double height = 60;
@@ -463,6 +542,9 @@ class ScanTopBar extends StatelessWidget {
 
   /// Enciende o apaga la linterna; nulo sin cámara.
   final VoidCallback? onTorch;
+
+  /// Abre la galería para leer el QR de una imagen; nulo si no responde.
+  final VoidCallback? onPickImage;
 
   @override
   Widget build(BuildContext context) {
@@ -481,6 +563,12 @@ class ScanTopBar extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: _title(context.fr)),
             const SizedBox(width: 10),
+            FrIconButton.drawn(
+              icon: FrIcons.gallery,
+              semanticLabel: scan.pickImage,
+              onPressed: onPickImage,
+            ),
+            const SizedBox(width: 8),
             FrIconButton.drawn(
               icon: FrIcons.flash,
               semanticLabel: scan.torch,
@@ -529,7 +617,15 @@ class ScanTopBar extends StatelessWidget {
 /// invitación) y Conectar por IP.
 class ScanHint extends StatelessWidget {
   /// Crea la indicación; Conectar por IP llama a [onJoinByIp].
-  const ScanHint({required this.invalid, required this.onJoinByIp, super.key});
+  const ScanHint({
+    required this.invalid,
+    required this.onJoinByIp,
+    this.notice,
+    super.key,
+  });
+
+  /// Aviso de la última imagen elegida; sustituye a la indicación.
+  final String? notice;
 
   /// El último QR leído no era una invitación.
   final bool invalid;
@@ -542,17 +638,18 @@ class ScanHint extends StatelessWidget {
     final fr = context.fr;
     final c = fr.colors;
     final scan = t.lobby.join.scan;
+    final warn = notice != null || invalid;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 300),
           child: Text(
-            invalid ? scan.invalid : scan.hint,
+            notice ?? (invalid ? scan.invalid : scan.hint),
             textAlign: TextAlign.center,
             style: fr.type.body.copyWith(
               height: 1.5,
-              color: invalid ? c.alert : c.tx2,
+              color: warn ? c.alert : c.tx2,
             ),
           ),
         ),
@@ -577,11 +674,15 @@ class ScanCameraUnavailable extends StatelessWidget {
     required this.issue,
     required this.onOpenSettings,
     required this.onJoinByIp,
+    this.notice,
     super.key,
   });
 
   /// Por qué no se ve la cámara.
   final ScanCameraIssue issue;
+
+  /// Aviso de la última imagen elegida (sin QR, ajeno o ilegible).
+  final String? notice;
 
   /// Abre los Ajustes de la app.
   final VoidCallback onOpenSettings;
@@ -627,32 +728,50 @@ class ScanCameraUnavailable extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 22),
-        if (denied) ...[
-          _FitWidth(
-            child: FrButton.drawn(
-              label: camera.openSettings,
-              icon: FrIcons.sliders,
-              size: FrButtonSize.small,
-              onPressed: onOpenSettings,
+        if (notice != null) ...[
+          const SizedBox(height: 14),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(
+              notice!,
+              textAlign: TextAlign.center,
+              style: fr.type.body.copyWith(
+                fontSize: 14,
+                height: 1.5,
+                color: c.alert,
+              ),
             ),
           ),
-          const SizedBox(height: 10),
         ],
-        _FitWidth(
-          child: FrButton.drawn(
-            label: t.lobby.joinRoom,
-            icon: FrIcons.nodes,
-            variant: denied
-                ? FrButtonVariant.secondary
-                : FrButtonVariant.primary,
-            size: FrButtonSize.small,
-            onPressed: onJoinByIp,
-          ),
-        ),
+        const SizedBox(height: 22),
+        ..._actions(denied),
       ],
     );
   }
+
+  /// «Abrir ajustes» (si falta el permiso) y Conectar por IP.
+  List<Widget> _actions(bool denied) => [
+    if (denied) ...[
+      _FitWidth(
+        child: FrButton.drawn(
+          label: t.lobby.join.scan.camera.openSettings,
+          icon: FrIcons.sliders,
+          size: FrButtonSize.small,
+          onPressed: onOpenSettings,
+        ),
+      ),
+      const SizedBox(height: 10),
+    ],
+    _FitWidth(
+      child: FrButton.drawn(
+        label: t.lobby.joinRoom,
+        icon: FrIcons.nodes,
+        variant: denied ? FrButtonVariant.secondary : FrButtonVariant.primary,
+        size: FrButtonSize.small,
+        onPressed: onJoinByIp,
+      ),
+    ),
+  ];
 }
 
 /// Encoge [child] si no cabe a lo ancho (un teléfono estrecho o un texto

@@ -16,6 +16,8 @@ class MainActivity : FlutterActivity() {
         FrecuHaptics.install(this, messenger)
         VolumePtt.install(this, messenger)
         FrecuProximity.install(this, messenger)
+        // La salida elegida también como dispositivo de comunicación (Android 12+).
+        FrecuAudioRoute.install(this, messenger)
         WindFilter.install(
             messenger,
             flutterEngine.plugins.get(FlutterWebRTCPlugin::class.java) as? FlutterWebRTCPlugin,

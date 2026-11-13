@@ -13,18 +13,34 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
-| `GET /j/<id>` | Página para abrir una invitación: lee `#c=…&n=…&name=…` y ofrece «Abrir en Frecu» hacia `frecu://join?x=<id>&c=…`. |
+| `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
+| `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
+| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP: lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
 
 `<id>` son 32 caracteres hexadecimales en minúscula (128 bits); otro formato →
-`400`.
+`400`. `<alias>` son 6 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sin 0,
+O, 1, I ni L), elegidos al azar con `crypto.getRandomValues`.
+
+Alias: mientras la frecu está al aire, tiene uno reservado en el Durable Object
+`Alias` (uno por alias, `idFromName(alias)`, `src/alias.ts`). Se reserva al
+conectar el anfitrión, probando otro al azar si choca (hasta 8 veces); el
+anfitrión que reconecta o el sucesor de un traspaso reciben el mismo. Se libera
+cuando la frecu se cierra: al vencer la gracia sin sucesor, al caer un
+anfitrión sin turno o en la limpieza por inactividad.
 
 Sobres entre el Durable Object y el anfitrión (JSON de texto):
 
 - Al anfitrión: `{"t":"open","c":"…","k":"…"}` (nuevo invitado; `k` son los
   primeros 16 hex del SHA-256 de su IP), `{"t":"msg","c":"…","d":"…"}` (texto
   del invitado tal cual) y `{"t":"close","c":"…"}` (el invitado se fue).
+- Al anfitrión, al conectar: `{"t":"alias","alias":"7KQ2X9"}` (el alias de su
+  frecu; si no se pudo reservar, no llega).
 - Del anfitrión: `{"t":"msg","c":"…","d":"…"}` (se entrega `d` tal cual a ese
-  invitado) y `{"t":"close","c":"…"}` (se cierra a ese invitado).
+  invitado), `{"t":"close","c":"…"}` (se cierra a ese invitado) y
+  `{"t":"room_info","name":"…","n":16}` (datos públicos para `/a/<alias>` y la
+  vista previa; no se reenvía: el nombre se recorta a 60 caracteres y `n` vale
+  de 0 a 23, lo demás se descarta). Los mensajes de contrato están en
+  `test/fixtures/protocolo/alias.json` y `room_info.json`.
 
 Los invitados nunca se hablan entre sí. Si el anfitrión se desconecta sin
 turno (app anterior), se cierra a todos los invitados (código `1001`). Si se
@@ -36,15 +52,48 @@ cierra a los invitados (`1001`). Mensajes de más de 64 KB o
 binarios cierran al invitado (`1009` / `1003`). Una sala sin anfitrión durante
 24 h olvida su secreto.
 
-El código de la frecu viaja en el fragmento de `/j/<id>#c=…`: el navegador no
-lo manda al servidor, así que no llega a los registros del Worker.
+El código de la frecu viaja en el fragmento de `/j/<id>#c=…` o de
+`/<alias>#<código>`: el navegador no lo manda al servidor, así que no llega a
+los registros del Worker.
 
-## Desarrollo
+## Página del invitado web
+
+Quien abre el enlace de una frecu por internet entra desde el navegador
+(prototipo `docs/diseno/prototipo/invitado-web.html`). Es TypeScript sin
+framework de UI:
+
+- `guest/`: el código (`invitado.ts`, `invite.ts`, `i18n.ts`), su HTML, su CSS
+  y `_headers` (CSP y caché de los assets).
+- `npm run build` arma `build/public/` (no se versiona): copia lo de `guest/`,
+  copia de `../web/public/` el motor del prototipo (`vendor/`), las fuentes
+  (`fonts/`, con su licencia OFL), `fuentes.css` y `favicon.svg`, y empaqueta
+  `guest/invitado.ts` con esbuild (el que trae wrangler). `wrangler dev` y
+  `wrangler deploy` lo corren solos (`[build]` en `wrangler.toml`).
+- `wrangler.toml` sirve `build/public/` como assets; `/rooms/*` y `/j/*` pasan
+  siempre por el Worker, que valida el id y responde `invitado.html` con
+  `script-src 'self'` (sin scripts en línea) y nada de terceros.
+- Por el enlace corto (`/<alias>#4827` o `#c=4827`, el alias sin importar
+  mayúsculas), la página pide `/a/<alias>` y entra con el `room` real, el
+  nombre y la nota que da el Worker; con `404` muestra «Esta frecu no está al
+  aire». Su «Compartir enlace» comparte el texto de la app con el enlace corto
+  («Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>»);
+  por `/j/<id>`, el enlace largo.
+
+- `relay=1` (**solo para pruebas de consumo**): obliga a que todos los
+  enlaces WebRTC del invitado (voz y audio compartido) usen solo candidatos del
+  relé TURN (`iceTransportPolicy: 'relay'`), para medir el peor caso de datos.
+  Va en el fragmento o en la consulta: `/<alias>#4827&relay=1` (el fragmento del
+  alias es el código; también `?relay=1`), `/j/<id>#c=4827&relay=1`. Deja una
+  línea en la consola y una etiqueta «relay» discreta abajo a la izquierda. Un
+  enlace compartido normal nunca la lleva; sin ella, nada cambia. Solo sirve en
+  frecus por internet (las locales no dan TURN). La app tiene su equivalente
+  con `--dart-define=FRECU_FORCE_RELAY=true`.
+
 
 ```bash
 npm install
-npm test          # pruebas en el runtime de Workers (Miniflare)
-npm run typecheck
+npm test          # build y pruebas en el runtime de Workers (Miniflare)
+npm run typecheck # Worker e invitado (guest/tsconfig.json)
 npm run dev       # Worker local en http://localhost:8787
 ```
 
@@ -80,7 +129,15 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    npx wrangler deploy
    ```
 
-   Wrangler imprime la URL, del estilo `https://frecu-cloud.<tu-subdominio>.workers.dev`.
+   El Worker se sirve en `https://join.frecu.app`: `routes` en `wrangler.toml`
+   lo declara como dominio personalizado (`custom_domain = true`) y Cloudflare
+   crea el DNS y el certificado al publicar, si la zona `frecu.app` está en la
+   misma cuenta. Sigue también en `https://frecu-cloud.<tu-subdominio>.workers.dev`
+   (la URL que imprime Wrangler) para las versiones de la app compiladas con ella:
+   `workers_dev = true` en `wrangler.toml` la mantiene, porque sin esa línea
+   Wrangler 4 la desactiva al publicar con `routes`.
+   `preview_urls = false` desactiva las Preview URLs (direcciones públicas por
+   versión en workers.dev), que Frecu no usa.
    El Durable Object usa SQLite, que está incluido en el plan gratis.
 
 ## Pasar la URL a la app
@@ -89,7 +146,8 @@ La app toma la URL al compilar; sin ella el modo internet queda apagado y solo
 funciona la red local:
 
 ```bash
-flutter run --dart-define=FRECU_CLOUD_URL=https://frecu-cloud.<tu-subdominio>.workers.dev
+flutter run --dart-define=FRECU_CLOUD_URL=https://join.frecu.app
 ```
 
-Lo mismo para `flutter build apk` / `flutter build ipa`.
+Lo mismo para `flutter build apk` / `flutter build ipa`. Las versiones ya
+compiladas con la URL de workers.dev siguen funcionando: es el mismo Worker.

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "20261111-invitado-web-entra-por-alias-codigo-con-el",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/invitado-web-entra-por-alias-codigo-con-el",
+  "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:597f7c70c62708765500c41118b6279a298215bb8449843c2acff68f840ec645",
+    "at": "2026-11-11T23:10:18.631Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6c0fa99bf10303cb8179e6840a8bfc39ad293c301ef12aee3beb42b1c3727411",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:be1240451276bdad0f8b8e756e19765cee7537a8ca9bcbfa289a2747fecaade2",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:86a21f51ee1531d0e2ad32146917df36d7b2e9ee7c79bad4d98414a8afdf2b35",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:93804fd9067d7713860ad0bf72d7cd00f129bd8d26a2b0f1a067ae8141fe3a74",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "e7841ea20a4fdc2d186b14322b261d528694bfcb",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:10:19.063Z",
+      "doneAt": "2026-11-11T23:11:55.725Z",
+      "summary": "invite.ts: parseLink lee /<alias>#<código>, resolveAlias pide /a/<alias> (Invite con room, nombre y nota, u offAir) y shareContent arma el texto de la app con el enlace corto; i18n shareText es/en; pruebas AC6 en guest-alias.test.ts.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "55b34076e5be2af776306859764045fbcd551320",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:11:56.072Z",
+      "doneAt": "2026-11-11T23:13:42.308Z",
+      "summary": "invitado.ts resuelve el alias antes de pintar (404 → «Esta frecu no está al aire», reintento resuelve otra vez); call.ts comparte con shareContent el enlace corto; README. Probado en wrangler dev y Chrome sin interfaz.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-11T23:13:53.969Z"
+}

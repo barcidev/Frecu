@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "20261111-entrar-hablar-y-escuchar-sesion-turn-malla",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/entrar-hablar-y-escuchar-sesion-turn-malla",
+  "baseCommit": "1bb5ff897cfafaa32268d2a9a475df4faceb78ee",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:949baca512b10daa4536f5ad50140507f1f5aa2fad0c10fd33c57a11ae7a6127",
+    "at": "2026-11-11T20:18:57.011Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "15 archivos",
+      "6 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:146cb3afa94f86ede6ed87967771f08172d3f7e88781c5c7aaeb76386751648a",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:3840054dc3fe14f47618a62cffed7f032cb155eed5115c2617a864e68182e748",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:ea2b224eae7714d9216a9e59120fb5ddc11b838c22dbf2afdc0b994fe067a92f",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:36742721ea6c3febb3efb4701ff1274db93ca1f31c6453e18f7e5e06c617035f",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:34085037b6dea3faa5191008a983e5b56f4a150edb35bb41add102f809452c6b",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:6225198a17631770e6b96a6b57b849c53d2a08553b3fd2af12e13bd0ddc3e181",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:56565c89b3ad2f318dcabbd9a8da4cf9359a916a5a525c37b341b747835455e1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "8fc6184b48ca53fb896e85fe43795a98e48024cb",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:18:57.333Z",
+      "doneAt": "2026-11-11T20:19:38.004Z",
+      "summary": "TURN_API, CLOUDFLARE_STUN y turnCredentials pasan a cloud/src/turn.ts; index.ts solo exporta Room y el manejador; worker.test.ts importa de src/turn. wrangler dev arranca y sirve /j/<id>.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "b42c653e44631401e100fffd0957840e4806a32c",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:19:38.334Z",
+      "doneAt": "2026-11-11T20:24:17.155Z",
+      "summary": "cloud/guest/protocol.ts: tipos de los mensajes del invitado, joinMessage, encode y decode con un lector por tipo (valida campos, valores por defecto del participante, nota 0–23, sobre host_lost). test/session.test.ts lee los fixtures de contrato como JSON (resolveJsonModule en tsconfig).",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "4cb7dfc987b5df87fbe9b128cd64b242ac645dcb",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:24:17.457Z",
+      "doneAt": "2026-11-11T20:26:10.210Z",
+      "summary": "cloud/guest/session.ts: GuestSession (socket y reloj inyectados) con join web, fases, rechazos, fuera del aire, latido de 5/15 s, participantes y talk_state, señal WebRTC, leave y room_closed con duración y personas; probada con dobles.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "431c8675b9dd7a0665cfc367a3aac6d739843eb0",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:26:10.500Z",
+      "doneAt": "2026-11-11T20:28:29.231Z",
+      "summary": "cloud/guest/mesh.ts: Mesh (un PeerLike por persona, cola por persona, ICE tempranos, recvonly sin micrófono, offer sobre enlace negociado, estado ICE y 15 s), tuneOpus como la app y fetchIceServers con 5 s y STUN de respaldo.",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "baseCommit": "a3ec331da1700475cc20b0b4e8abf6af65f1f0de",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:28:29.519Z",
+      "doneAt": "2026-11-11T20:29:20.277Z",
+      "summary": "cloud/guest/talk.ts: Talk con PTT (press/release), Abierto con silencio (tap), cambio de modo, track.enabled y talk_state solo al cambiar, announce para quien entra y sin micrófono inactivo.",
+      "scopeExtra": []
+    },
+    "T6": {
+      "status": "done",
+      "baseCommit": "07da3ef62a0b1a366908864c6610104d0877887b",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:29:20.592Z",
+      "doneAt": "2026-11-11T20:40:48.844Z",
+      "summary": "Sala (ui/room.ts), fuera del aire y fin (ui/closed.ts), la llamada con sesión, TURN, malla, Talk y <audio> (call.ts), avisos de rechazo (invitado.ts), textos es/en sin brand y estilos. Revisada en el navegador con un anfitrión simulado.",
+      "scopeExtra": [
+        "cloud/guest/call.ts"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 7,
+    "AC": 7,
+    "T": 6,
+    "R": 3,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-11T20:41:23.038Z"
+}

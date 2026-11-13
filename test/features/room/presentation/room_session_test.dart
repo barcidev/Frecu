@@ -1134,6 +1134,67 @@ void main() {
       await proximity.close();
     });
 
+    testWidgets('Auricular al acercar: apagar la pantalla por proximidad o '
+        'volver a altavoz no cicla entre auricular y altavoz', (tester) async {
+      await enter(tester);
+      route.add(AudioRoute.speaker);
+      await tester.pumpAndSettle();
+      clearInteractions(voice);
+
+      // Acercar la mano apaga la pantalla (inactive/hidden/paused) mientras
+      // pasa a auricular: el sensor sigue activo y no restaura altavoz en
+      // bucle.
+      proximity.add(true);
+      await tester.pump();
+      verify(() => voice.setAudioRoute(AudioRoute.earpiece)).called(1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      route.add(AudioRoute.earpiece);
+      await tester.pumpAndSettle();
+      expect(proximityEnabled.last, isTrue);
+      verifyNever(() => voice.setAudioRoute(AudioRoute.speaker));
+
+      // Al quitar la mano vuelve a altavoz aunque la pantalla despierte justo
+      // después.
+      proximity.add(false);
+      await tester.pumpAndSettle();
+      verify(() => voice.setAudioRoute(AudioRoute.speaker)).called(1);
+      route.add(AudioRoute.speaker);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(proximityEnabled.last, isTrue);
+
+      // Si el sensor pasa a auricular y la persona vuelve a altavoz a mano
+      // mientras el sensor sigue cerca, lecturas repetidas `true` no la
+      // devuelven al auricular hasta que se aleje y vuelva a acercar.
+      clearInteractions(voice);
+      proximity.add(true);
+      await tester.pumpAndSettle();
+      verify(() => voice.setAudioRoute(AudioRoute.earpiece)).called(1);
+      route.add(AudioRoute.earpiece);
+      await tester.pumpAndSettle();
+
+      route.add(AudioRoute.speaker);
+      await tester.pumpAndSettle();
+      clearInteractions(voice);
+
+      proximity.add(true);
+      await tester.pumpAndSettle();
+      verifyNever(() => voice.setAudioRoute(AudioRoute.earpiece));
+
+      proximity.add(false);
+      await tester.pumpAndSettle();
+      verifyNever(() => voice.setAudioRoute(AudioRoute.speaker));
+
+      proximity.add(true);
+      await tester.pumpAndSettle();
+      verify(() => voice.setAudioRoute(AudioRoute.earpiece)).called(1);
+      await proximity.close();
+    });
+
     testWidgets('Filtro de viento: se engancha con la voz, sigue a Ajustes '
         'y se quita al salir', (tester) async {
       final router = await enter(tester);

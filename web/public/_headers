@@ -14,3 +14,24 @@
 /fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# Imagen para compartir e ícono de iPhone: cambian poco, caché de un día.
+/og.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+# /unirse lee el QR de la invitación con la cámara: se quita la política
+# heredada de /* y se pone la misma con la cámara para el propio sitio.
+# La imagen se procesa solo en el navegador (ver docs/privacidad.md).
+/unirse
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
+
+# jsQR (lector de QR para navegadores sin BarcodeDetector): caché de un día.
+/vendor-qr/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

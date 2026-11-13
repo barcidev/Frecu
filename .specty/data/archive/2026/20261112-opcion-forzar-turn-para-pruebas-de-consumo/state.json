@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261112-opcion-forzar-turn-para-pruebas-de-consumo",
+  "kind": "epic",
+  "phase": "done",
+  "branch": "feature/opcion-forzar-turn-para-pruebas-de-consumo",
+  "baseCommit": "9535617bed055e1e7998a6de91501e3796a47f24",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a2dae1299da0b4919306e685ef533ca39ae0d7d704eb6ef4909948fb889c776b",
+    "at": "2026-11-12T18:58:28.599Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:29b0e7fc0d8fe7035f29fff518ac7aa928360a318c60da1a26b95c616fb01421",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:c9433398b43b8eabee9a41ae4fc5338fdcbfac37a3492aeef93f1431cee8cdb1",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:ff55d0f8aa2bb22b1979c0f205499a558abfddd4ec187dd682258de342d9757a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "C": 3,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-12T19:15:53.900Z"
+}

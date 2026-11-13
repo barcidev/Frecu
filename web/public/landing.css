@@ -32,6 +32,11 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-cta-s { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--signal); color: var(--signal-ink); font: 650 14px/1 var(--f-ui); font-stretch: 108%; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px -10px rgba(var(--signal-rgb), .6); }
 .lp-cta-s .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-ink); animation: lp-blink 1.6s var(--e-inout) infinite; }
 @keyframes lp-blink { 50% { opacity: .25; } }
+/* Botón secundario de la app (FrButton secondary): unirse a una frecu */
+.lp-cta-2 { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--bg-2); color: var(--tx-1); font: 650 14px/1 var(--f-ui); font-stretch: 108%; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 var(--spec); transition: background var(--t-quick), box-shadow var(--t-quick); }
+.lp-cta-2:hover { background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-3), inset 0 1px 0 var(--spec); }
+.lp-cta-2 svg { color: var(--signal-fg); flex: none; }
+.lp-cta-2.lg { height: 52px; padding: 0 20px 0 16px; border-radius: 16px; font-size: 16px; gap: 10px; }
 
 /* ---------- Teléfono escalado ---------- */
 .lp-phone { --s: .7; width: calc(390px * var(--s)); height: calc(844px * var(--s)); position: relative; flex: none; }
@@ -49,6 +54,8 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-store small { color: var(--signal-fg); }
 .lp-store b { font: 680 18px/1 var(--f-ui); font-stretch: 112%; letter-spacing: -.01em; }
 .lp-store svg { color: var(--tx-2); width: 24px; height: 24px; }
+.lp-join { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lp-join > span { color: var(--tx-3); font: 400 14px/1.4 var(--f-ui); }
 .lp-meta { margin-top: 40px; display: flex; gap: 0; border-top: 1px solid var(--line-1); }
 .lp-meta div { flex: 1; padding: 18px 18px 0 0; display: flex; flex-direction: column; gap: 10px; }
 .lp-meta div + div { padding-left: 18px; border-left: 1px solid var(--line-1); }
@@ -166,7 +173,62 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-prose .todo { background: rgba(var(--warn-rgb), .18); color: var(--warn-tx); border-radius: 4px; padding: 0 4px; }
 .lp-prose .lp-upd { color: var(--tx-3); }
 
+/* ---------- Intro de arranque (como frecu_intro.dart, acortada para web) ----------
+   tema.js pone .lp-intro en <html>; landing.js crea la capa y, al irse, pone .lp-intro-out:
+   la capa baja su opacidad y el contenido entra con el fundido de Portadora. */
+html.lp-intro, html.lp-intro body { background: #060708; }
+html.lp-intro:not(.lp-intro-out) :is(.lp-top, main, .lp-foot) { opacity: 0; }
+.lp-intro-layer { position: fixed; inset: 0; z-index: 100; background: #060708; transition: opacity 500ms var(--e-out); }
+.lp-intro-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-intro-mark { position: absolute; left: 0; right: 0; top: calc(40% + 150px * var(--k, 1)); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; opacity: 0; animation: lp-intro-mark 500ms var(--e-out) 1.35s forwards; }
+.lp-intro-mark b { color: var(--tx-1); font: 790 calc(46px * var(--k, 1))/1 var(--f-ui); font-stretch: 125%; letter-spacing: -.04em; }
+.lp-intro-mark span { color: var(--tx-2); font: 400 15px/1 var(--f-ui); }
+@keyframes lp-intro-mark { from { opacity: 0; transform: translateY(14px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+html.lp-intro-out .lp-intro-layer { opacity: 0; pointer-events: none; }
+html.lp-intro-out :is(.lp-top, main, .lp-foot) { animation: lp-intro-in 600ms var(--e-out) both; }
+@keyframes lp-intro-in { from { opacity: 0; transform: scale(1.03); filter: blur(6px); } }
+
 /* ---------- Responsive ---------- */
+/* ---------- /unirse ---------- */
+.lp-join-page .lp-join-lead { font-size: 18px; max-width: 560px; }
+.lp-join-form { margin-top: 36px; padding: 24px; border-radius: 24px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-1), inset 0 1px 0 var(--spec); display: flex; flex-direction: column; gap: 16px; }
+.lp-join-form .field-l { color: var(--tx-2); }
+.lp-join-form input:focus-visible { outline: none; } /* el anillo lo pone .field-box */
+.lp-join-acts { display: flex; gap: 10px; justify-content: flex-end; }
+.lp-join-aviso:empty { display: none; }
+.lp-join-aviso .banner { animation: lp-aviso 320ms var(--e-out); }
+@keyframes lp-aviso { from { opacity: 0; transform: translateY(-6px); } }
+
+/* /unirse · «Escanear QR», la acción principal; el campo queda como alternativa. */
+.lp-join-scan { margin-top: 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.lp-join-scan[hidden] { display: none; }
+.lp-join-scan-btn { min-width: 240px; }
+.lp-join-scan-nota { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--tx-3); font: 400 14px/1.45 var(--f-ui); }
+.lp-join-scan-nota svg { flex: none; }
+.lp-join-o { align-self: stretch; display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--tx-3); font: 500 12px/1 var(--f-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.lp-join-o::before, .lp-join-o::after { content: ""; flex: 1; height: 1px; background: var(--line-1); }
+.lp-join-scan:not([hidden]) + .lp-join-form { margin-top: 18px; }
+
+/* El escáner de la app (vendor/screens.css: .v-scan, .reticle, .scan-card) a pantalla completa. */
+html.lp-scan-abierto, html.lp-scan-abierto body { overflow: hidden; }
+.lp-scan.view { position: fixed; inset: 0; z-index: 1000; padding: 0; }
+.lp-scan video.cam { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.lp-scan .scan-top { top: max(8px, env(safe-area-inset-top)); }
+.lp-scan .appbar .ibtn, .lp-scan-hueco { flex: none; width: 44px; }
+.lp-scan .reticle { top: 46%; }
+.lp-scan .scan-bottom { left: 16px; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 440px; }
+.lp-scan-aviso:empty { display: none; }
+.lp-scan-aviso, .lp-scan .scan-bottom > .banner { align-self: stretch; text-align: left; }
+.lp-scan .banner { animation: lp-aviso 320ms var(--e-out); }
+.lp-scan .scan-card .lp-scan-nombre { display: block; margin: 7px 0 6px; font: 660 18px/1.2 var(--f-ui); font-stretch: 108%; overflow-wrap: anywhere; }
+.lp-scan-sin .reticle .beam { display: none; }
+.lp-scan-sin .reticle .cn { animation: none; opacity: .45; }
+.lp-join-noscript { margin: 0; color: var(--tx-3); font-size: 14px; }
+.lp-join-tips { list-style: none; padding: 0 !important; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.lp-join-tips li { display: flex; gap: 12px; align-items: flex-start; margin: 0; }
+.lp-join-tips svg { color: var(--signal-fg); margin-top: 4px; flex: none; }
+.lp-join-tips b { color: var(--tx-1); font-weight: 600; }
+
 @media (max-width: 1080px) {
   .lp-hero h1 { font-size: 62px; }
   .lp-feat-wrap { grid-template-columns: 1fr; }
@@ -190,6 +252,12 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
   .lp-wrap { padding: 0 16px; }
   .lp-top-in { height: 64px; gap: 12px; }
   .lp-cta-s { padding: 0 12px; font-size: 13px; }
+  .lp-cta-2 { padding: 0 12px; font-size: 13px; }
+  .lp-top-r .lp-cta-2 svg, .lp-hide-s { display: none; }
+  .lp-top-r { gap: 6px; }
+  .lp-cta-s { white-space: nowrap; }
+  .lp-join-form { padding: 18px 16px; }
+  .lp-join-acts .btn { flex: 1; }
   .lp-hero h1 { font-size: 46px; }
   .lp-hero-copy > p { font-size: 17px; }
   .lp-store { flex: 1; min-width: 150px; }
@@ -213,6 +281,11 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
   .lp-prose { padding: 40px 16px 96px; }
   .lp-prose h1 { font-size: 38px; }
 }
+@media (max-width: 400px) {
+  .lp-cta-s .dot { display: none; }
+  .lp-top-in { gap: 8px; }
+  .lp-theme { width: 36px; height: 36px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .lp-ticker-in { animation: none; }
   .lp-in { opacity: 1; transform: none; transition: none; }
@@ -231,3 +304,7 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-feat.pro { box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .35), inset 0 1px 0 var(--spec); }
 .lp-pro { position: absolute; top: 22px; right: 22px; height: 24px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; background: var(--signal); color: var(--signal-ink); font-weight: 700; }
 .lp-fine b { color: var(--tx-1); font-weight: 600; }
+@media (max-width: 600px) {
+  .lp-join-scan { align-items: stretch; margin-top: 28px; }
+  .lp-join-scan-btn { min-width: 0; }
+}

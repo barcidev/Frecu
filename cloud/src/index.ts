@@ -1,107 +1,216 @@
-import { joinPage } from "./join_page";
-
+export { Alias } from "./alias";
 export { Room } from "./room";
+import { esc, noteFromSemitone } from "../guest/invite";
+import { normalizeAlias, releaseAlias } from "./alias";
+import type { RoomInfo } from "./room";
+import { turnCredentials } from "./turn";
 
 /** Id de sala: 32 hex (128 bits). */
 const ROOM_ID = /^[0-9a-f]{32}$/;
 
-export const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys";
-export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
-const TURN_TTL_SECONDS = 86400;
+/** Vista previa del enlace corto en los chats (Open Graph). */
+const OG_DESCRIPTION =
+  "Te invitaron a una frecu. Entra desde el navegador o con la app Frecu.";
+const OG_IMAGE = "https://frecu.app/og.png";
+const OG_FALLBACK_TITLE = "Frecu";
+
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const parts = url.pathname.split("/").filter((p) => p.length > 0);
-
-    if (parts[0] === "j" && parts.length === 2) {
-      if (request.method !== "GET" && request.method !== "HEAD") {
-        return methodNotAllowed("GET");
-      }
-      const id = parts[1];
-      if (!ROOM_ID.test(id)) return badRequest();
-      return joinPage(id);
-    }
-
-    if (parts[0] === "rooms" && parts.length === 3) {
-      const [, id, action] = parts;
-      if (!ROOM_ID.test(id)) return badRequest();
-      const room = env.ROOMS.get(env.ROOMS.idFromName(id));
-
-      if (action === "host" || action === "guest") {
-        if (request.method !== "GET") return methodNotAllowed("GET");
-        if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
-          return new Response("Se esperaba un WebSocket", { status: 426 });
-        }
-        return room.fetch(request);
-      }
-
-      if (action === "turn") {
-        if (request.method !== "POST") return methodNotAllowed("POST");
-        if (!(await room.hasHost())) {
-          return new Response("La sala no tiene anfitrión", { status: 404 });
-        }
-        return turnCredentials(env);
-      }
-    }
-
-    return new Response("No encontrado", { status: 404 });
+    const parts = new URL(request.url).pathname.split("/").filter((p) => p.length > 0);
+    const route = ROUTES[`${parts[0]}/${parts.length}`];
+    // Las rutas fijas (`j`, `a`, `rooms`) van antes que el enlace corto.
+    const response = route
+      ? await route(request, env, parts)
+      : await shortLinkRoute(request, env, parts);
+    return response ?? new Response("No encontrado", { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
 
-async function turnCredentials(env: Env): Promise<Response> {
-  if (!env.TURN_KEY_ID || !env.TURN_KEY) {
-    return new Response("TURN no configurado", { status: 503 });
-  }
-  let upstream: Response;
-  try {
-    upstream = await fetch(
-      `${TURN_API}/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.TURN_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
-      },
-    );
-  } catch {
-    return new Response("TURN no disponible", { status: 502 });
-  }
-  if (!upstream.ok) {
-    return new Response("TURN no disponible", { status: 502 });
-  }
+/** Una ruta fija; `undefined` si no aplica (404). */
+type Route = (request: Request, env: Env, parts: string[]) => Promise<Response | undefined>;
 
-  let body: { iceServers?: unknown };
-  try {
-    body = await upstream.json();
-  } catch {
-    return new Response("TURN no disponible", { status: 502 });
-  }
-  // Cloudflare puede responder un objeto o una lista; la app recibe lista.
-  const raw = body.iceServers;
-  const iceServers: unknown[] = Array.isArray(raw)
-    ? [...raw]
-    : raw !== undefined && raw !== null
-      ? [raw]
-      : [];
-  if (!iceServers.some(hasCloudflareStun)) {
-    iceServers.push({ urls: [CLOUDFLARE_STUN] });
-  }
-  return Response.json(
-    { iceServers },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+/** Rutas fijas por «primer segmento/número de segmentos». */
+const ROUTES: Record<string, Route> = {
+  "j/2": guestRoute,
+  "a/2": aliasRoute,
+  "rooms/3": roomsRoute,
+};
+
+/** `GET /j/<id>`: la página del invitado. */
+async function guestRoute(request: Request, env: Env, parts: string[]): Promise<Response> {
+  if (!isRead(request)) return methodNotAllowed("GET");
+  if (!ROOM_ID.test(parts[1])) return badRequest();
+  return guestPage(request, env);
 }
 
-function hasCloudflareStun(server: unknown): boolean {
-  if (typeof server !== "object" || server === null) return false;
-  const urls = (server as { urls?: unknown }).urls;
-  const list = Array.isArray(urls) ? urls : [urls];
-  return list.some(
-    (u) => typeof u === "string" && u.split("?")[0] === CLOUDFLARE_STUN,
+/** `GET /a/<alias>`: los datos públicos de la frecu. */
+async function aliasRoute(request: Request, env: Env, parts: string[]): Promise<Response> {
+  if (!isRead(request)) return methodNotAllowed("GET");
+  const alias = normalizeAlias(parts[1]);
+  if (alias === undefined) return new Response("Alias inválido", { status: 400 });
+  return aliasInfo(alias, env);
+}
+
+/** `/rooms/<id>/host|guest` (WebSocket) y `POST /rooms/<id>/turn`. */
+async function roomsRoute(
+  request: Request,
+  env: Env,
+  parts: string[],
+): Promise<Response | undefined> {
+  const [, id, action] = parts;
+  if (!ROOM_ID.test(id)) return badRequest();
+  const room = env.ROOMS.get(env.ROOMS.idFromName(id));
+
+  if (action === "host" || action === "guest") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      return new Response("Se esperaba un WebSocket", { status: 426 });
+    }
+    return room.fetch(request);
+  }
+
+  if (action === "turn") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!(await room.hasHost())) {
+      return new Response("La sala no tiene anfitrión", { status: 404 });
+    }
+    return turnCredentials(env);
+  }
+  return undefined;
+}
+
+/** `GET /<alias>`: el enlace corto, con la vista previa de la frecu. */
+async function shortLinkRoute(
+  request: Request,
+  env: Env,
+  parts: string[],
+): Promise<Response | undefined> {
+  const alias = parts.length === 1 ? normalizeAlias(parts[0]) : undefined;
+  if (alias === undefined) return undefined;
+  if (!isRead(request)) return methodNotAllowed("GET");
+  const info = await lookupAlias(alias, env);
+  return guestPage(request, env, previewTitle(info));
+}
+
+function isRead(request: Request): boolean {
+  return request.method === "GET" || request.method === "HEAD";
+}
+
+/** Datos públicos de la frecu que tiene [alias] ahora. */
+interface AliasInfo extends RoomInfo {
+  room: string;
+}
+
+/**
+ * La frecu que tiene [alias], o `undefined` si está libre. Si la sala ya no
+ * lo reconoce (se cerró o nunca lo guardó), lo libera.
+ */
+async function lookupAlias(alias: string, env: Env): Promise<AliasInfo | undefined> {
+  const roomId = await env.ALIAS.get(env.ALIAS.idFromName(alias)).roomId();
+  if (roomId === null) return undefined;
+  const info = await env.ROOMS.get(env.ROOMS.idFromName(roomId)).publicInfo();
+  if (info?.alias !== alias) {
+    await releaseAlias(env.ALIAS, alias, roomId);
+    return undefined;
+  }
+  return {
+    room: info.room,
+    ...(info.name === undefined ? {} : { name: info.name }),
+    ...(info.n === undefined ? {} : { n: info.n }),
+  };
+}
+
+/** `GET /a/<alias>`: `{room, name?, n?}` sin caché, o 404. Nunca el código. */
+async function aliasInfo(alias: string, env: Env): Promise<Response> {
+  const info = await lookupAlias(alias, env);
+  if (info === undefined) {
+    return new Response("Esta frecu no está al aire", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  return Response.json(info, {
+    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+  });
+}
+
+/** «<nombre> · <nota>» (Mi₅) para la vista previa; «Frecu» sin datos. */
+export function previewTitle(info: RoomInfo | undefined): string {
+  const note = info?.n === undefined ? undefined : noteLabel(info.n);
+  const parts = [info?.name, note].filter((p): p is string => p !== undefined);
+  return parts.length === 0 ? OG_FALLBACK_TITLE : parts.join(" · ");
+}
+
+/** La nota en español con la octava en subíndice: Mi₅. */
+function noteLabel(semitone: number): string {
+  const note = noteFromSemitone(semitone, "es");
+  const octave = String(note.oct).replace(/[0-9]/g, (d) =>
+    String.fromCharCode(0x2080 + Number(d)),
   );
+  return `${note.name}${octave}`;
+}
+
+/** Pone el título y las metas Open Graph de la vista previa, escapados. */
+function withPreview(page: Response, title: string): Response {
+  const metas = [
+    ["og:type", "website"],
+    ["og:site_name", "Frecu"],
+    ["og:title", title],
+    ["og:description", OG_DESCRIPTION],
+    ["og:image", OG_IMAGE],
+  ]
+    .map(([property, content]) => `<meta property="${property}" content="${esc(content)}">`)
+    .concat('<meta name="twitter:card" content="summary_large_image">')
+    .join("\n");
+  return new HTMLRewriter()
+    .on("title", { element: (el) => void el.setInnerContent(esc(title), { html: true }) })
+    .on("head", { element: (el) => void el.append(`${metas}\n`, { html: true }) })
+    .transform(page);
+}
+
+/**
+ * Página del invitado web (`build/public/invitado.html`). La página lee el id
+ * (o el alias) de la ruta y el código del fragmento (`#c=…`), que el navegador
+ * nunca manda al servidor. Con [preview] (enlace corto) se le ponen el título
+ * y las metas Open Graph; si no, no se toca, solo se le ponen sus cabeceras.
+ */
+async function guestPage(request: Request, env: Env, preview?: string): Promise<Response> {
+  const url = new URL(request.url);
+  const asset = await env.ASSETS.fetch(new URL("/invitado.html", url), {
+    method: request.method,
+  });
+  if (!asset.ok) return new Response("No encontrado", { status: 404 });
+  const ws = `${url.protocol === "http:" ? "ws" : "wss"}://${url.host}`;
+  const body =
+    request.method === "HEAD"
+      ? null
+      : preview === undefined
+        ? asset.body
+        : withPreview(new Response(asset.body, asset), preview).body;
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      // Un alias cambia de frecu: su vista previa no se guarda.
+      "Cache-Control": preview === undefined ? "public, max-age=300" : "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+      "Content-Security-Policy": [
+        "default-src 'none'",
+        "script-src 'self'",
+        // Las pantallas del prototipo usan atributos style=; los scripts, nunca en línea.
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        `connect-src 'self' ${ws}`,
+        "media-src 'self' blob:",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+      ].join("; "),
+    },
+  });
 }
 
 function badRequest(): Response {

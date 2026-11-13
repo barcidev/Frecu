@@ -1,16 +1,56 @@
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="dark" data-intro>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frecu · Intercomunicador de voz para tu grupo, sin internet</title>
-<meta name="description" content="Frecu convierte los teléfonos de tu grupo en un intercomunicador de voz. Hasta 6 personas hablando en tiempo real, sin señal, sin cuentas y sin servidores.">
+<meta name="description" content="Frecu convierte los teléfonos de tu grupo en un intercomunicador de voz. Hasta 6 personas hablando en tiempo real, aunque no haya señal. Sin registrarte.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://frecu.app/">
 <meta name="theme-color" content="#060708">
-<meta property="og:title" content="Frecu · Todo tu grupo en la misma frecu">
-<meta property="og:description" content="Intercomunicador de voz para motos, senderismo, ciclismo y equipos. Funciona sin internet.">
+<meta property="og:site_name" content="Frecu">
+<meta property="og:locale" content="es_CO">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://frecu.app/">
+<meta property="og:title" content="Frecu · Todo tu grupo en la misma frecu">
+<meta property="og:description" content="Intercomunicador de voz para motos, senderismo, ciclismo y equipos. Hasta 6 personas en tiempo real, sin internet y sin registrarte.">
+<meta property="og:image" content="https://frecu.app/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frecu: «Todo tu grupo en la misma frecu.» junto a un teléfono con la frecu abierta y seis personas conectadas.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frecu · Todo tu grupo en la misma frecu">
+<meta name="twitter:description" content="Intercomunicador de voz para motos, senderismo, ciclismo y equipos. Hasta 6 personas en tiempo real, sin internet y sin registrarte.">
+<meta name="twitter:image" content="https://frecu.app/og.png">
+<meta name="twitter:image:alt" content="Frecu: «Todo tu grupo en la misma frecu.» junto a un teléfono con la frecu abierta y seis personas conectadas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MobileApplication",
+      "name": "Frecu",
+      "description": "Intercomunicador de voz para tu grupo: hasta 6 personas hablando en tiempo real, aunque no haya señal.",
+      "operatingSystem": "Android, iOS",
+      "applicationCategory": "CommunicationApplication",
+      "inLanguage": "es",
+      "url": "https://frecu.app/",
+      "image": "https://frecu.app/og.png",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "COP" },
+      "author": { "@type": "Person", "name": "Jorge Palacio Barcinilla" }
+    },
+    {
+      "@type": "WebSite",
+      "name": "Frecu",
+      "url": "https://frecu.app/",
+      "inLanguage": "es"
+    }
+  ]
+}
+</script>
 <script src="tema.js"></script>
 <link rel="preload" href="fonts/archivo/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fuentes.css">
@@ -23,7 +63,7 @@
 
 <header class="lp-top">
   <div class="lp-wrap lp-top-in">
-    <a class="lp-brand" href="#" aria-label="Frecu, inicio"><canvas data-c="brand"></canvas><b>frecu</b></a>
+    <a class="lp-brand" href="#" aria-label="Frecu, inicio"><canvas data-c="brand"></canvas><b>Frecu</b></a>
     <nav class="lp-nav" aria-label="Secciones">
       <a href="#como">Cómo funciona</a>
       <a href="#nota">La nota</a>
@@ -35,6 +75,7 @@
         <svg class="ic s18 moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="ic s18 sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
+      <a class="lp-cta-2" href="/unirse"><svg class="ic s18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7.5 14.5 12 10 16.5M14.2 12H3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 4h4.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Unirse<span class="lp-hide-s"> a una frecu</span></span></a>
       <a class="lp-cta-s" href="#bajar"><i class="dot"></i>Muy pronto</a>
     </div>
   </div>
@@ -51,6 +92,7 @@
         <span class="lp-store"><svg class="ic s22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><small class="t-label-s">Muy pronto</small><b>iPhone</b></span></span>
         <span class="lp-store"><svg class="ic s22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 6h13M5.5 17.5h13" stroke="currentColor" stroke-width="1.7"/></svg><span><small class="t-label-s">Muy pronto</small><b>Android</b></span></span>
       </div>
+      <p class="lp-join"><a class="lp-cta-2 lg" href="/unirse"><svg class="ic s18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7.5 14.5 12 10 16.5M14.2 12H3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 4h4.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Unirse a una frecu</a><span>¿Te invitaron? Entra con el enlace desde el navegador.</span></p>
       <dl class="lp-meta">
         <div><dt class="t-label-s c3">Personas</dt><dd><b class="t-dot">6</b> por frecu</dd></div>
         <div><dt class="t-label-s c3">Datos móviles</dt><dd><b class="t-dot">0</b> MB</dd></div>
@@ -161,8 +203,8 @@
 
 <footer class="lp-foot">
   <div class="lp-wrap lp-foot-in">
-    <a class="lp-brand" href="#"><canvas data-c="brand"></canvas><b>frecu</b></a>
-    <nav aria-label="Enlaces legales"><a href="privacidad.html">Privacidad</a><a href="mailto:[correo de contacto]">Contacto</a></nav>
+    <a class="lp-brand" href="#"><canvas data-c="brand"></canvas><b>Frecu</b></a>
+    <nav aria-label="Enlaces legales"><a href="privacidad.html">Privacidad</a><a href="mailto:contacto@frecu.app">Contacto</a></nav>
     <span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span>
   </div>
 </footer>

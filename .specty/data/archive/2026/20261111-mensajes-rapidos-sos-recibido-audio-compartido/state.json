@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "id": "20261111-mensajes-rapidos-sos-recibido-audio-compartido",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/mensajes-rapidos-sos-recibido-audio-compartido",
+  "baseCommit": "d064a6d2526f79bb8a56ef801afaf252d0e9d73b",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e5a398bea9f48836fd8a6283b2fed77ca80ab0595c5859f93ce3073834dfc99c",
+    "at": "2026-11-11T20:50:53.044Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 16,
+    "adjust": 0,
+    "reasons": [
+      "15 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:971da93f4b3fc946cd940fa8c5d1da494d8ec1c3baeffacd674c8764daeca4c8",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:ea92396f18f85298d96993c343a452040124934f38048a4a1d10d1cab29a4ca5",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:a9c240d8c9b1c909b2a551fc881d77d85656922a9553dc119794f091b42cd1b6",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:7823aaa286eee83c9772ef8f3c9a1b69eef76dff9be53479bfe30340baaa53ed",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "cb0cb28d51f40f0b6e95317f731239dc026859d5",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:50:53.385Z",
+      "doneAt": "2026-11-11T20:52:06.978Z",
+      "summary": "protocol.ts: tipos quick_message, share_audio, share_offer, share_answer y share_ice con QUICK_KINDS y decodeRelay (aparte de decode, que sigue descartándolos como pide el test de C3); session.ts: aviso relay con esos mensajes solo en la sala; pruebas en messages.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "d82051e00641823c8a3c3cab9d425be1cf383f64",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:52:07.287Z",
+      "doneAt": "2026-11-11T20:53:18.201Z",
+      "summary": "messages.ts: Messages (envío de predefinidos y onMyWay, aviso de la isla de 2,6 s, SOS sin atender uno por persona con recordatorio cada 5 s, vibración como HapticPattern, dispose); invite.ts: shareLink (hoja del sistema, copia si falta o falla, nada si se cancela); pruebas en messages.test.ts",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "ade16d9f8827fcd833523b25d116e81e12e33d8d",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:53:18.513Z",
+      "doneAt": "2026-11-11T20:56:31.806Z",
+      "summary": "share.ts: SharedAudio recibe el audio compartido en un enlace aparte (share_answer, share_ice, Opus de música), con volumen propio, silencio, atenuación al 25 % y entrada suave; mesh.ts expone tuneOpusWith; pruebas en share.test.ts",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "0b4d64dd64d3f495819039082b39ae160a52bf92",
+      "attempts": 1,
+      "startedAt": "2026-11-11T20:56:32.162Z",
+      "doneAt": "2026-11-11T21:08:28.196Z",
+      "summary": "Cabecera con Mensajes y Compartir enlace, hojas (ui/sheets.ts), isla, alarma de SOS, franja con volumen y silencio, avisos y SharedAudioOut; revisado con wrangler dev y anfitrión simulado (audio real recvonly), claro y oscuro",
+      "scopeExtra": [
+        "cloud/guest/ui/sheets.ts"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "T": 4,
+    "R": 3,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-11T21:08:49.514Z",
+  "integration": {
+    "target": "develop",
+    "commit": "9b93f6e7a561f9591f8322b5228776010ebb7a56",
+    "reason": "conflicts",
+    "conflicts": [
+      "cloud/guest/call.ts",
+      "cloud/guest/session.ts",
+      "cloud/guest/ui/room.ts"
+    ],
+    "paths": [
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioEq.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/ShareAudioReceiver.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt",
+      "cloud/guest/call.ts",
+      "cloud/guest/handover.ts",
+      "cloud/guest/i18n.ts",
+      "cloud/guest/invitado.css",
+      "cloud/guest/invitado.ts",
+      "cloud/guest/invite.ts",
+      "cloud/guest/mesh.ts",
+      "cloud/guest/messages.ts",
+      "cloud/guest/protocol.ts",
+      "cloud/guest/session.ts",
+      "cloud/guest/share.ts",
+      "cloud/guest/ui/messages.ts",
+      "cloud/guest/ui/notice.ts",
+      "cloud/guest/ui/room.ts",
+      "cloud/guest/ui/sheets.ts",
+      "cloud/guest/ui/strip.ts",
+      "cloud/guest/wake.ts",
+      "cloud/test/away.test.ts",
+      "cloud/test/failover.test.ts",
+      "cloud/test/messages.test.ts",
+      "cloud/test/share.test.ts",
+      "docs/audio.md",
+      "docs/dominio.md",
+      "docs/plataforma.md",
+      "docs/protocolo.md",
+      "ios/Runner.xcodeproj/project.pbxproj",
+      "ios/Runner/AppDelegate.swift",
+      "ios/Runner/ShareAudioEq.swift",
+      "ios/Runner/ShareAudioReceiver.swift",
+      "lib/features/room/data/datasources/room_succession.dart",
+      "lib/features/room/data/datasources/signaling_server_datasource.dart",
+      "lib/features/room/data/repositories/room_reconnection.dart",
+      "lib/features/room/data/repositories/room_repository_takeover.dart",
+      "lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart",
+      "lib/features/share_audio/data/repositories/share_audio_repository_impl.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.dart",
+      "lib/features/share_audio/domain/entities/shared_audio_tone.freezed.dart",
+      "lib/features/share_audio/domain/usecases/shared_audio_tone.dart",
+      "lib/features/share_audio/presentation/providers/share_audio_provider.g.dart",
+      "test/features/room/data/web_seat_test.dart",
+      "test/features/share_audio/data/shared_audio_tone_channel_test.dart",
+      "test/features/share_audio/domain/shared_audio_tone_test.dart"
+    ],
+    "at": "2026-11-11T21:08:58.783Z",
+    "resolved": {
+      "commit": "7b49819",
+      "at": "2026-11-11T21:12:50.996Z"
+    }
+  }
+}

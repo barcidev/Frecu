@@ -18,7 +18,7 @@ ok() { printf '  ok  %s\n' "$1"; }
 mal() { printf '  MAL %s\n' "$1"; fallos=$((fallos + 1)); }
 
 echo "Archivos"
-for f in index.html landing.css landing.js tema.js favicon.svg \
+for f in index.html landing.css landing.js tema.js favicon.svg unirse.html unirse.js escaner.js \
   vendor/base.css vendor/ui.css vendor/screens.css \
   vendor/engine.js vendor/components.js vendor/screens.js; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
@@ -53,22 +53,120 @@ done
 
 echo "Scripts en línea"
 # Todo <script> de los html debe cargar un archivo (src=): la CSP no permite scripts en línea.
-en_linea=$(grep -Hn '<script' "$PUB"/*.html 2>/dev/null | grep -v 'src=' || true)
-if [ -n "$en_linea" ]; then mal "scripts en línea:"; echo "$en_linea"; else ok "ningún <script> sin src"; fi
+# Solo se admiten datos JSON-LD (type="application/ld+json"), que no se ejecutan.
+en_linea=$(grep -Hn '<script' "$PUB"/*.html 2>/dev/null | grep -v 'src=' | grep -vF '<script type="application/ld+json">' || true)
+if [ -n "$en_linea" ]; then mal "scripts en línea:"; echo "$en_linea"; else ok "ningún <script> sin src (salvo JSON-LD)"; fi
 manejadores=$(grep -HnE '\son[a-z]+="' "$PUB"/*.html 2>/dev/null || true)
 if [ -n "$manejadores" ]; then mal "manejadores en línea (onclick=…):"; echo "$manejadores"; else ok "ningún manejador en línea"; fi
 
 echo "Páginas"
 for f in privacidad.html 404.html; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
-  if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -qv 'src='; then mal "$f tiene un <script> sin src"; fi
+  if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -v 'src=' | grep -qvF '<script type="application/ld+json">'; then mal "$f tiene un <script> sin src"; fi
 done
+# No se publica una página con datos sin llenar (marcadores entre corchetes de docs/privacidad.md).
+sin_llenar=$(grep -lF -e 'class="todo"' -e '[correo de contacto]' "$PUB"/*.html 2>/dev/null || true)
+if [ -n "$sin_llenar" ]; then
+  mal "datos sin llenar (class=\"todo\" o [correo de contacto]) en: $(echo "$sin_llenar" | tr '\n' ' ')"
+else
+  ok "ningún html con datos sin llenar"
+fi
 # La privacidad registrada debe ser lo que genera docs/privacidad.md (no la reescribe).
 if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
   ok "privacidad.html al día con docs/privacidad.md"
 else
   mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
 fi
+
+echo "SEO"
+# Imagen para compartir, ícono de iPhone, robots y sitemap (python3 web/generar_og.py).
+for f in og.png apple-touch-icon.png robots.txt sitemap.xml; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+if python3 generar_og.py --comprobar >/dev/null 2>&1; then
+  ok "og.png de 1200 × 630 y apple-touch-icon.png de 180 × 180"
+else
+  mal "og.png o apple-touch-icon.png sin su tamaño: python3 web/generar_og.py"
+fi
+for patron in '<link rel="canonical" href="https://frecu.app/">' \
+  '<meta property="og:image" content="https://frecu.app/og.png">' \
+  '<meta name="twitter:card" content="summary_large_image">'; do
+  if grep -qF "$patron" "$PUB/index.html" 2>/dev/null; then ok "index.html: $patron"; else mal "index.html sin $patron"; fi
+done
+if grep -qF 'Sitemap: https://frecu.app/sitemap.xml' "$PUB/robots.txt" 2>/dev/null; then
+  ok "robots.txt apunta al sitemap"
+else
+  mal "robots.txt sin Sitemap: https://frecu.app/sitemap.xml"
+fi
+# El JSON-LD de index.html debe ser JSON válido (un error lo hace invisible para los buscadores).
+if jsonld=$(python3 - "$PUB/index.html" 2>&1 <<'PY'
+import json, re, sys
+bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(sys.argv[1], encoding='utf-8').read(), re.S)
+if not bloques:
+    sys.exit('index.html no tiene JSON-LD')
+tipos = []
+for b in bloques:
+    datos = json.loads(b)
+    for d in datos.get('@graph', [datos]) if isinstance(datos, dict) else datos:
+        tipos.append(d.get('@type'))
+print(', '.join(map(str, tipos)))
+PY
+); then ok "JSON-LD válido: $jsonld"; else mal "JSON-LD: $(echo "$jsonld" | tail -1)"; fi
+
+echo "Marca"
+# La palabra de marca junto al logo va con mayúscula: «Frecu».
+minuscula=$(grep -Hn '<b>frecu</b>' "$PUB"/*.html og/og.html generar_privacidad.py 2>/dev/null || true)
+if [ -n "$minuscula" ]; then mal "marca en minúscula (<b>frecu</b>):"; echo "$minuscula"; else ok "la marca dice <b>Frecu</b>"; fi
+
+echo "Unirse"
+# /unirse: canonical, en el sitemap, enlazada desde la landing y su validación probada con node --test.
+if grep -qF '<link rel="canonical" href="https://frecu.app/unirse">' "$PUB/unirse.html" 2>/dev/null; then ok "unirse.html: canonical"; else mal "unirse.html sin canonical https://frecu.app/unirse"; fi
+if grep -qF '<loc>https://frecu.app/unirse</loc>' "$PUB/sitemap.xml" 2>/dev/null; then ok "sitemap.xml anuncia /unirse"; else mal "sitemap.xml sin /unirse"; fi
+n=$(grep -c 'href="/unirse"' "$PUB/index.html" 2>/dev/null || true)
+if [ "${n:-0}" -ge 2 ]; then ok "index.html enlaza /unirse en la barra y en el héroe"; else mal "index.html debe enlazar /unirse en la barra y en el héroe"; fi
+if command -v node >/dev/null 2>&1; then
+  if salida=$(node --test test/*.test.mjs 2>&1); then
+    ok "node --test test/ ($(echo "$salida" | grep -E '^ℹ pass' | sed 's/ℹ //'))"
+  else
+    mal "node --test test/ falló:"; echo "$salida" | tail -30
+  fi
+else
+  mal "falta node para correr test/*.test.mjs"
+fi
+
+echo "Escáner QR"
+# /unirse lee el QR con BarcodeDetector o, si no hay, con jsQR (Apache-2.0) servido desde vendor-qr/.
+for f in vendor-qr/jsQR.js vendor-qr/LICENSE; do
+  if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
+done
+if grep -q 'Apache License' "$PUB/vendor-qr/LICENSE" 2>/dev/null; then ok "vendor-qr/LICENSE es la Apache-2.0"; else mal "vendor-qr/LICENSE no es la Apache-2.0 de jsQR"; fi
+# La cámara: negada en todo el sitio (/*) y permitida al propio sitio solo en /unirse, quitando antes la heredada.
+if camara=$(python3 - "$PUB/_headers" 2>&1 <<'PY2'
+import re, sys
+reglas, ruta = {}, None
+for linea in open(sys.argv[1], encoding='utf-8'):
+    if not linea.strip() or linea.lstrip().startswith('#'):
+        continue
+    if not linea[0].isspace():
+        ruta = linea.strip(); reglas[ruta] = []
+    elif ruta:
+        reglas[ruta].append(linea.strip())
+def politica(ruta):
+    return [l for l in reglas.get(ruta, []) if l.startswith('Permissions-Policy:')]
+todas = politica('/*')
+if len(todas) != 1 or 'camera=()' not in todas[0]:
+    sys.exit('/* debe negar la cámara con camera=()')
+unirse = politica('/unirse')
+if '! Permissions-Policy' not in reglas.get('/unirse', []) or len(unirse) != 1 or 'camera=(self)' not in unirse[0]:
+    sys.exit('/unirse debe quitar la Permissions-Policy heredada y ponerla con camera=(self)')
+otras = [r for r in reglas if r != '/unirse' and any('camera=(self)' in l for l in politica(r))]
+if otras:
+    sys.exit('la cámara solo se permite en /unirse, no en: ' + ' '.join(otras))
+if not any(l.startswith('Cache-Control:') for l in reglas.get('/vendor-qr/*', [])):
+    sys.exit('/vendor-qr/* sin su Cache-Control')
+print('cámara solo en /unirse (camera=(self)); /vendor-qr/* con caché')
+PY2
+); then ok "_headers: $camara"; else mal "_headers: $(echo "$camara" | tail -1)"; fi
 
 echo "Despliegue"
 # AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.

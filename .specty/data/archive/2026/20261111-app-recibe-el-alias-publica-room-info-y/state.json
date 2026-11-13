@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "20261111-app-recibe-el-alias-publica-room-info-y",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/app-recibe-el-alias-publica-room-info-y",
+  "baseCommit": "695d7eff74da53bd10214f027b42906c46432acd",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:c6703932f893e7066f2d10a16e934a6489f6bfa3b86fa9fd97285ca8ccc7df05",
+    "at": "2026-11-11T23:19:55.597Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 14,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0915d095fc17ed7510b89b2cb4e3caf014085262c4366e0eda29796c4c56369f",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:bac820ea8148746663e43c732bf4401fb749aec8231cde2ce097a65cf51e0bff",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:8e8bc44e8ab9aaacff052ab89d357a8d89dfa66edecfe42983dbb85a34605bc5",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:def4c7c4e6a877eadf2145683c27405ebb632ab82231a9514f96b890a4ba6b11",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "0491e872c4b2f6286527fe7f9ae486b0f50412f7",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:11:52.296Z",
+      "doneAt": "2026-11-11T23:12:33.341Z",
+      "summary": "CloudConfig.shortInviteLink(alias, code), visibleLink (sin https://) e isAlias, con pruebas AC5",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "bbc51df04d23d895cf808e56e128b7170e5f900a",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:12:33.666Z",
+      "doneAt": "2026-11-11T23:16:21.787Z",
+      "summary": "El relé lee y valida el alias, lo expone y lo olvida al parar, y publica room_info al conectar y reconectar; RoomAliasSource, Room.alias fuera del JSON y el alias en la Room del welcome; pruebas AC5 con los fixtures",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "7d00c5223b4d66afabe1a42ec26cbda763ba6ad6",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:16:22.120Z",
+      "doneAt": "2026-11-11T23:19:24.477Z",
+      "summary": "RoomNotifier sigue el alias del repositorio en la frecu por internet; la hoja de invitar comparte join.frecu.app/<alias>#<código> sin https:// y lo muestra bajo el botón; sin alias, el enlace largo; pruebas AC5 en es y en",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "8de856d2d3c153474b0563e3ef8bfa65031860a7",
+      "attempts": 1,
+      "startedAt": "2026-11-11T23:19:56.055Z",
+      "doneAt": "2026-11-11T23:22:13.908Z",
+      "summary": "Llaves en el if de _link de invite_sheet.dart; flutter analyze sin avisos",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 4,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-11T23:22:27.872Z"
+}

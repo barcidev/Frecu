@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "20261112-selector-de-imagenes-dependencia-image-picker",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/selector-de-imagenes-dependencia-image-picker",
+  "baseCommit": "a778213164b9c8a3c4d43f6bf772a7cca5e66eb3",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0624d3c27f02ef72ccc63f4d98aae3333d38c92aee452f146ff9282006fada06",
+    "at": "2026-11-12T17:11:50.908Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "cambia dependencias"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9098a702f518c93eec22a730a54c43d52ae91aae9d16bb77ff4d1e941acecb44",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:9caa589ea198e035bbbe02a283493d2d5faff66afbcbbb88a72366055a968f61",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "eae3c4be3100993ba1337b254909ca695fbeb61f",
+      "attempts": 2,
+      "startedAt": "2026-11-12T17:11:51.284Z",
+      "doneAt": "2026-11-12T17:13:49.975Z",
+      "summary": "Dependencia image_picker, contrato QrImagePicker, datasource solo galería y provider",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "617e72e54c1172b8085691402da0c5cf6fc34460",
+      "attempts": 1,
+      "startedAt": "2026-11-12T17:13:50.282Z",
+      "doneAt": "2026-11-12T17:14:09.660Z",
+      "summary": "Pruebas: elige, cancela y falla",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-12T17:14:16.295Z"
+}

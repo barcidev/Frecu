@@ -105,6 +105,57 @@ void main() {
     },
   );
 
+  test(
+    'AC3: con la política el canal lleva iceTransportPolicy relay',
+    () async {
+      replies['createOffer'] = 'offer-sdp';
+      replies['createAnswer'] = 'answer-sdp';
+      final relayCapture = ShareAudioCaptureDataSource(
+        channel,
+        iceTransportPolicy: 'relay',
+      );
+      final relayReceiver = SharedAudioReceiverDataSource(
+        channel,
+        iceTransportPolicy: 'relay',
+      );
+
+      await relayCapture.createOffer('peer_2', iceServers);
+      await relayReceiver.createAnswer('peer_1', 'remote-offer', iceServers);
+
+      expect(calls, [
+        [
+          'createOffer',
+          {
+            'peerId': 'peer_2',
+            'iceServers': iceServers,
+            'iceTransportPolicy': 'relay',
+          },
+        ],
+        [
+          'createAnswer',
+          {
+            'peerId': 'peer_1',
+            'sdp': 'remote-offer',
+            'iceServers': iceServers,
+            'iceTransportPolicy': 'relay',
+          },
+        ],
+      ]);
+    },
+  );
+
+  test('AC4: sin la política el canal no la lleva', () async {
+    replies['createOffer'] = 'offer-sdp';
+    replies['createAnswer'] = 'answer-sdp';
+
+    await capture.createOffer('peer_2', iceServers);
+    await receiver.createAnswer('peer_1', 'remote-offer', iceServers);
+
+    for (final call in calls) {
+      expect((call.last! as Map).containsKey('iceTransportPolicy'), isFalse);
+    }
+  });
+
   test('AC7: sin SDP de vuelta la oferta y la respuesta fallan', () async {
     await expectLater(
       capture.createOffer('peer_2', const []),

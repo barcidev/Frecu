@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "20261111-compartir-audio-envia-silencio-leer-la-captura",
+  "kind": "quick",
+  "phase": "done",
+  "branch": "bugfix/compartir-audio-envia-silencio-leer-la-captura",
+  "baseCommit": "0afbe1f493c17c8f4983707125742672e26f666e",
+  "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:fdd7587c77e3e393eda708dea32fda7533d419642534eebf40d63e23acbe3291",
+    "at": "2026-11-11T22:22:39.675Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 1,
+    "adjust": 0,
+    "reasons": [
+      "1 archivo"
+    ]
+  },
+  "items": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "82788469b4903552ccc9367bfda10d6b8ca14607",
+      "attempts": 1,
+      "startedAt": "2026-11-11T22:22:40.011Z",
+      "doneAt": "2026-11-11T22:23:44.241Z",
+      "summary": "onCaptureBuffer lee target.capacity() (10 ms) en vez de minOf(bytes, capacity), porque WebRTC pasa bytes = 0; KDoc actualizado. Sin pruebas de Kotlin en el repo: verificación manual en teléfono real.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  }
+}
