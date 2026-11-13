@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
-import 'package:frecu/app/router/guards/permissions_guard.dart';
 import 'package:frecu/core/design/motion/fr_transitions.dart';
 
 /// Router principal declarativo de la aplicación.
@@ -13,12 +12,6 @@ import 'package:frecu/core/design/motion/fr_transitions.dart';
 /// todas son un fundido.
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
-  /// Constructor con inyección de guards.
-  AppRouter({PermissionsGuard? permissionsGuard})
-    : permissionsGuard = permissionsGuard ?? PermissionsGuard();
-
-  /// Guard para verificar permisos del sistema.
-  final PermissionsGuard permissionsGuard;
 
   /// Transición con la que entra cada ruta, por su nombre; las que no están
   /// usan la del tema (`FrPageTransitionsBuilder`).
@@ -53,12 +46,7 @@ class AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
     AutoRoute(page: PermissionsRoute.page, path: '/permissions'),
-    _route(
-      LobbyRoute.page,
-      path: '/',
-      guards: [permissionsGuard],
-      initial: true,
-    ),
+    _route(LobbyRoute.page, path: '/', initial: true),
     _route(CreateRoomRoute.page, path: '/create-room'),
     _route(ScanQrRoute.page, path: '/scan-qr'),
     _route(RoomRoute.page, path: '/room/:roomId'),
@@ -70,12 +58,10 @@ class AppRouter extends RootStackRouter {
   CustomRoute<void> _route(
     PageInfo page, {
     required String path,
-    List<AutoRouteGuard> guards = const [],
     bool initial = false,
   }) => CustomRoute<void>(
     page: page,
     path: path,
-    guards: guards,
     initial: initial,
     customRouteBuilder: portadora(transitions[page.name]!),
   );

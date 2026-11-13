@@ -16,6 +16,6 @@ Eliminar `PermissionsGuard` de `lib/app/router` porque la ruta inicial en produc
 
 ## Tareas
 
-- [ ] T1: Eliminar PermissionsGuard del router y ajustar test/app_test.dart
+- [x] T1: Eliminar PermissionsGuard del router y ajustar test/app_test.dart
   - files: lib/app/router/guards/permissions_guard.dart, lib/app/router/app_router.dart, test/app_test.dart
   - verify: flutter analyze && flutter test test/app_test.dart test/app/router_transitions_test.dart

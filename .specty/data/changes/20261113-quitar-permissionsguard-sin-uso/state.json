@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261113-quitar-permissionsguard-sin-uso",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/quitar-permissionsguard-sin-uso",
   "baseCommit": "698a46f021ade60025876148d089f19d8ffadc0e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3e1048156f450748c1a59583f67f0ff7877be10e3f00cc119f7329b2c017c2cc",
+    "at": "2026-11-13T08:47:07.861Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "00c7a684a74d437cc8b6bccd56bf721064aff115",
+      "startedAt": "2026-11-13T08:47:08.460Z",
+      "doneAt": "2026-11-13T08:49:50.025Z",
+      "summary": "Eliminado PermissionsGuard sin uso y su prueba obsoleta en test/app_test.dart"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:3e1048156f450748c1a59583f67f0ff7877be10e3f00cc119f7329b2c017c2cc",
-    "at": "2026-11-13T08:47:07.861Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
