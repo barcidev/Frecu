@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261113-aplicar-politica-relay-en-shareaudioreceiver-de",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/aplicar-politica-relay-en-shareaudioreceiver-de",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:92f0fce0cd60e2c77dc575c40ef570170614fa906283cda2c024627d67dfa14c",
+    "at": "2026-11-13T07:17:18.963Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8c60477aaf5201b69299a7a4bf903c6598c3f7d8",
+      "startedAt": "2026-11-13T07:17:19.405Z",
+      "doneAt": "2026-11-13T07:20:47.655Z",
+      "summary": "Leer iceTransportPolicy en ShareAudioReceiver.swift, aplicar config.iceTransportPolicy = .relay cuando sea 'relay' y cubrir con pruebas en RunnerTests"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:92f0fce0cd60e2c77dc575c40ef570170614fa906283cda2c024627d67dfa14c",
-    "at": "2026-11-13T07:17:18.963Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

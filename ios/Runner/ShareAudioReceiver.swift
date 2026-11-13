@@ -12,11 +12,11 @@ import WebRTC
 /// y sin tocarla. iOS no comparte: `supported` es `false` y los métodos de
 /// envío no están implementados.
 ///
-/// Métodos: `createAnswer {peerId, sdp, iceServers}` (devuelve la respuesta
-/// sin ajustar), `setLocalAnswer {peerId, sdp}` (ya ajustada por Dart),
-/// `addIce {peerId, candidate, sdpMid, sdpMLineIndex}`, `closePeer {peerId}`,
-/// `setVolume {volume}` (0..1, solo el audio compartido) y
-/// `setTone {builtIn, headphones}` (curvas de `ShareAudioEq`). Evento:
+/// Métodos: `createAnswer {peerId, sdp, iceServers, iceTransportPolicy?}`
+/// (devuelve la respuesta sin ajustar), `setLocalAnswer {peerId, sdp}` (ya
+/// ajustada por Dart), `addIce {peerId, candidate, sdpMid, sdpMLineIndex}`,
+/// `closePeer {peerId}`, `setVolume {volume}` (0..1, solo el audio compartido)
+/// y `setTone {builtIn, headphones}` (curvas de `ShareAudioEq`). Evento:
 /// `{type: ice, peerId, candidate, sdpMid, sdpMLineIndex}`.
 final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
   private static let shared = ShareAudioReceiver()
@@ -74,9 +74,7 @@ final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
   private func createAnswer(_ args: Arguments, result: @escaping FlutterResult) {
     let peerId = args.peerId
     links.removeValue(forKey: peerId)?.close()
-    let config = RTCConfiguration()
-    config.sdpSemantics = .unifiedPlan
-    config.iceServers = args.iceServers.compactMap(Self.iceServer)
+    let config = Self.configuration(args)
     let link = ReceiverLink(peerId: peerId) { [weak self] candidate in
       DispatchQueue.main.async { self?.emitIce(peerId: peerId, candidate) }
     }
@@ -158,6 +156,22 @@ final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
     ])
   }
 
+  /// Construye la configuración ICE de recepción a partir de los argumentos
+  /// del canal; `iceTransportPolicy == "relay"` fuerza solo relevo TURN.
+  static func configuration(_ raw: Any?) -> RTCConfiguration {
+    configuration(Arguments(raw))
+  }
+
+  private static func configuration(_ args: Arguments) -> RTCConfiguration {
+    let config = RTCConfiguration()
+    config.sdpSemantics = .unifiedPlan
+    config.iceServers = args.iceServers.compactMap(iceServer)
+    if args.iceTransportPolicy == "relay" {
+      config.iceTransportPolicy = .relay
+    }
+    return config
+  }
+
   /// `{urls, username?, credential?}`; `urls` puede ser un texto o una lista.
   private static func iceServer(_ map: [String: Any]) -> RTCIceServer? {
     let urls: [String]
@@ -200,6 +214,7 @@ private struct Arguments {
   var peerId: String { map["peerId"] as? String ?? "" }
   var sdp: String { map["sdp"] as? String ?? "" }
   var iceServers: [[String: Any]] { map["iceServers"] as? [[String: Any]] ?? [] }
+  var iceTransportPolicy: String? { map["iceTransportPolicy"] as? String }
   var volume: Float { Float((map["volume"] as? NSNumber)?.doubleValue ?? 1) }
 
   var candidate: RTCIceCandidate? {
