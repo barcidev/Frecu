@@ -11,7 +11,7 @@ const _merged =
     'sprop-stereo=1;maxplaybackrate=48000';
 
 const _voice =
-    'maxaveragebitrate=48000;maxplaybackrate=48000;useinbandfec=1;stereo=0';
+    'maxaveragebitrate=48000;maxplaybackrate=48000;useinbandfec=1;stereo=0;usedtx=1';
 
 String _sdp(List<String> lines, {String eol = '\r\n'}) =>
     '${lines.join(eol)}$eol';
