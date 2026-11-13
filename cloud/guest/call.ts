@@ -205,7 +205,7 @@ export class Call {
   /** Mensajes rápidos y audio compartido, a sus módulos. */
   private relay(message: RelayMessage): void {
     if (message.type === "quick_message") this.messages?.receive(message);
-    else if (message.type !== "share_answer") void this.share?.handle(message);
+    else if (message.type !== "share_answer" && !this.session.state.reconnecting) void this.share?.handle(message);
   }
 
   /**
@@ -375,6 +375,7 @@ export class Call {
 
   private refresh(): void {
     if (this.done) return;
+    if (this.session.state.reconnecting) this.share?.clear();
     this.share?.setSpeaking(this.someoneSpeaking());
     const phase = this.session.state.phase;
     if (phase.kind === "connecting" || phase.kind === "joined") this.screen.update(this.model());
