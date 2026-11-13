@@ -19,3 +19,9 @@ Cuando un anfitrión Android abre una frecu local con su zona Wi-Fi manual en un
 - [x] T1: Detectar `wlanN` con prefijo de zona Wi-Fi de Android como `LanKind.hotspot` y añadir pruebas unitarias
   - files: lib/core/network/lan_address.dart, test/core/network/lan_address_test.dart, test/features/room/data/host_network_test.dart
   - verify: flutter test test/core/network/lan_address_test.dart test/core/network/lan_address_prefer_test.dart test/features/room/data/host_network_test.dart
+
+## Cierre
+
+### Resumen
+
+Clasifica wlanN con prefijo de zona Wi-Fi de Android (192.168.43. y 192.168.49.) como LanKind.hotspot y agrega pruebas unitarias

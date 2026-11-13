@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-detectar-zona-wi-fi-manual-en-wlann-por-prefijo",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/detectar-zona-wi-fi-manual-en-wlann-por-prefijo",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d2cea6921fdd2051e62c58bf93bc9630f619bf26",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:26:58.231Z",
       "doneAt": "2026-11-13T08:32:34.005Z",
-      "summary": "Clasifica wlanN con prefijo de zona Wi-Fi de Android (192.168.43. y 192.168.49.) como LanKind.hotspot y agrega pruebas unitarias"
+      "summary": "Clasifica wlanN con prefijo de zona Wi-Fi de Android (192.168.43. y 192.168.49.) como LanKind.hotspot y agrega pruebas unitarias",
+      "scopeExtra": []
     }
   },
   "pending": {
