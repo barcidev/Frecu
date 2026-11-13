@@ -517,56 +517,6 @@ class SignalingServerDataSource {
     }
   }
 
-  /// Reparte a todos la sucesión y el estado de la frecu.
-  void _broadcastSuccession() => _broadcast(
-    SignalingMessage.roomState(
-      state: succession.snapshot(
-        name: _roomName ?? '',
-        accessCode: _accessCode,
-        note: _note,
-      ),
-    ),
-  );
-
-  void _routeToPeer(String from, String to, SignalingMessage message) {
-    if (to == from) return;
-    final targetChannel = _clientChannels[to];
-    if (targetChannel != null) {
-      _sendToChannel(targetChannel, message);
-    } else {
-      AppLogger.w('Target peer not found for routing: $to');
-    }
-  }
-
-  void _sendToPeer(String peerId, SignalingMessage message) {
-    final channel = _clientChannels[peerId];
-    if (channel != null) {
-      _sendToChannel(channel, message);
-    }
-  }
-
-  void _sendToChannel(SignalingConnection channel, SignalingMessage message) {
-    try {
-      channel.send(jsonEncode(message.toJson()));
-    } on Object catch (e) {
-      AppLogger.w('Could not send signaling message: $e');
-    }
-  }
-
-  void _broadcast(SignalingMessage message, {String? excludePeerId}) {
-    final payload = jsonEncode(message.toJson());
-    final snapshot = Map<String, SignalingConnection>.from(_clientChannels);
-    for (final entry in snapshot.entries) {
-      if (entry.key != excludePeerId) {
-        try {
-          entry.value.send(payload);
-        } on Object catch (e) {
-          AppLogger.w('Could not broadcast to ${entry.key}: $e');
-        }
-      }
-    }
-  }
-
   /// Pasa la frecu a [to] y se detiene sin cerrarla: avisa a todos
   /// `host_handover` con el turno siguiente y la salida del anfitrión. Es
   /// `false` si [to] no está conectado, ya es el anfitrión o entró desde el

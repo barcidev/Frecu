@@ -15,6 +15,6 @@ Evitar que los invitados conectados desde el navegador web reciban `hostSecret` 
 
 ## Tareas
 
-- [ ] T1: Omitir hostSecret en room_state enviado a participantes web y añadir pruebas unitarias
+- [x] T1: Omitir hostSecret en room_state enviado a participantes web y añadir pruebas unitarias
   - files: lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/web_participant_test.dart
   - verify: flutter test test/features/room/data/web_participant_test.dart test/features/room/data/signaling_server_test.dart test/features/room/data/room_succession_test.dart && flutter analyze
