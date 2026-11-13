@@ -51,3 +51,21 @@ Dejar la base de código Dart en `develop` cumpliendo `dart format --output=none
   - files: test/features/room/data/signaling_term_test.dart, test/features/room/data/web_participant_test.dart, test/features/room/presentation/leave_internet_ui_test.dart, test/features/share_audio/domain/shared_audio_tone_test.dart
   - ac: AC1, AC2, AC3
   - verify: dart format --output=none --set-exit-if-changed . && flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+Se aplicó `dart format` a los 10 archivos de Dart desformateados en `develop` (2 en `lib/` y 8 en `test/`), verificando `dart format --output=none --set-exit-if-changed .`, `flutter analyze` y `flutter test` sin errores, y se marcaron como resueltas `P293` y `P297`.
+
+### Desviaciones
+
+- En `develop` eran 10 los archivos desformateados detectados por `dart format --output=none --set-exit-if-changed lib test` (en lugar de 7 u 4 mencionados inicialmente); se formatearon los 10 sin alterar su lógica.
+
+### Decisiones
+
+- Ninguna.
+
+### Pendientes
+
+- Ninguno.

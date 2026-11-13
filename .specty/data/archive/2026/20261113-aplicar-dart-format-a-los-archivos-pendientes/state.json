@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261113-aplicar-dart-format-a-los-archivos-pendientes",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/aplicar-dart-format-a-los-archivos-pendientes",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:67cd1a0c3bc16cd34eb785cacc9b98e543dc4f0b1b19f6c703f06e20d3df120c",
@@ -48,12 +48,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "55f3386a76c9bd4a2b366770fcc385a6de2bd936",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:08:44.112Z",
       "doneAt": "2026-11-13T08:12:05.185Z",
-      "summary": "Aplicado dart format a signaling_term_test.dart, web_participant_test.dart, leave_internet_ui_test.dart y shared_audio_tone_test.dart y verificada suite completa"
+      "summary": "Aplicado dart format a signaling_term_test.dart, web_participant_test.dart, leave_internet_ui_test.dart y shared_audio_tone_test.dart y verificada suite completa",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "A": 1,
     "AC": 3,
     "T": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-13T08:20:18.276Z"
 }
