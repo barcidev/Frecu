@@ -9,6 +9,7 @@ import 'package:frecu/app/router/app_router.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
 import 'package:frecu/app/theme/app_theme.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/features/permissions/presentation/pages/permissions_page.dart';
 import 'package:frecu/features/settings/domain/entities/theme_preference.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
@@ -75,13 +76,15 @@ class _FrecuAppState extends ConsumerState<FrecuApp> {
       FrecuIntroGate(child: child ?? const SizedBox.shrink());
 
   /// Ruta con la que se abre la app: el recorrido de la primera vez si hace
-  /// falta y, si no, la del enlace (el inicio). Se decide una sola vez al
-  /// abrir; terminar el recorrido guarda que se completó.
+  /// falta (en la bienvenida o directo en permisos) y, si no, la del enlace
+  /// (el inicio). Se decide una sola vez al abrir; terminar el recorrido guarda
+  /// que se completó.
   Future<DeepLink> _firstRoute(PlatformDeepLink link) async {
     if (!link.initial) return link;
     try {
-      return await _needsOnboarding()
-          ? DeepLink.single(PermissionsRoute())
+      final step = await _initialOnboardingStep();
+      return step != null
+          ? DeepLink.single(PermissionsRoute(initialStep: step))
           : link;
     } on Object catch (e, st) {
       AppLogger.e('Error checking the first opening', e, st);
@@ -89,11 +92,11 @@ class _FrecuAppState extends ConsumerState<FrecuApp> {
     }
   }
 
-  /// Lee una vez si hace falta el recorrido, sin dejar vivos los permisos
+  /// Lee una vez el paso inicial del recorrido, sin dejar vivos los permisos
   /// leídos.
-  Future<bool> _needsOnboarding() async {
+  Future<OnboardingStep?> _initialOnboardingStep() async {
     final subscription = ref.listenManual(
-      needsOnboardingProvider.future,
+      initialOnboardingStepProvider.future,
       (_, _) {},
     );
     try {

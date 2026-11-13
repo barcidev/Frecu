@@ -49,7 +49,7 @@ Al abrir la app con un nombre ya guardado pero sin haber completado el recorrido
   - files: lib/features/permissions/presentation/widgets/permissions_step.dart, lib/features/permissions/presentation/pages/permissions_page.dart, lib/app/router/app_router.gr.dart, test/features/permissions/presentation/permissions_step_test.dart
   - ac: AC2
   - verify: dart run build_runner build -d && flutter analyze lib/features/permissions lib/app/router && flutter test test/features/permissions/presentation/permissions_step_test.dart
-- [ ] T2: Decidir el paso inicial de onboarding en `needs_onboarding_provider.dart` y `app.dart`
+- [x] T2: Decidir el paso inicial de onboarding en `needs_onboarding_provider.dart` y `app.dart`
   - files: lib/app/needs_onboarding_provider.dart, lib/app/needs_onboarding_provider.g.dart, lib/app/app.dart, test/app/first_open_test.dart
   - ac: AC1, AC3
   - verify: dart run build_runner build -d && flutter analyze lib/app && flutter test test/app/first_open_test.dart

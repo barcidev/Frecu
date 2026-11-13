@@ -201,6 +201,44 @@ void main() {
       },
     );
 
+    testWidgets('AC1: con nombre, recorrido sin completar y permisos por pedir '
+        'abre directo el paso de permisos sin bienvenida', (tester) async {
+      _useStorage(name: 'Ana');
+      final permissions = _FakePermissions(
+        current: {
+          _microphone: AppPermissionStatus.granted,
+          _nearby: AppPermissionStatus.granted,
+          _notification: AppPermissionStatus.denied,
+        },
+      );
+      await _openApp(tester, permissions: permissions);
+
+      expect(find.byType(PermissionsStep), findsOneWidget);
+      expect(find.byType(WelcomeStep), findsNothing);
+      expect(find.byType(NameStep), findsNothing);
+      expect(find.byType(LobbyPage), findsNothing);
+      expect(find.text('03 / 03'), findsOneWidget);
+
+      final step = find.byType(PermissionsStep);
+      await _tapAndSettle(tester, _buttonIn(step, t.permissions.grant));
+      await _tapAndSettle(tester, _buttonIn(step, t.permissions.finish));
+
+      expect(find.byType(LobbyPage), findsOneWidget);
+      expect(_routerOf(tester).stack, hasLength(1));
+    });
+
+    testWidgets('AC3: sin nombre guardado o con todos los permisos concedidos '
+        'sigue abriendo WelcomeStep', (tester) async {
+      _useStorage(name: 'Ana');
+      await _openApp(
+        tester,
+        permissions: _FakePermissions(current: _allGranted),
+      );
+
+      expect(find.byType(WelcomeStep), findsOneWidget);
+      expect(find.byType(PermissionsStep), findsNothing);
+    });
+
     testWidgets(
       'AC3: con nombre y el recorrido completado va directo al inicio',
       (tester) async {

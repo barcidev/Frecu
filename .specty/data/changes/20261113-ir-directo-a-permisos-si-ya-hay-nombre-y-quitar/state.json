@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-ir-directo-a-permisos-si-ya-hay-nombre-y-quitar",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/ir-directo-a-permisos-si-ya-hay-nombre-y-quitar",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
   "revision": 1,
@@ -35,15 +35,24 @@
   "tasks": {
     "T1": {
       "status": "done",
+      "baseCommit": "e07d5bb2569bc57c8edde7a457bd307549fd0652",
+      "attempts": 2,
+      "startedAt": "2026-11-13T08:24:47.623Z",
+      "doneAt": "2026-11-13T08:41:37.340Z",
+      "summary": "Añadido OnboardingStep e initialStep en PermissionsPage, onBack opcional en PermissionsStep, regenerado app_router.gr.dart, quitado const en PermissionsRoute() y añadida prueba AC2",
       "scopeExtra": [
         "lib/app/router/guards/permissions_guard.dart",
         "lib/app/app.dart"
-      ],
-      "attempts": 2,
-      "baseCommit": "e07d5bb2569bc57c8edde7a457bd307549fd0652",
-      "startedAt": "2026-11-13T08:24:47.623Z",
-      "doneAt": "2026-11-13T08:41:37.340Z",
-      "summary": "Añadido OnboardingStep e initialStep en PermissionsPage, onBack opcional en PermissionsStep, regenerado app_router.gr.dart, quitado const en PermissionsRoute() y añadida prueba AC2"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b0faa9e8a64411906c5e6d74fb16f8ccd200c88b",
+      "startedAt": "2026-11-13T08:41:37.658Z",
+      "doneAt": "2026-11-13T08:43:18.000Z",
+      "summary": "Decidido el paso inicial en initialOnboardingStepProvider (directo a PermissionsStep si hay nombre, falta completar y !allGranted), actualizado app.dart y añadidas pruebas AC1 y AC3 en first_open_test.dart"
     }
   },
   "pending": {
