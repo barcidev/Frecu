@@ -19,3 +19,9 @@ Cuando se llama a `RoomNotifier.createRoom` sin `note`, calcular la nota antes d
 - [x] T1: Calcular la nota antes de crear la frecu cuando falta y verificarlo con pruebas unitarias
   - files: lib/features/room/presentation/providers/room_provider.dart, lib/features/room/presentation/providers/room_provider.g.dart, test/features/room/presentation/room_note_provider_test.dart
   - verify: flutter test test/features/room/presentation/room_note_provider_test.dart test/features/room/presentation/room_note_coherence_test.dart && flutter analyze
+
+## Cierre
+
+### Resumen
+
+Calcular resolvedNote antes de invocar repository.createRoom cuando falta la nota (P138)

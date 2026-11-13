@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-calcular-la-nota-antes-de-crear-la-frecu-si",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/calcular-la-nota-antes-de-crear-la-frecu-si",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "66704f7f8db7ecb5055a2e2a23d3c0182ebe665e",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:31:08.397Z",
       "doneAt": "2026-11-13T08:39:29.949Z",
-      "summary": "Calcular resolvedNote antes de invocar repository.createRoom cuando falta la nota (P138)"
+      "summary": "Calcular resolvedNote antes de invocar repository.createRoom cuando falta la nota (P138)",
+      "scopeExtra": []
     }
   },
   "pending": {
