@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261113-unificar-lobby-notenames-con-room-notenames",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/unificar-lobby-notenames-con-room-notenames",
+  "baseCommit": "166371723b1273ca0bdccc79cc667350b095be7c",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b600360890e7dd419e935bb854e33ab00a70fd7708641620544bf11ddc01f09b",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:6deb9bc1714f057680bd1530be7a286b594d1b6916e13ab7b1703b5c88ea509e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:81f438e3cd3a7246321f3cbed0096f36b7f69314e2aa4a8aa84d424dcc6b1e6c",
+    "at": "2026-11-13T08:31:03.407Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
