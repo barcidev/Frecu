@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "20261113-evitar-aviso-de-anfitrion-no-responde-en",
+  "kind": "quick",
+  "phase": "done",
+  "branch": "bugfix/evitar-aviso-de-anfitrion-no-responde-en",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:aea37c9fe1ffc9471ea72e19b8f03a5ae1bf7914804e6320f17a6978d068cdad",
+    "at": "2026-11-13T08:37:18.932Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "daf22e6fcacd87716f9c864aeacdbaab2fe27395",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:37:20.317Z",
+      "doneAt": "2026-11-13T08:43:12.051Z",
+      "summary": "Mantener RoomStatus.connecting al seguir un traspaso voluntario para evitar HostSilence y cubrir con pruebas",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "integration": {
+    "target": "develop",
+    "commit": "698a46f021ade60025876148d089f19d8ffadc0e",
+    "reason": "verify",
+    "conflicts": [],
+    "paths": [
+      "lib/core/network/lan_address.dart",
+      "lib/features/lobby/presentation/widgets/fifths_clock.dart",
+      "lib/features/lobby/presentation/widgets/lobby_tuner.dart",
+      "lib/features/lobby/presentation/widgets/room_note_label.dart",
+      "lib/features/room/data/repositories/room_repository_reconnection.dart",
+      "lib/features/room/data/repositories/room_repository_takeover.dart",
+      "lib/features/room/data/repositories/voice_repository_impl.dart",
+      "lib/features/room/presentation/providers/room_provider.dart",
+      "lib/features/room/presentation/providers/room_provider.g.dart",
+      "lib/features/room/presentation/providers/voice_provider.dart",
+      "lib/features/room/presentation/widgets/invite_sheet.dart",
+      "lib/i18n/strings.g.dart",
+      "lib/i18n/strings.i18n.json",
+      "lib/i18n/strings_en.g.dart",
+      "lib/i18n/strings_en.i18n.json",
+      "lib/i18n/strings_es.g.dart",
+      "test/core/network/lan_address_test.dart",
+      "test/features/lobby/presentation/fifths_clock_test.dart",
+      "test/features/room/data/host_network_test.dart",
+      "test/features/room/data/internet_voice_mesh_test.dart",
+      "test/features/room/data/opus_negotiation_test.dart",
+      "test/features/room/data/opus_sdp_test.dart",
+      "test/features/room/data/room_handover_test.dart",
+      "test/features/room/data/room_succession_test.dart",
+      "test/features/room/data/signaling_term_test.dart",
+      "test/features/room/data/web_participant_test.dart",
+      "test/features/room/presentation/host_silence_test.dart",
+      "test/features/room/presentation/internet_room_ui_test.dart",
+      "test/features/room/presentation/leave_internet_ui_test.dart",
+      "test/features/room/presentation/room_note_provider_test.dart",
+      "test/features/share_audio/domain/shared_audio_tone_test.dart"
+    ],
+    "at": "2026-11-13T08:45:05.651Z",
+    "resolved": {
+      "commit": "ef937db",
+      "at": "2026-11-13T08:46:40.953Z"
+    }
+  }
+}
