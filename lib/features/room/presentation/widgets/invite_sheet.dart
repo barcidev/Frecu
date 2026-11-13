@@ -573,13 +573,6 @@ class _InviteFacts extends StatelessWidget {
                 key: const Key('invite_connection'),
                 style: fr.type.data.copyWith(color: c.tx1),
               ),
-              if (room.wifi case final wifi?)
-                Text(
-                  copy.internet.andWifi(name: wifi.ssid).toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: fr.type.labelS.copyWith(color: c.tx3),
-                ),
             ],
           )
         else

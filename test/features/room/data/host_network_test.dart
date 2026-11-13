@@ -130,6 +130,25 @@ void main() {
       },
     );
 
+    test('AC4: en la zona Wi-Fi manual de Android en wlanN (sin la red de '
+        'Frecu), la frecu no admite traspaso', () async {
+      final host = _phone(
+        interfaces: [
+          _Interface('wlan0', ['192.168.1.20']),
+          _Interface('wlan1', ['192.168.43.1']),
+        ],
+      );
+
+      final (hosted, joined, people) = await _openAndJoin(host);
+
+      expect(hosted.hostAddress, '192.168.43.1');
+      expect(hosted.hostOwnsNetwork, isTrue);
+      expect(hosted.handover, isFalse);
+      expect(joined.hostOwnsNetwork, isTrue);
+      expect(joined.handover, isFalse);
+      expect(people.singleWhere((p) => p.isHost).ownsNetwork, isTrue);
+    });
+
     test('AC4: sin red local a la vista (zona Wi-Fi de iPhone sin nadie aún), '
         'la red es del anfitrión', () async {
       final (hosted, joined, _) = await _openAndJoin(_phone());

@@ -190,6 +190,32 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('AC1: the invite sheet for an internet room does not show '
+      'Wi-Fi even when room.wifi is set', (tester) async {
+    await pumpRoom(
+      tester,
+      active: room.copyWith(wifi: const WifiCredentials(ssid: 'DIRECT-frecu')),
+      participants: const [
+        Participant(id: 'peer_1', displayName: 'Ana', isHost: true),
+        Participant(id: 'peer_2', displayName: 'Beto', remote: true),
+      ],
+    );
+
+    await tester.tap(find.byKey(const Key('invite_button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('invite_connection'))).data,
+      t.room.sheets.invite.internet.internet,
+    );
+    expect(find.textContaining('WI-FI', findRichText: true), findsNothing);
+    expect(
+      find.textContaining('DIRECT-frecu', findRichText: true),
+      findsNothing,
+    );
+    await leave(tester);
+  });
+
   testWidgets('AC3: on the Frecu network without internet, unreachable '
       'remote people say «Sin audio» and there is no mixed-room notice', (
     tester,
@@ -214,7 +240,7 @@ void main() {
 
     expect(find.byKey(const Key('internet_cut_notice')), findsNothing);
     expect(
-      find.textContaining(t.room.internet.cutTitle, findRichText: true),
+      find.textContaining('La red de Frecu no tiene internet', findRichText: true),
       findsNothing,
     );
     expect(find.text(t.room.mesh.noAudio.toUpperCase()), findsOneWidget);
