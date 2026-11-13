@@ -84,7 +84,7 @@ class FifthsClock extends StatelessWidget {
             hour: hour,
             minute: minute,
             position: note.fifthsPosition,
-            labels: fifthsLabels(t.lobby.noteNames),
+            labels: fifthsLabels(t.room.noteNames),
             look: (
               signal: c.signal,
               signalFg: c.signalFg,

@@ -6,6 +6,13 @@
   "branch": "feature/unificar-lobby-notenames-con-room-notenames",
   "baseCommit": "166371723b1273ca0bdccc79cc667350b095be7c",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:81f438e3cd3a7246321f3cbed0096f36b7f69314e2aa4a8aa84d424dcc6b1e6c",
+    "at": "2026-11-13T08:31:03.407Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -25,7 +32,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "27afc9d144394af5c41b919a4b4570ac0b3c5410",
+      "startedAt": "2026-11-13T08:31:03.796Z",
+      "doneAt": "2026-11-13T08:31:46.358Z",
+      "summary": "Apuntados room_note_label, fifths_clock, lobby_tuner y fifths_clock_test a t.room.noteNames"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -34,12 +51,5 @@
     "A": 2,
     "AC": 3,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:81f438e3cd3a7246321f3cbed0096f36b7f69314e2aa4a8aa84d424dcc6b1e6c",
-    "at": "2026-11-13T08:31:03.407Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
