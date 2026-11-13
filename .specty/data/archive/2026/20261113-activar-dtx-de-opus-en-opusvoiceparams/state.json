@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-activar-dtx-de-opus-en-opusvoiceparams",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/activar-dtx-de-opus-en-opusvoiceparams",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "fef3139d3ebfda12eaf3c071b23bdbb347177453",
+      "attempts": 1,
       "startedAt": "2026-11-13T07:15:59.474Z",
       "doneAt": "2026-11-13T07:16:56.829Z",
-      "summary": "Activar usedtx=1 en opusVoiceParams sin modificar opusMusicParams y actualizar pruebas de SDP de voz"
+      "summary": "Activar usedtx=1 en opusVoiceParams sin modificar opusMusicParams y actualizar pruebas de SDP de voz",
+      "scopeExtra": []
     }
   },
   "pending": {

@@ -20,3 +20,9 @@ Activar la transmisión discontinua de Opus (`usedtx=1`) en `opusVoiceParams` pa
 - [x] T1: Activar `usedtx=1` en `opusVoiceParams` y actualizar pruebas de SDP de voz
   - files: lib/features/room/data/datasources/opus_sdp.dart, test/features/room/data/opus_sdp_test.dart, test/features/room/data/opus_music_sdp_test.dart, test/features/room/data/opus_negotiation_test.dart
   - verify: flutter test test/features/room/data/opus_sdp_test.dart test/features/room/data/opus_music_sdp_test.dart test/features/room/data/opus_negotiation_test.dart
+
+## Cierre
+
+### Resumen
+
+Activar usedtx=1 en opusVoiceParams sin modificar opusMusicParams y actualizar pruebas de SDP de voz
