@@ -36,7 +36,8 @@ String _sdp(String type) => [
   '',
 ].join('\r\n');
 
-const _added = 'maxaveragebitrate=48000;maxplaybackrate=48000;stereo=0;usedtx=1';
+const _added =
+    'maxaveragebitrate=48000;maxplaybackrate=48000;stereo=0;usedtx=1';
 
 String _tuned(String type) => [
   'v=0',

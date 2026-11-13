@@ -88,10 +88,7 @@ void main() {
         for (var i = 0; i < full.bands.length; i++) {
           final extra = full.bands[i].filter == ToneFilter.lowShelf ? 4 : 0;
           expect(quiet.bands[i].db, closeTo(full.bands[i].db + extra, 1e-9));
-          expect(
-            half.bands[i].db,
-            closeTo(full.bands[i].db + extra / 2, 1e-9),
-          );
+          expect(half.bands[i].db, closeTo(full.bands[i].db + extra / 2, 1e-9));
           expect(quiet.bands[i].hz, full.bands[i].hz);
           expect(quiet.bands[i].q, full.bands[i].q);
         }

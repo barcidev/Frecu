@@ -179,9 +179,9 @@ void main() {
           ),
         ],
       );
-      final json =
-          jsonDecode(jsonEncode(SignalingMessage.roomState(state: state)))
-              as Map<String, dynamic>;
+      final json = jsonDecode(
+        jsonEncode(SignalingMessage.roomState(state: state)),
+      ) as Map<String, dynamic>;
 
       expect(json['type'], 'room_state');
       final body = json['state'] as Map<String, dynamic>;
@@ -264,20 +264,23 @@ void main() {
       }
     });
 
-    test('AC5: al salir alguien, los demás reciben la sucesión sin él', () async {
-      final [andres, ana, leo] = peers;
-      await andres.join(server, 'Andrés');
-      await ana.join(server, 'Ana');
-      await leo.join(server, 'Leo');
-      await _until(() => andres.state?.members.length == 3);
+    test(
+      'AC5: al salir alguien, los demás reciben la sucesión sin él',
+      () async {
+        final [andres, ana, leo] = peers;
+        await andres.join(server, 'Andrés');
+        await ana.join(server, 'Ana');
+        await leo.join(server, 'Leo');
+        await _until(() => andres.state?.members.length == 3);
 
-      await ana.close();
+        await ana.close();
 
-      for (final peer in [andres, leo]) {
-        await _until(() => peer.state?.members.length == 2);
-        expect(peer.state!.order, [andres.id, leo.id]);
-      }
-    });
+        for (final peer in [andres, leo]) {
+          await _until(() => peer.state?.members.length == 2);
+          expect(peer.state!.order, [andres.id, leo.id]);
+        }
+      },
+    );
   });
 
   group('AC5: cada participante conoce la sucesión', () {

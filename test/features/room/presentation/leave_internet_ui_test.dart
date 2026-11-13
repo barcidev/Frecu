@@ -140,7 +140,8 @@ void main() {
     when(() => rooms.succession).thenAnswer((_) => succession);
     when(() => rooms.watchSuccession())
         .thenAnswer((_) => Stream.value(succession));
-    when(() => rooms.watchHostChanges()).thenAnswer((_) => const Stream.empty());
+    when(() => rooms.watchHostChanges())
+        .thenAnswer((_) => const Stream.empty());
     when(() => rooms.handOver(any())).thenAnswer((_) async => _ok);
     when(() => voice.initializeAudio()).thenAnswer((_) async => _ok);
     when(() => voice.watchIsTalking()).thenAnswer((_) => const Stream.empty());
