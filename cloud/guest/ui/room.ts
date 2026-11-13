@@ -16,7 +16,7 @@ import { esc, noteFromSemitone } from "../invite";
 import type { LinkState } from "../mesh";
 import type { IslandEvent, SosAlert } from "../messages";
 import type { Participant, QuickKind } from "../protocol";
-import type { ShareView } from "../share";
+import { visibleShare, type ShareView } from "../share";
 import { clampUnit, selfNodeLevelFn, syncPttTalk, type TalkMode, type TalkState } from "../talk";
 import { SosLayer, islandEvent } from "./messages";
 import { RoomSheets } from "./sheets";
@@ -317,10 +317,9 @@ export class RoomScreen {
     return ["", `<i class="dot"></i><span class="t-label">${t.islandOnline(count)}</span>`];
   }
 
-  /** Quien comparte audio, si sigue en la frecu. */
+  /** Quien comparte audio, si sigue en la frecu y no está reconectando. */
   private sharerOf(): Participant | undefined {
-    const id = this.model.share?.sharerId;
-    return id === undefined ? undefined : this.model.participants.find((p) => p.id === id);
+    return visibleShare(this.model)?.sharer;
   }
 
   /** Dentro de la frecu y sin micrófono: solo escucha. */
@@ -372,7 +371,7 @@ export class RoomScreen {
   private baseLegend(n: MeshNode): string {
     const t = this.t;
     if (n.me) return t.you;
-    if (this.model.share?.sharerId === n.id) return meshShareLabel(t);
+    if (this.sharerOf()?.id === n.id) return meshShareLabel(t);
     if (n.host) return t.host;
     const p = this.model.participants.find((x) => x.id === n.id);
     if (p?.web) return t.browser;

@@ -71,6 +71,37 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(nanLeft.last ?? -1, 0, accuracy: 1e-6)
   }
 
+  func testAC1_configurationAppliesRelayPolicyOnlyWhenRelay() {
+    let relayConfig = ShareAudioReceiver.configuration([
+      "iceTransportPolicy": "relay",
+      "iceServers": [
+        [
+          "urls": "turn:turn.example.com:3478",
+          "username": "u",
+          "credential": "p",
+        ],
+      ],
+    ])
+    XCTAssertEqual(relayConfig.sdpSemantics, .unifiedPlan)
+    XCTAssertEqual(relayConfig.iceTransportPolicy, .relay)
+    XCTAssertEqual(relayConfig.iceServers.count, 1)
+
+    let defaultConfig = ShareAudioReceiver.configuration([
+      "iceServers": [
+        ["urls": ["stun:stun.example.com:3478"]],
+      ],
+    ])
+    XCTAssertEqual(defaultConfig.sdpSemantics, .unifiedPlan)
+    XCTAssertEqual(defaultConfig.iceTransportPolicy, .all)
+    XCTAssertEqual(defaultConfig.iceServers.count, 1)
+
+    let otherPolicyConfig = ShareAudioReceiver.configuration([
+      "iceTransportPolicy": "all",
+    ])
+    XCTAssertEqual(otherPolicyConfig.iceTransportPolicy, .all)
+    XCTAssertTrue(otherPolicyConfig.iceServers.isEmpty)
+  }
+
   private func makeRenderer(
     eq: ShareAudioEq,
     initialVolume: Float,

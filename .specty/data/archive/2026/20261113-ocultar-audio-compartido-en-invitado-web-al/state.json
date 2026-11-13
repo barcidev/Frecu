@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "20261113-ocultar-audio-compartido-en-invitado-web-al",
+  "kind": "quick",
+  "phase": "done",
+  "branch": "bugfix/ocultar-audio-compartido-en-invitado-web-al",
+  "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
+  "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d627f98027c3cd95a0a6896e6baacc80d141fdd48a446c9b43d9ccc1ff06e0ae",
+    "at": "2026-11-13T07:18:55.758Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "2b2bc9aea4832ef8ab8264d26fe6287fa3b0582e",
+      "attempts": 1,
+      "startedAt": "2026-11-13T07:18:58.043Z",
+      "doneAt": "2026-11-13T07:26:42.419Z",
+      "summary": "Oculta la franja y la etiqueta de audio compartido al reconectar tras caer el anfitrión, y limpia la reproducción hasta volver a compartir",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  }
+}

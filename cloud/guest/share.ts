@@ -58,6 +58,17 @@ export interface ShareView {
   ducked: boolean;
 }
 
+/** Quien comparte audio y su estado, oculto mientras la sala reconecta o si ya salió. */
+export function visibleShare<P extends { id: string }>(state: {
+  reconnecting: boolean;
+  participants: readonly P[];
+  share: ShareView | null;
+}): { sharer: P; view: ShareView } | null {
+  if (state.reconnecting || !state.share) return null;
+  const sharer = state.participants.find((p) => p.id === state.share?.sharerId);
+  return sharer ? { sharer, view: state.share } : null;
+}
+
 export interface SharedAudioOptions {
   /** Id propio en la frecu. */
   localId: string;
@@ -114,6 +125,12 @@ export class SharedAudio {
   /** Salió [peerId]: si compartía, deja de sonar. */
   peerLeft(peerId: string): void {
     if (this.sharerId === peerId) this.forgetSharer();
+  }
+
+  /** Al caer el anfitrión: detiene la reproducción y limpia la franja, listo para volver a oír. */
+  clear(): void {
+    if (this.closed || (this.sharerId === null && !this.receiver)) return;
+    this.forgetSharer();
   }
 
   setVolume(volume: number): void {
