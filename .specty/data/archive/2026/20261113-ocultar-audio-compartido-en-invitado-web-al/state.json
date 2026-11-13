@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-ocultar-audio-compartido-en-invitado-web-al",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/ocultar-audio-compartido-en-invitado-web-al",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "2b2bc9aea4832ef8ab8264d26fe6287fa3b0582e",
+      "attempts": 1,
       "startedAt": "2026-11-13T07:18:58.043Z",
       "doneAt": "2026-11-13T07:26:42.419Z",
-      "summary": "Oculta la franja y la etiqueta de audio compartido al reconectar tras caer el anfitrión, y limpia la reproducción hasta volver a compartir"
+      "summary": "Oculta la franja y la etiqueta de audio compartido al reconectar tras caer el anfitrión, y limpia la reproducción hasta volver a compartir",
+      "scopeExtra": []
     }
   },
   "pending": {

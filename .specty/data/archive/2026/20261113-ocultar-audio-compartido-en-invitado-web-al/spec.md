@@ -20,3 +20,9 @@ Cuando el anfitrión se cae en el invitado web y la sesión pasa a estado `recon
 - [x] T1: Ocultar y limpiar el audio compartido del invitado web al reconectar tras caer el anfitrión
   - files: cloud/guest/share.ts, cloud/guest/call.ts, cloud/guest/ui/room.ts, cloud/test/share.test.ts
   - verify: cd cloud && npm run typecheck && npm test
+
+## Cierre
+
+### Resumen
+
+Oculta la franja y la etiqueta de audio compartido al reconectar tras caer el anfitrión, y limpia la reproducción hasta volver a compartir
