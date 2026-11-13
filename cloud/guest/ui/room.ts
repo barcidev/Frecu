@@ -17,7 +17,7 @@ import type { LinkState } from "../mesh";
 import type { IslandEvent, SosAlert } from "../messages";
 import type { Participant, QuickKind } from "../protocol";
 import type { ShareView } from "../share";
-import type { TalkMode, TalkState } from "../talk";
+import { clampUnit, selfNodeLevelFn, syncPttTalk, type TalkMode, type TalkState } from "../talk";
 import { SosLayer, islandEvent } from "./messages";
 import { RoomSheets } from "./sheets";
 import { ShareStrip, addShareIcons, meshShareLabel, shareIsland, showToast } from "./strip";
@@ -164,6 +164,7 @@ export class RoomScreen {
     status: "ok",
   };
   private readonly ptt: PttState = { mode: "ptt", dis: true, tx: false, muted: false, level: 0, levelFn: null, rx: null };
+  private micLevel = 0;
   private isleKey = "";
   private timer = 0;
   private readonly sheets: RoomSheets;
@@ -184,8 +185,8 @@ export class RoomScreen {
   mount(model: RoomModel): void {
     this.model = model;
     addShareIcons();
-    this.syncNodes();
     this.syncPtt();
+    this.syncNodes();
     this.root.innerHTML = this.view();
     hydrate(this.root);
     const { handlers, t } = this;
@@ -203,9 +204,15 @@ export class RoomScreen {
   /** Refleja [model] sin rehacer la vista. */
   update(model: RoomModel): void {
     this.model = model;
-    this.syncNodes();
     this.syncPtt();
+    this.syncNodes();
     this.updateDynamic();
+  }
+
+  /** Actualiza el nivel real del micrófono en los lienzos sin rehacer la vista. */
+  setMicLevel(level: number): void {
+    this.micLevel = clampUnit(level);
+    if (this.ptt.mode === "open") this.ptt.level = this.ptt.tx && !this.ptt.dis ? this.micLevel : 0;
   }
 
   /** Suelta los oyentes de la ventana y el reloj. */
@@ -467,26 +474,18 @@ export class RoomScreen {
   }
 
   private levelFor(p: Participant | undefined, me: boolean, slot: number): ((t: number) => number) | null {
-    const talk = this.model.talk;
-    if (me) {
-      if (!talk?.transmitting) return null;
-      return talk.mode === "open" ? (t) => voice(t, 5) * 0.7 : (t) => voice(t, 5);
-    }
+    if (me) return selfNodeLevelFn(this.model.talk, () => this.micLevel, (t) => voice(t, 5));
     return p?.isSpeaking ? (t) => voice(t, slot) : null;
   }
 
   private syncPtt(): void {
     const talk = this.model.talk;
-    const p = this.ptt;
-    p.mode = talk?.mode ?? "ptt";
-    p.dis = !this.model.joined || !talk?.available;
-    p.tx = talk?.transmitting ?? false;
-    p.muted = talk?.mode === "open" && talk.muted;
-    p.levelFn = p.tx ? (t) => voice(t, 5) * (p.mode === "open" ? 0.7 : 1) : null;
+    this.micLevel = talk?.mode === "open" && talk.transmitting && this.model.joined ? clampUnit(talk.level) : 0;
+    syncPttTalk(this.ptt, talk, this.model.joined, this.micLevel, (t) => voice(t, 5));
     const speaker = this.speaker();
     const slot = speaker ? (this.slots.get(speaker.id) ?? 1) : 1;
     const ck = speaker ? this.colorKey(speaker.id) : "p2";
-    p.rx = speaker ? { get color() { return Theme.c(ck); }, get level() { return voice(Loop.t, slot); } } : null;
+    this.ptt.rx = speaker ? { get color() { return Theme.c(ck); }, get level() { return voice(Loop.t, slot); } } : null;
   }
 
   /* ---------- Entradas ---------- */

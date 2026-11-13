@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261113-detector-de-voz-en-microfono-abierto-del",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/detector-de-voz-en-microfono-abierto-del",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cc945619ef5b207b60444685be158d25c2ae7dabdf5d0ee4e55144c6c7641cdb",
+    "at": "2026-11-13T07:18:25.292Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -15,19 +22,25 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/node_modules"
+      ],
+      "attempts": 1,
+      "baseCommit": "a931fb251231124f2e8872544a51084949a9d9b6",
+      "startedAt": "2026-11-13T07:18:26.022Z",
+      "doneAt": "2026-11-13T07:28:38.918Z",
+      "summary": "Detector de voz (-36 dBFS, 400 ms hold) y medidor VU con AnalyserNode en micrófono abierto, emisión de talk_state y nivel real en ptt.level y nodo propio"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
-    "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:cc945619ef5b207b60444685be158d25c2ae7dabdf5d0ee4e55144c6c7641cdb",
-    "at": "2026-11-13T07:18:25.292Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "T": 1,
+    "S": 1
   }
 }

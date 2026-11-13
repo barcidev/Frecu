@@ -13,7 +13,7 @@ import { Messages } from "./messages";
 import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
 import { SharedAudio } from "./share";
-import { Talk } from "./talk";
+import { Talk, type MicAudioContextLike } from "./talk";
 import { showNotice } from "./ui/notice";
 import { RoomScreen, type RoomModel } from "./ui/room";
 import { SharedAudioOut } from "./ui/strip";
@@ -222,11 +222,11 @@ export class Call {
     else if (result === "failed") this.screen.toast(this.ui.t.linkFailed, "alert");
   }
 
-  /** Alguien habla (otra persona, o la propia en PTT): el audio compartido baja. */
+  /** Alguien habla (otra persona, o la propia en PTT o micrófono abierto): el audio compartido baja. */
   private someoneSpeaking(): boolean {
     const st = this.session.state;
     const talk = this.talk?.state;
-    return st.participants.some((p) => p.isSpeaking && p.id !== st.peerId) || (talk?.mode === "ptt" && talk.transmitting);
+    return st.participants.some((p) => p.isSpeaking && p.id !== st.peerId) || (talk?.speaking ?? false);
   }
 
   /** Una malla con el id y el micrófono actuales, que ofrece a [others]. */
@@ -249,12 +249,17 @@ export class Call {
   /** Hablar con el id y la pista actuales, en el modo que tenía. */
   private newTalk(): Talk {
     const mode = this.talk?.state.mode;
+    this.talk?.dispose();
     const talk = new Talk({
       peerId: this.session.state.peerId ?? "",
       track: this.stream?.getAudioTracks()[0] ?? null,
+      stream: this.stream,
+      createAudioContext: createMicAudioContext,
       send: (m) => this.session.send(m),
+      onLevel: (level) => this.screen.setMicLevel(level),
       onChange: () => this.refresh(),
     });
+    this.talk = talk;
     if (mode === "open") talk.setMode("open");
     return talk;
   }
@@ -405,6 +410,7 @@ export class Call {
   private end(phase: Phase): void {
     this.done = true;
     this.tab.stop();
+    this.talk?.dispose();
     this.mesh?.closeAll();
     this.messages?.dispose();
     this.share?.close();
@@ -415,6 +421,21 @@ export class Call {
     this.relayTag?.remove();
     this.ui.onEnd(phase, this.session.state.note ?? this.invite.note);
   }
+}
+
+function createMicAudioContext(): MicAudioContextLike | null {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  const ctx = new Ctx();
+  return {
+    get state() {
+      return ctx.state;
+    },
+    resume: () => ctx.resume(),
+    close: () => ctx.close(),
+    createAnalyser: () => ctx.createAnalyser(),
+    createMediaStreamSource: (stream) => ctx.createMediaStreamSource(stream as MediaStream),
+  };
 }
 
 /** Vibra si el navegador puede (Safari no). */
