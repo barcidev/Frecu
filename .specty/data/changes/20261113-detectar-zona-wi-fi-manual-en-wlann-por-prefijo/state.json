@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-detectar-zona-wi-fi-manual-en-wlann-por-prefijo",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/detectar-zona-wi-fi-manual-en-wlann-por-prefijo",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:82f006bfd0e4defbc12f5ded8ce24b7350aa6c27047bf4ad561e66927780ddfe",
+    "at": "2026-11-13T08:26:57.821Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
