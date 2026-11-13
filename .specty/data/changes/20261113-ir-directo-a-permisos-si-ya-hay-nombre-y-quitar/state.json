@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261113-ir-directo-a-permisos-si-ya-hay-nombre-y-quitar",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/ir-directo-a-permisos-si-ya-hay-nombre-y-quitar",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b177f3be1234ac0ae153bc2087a0ce72efa4df41f850c581f9aa1673a07f488a",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:db47a7c144e194d63f4ebb06d15e1bb0b43bc3aa1ff96234a311b67e65ed76b4",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:75da18e0ef43d1e476692ebe0d14f686e824a5b5aaa54c48f9db08dd1153d884",
+    "at": "2026-11-13T08:24:47.137Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
