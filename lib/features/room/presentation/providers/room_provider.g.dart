@@ -563,6 +563,67 @@ final class LocalIpProvider
 
 String _$localIpHash() => r'5be2a8f3cfbbd6b3cb9f0399734fb6b9d321ec0e';
 
+/// Reloj de la frecu: la hora con la que se calcula su nota si no viene dada.
+///
+/// Se inyecta para que las pruebas fijen la hora en lugar de leer la del
+/// teléfono.
+
+@ProviderFor(roomClock)
+final roomClockProvider = RoomClockProvider._();
+
+/// Reloj de la frecu: la hora con la que se calcula su nota si no viene dada.
+///
+/// Se inyecta para que las pruebas fijen la hora en lugar de leer la del
+/// teléfono.
+
+final class RoomClockProvider
+    extends
+        $FunctionalProvider<
+          DateTime Function(),
+          DateTime Function(),
+          DateTime Function()
+        >
+    with $Provider<DateTime Function()> {
+  /// Reloj de la frecu: la hora con la que se calcula su nota si no viene dada.
+  ///
+  /// Se inyecta para que las pruebas fijen la hora en lugar de leer la del
+  /// teléfono.
+  RoomClockProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'roomClockProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$roomClockHash();
+
+  @$internal
+  @override
+  $ProviderElement<DateTime Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  DateTime Function() create(Ref ref) {
+    return roomClock(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime Function()>(value),
+    );
+  }
+}
+
+String _$roomClockHash() => r'249c8bbc0e4dbcee95c626818d13ce5748edbe6b';
+
 /// Gestor del ciclo de vida y estado de la sala activa.
 
 @ProviderFor(RoomNotifier)
@@ -599,7 +660,7 @@ final class RoomNotifierProvider
   }
 }
 
-String _$roomNotifierHash() => r'561105b308d38312e68c12100465a2581c823016';
+String _$roomNotifierHash() => r'2e23bd204d91b8efbf6f8632921ef097d721f204';
 
 /// Gestor del ciclo de vida y estado de la sala activa.
 
