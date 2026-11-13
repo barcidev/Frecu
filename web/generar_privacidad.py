@@ -98,6 +98,7 @@ def generar() -> str:
 <script src="tema.js"></script>
 <link rel="stylesheet" href="fuentes.css">
 <link rel="stylesheet" href="vendor/base.css">
+<link rel="stylesheet" href="vendor/screens.css">
 <link rel="stylesheet" href="landing.css">
 </head>
 <body>
