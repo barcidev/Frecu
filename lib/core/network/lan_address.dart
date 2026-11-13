@@ -96,12 +96,24 @@ final RegExp _wifi = RegExp(
   caseSensitive: false,
 );
 
+/// Interfaces Wi-Fi de Android que también pueden llevar la zona Wi-Fi manual.
+final RegExp _wlan = RegExp(r'^wlan\d+$', caseSensitive: false);
+
 /// Tipo de la interfaz [name], o nulo si no cuenta como red local.
-LanKind? lanKindOf(String name) {
+///
+/// Si [address] está en una interfaz `wlanN` con prefijo típico de zona Wi-Fi
+/// de Android (`192.168.43.` o `192.168.49.`), se clasifica como
+/// [LanKind.hotspot].
+LanKind? lanKindOf(String name, {String? address}) {
   if (_excluded.hasMatch(name)) return null;
   if (_hotspot.hasMatch(name)) return LanKind.hotspot;
-  if (_wifi.hasMatch(name)) return LanKind.wifi;
-  return null;
+  if (!_wifi.hasMatch(name)) return null;
+  if (address == null) return LanKind.wifi;
+  final octets = _unicastOctets(address.trim());
+  if (octets != null && _isAndroidHotspot(name, octets)) {
+    return LanKind.hotspot;
+  }
+  return LanKind.wifi;
 }
 
 /// Elige la IPv4 de la red local entre las [interfaces] del teléfono, o nulo
@@ -120,28 +132,42 @@ LanAddress? selectLanAddress(
   Iterable<LanInterface> interfaces, {
   String? prefer,
 }) {
-  if (prefer != null && !_excluded.hasMatch(prefer)) {
-    for (final interface in interfaces) {
-      if (interface.name != prefer) continue;
-      for (final text in interface.addresses) {
-        final octets = _unicastOctets(text);
-        if (octets == null) continue;
-        return LanAddress(
-          address: octets.join('.'),
-          interfaceName: interface.name,
-          kind: lanKindOf(interface.name) ?? LanKind.hotspot,
-        );
-      }
-    }
-  }
-  LanAddress? best;
-  var bestScore = -1;
+  final preferred = _preferredAddress(interfaces, prefer);
+  if (preferred != null) return preferred;
+  return _bestLanAddress(interfaces);
+}
+
+LanAddress? _preferredAddress(
+  Iterable<LanInterface> interfaces,
+  String? prefer,
+) {
+  if (prefer == null || _excluded.hasMatch(prefer)) return null;
   for (final interface in interfaces) {
-    final kind = lanKindOf(interface.name);
-    if (kind == null) continue;
+    if (interface.name != prefer) continue;
     for (final text in interface.addresses) {
       final octets = _unicastOctets(text);
       if (octets == null) continue;
+      final normalized = octets.join('.');
+      return LanAddress(
+        address: normalized,
+        interfaceName: interface.name,
+        kind: lanKindOf(interface.name, address: normalized) ?? LanKind.hotspot,
+      );
+    }
+  }
+  return null;
+}
+
+LanAddress? _bestLanAddress(Iterable<LanInterface> interfaces) {
+  LanAddress? best;
+  var bestScore = -1;
+  for (final interface in interfaces) {
+    final baseKind = lanKindOf(interface.name);
+    if (baseKind == null) continue;
+    for (final text in interface.addresses) {
+      final octets = _unicastOctets(text);
+      if (octets == null) continue;
+      final kind = _addressKind(baseKind, interface.name, octets);
       final score = _rangeScore(octets) * 2 + (kind == LanKind.hotspot ? 1 : 0);
       if (score > bestScore) {
         bestScore = score;
@@ -154,6 +180,13 @@ LanAddress? selectLanAddress(
     }
   }
   return best;
+}
+
+LanKind _addressKind(LanKind baseKind, String name, List<int> octets) {
+  if (baseKind == LanKind.hotspot || _isAndroidHotspot(name, octets)) {
+    return LanKind.hotspot;
+  }
+  return LanKind.wifi;
 }
 
 /// La IPv4 escrita en [text] en su forma corriente (sin espacios ni ceros a
@@ -189,3 +222,11 @@ int _rangeScore(List<int> octets) {
       a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168);
   return private ? 2 : 1;
 }
+
+/// Si [name] es `wlanN` con un prefijo típico de zona Wi-Fi de Android
+/// (`192.168.43.` o `192.168.49.`).
+bool _isAndroidHotspot(String name, List<int> octets) =>
+    _wlan.hasMatch(name) &&
+    octets[0] == 192 &&
+    octets[1] == 168 &&
+    (octets[2] == 43 || octets[2] == 49);
