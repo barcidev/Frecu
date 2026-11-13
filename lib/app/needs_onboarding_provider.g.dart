@@ -8,58 +8,68 @@ part of 'needs_onboarding_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Si al abrir la app hace falta el recorrido de la primera vez (bienvenida,
-/// nombre y permisos): no hay nombre guardado, o el recorrido no se completó
-/// (no se pulsó Continuar en los permisos).
+/// Paso inicial del recorrido de la primera vez al abrir la app, o `null` si ya
+/// no hace falta (hay nombre guardado y el recorrido se completó).
 ///
-/// No depende del estado de los permisos: Android nunca informa «negado para
-/// siempre» al consultar, así que un permiso negado parecería siempre por
-/// pedir. Lo que falte se vuelve a pedir en contexto.
+/// Sin nombre guardado empieza en la bienvenida; con nombre guardado y sin
+/// completar el recorrido consulta una vez los permisos y entra directo al paso
+/// de permisos si falta alguno por conceder (`!allGranted`). No vuelve a abrir
+/// el recorrido una vez completado: Android nunca informa «negado para siempre»
+/// al consultar, así que un permiso negado parecería siempre por pedir.
 
-@ProviderFor(needsOnboarding)
-final needsOnboardingProvider = NeedsOnboardingProvider._();
+@ProviderFor(initialOnboardingStep)
+final initialOnboardingStepProvider = InitialOnboardingStepProvider._();
 
-/// Si al abrir la app hace falta el recorrido de la primera vez (bienvenida,
-/// nombre y permisos): no hay nombre guardado, o el recorrido no se completó
-/// (no se pulsó Continuar en los permisos).
+/// Paso inicial del recorrido de la primera vez al abrir la app, o `null` si ya
+/// no hace falta (hay nombre guardado y el recorrido se completó).
 ///
-/// No depende del estado de los permisos: Android nunca informa «negado para
-/// siempre» al consultar, así que un permiso negado parecería siempre por
-/// pedir. Lo que falte se vuelve a pedir en contexto.
+/// Sin nombre guardado empieza en la bienvenida; con nombre guardado y sin
+/// completar el recorrido consulta una vez los permisos y entra directo al paso
+/// de permisos si falta alguno por conceder (`!allGranted`). No vuelve a abrir
+/// el recorrido una vez completado: Android nunca informa «negado para siempre»
+/// al consultar, así que un permiso negado parecería siempre por pedir.
 
-final class NeedsOnboardingProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
-    with $FutureModifier<bool>, $FutureProvider<bool> {
-  /// Si al abrir la app hace falta el recorrido de la primera vez (bienvenida,
-  /// nombre y permisos): no hay nombre guardado, o el recorrido no se completó
-  /// (no se pulsó Continuar en los permisos).
+final class InitialOnboardingStepProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<OnboardingStep?>,
+          OnboardingStep?,
+          FutureOr<OnboardingStep?>
+        >
+    with $FutureModifier<OnboardingStep?>, $FutureProvider<OnboardingStep?> {
+  /// Paso inicial del recorrido de la primera vez al abrir la app, o `null` si ya
+  /// no hace falta (hay nombre guardado y el recorrido se completó).
   ///
-  /// No depende del estado de los permisos: Android nunca informa «negado para
-  /// siempre» al consultar, así que un permiso negado parecería siempre por
-  /// pedir. Lo que falte se vuelve a pedir en contexto.
-  NeedsOnboardingProvider._()
+  /// Sin nombre guardado empieza en la bienvenida; con nombre guardado y sin
+  /// completar el recorrido consulta una vez los permisos y entra directo al paso
+  /// de permisos si falta alguno por conceder (`!allGranted`). No vuelve a abrir
+  /// el recorrido una vez completado: Android nunca informa «negado para siempre»
+  /// al consultar, así que un permiso negado parecería siempre por pedir.
+  InitialOnboardingStepProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'needsOnboardingProvider',
+        name: r'initialOnboardingStepProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$needsOnboardingHash();
+  String debugGetCreateSourceHash() => _$initialOnboardingStepHash();
 
   @$internal
   @override
-  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $FutureProviderElement<OnboardingStep?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<bool> create(Ref ref) {
-    return needsOnboarding(ref);
+  FutureOr<OnboardingStep?> create(Ref ref) {
+    return initialOnboardingStep(ref);
   }
 }
 
-String _$needsOnboardingHash() => r'cc2fb1349930be1c1a0c0eea38e9cbe3b0c77347';
+String _$initialOnboardingStepHash() =>
+    r'f3913b0c7ebb940635249ebf86619b6273008350';

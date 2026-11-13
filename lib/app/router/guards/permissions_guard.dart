@@ -14,7 +14,7 @@ class PermissionsGuard extends AutoRouteGuard {
     if (hasPermissions) {
       resolver.next();
     } else {
-      router.push(const PermissionsRoute());
+      router.push(PermissionsRoute());
     }
   }
 }

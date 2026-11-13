@@ -10,6 +10,18 @@ import 'package:frecu/features/permissions/presentation/widgets/name_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/permissions_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/welcome_step.dart';
 
+/// Paso inicial al abrir [PermissionsPage].
+enum OnboardingStep {
+  /// Bienvenida (paso 1).
+  welcome,
+
+  /// Nombre visible (paso 2).
+  name,
+
+  /// Solicitud de permisos (paso 3).
+  permissions,
+}
+
 /// Recorrido de la primera vez: bienvenida, nombre y permisos.
 ///
 /// Los pasos viven en un [Navigator] propio: avanzar entra con la onda desde
@@ -19,8 +31,14 @@ import 'package:frecu/features/permissions/presentation/widgets/welcome_step.dar
 /// inicio queda como única pantalla.
 @RoutePage()
 class PermissionsPage extends ConsumerStatefulWidget {
-  /// Constructor constante.
-  const PermissionsPage({super.key});
+  /// Constructor constante; por defecto arranca en la bienvenida.
+  const PermissionsPage({
+    this.initialStep = OnboardingStep.welcome,
+    super.key,
+  });
+
+  /// Paso inicial con el que arranca el recorrido.
+  final OnboardingStep initialStep;
 
   @override
   ConsumerState<PermissionsPage> createState() => _PermissionsPageState();
@@ -53,8 +71,10 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
     onSaved: () => _push(_permissions),
   );
 
-  Widget _permissions(BuildContext _) =>
-      PermissionsStep(onBack: _back, onFinish: _finish);
+  Widget _permissions(BuildContext _) => PermissionsStep(
+    onBack: widget.initialStep == OnboardingStep.permissions ? null : _back,
+    onFinish: _finish,
+  );
 
   void _finish() => unawaited(_complete());
 
@@ -64,13 +84,20 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
     await context.router.replaceAll([const LobbyRoute()]);
   }
 
+  List<Route<void>> _initialRoutes(NavigatorState _, String _) =>
+      switch (widget.initialStep) {
+        OnboardingStep.welcome => [_route(_welcome)],
+        OnboardingStep.name => [_route(_welcome), _route(_nameStep)],
+        OnboardingStep.permissions => [_route(_permissions)],
+      };
+
   @override
   Widget build(BuildContext context) {
     return NavigatorPopHandler<Object?>(
       onPopWithResult: (_) => _back(),
       child: Navigator(
         key: _steps,
-        onGenerateInitialRoutes: (_, _) => [_route(_welcome)],
+        onGenerateInitialRoutes: _initialRoutes,
       ),
     );
   }
