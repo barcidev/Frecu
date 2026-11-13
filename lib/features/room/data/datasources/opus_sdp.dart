@@ -1,5 +1,5 @@
 /// Parámetros de Opus que pide cada teléfono para la voz que recibe: banda
-/// completa a ~48 kbps, corrección de errores en banda y mono. Van en el
+/// completa a ~48 kbps, corrección de errores en banda, mono y DTX. Van en el
 /// `a=fmtp` de Opus de su descripción local, y el otro lado codifica según
 /// ellos.
 const opusVoiceParams = <String, String>{
@@ -7,6 +7,7 @@ const opusVoiceParams = <String, String>{
   'maxplaybackrate': '48000',
   'useinbandfec': '1',
   'stereo': '0',
+  'usedtx': '1',
 };
 
 /// Parámetros de Opus que pide cada teléfono para el audio compartido que
