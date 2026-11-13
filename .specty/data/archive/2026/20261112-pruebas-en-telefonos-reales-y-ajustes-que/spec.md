@@ -51,3 +51,25 @@ Verificar en teléfonos reales (Safari en iPhone físico y Chrome en Android, co
 
 - R1: El iPhone físico o la red móvil pueden estar no disponibles o requerir despliegue previo del Worker — mitigación: el usuario confirma disponibilidad y resultados de la prueba manual antes de cerrar el corte.
 - R2: Pueden surgir ajustes en otros módulos de `cloud/guest/` o de la app además de `call.ts` — mitigación: solicitar ampliación de alcance con `specty scope add` si la prueba real requiere tocar otro archivo.
+
+## Cierre
+
+### Resumen
+
+- En T1 se verificó la suite base de `cloud/` (12 archivos, 230 pruebas y `typecheck`) y se revisaron `P282` (pool fijo de 5 `<audio>` en `AudioOut.unlock()` + 1 en `SharedAudioOut`, reutilizados sin fuga) y `P281` (comportamiento consistente con la app hasta `peer_left`/`rejoined`).
+- Tras probar en un iPhone físico real (Safari) donde el audio compartido sonaba pero la barra de volumen no respondía, en T2 se corrigió la salida en `cloud/guest/share.ts` y `cloud/guest/ui/strip.ts`: detección explícita de iOS/iPadOS (`isIosDevice` / `needsGainNode`) para forzar `GainNode` aunque `el.volume` sea escribible en JS, `el.muted = true` y `el.volume = 0` antes de asignar `srcObject`, `ctx.resume()` en `attach()` y `setLevel()` cuando `ctx.state !== "running"`, `el.muted = true` con `level <= 0` cuando no hay `GainNode`, y seguimiento de arrastre sin foco (`dragging` + eventos `input`/`change` + `shouldSyncRange`) en `ShareStrip`.
+- 6 pruebas nuevas en `cloud/test/strip.test.ts` (13 archivos, 236 pruebas y `npm run typecheck` pasando en `cloud/`), y el usuario confirmó en el iPhone físico que la barra de volumen ya responde junto con el resto de pruebas en iPhone.
+
+### Desviaciones
+
+- No fue necesario tocar `cloud/guest/call.ts`; se amplió el alcance de T2 (`S1` y `S2`) para modificar `cloud/guest/ui/strip.ts` y `cloud/guest/share.ts` y crear `cloud/test/strip.test.ts`.
+- `cloud/guest/share.ts` quedó en 349 líneas de código (aviso `max-lines` > 300).
+
+### Decisiones
+
+- Alojar `SharedAudioOutput` y las funciones puras sin DOM en `cloud/guest/share.ts` porque `cloud/tsconfig.json` no incluye `lib.dom.d.ts`, manteniendo `SharedAudioOut` y `ShareStrip` en `cloud/guest/ui/strip.ts` sin cambiar su interfaz hacia `call.ts`.
+- Mantener la franja de audio compartido visible durante `reconnecting` hasta `peer_left`/`rejoined`, consistente con la app (`P281` permanece abierto para decisión de UX).
+
+### Pendientes
+
+- Ninguno nuevo del ajuste; siguen abiertos en memoria los pendientes de verificación o decisión externa no confirmados explícitamente en esta ronda (`P271`/`P301` sobre traspaso voluntario por internet y datos móviles, `P281`, `P300`/`P322` sobre `relay=1`, y `P303`/`P310` del enlace corto).

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261112-pruebas-en-telefonos-reales-y-ajustes-que",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/pruebas-en-telefonos-reales-y-ajustes-que",
   "baseCommit": "7e9cce27a278d829ffd4a63102b34d56237a60bd",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:51b00703a0a3bdcaec1b473e26530eedfd67206b1fbfc6263677a9700d8b4071",
@@ -43,16 +43,16 @@
     },
     "T2": {
       "status": "done",
+      "baseCommit": "d64421e97c831b4bb45a386d1780f1d727cfbee1",
+      "attempts": 1,
+      "startedAt": "2026-11-12T23:37:31.081Z",
+      "doneAt": "2026-11-13T06:40:31.003Z",
+      "summary": "Ajuste del volumen de audio compartido en iOS Safari (GainNode forzado, muted antes de srcObject, ctx.resume y arrastre sin foco), 6 pruebas en strip.test.ts y verificación en iPhone físico",
       "scopeExtra": [
         "cloud/guest/ui/strip.ts",
         "cloud/test/strip.test.ts",
         "cloud/guest/share.ts"
-      ],
-      "attempts": 1,
-      "baseCommit": "d64421e97c831b4bb45a386d1780f1d727cfbee1",
-      "startedAt": "2026-11-12T23:37:31.081Z",
-      "doneAt": "2026-11-13T06:40:31.003Z",
-      "summary": "Ajuste del volumen de audio compartido en iOS Safari (GainNode forzado, muted antes de srcObject, ctx.resume y arrastre sin foco), 6 pruebas en strip.test.ts y verificación en iPhone físico"
+      ]
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "T": 2,
     "R": 2,
     "S": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-13T06:40:55.424Z"
 }
