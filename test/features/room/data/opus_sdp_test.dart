@@ -1,10 +1,10 @@
-// AC1: CUANDO se crea una oferta o una respuesta con Opus ENTONCES la descripción local y la que se envía llevan en el `a=fmtp` de Opus `maxaveragebitrate=48000`, `maxplaybackrate=48000`, `useinbandfec=1` y `stereo=0`, conservan los demás parámetros y no cambian otros códecs ni los saltos de línea.
+// AC1: CUANDO se crea una oferta o una respuesta con Opus ENTONCES la descripción local y la que se envía llevan en el `a=fmtp` de Opus `maxaveragebitrate=48000`, `maxplaybackrate=48000`, `useinbandfec=1`, `stereo=0` y `usedtx=1`, conservan los demás parámetros y no cambian otros códecs ni los saltos de línea.
 // AC2: CUANDO el SDP trae Opus sin línea `a=fmtp` ENTONCES se añade una tras su `a=rtpmap`; CUANDO no trae Opus ENTONCES queda igual; aplicarlo dos veces da lo mismo que una.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 
 const _rates = 'maxaveragebitrate=48000;maxplaybackrate=48000';
-const _voice = '$_rates;useinbandfec=1;stereo=0';
+const _voice = '$_rates;useinbandfec=1;stereo=0;usedtx=1';
 
 String _sdp(List<String> lines, {String eol = '\r\n'}) =>
     '${lines.join(eol)}$eol';
@@ -40,7 +40,7 @@ void main() {
         ..._head,
         'a=rtpmap:111 opus/48000/2',
         'a=rtcp-fb:111 transport-cc',
-        'a=fmtp:111 minptime=10;useinbandfec=1;stereo=0;$_rates',
+        'a=fmtp:111 minptime=10;useinbandfec=1;stereo=0;$_rates;usedtx=1',
         'a=rtpmap:63 red/48000/2',
         'a=fmtp:63 111/111',
         'a=rtpmap:9 G722/8000',
@@ -116,5 +116,24 @@ void main() {
       final once = tuneOpus(sdp);
       expect(tuneOpus(once), once);
     }
+  });
+
+  test('AC1: sobrescribe usedtx=0 con usedtx=1 en voz sin añadirlo a música', () {
+    final sdp = _sdp([
+      ..._head,
+      'a=rtpmap:111 opus/48000/2',
+      'a=fmtp:111 minptime=10;usedtx=0',
+    ]);
+
+    expect(
+      tuneOpus(sdp),
+      _sdp([
+        ..._head,
+        'a=rtpmap:111 opus/48000/2',
+        'a=fmtp:111 minptime=10;usedtx=1;$_rates;useinbandfec=1;stereo=0',
+      ]),
+    );
+    expect(opusVoiceParams['usedtx'], '1');
+    expect(opusMusicParams.containsKey('usedtx'), isFalse);
   });
 }

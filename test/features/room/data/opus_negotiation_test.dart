@@ -1,4 +1,4 @@
-// AC1: CUANDO se crea una oferta o una respuesta con Opus ENTONCES la descripción local y la que se envía llevan en el `a=fmtp` de Opus `maxaveragebitrate=48000`, `maxplaybackrate=48000`, `useinbandfec=1` y `stereo=0`, conservan los demás parámetros y no cambian otros códecs ni los saltos de línea.
+// AC1: CUANDO se crea una oferta o una respuesta con Opus ENTONCES la descripción local y la que se envía llevan en el `a=fmtp` de Opus `maxaveragebitrate=48000`, `maxplaybackrate=48000`, `useinbandfec=1`, `stereo=0` y `usedtx=1`, conservan los demás parámetros y no cambian otros códecs ni los saltos de línea.
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ String _sdp(String type) => [
   '',
 ].join('\r\n');
 
-const _added = 'maxaveragebitrate=48000;maxplaybackrate=48000;stereo=0';
+const _added = 'maxaveragebitrate=48000;maxplaybackrate=48000;stereo=0;usedtx=1';
 
 String _tuned(String type) => [
   'v=0',
