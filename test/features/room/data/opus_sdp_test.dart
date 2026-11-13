@@ -118,22 +118,25 @@ void main() {
     }
   });
 
-  test('AC1: sobrescribe usedtx=0 con usedtx=1 en voz sin añadirlo a música', () {
-    final sdp = _sdp([
-      ..._head,
-      'a=rtpmap:111 opus/48000/2',
-      'a=fmtp:111 minptime=10;usedtx=0',
-    ]);
-
-    expect(
-      tuneOpus(sdp),
-      _sdp([
+  test(
+    'AC1: sobrescribe usedtx=0 con usedtx=1 en voz sin añadirlo a música',
+    () {
+      final sdp = _sdp([
         ..._head,
         'a=rtpmap:111 opus/48000/2',
-        'a=fmtp:111 minptime=10;usedtx=1;$_rates;useinbandfec=1;stereo=0',
-      ]),
-    );
-    expect(opusVoiceParams['usedtx'], '1');
-    expect(opusMusicParams.containsKey('usedtx'), isFalse);
-  });
+        'a=fmtp:111 minptime=10;usedtx=0',
+      ]);
+
+      expect(
+        tuneOpus(sdp),
+        _sdp([
+          ..._head,
+          'a=rtpmap:111 opus/48000/2',
+          'a=fmtp:111 minptime=10;usedtx=1;$_rates;useinbandfec=1;stereo=0',
+        ]),
+      );
+      expect(opusVoiceParams['usedtx'], '1');
+      expect(opusMusicParams.containsKey('usedtx'), isFalse);
+    },
+  );
 }

@@ -236,7 +236,6 @@
       "open": "Open room",
       "clockLabel": "Circle of fifths clock: $time, $note"
     },
-    "noteNames": ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
     "noNote": "—",
     "hz": "$value Hz",
     "decimalSeparator": "."
@@ -297,7 +296,6 @@
           "message": "They work from anywhere and already include the code.",
           "connection": "Connection",
           "internet": "Internet",
-          "andWifi": "and Wi-Fi “$name”",
           "share": "Share link",
           "shareText": "Join my frecu “$name” on Frecu: $link"
         },
@@ -392,11 +390,6 @@
       "people": "People",
       "note": "Note",
       "home": "Back to home"
-    },
-    "internet": {
-      "cutTitle": "The Frecu network has no internet.",
-      "cutMessage": "You won't hear $names, who joined over the internet, and they won't hear you.",
-      "nor": " or "
     },
     "talk": {
       "modePtt": "PTT",

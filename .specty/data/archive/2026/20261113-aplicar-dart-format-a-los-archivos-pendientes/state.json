@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "20261113-aplicar-dart-format-a-los-archivos-pendientes",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/aplicar-dart-format-a-los-archivos-pendientes",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:67cd1a0c3bc16cd34eb785cacc9b98e543dc4f0b1b19f6c703f06e20d3df120c",
+    "at": "2026-11-13T07:55:06.498Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "10 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:27825501a7effda53e75a06bb0d2f1ea67dad020cfa3c0f9fe0c85a98fdb397e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "f7b71d7835e489b2300fdee7918ded4c546c0648",
+      "attempts": 1,
+      "startedAt": "2026-11-13T07:55:07.019Z",
+      "doneAt": "2026-11-13T08:07:29.630Z",
+      "summary": "Aplicado dart format a voice_repository_impl.dart y voice_provider.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "fe46c1870a303cf7f3447d97ebf1999362c89bc6",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:07:29.961Z",
+      "doneAt": "2026-11-13T08:08:43.789Z",
+      "summary": "Aplicado dart format a internet_voice_mesh_test.dart, opus_negotiation_test.dart, opus_sdp_test.dart y room_succession_test.dart",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "55f3386a76c9bd4a2b366770fcc385a6de2bd936",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:08:44.112Z",
+      "doneAt": "2026-11-13T08:12:05.185Z",
+      "summary": "Aplicado dart format a signaling_term_test.dart, web_participant_test.dart, leave_internet_ui_test.dart y shared_audio_tone_test.dart y verificada suite completa",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 3,
+    "T": 3
+  },
+  "closingSubmittedAt": "2026-11-13T08:20:18.276Z"
+}

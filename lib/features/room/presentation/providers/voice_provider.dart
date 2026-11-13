@@ -114,7 +114,9 @@ class VoiceState {
 /// los usa también el audio compartido.
 @Riverpod(keepAlive: true)
 PeerConnectionDataSource peerConnectionDataSource(Ref ref) =>
-    PeerConnectionDataSource(signalingClient: ref.watch(signalingClientProvider));
+    PeerConnectionDataSource(
+      signalingClient: ref.watch(signalingClientProvider),
+    );
 
 /// Proveedor global singleton del repositorio de voz.
 @Riverpod(keepAlive: true)

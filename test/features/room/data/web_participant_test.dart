@@ -198,36 +198,33 @@ void main() {
     },
   );
 
-  test(
-    'AC1: room_state omits hostSecret for web guests while keeping it for app participants',
-    () async {
-      final leo = await enter('Leo');
-      final sofi = await enter('Sofi', client: 'web');
+  test('AC1: room_state omits hostSecret for web guests while keeping it for app participants', () async {
+    final leo = await enter('Leo');
+    final sofi = await enter('Sofi', client: 'web');
 
-      final webState = sofi.last<SignalingRoomStateMessage>()!.state;
-      final appState = leo.last<SignalingRoomStateMessage>()!.state;
-      final hostState = host.last<SignalingRoomStateMessage>()!.state;
+    final webState = sofi.last<SignalingRoomStateMessage>()!.state;
+    final appState = leo.last<SignalingRoomStateMessage>()!.state;
+    final hostState = host.last<SignalingRoomStateMessage>()!.state;
 
-      expect(webState.hostSecret, isNull);
-      expect(appState.hostSecret, 'secret');
-      expect(hostState.hostSecret, 'secret');
-      expect(webState, appState.copyWith(hostSecret: null));
+    expect(webState.hostSecret, isNull);
+    expect(appState.hostSecret, 'secret');
+    expect(hostState.hostSecret, 'secret');
+    expect(webState, appState.copyWith(hostSecret: null));
 
-      final webRawState =
-          sofi.rawReceived.lastWhere((m) => m['type'] == 'room_state')['state']
-              as Map<String, dynamic>;
-      expect(webRawState.containsKey('hostSecret'), isFalse);
+    final webRawState =
+        sofi.rawReceived.lastWhere((m) => m['type'] == 'room_state')['state']
+            as Map<String, dynamic>;
+    expect(webRawState.containsKey('hostSecret'), isFalse);
 
-      // En un cambio posterior (sale Leo), se vuelve a repartir room_state
-      // sin hostSecret para el invitado web y con hostSecret para el anfitrión.
-      await leo.close();
-      await _settle();
+    // En un cambio posterior (sale Leo), se vuelve a repartir room_state
+    // sin hostSecret para el invitado web y con hostSecret para el anfitrión.
+    await leo.close();
+    await _settle();
 
-      final webAfterLeave = sofi.last<SignalingRoomStateMessage>()!.state;
-      final hostAfterLeave = host.last<SignalingRoomStateMessage>()!.state;
-      expect(webAfterLeave.hostSecret, isNull);
-      expect(hostAfterLeave.hostSecret, 'secret');
-      expect(webAfterLeave, hostAfterLeave.copyWith(hostSecret: null));
-    },
-  );
+    final webAfterLeave = sofi.last<SignalingRoomStateMessage>()!.state;
+    final hostAfterLeave = host.last<SignalingRoomStateMessage>()!.state;
+    expect(webAfterLeave.hostSecret, isNull);
+    expect(hostAfterLeave.hostSecret, 'secret');
+    expect(webAfterLeave, hostAfterLeave.copyWith(hostSecret: null));
+  });
 }

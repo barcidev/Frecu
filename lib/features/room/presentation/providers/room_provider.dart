@@ -136,6 +136,13 @@ Future<String?> localIp(Ref ref) {
   return repository.getLocalIpAddress();
 }
 
+/// Reloj de la frecu: la hora con la que se calcula su nota si no viene dada.
+///
+/// Se inyecta para que las pruebas fijen la hora en lugar de leer la del
+/// teléfono.
+@riverpod
+DateTime Function() roomClock(Ref ref) => DateTime.now;
+
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;
 
@@ -171,22 +178,23 @@ class RoomNotifier extends _$RoomNotifier {
   }) async {
     final repository = ref.read(roomRepositoryProvider);
     final voice = _voiceListening();
+    final resolvedNote =
+        note ??
+        const AssignRoomNote().assign(
+          createdAt: ref.read(roomClockProvider)(),
+          nearbyNotes: nearbyNotes,
+        );
     final result = await repository.createRoom(
       name: name,
       accessCode: accessCode,
       displayName: displayName ?? t.room.host,
-      note: note,
+      note: resolvedNote,
       reach: reach,
     );
     switch (result) {
       case Success(:final data):
         final room = data.copyWith(
-          note:
-              note ??
-              const AssignRoomNote().assign(
-                createdAt: data.createdAt,
-                nearbyNotes: nearbyNotes,
-              ),
+          note: resolvedNote,
           wifi: wifi,
           hosting: true,
         );

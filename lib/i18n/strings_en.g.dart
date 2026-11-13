@@ -85,20 +85,6 @@ class _Translations$lobby$en extends Translations$lobby$es {
 	@override late final _Translations$lobby$empty$en empty = _Translations$lobby$empty$en._(_root);
 	@override late final _Translations$lobby$offline$en offline = _Translations$lobby$offline$en._(_root);
 	@override late final _Translations$lobby$newRoom$en newRoom = _Translations$lobby$newRoom$en._(_root);
-	@override List<String> get noteNames => [
-		'C',
-		'D♭',
-		'D',
-		'E♭',
-		'E',
-		'F',
-		'F♯',
-		'G',
-		'A♭',
-		'A',
-		'B♭',
-		'B',
-	];
 	@override String get noNote => '—';
 	@override String hz({required Object value}) => '${value} Hz';
 	@override String get decimalSeparator => '.';
@@ -144,7 +130,6 @@ class _Translations$room$en extends Translations$room$es {
 	@override late final _Translations$room$sheets$en sheets = _Translations$room$sheets$en._(_root);
 	@override late final _Translations$room$handover$en handover = _Translations$room$handover$en._(_root);
 	@override late final _Translations$room$closure$en closure = _Translations$room$closure$en._(_root);
-	@override late final _Translations$room$internet$en internet = _Translations$room$internet$en._(_root);
 	@override late final _Translations$room$talk$en talk = _Translations$room$talk$en._(_root);
 	@override late final _Translations$room$notification$en notification = _Translations$room$notification$en._(_root);
 }
@@ -573,18 +558,6 @@ class _Translations$room$closure$en extends Translations$room$closure$es {
 	@override String get people => 'People';
 	@override String get note => 'Note';
 	@override String get home => 'Back to home';
-}
-
-// Path: room.internet
-class _Translations$room$internet$en extends Translations$room$internet$es {
-	_Translations$room$internet$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get cutTitle => 'The Frecu network has no internet.';
-	@override String cutMessage({required Object names}) => 'You won\'t hear ${names}, who joined over the internet, and they won\'t hear you.';
-	@override String get nor => ' or ';
 }
 
 // Path: room.talk
@@ -1399,7 +1372,6 @@ class _Translations$room$sheets$invite$internet$en extends Translations$room$she
 	@override String get message => 'They work from anywhere and already include the code.';
 	@override String get connection => 'Connection';
 	@override String get internet => 'Internet';
-	@override String andWifi({required Object name}) => 'and Wi-Fi “${name}”';
 	@override String get share => 'Share link';
 	@override String shareText({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}';
 }
@@ -1629,18 +1601,6 @@ extension on TranslationsEn {
 			'lobby.newRoom.codeHelpInternet' => 'The link and the QR already include it: share them only with your group.',
 			'lobby.newRoom.open' => 'Open room',
 			'lobby.newRoom.clockLabel' => ({required Object time, required Object note}) => 'Circle of fifths clock: ${time}, ${note}',
-			'lobby.noteNames.0' => 'C',
-			'lobby.noteNames.1' => 'D♭',
-			'lobby.noteNames.2' => 'D',
-			'lobby.noteNames.3' => 'E♭',
-			'lobby.noteNames.4' => 'E',
-			'lobby.noteNames.5' => 'F',
-			'lobby.noteNames.6' => 'F♯',
-			'lobby.noteNames.7' => 'G',
-			'lobby.noteNames.8' => 'A♭',
-			'lobby.noteNames.9' => 'A',
-			'lobby.noteNames.10' => 'B♭',
-			'lobby.noteNames.11' => 'B',
 			'lobby.noNote' => '—',
 			'lobby.hz' => ({required Object value}) => '${value} Hz',
 			'lobby.decimalSeparator' => '.',
@@ -1699,7 +1659,6 @@ extension on TranslationsEn {
 			'room.sheets.invite.internet.message' => 'They work from anywhere and already include the code.',
 			'room.sheets.invite.internet.connection' => 'Connection',
 			'room.sheets.invite.internet.internet' => 'Internet',
-			'room.sheets.invite.internet.andWifi' => ({required Object name}) => 'and Wi-Fi “${name}”',
 			'room.sheets.invite.internet.share' => 'Share link',
 			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'Also by NFC',
@@ -1782,9 +1741,6 @@ extension on TranslationsEn {
 			'room.closure.people' => 'People',
 			'room.closure.note' => 'Note',
 			'room.closure.home' => 'Back to home',
-			'room.internet.cutTitle' => 'The Frecu network has no internet.',
-			'room.internet.cutMessage' => ({required Object names}) => 'You won\'t hear ${names}, who joined over the internet, and they won\'t hear you.',
-			'room.internet.nor' => ' or ',
 			'room.talk.modePtt' => 'PTT',
 			'room.talk.modeOpen' => 'Open',
 			'room.talk.core.hold' => 'Hold',
@@ -1941,8 +1897,6 @@ extension on TranslationsEn {
 			'splash.mesh' => 'P2P mesh',
 			'splash.skip' => 'Tap to enter',
 			'messages.button' => 'Messages',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kicker' => 'For the whole frecu',
 			'messages.title' => 'Quick messages',
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
@@ -1959,6 +1913,8 @@ extension on TranslationsEn {
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',
 			'messages.sos.kicker' => 'SOS',
+			_ => null,
+		} ?? switch (path) {
 			'messages.sos.title' => ({required Object name}) => '${name} needs help',
 			'messages.sos.body' => 'Tell the group if you\'re heading there. The alarm continues until you answer.',
 			'messages.sos.onMyWay' => 'On my way',

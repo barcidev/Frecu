@@ -20,6 +20,24 @@ void main() {
       }
     });
 
+    test('wlanN con prefijo típico de zona Wi-Fi de Android cuenta como punto '
+        'de acceso', () {
+      for (final (name, ip) in [
+        ('wlan0', '192.168.43.1'),
+        ('wlan1', '192.168.43.1'),
+        ('wlan1', '192.168.49.1'),
+        ('wlan2', '192.168.043.001'),
+      ]) {
+        expect(
+          lanKindOf(name, address: ip),
+          LanKind.hotspot,
+          reason: '$name $ip',
+        );
+      }
+      expect(lanKindOf('wlan0', address: '192.168.1.20'), LanKind.wifi);
+      expect(lanKindOf('en0', address: '192.168.43.1'), LanKind.wifi);
+    });
+
     test('el punto de acceso de Android y el de iPhone cuentan como punto de '
         'acceso', () {
       for (final name in ['ap0', 'ap1', 'swlan0', 'softap0', 'bridge100']) {
@@ -153,6 +171,31 @@ void main() {
           _lan('wlan1', ['192.168.5.20']),
         ])?.interfaceName,
         'wlan0',
+      );
+    });
+
+    test('wlanN con prefijo típico de zona Wi-Fi de Android cuenta como punto '
+        'de acceso y gana a otra Wi-Fi', () {
+      expect(
+        selectLanAddress([
+          _lan('wlan0', ['192.168.1.20']),
+          _lan('wlan1', ['192.168.43.1']),
+        ]),
+        const LanAddress(
+          address: '192.168.43.1',
+          interfaceName: 'wlan1',
+          kind: LanKind.hotspot,
+        ),
+      );
+      expect(
+        selectLanAddress([
+          _lan('wlan0', ['192.168.49.1']),
+        ]),
+        const LanAddress(
+          address: '192.168.49.1',
+          interfaceName: 'wlan0',
+          kind: LanKind.hotspot,
+        ),
       );
     });
 

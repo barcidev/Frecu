@@ -26,11 +26,16 @@ Room _roomOpenedAt(DateTime createdAt) {
 void main() {
   late _MockRoomRepository repository;
   late ProviderContainer container;
+  late DateTime now;
 
   // 04:30 hora local: Mi4 (semitono 4) sin choques.
   final morning = DateTime(2026, 11, 8, 4, 30);
   // 16:24 hora local: Mi5 (semitono 16) sin choques.
   final afternoon = DateTime(2026, 11, 8, 16, 24);
+
+  setUpAll(() {
+    registerFallbackValue(const RoomNote(semitone: 0));
+  });
 
   void stubCreateRoom(Room room) {
     when(
@@ -38,6 +43,7 @@ void main() {
         name: any(named: 'name'),
         accessCode: any(named: 'accessCode'),
         displayName: any(named: 'displayName'),
+        note: any(named: 'note'),
       ),
     ).thenAnswer((_) async => Result.success(room));
   }
@@ -55,8 +61,12 @@ void main() {
 
   setUp(() {
     repository = _MockRoomRepository();
+    now = morning;
     container = ProviderContainer.test(
-      overrides: [roomRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        roomRepositoryProvider.overrideWithValue(repository),
+        roomClockProvider.overrideWithValue(() => now),
+      ],
     );
   });
 
@@ -84,6 +94,7 @@ void main() {
     test(
       'AC4: usa la hora de apertura de la frecu, no la hora actual',
       () async {
+        now = afternoon;
         stubCreateRoom(_roomOpenedAt(afternoon));
         final notifier = container.read(roomNotifierProvider.notifier);
 
@@ -99,6 +110,27 @@ void main() {
         );
       },
     );
+
+    test('P138: si falta la nota, la calcula antes de crear la frecu y la '
+        'pasa a repository.createRoom', () async {
+      stubCreateRoom(_roomOpenedAt(morning));
+      final notifier = container.read(roomNotifierProvider.notifier);
+
+      await notifier.createRoom(
+        name: 'Frecu',
+        accessCode: '1234',
+        nearbyNotes: const [RoomNote(semitone: 4)],
+      );
+
+      verify(
+        () => repository.createRoom(
+          name: 'Frecu',
+          accessCode: '1234',
+          displayName: any(named: 'displayName'),
+          note: const RoomNote(semitone: 11),
+        ),
+      ).called(1);
+    });
 
     test(
       'AC4: si una frecu cercana ya usa la nota de su hora toma la siguiente '
