@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-evitar-aviso-de-anfitrion-no-responde-en",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/evitar-aviso-de-anfitrion-no-responde-en",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:aea37c9fe1ffc9471ea72e19b8f03a5ae1bf7914804e6320f17a6978d068cdad",
+    "at": "2026-11-13T08:37:18.932Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
