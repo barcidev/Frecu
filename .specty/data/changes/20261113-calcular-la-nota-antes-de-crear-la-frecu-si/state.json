@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-calcular-la-nota-antes-de-crear-la-frecu-si",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/calcular-la-nota-antes-de-crear-la-frecu-si",
+  "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f89152c26a6bce1ad9a5991792275ab6b59531f963b602c7a95398d16d801903",
+    "at": "2026-11-13T08:31:08.006Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
