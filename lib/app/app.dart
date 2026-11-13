@@ -81,7 +81,7 @@ class _FrecuAppState extends ConsumerState<FrecuApp> {
     if (!link.initial) return link;
     try {
       return await _needsOnboarding()
-          ? DeepLink.single(const PermissionsRoute())
+          ? DeepLink.single(PermissionsRoute())
           : link;
     } on Object catch (e, st) {
       AppLogger.e('Error checking the first opening', e, st);

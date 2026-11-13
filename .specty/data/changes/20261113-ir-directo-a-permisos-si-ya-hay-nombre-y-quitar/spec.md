@@ -45,7 +45,7 @@ Al abrir la app con un nombre ya guardado pero sin haber completado el recorrido
 
 ## Tareas
 
-- [ ] T1: Añadir `initialStep` a `PermissionsPage`, hacer `onBack` opcional en `PermissionsStep` y regenerar `app_router.gr.dart`
+- [x] T1: Añadir `initialStep` a `PermissionsPage`, hacer `onBack` opcional en `PermissionsStep` y regenerar `app_router.gr.dart`
   - files: lib/features/permissions/presentation/widgets/permissions_step.dart, lib/features/permissions/presentation/pages/permissions_page.dart, lib/app/router/app_router.gr.dart, test/features/permissions/presentation/permissions_step_test.dart
   - ac: AC2
   - verify: dart run build_runner build -d && flutter analyze lib/features/permissions lib/app/router && flutter test test/features/permissions/presentation/permissions_step_test.dart

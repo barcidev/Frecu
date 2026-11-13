@@ -10,8 +10,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'dart:async' as _i11;
+
 import 'package:auto_route/auto_route.dart' as _i8;
-import 'package:flutter/material.dart' as _i9;
+import 'package:flutter/material.dart' as _i10;
+import 'package:flutter/widgets.dart' as _i9;
 import 'package:frecu/features/lobby/presentation/pages/create_room_page.dart'
     as _i1;
 import 'package:frecu/features/lobby/presentation/pages/lobby_page.dart' as _i3;
@@ -24,6 +27,7 @@ import 'package:frecu/features/settings/presentation/pages/hotspot_guide_page.da
     as _i2;
 import 'package:frecu/features/settings/presentation/pages/settings_page.dart'
     as _i7;
+import 'package:mobile_scanner/mobile_scanner.dart' as _i12;
 
 /// generated route for
 /// [_i1.CreateRoomPage]
@@ -75,18 +79,54 @@ class LobbyRoute extends _i8.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i4.PermissionsPage]
-class PermissionsRoute extends _i8.PageRouteInfo<void> {
-  const PermissionsRoute({List<_i8.PageRouteInfo>? children})
-    : super(PermissionsRoute.name, initialChildren: children);
+class PermissionsRoute extends _i8.PageRouteInfo<PermissionsRouteArgs> {
+  PermissionsRoute({
+    _i4.OnboardingStep initialStep = _i4.OnboardingStep.welcome,
+    _i9.Key? key,
+    List<_i8.PageRouteInfo>? children,
+  }) : super(
+         PermissionsRoute.name,
+         args: PermissionsRouteArgs(initialStep: initialStep, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'PermissionsRoute';
 
   static _i8.PageInfo page = _i8.PageInfo(
     name,
     builder: (data) {
-      return const _i4.PermissionsPage();
+      final args = data.argsAs<PermissionsRouteArgs>(
+        orElse: () => const PermissionsRouteArgs(),
+      );
+      return _i4.PermissionsPage(initialStep: args.initialStep, key: args.key);
     },
   );
+}
+
+class PermissionsRouteArgs {
+  const PermissionsRouteArgs({
+    this.initialStep = _i4.OnboardingStep.welcome,
+    this.key,
+  });
+
+  final _i4.OnboardingStep initialStep;
+
+  final _i9.Key? key;
+
+  @override
+  String toString() {
+    return 'PermissionsRouteArgs{initialStep: $initialStep, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PermissionsRouteArgs) return false;
+    return initialStep == other.initialStep && key == other.key;
+  }
+
+  @override
+  int get hashCode => initialStep.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -94,7 +134,7 @@ class PermissionsRoute extends _i8.PageRouteInfo<void> {
 class RoomRoute extends _i8.PageRouteInfo<RoomRouteArgs> {
   RoomRoute({
     required String roomId,
-    _i9.Key? key,
+    _i10.Key? key,
     List<_i8.PageRouteInfo>? children,
   }) : super(
          RoomRoute.name,
@@ -122,7 +162,7 @@ class RoomRouteArgs {
 
   final String roomId;
 
-  final _i9.Key? key;
+  final _i10.Key? key;
 
   @override
   String toString() {
@@ -144,9 +184,10 @@ class RoomRouteArgs {
 /// [_i6.ScanQrPage]
 class ScanQrRoute extends _i8.PageRouteInfo<ScanQrRouteArgs> {
   ScanQrRoute({
-    _i9.Key? key,
+    _i10.Key? key,
     _i6.ScannerWidgetBuilder? scannerBuilder,
     String? invite,
+    _i11.Future<_i12.BarcodeCapture?> Function(String)? imageAnalyzer,
     List<_i8.PageRouteInfo>? children,
   }) : super(
          ScanQrRoute.name,
@@ -154,6 +195,7 @@ class ScanQrRoute extends _i8.PageRouteInfo<ScanQrRouteArgs> {
            key: key,
            scannerBuilder: scannerBuilder,
            invite: invite,
+           imageAnalyzer: imageAnalyzer,
          ),
          initialChildren: children,
        );
@@ -170,23 +212,31 @@ class ScanQrRoute extends _i8.PageRouteInfo<ScanQrRouteArgs> {
         key: args.key,
         scannerBuilder: args.scannerBuilder,
         invite: args.invite,
+        imageAnalyzer: args.imageAnalyzer,
       );
     },
   );
 }
 
 class ScanQrRouteArgs {
-  const ScanQrRouteArgs({this.key, this.scannerBuilder, this.invite});
+  const ScanQrRouteArgs({
+    this.key,
+    this.scannerBuilder,
+    this.invite,
+    this.imageAnalyzer,
+  });
 
-  final _i9.Key? key;
+  final _i10.Key? key;
 
   final _i6.ScannerWidgetBuilder? scannerBuilder;
 
   final String? invite;
 
+  final _i11.Future<_i12.BarcodeCapture?> Function(String)? imageAnalyzer;
+
   @override
   String toString() {
-    return 'ScanQrRouteArgs{key: $key, scannerBuilder: $scannerBuilder, invite: $invite}';
+    return 'ScanQrRouteArgs{key: $key, scannerBuilder: $scannerBuilder, invite: $invite, imageAnalyzer: $imageAnalyzer}';
   }
 
   @override

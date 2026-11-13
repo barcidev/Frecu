@@ -73,7 +73,7 @@ Future<AppRouter> _openOnboarding(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
 
-  unawaited(router.push(const PermissionsRoute()));
+  unawaited(router.push(PermissionsRoute()));
   await tester.pumpAndSettle();
   return router;
 }
