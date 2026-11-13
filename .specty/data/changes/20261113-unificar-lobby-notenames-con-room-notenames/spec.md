@@ -41,7 +41,7 @@ Unificar los nombres de notas musicales en `lib/i18n/` eliminando la clave dupli
   - files: lib/features/lobby/presentation/widgets/room_note_label.dart, lib/features/lobby/presentation/widgets/fifths_clock.dart, lib/features/lobby/presentation/widgets/lobby_tuner.dart, test/features/lobby/presentation/fifths_clock_test.dart
   - ac: AC2, AC3
   - verify: flutter analyze && flutter test test/features/lobby/presentation/fifths_clock_test.dart test/features/lobby/presentation/new_room_test.dart
-- [ ] T2: Eliminar `lobby.noteNames` de los archivos i18n y regenerar con `slang`
+- [x] T2: Eliminar `lobby.noteNames` de los archivos i18n y regenerar con `slang`
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart
   - ac: AC1, AC3
   - verify: dart run slang && flutter analyze && flutter test

@@ -109,20 +109,6 @@ class Translations$lobby$es {
 	late final Translations$lobby$empty$es empty = Translations$lobby$empty$es.internal(_root);
 	late final Translations$lobby$offline$es offline = Translations$lobby$offline$es.internal(_root);
 	late final Translations$lobby$newRoom$es newRoom = Translations$lobby$newRoom$es.internal(_root);
-	List<String> get noteNames => [
-		'Do',
-		'Re♭',
-		'Re',
-		'Mi♭',
-		'Mi',
-		'Fa',
-		'Fa♯',
-		'Sol',
-		'La♭',
-		'La',
-		'Si♭',
-		'Si',
-	];
 
 	/// es: '—'
 	String get noNote => '—';
@@ -2780,18 +2766,6 @@ extension on Translations {
 			'lobby.newRoom.codeHelpInternet' => 'El enlace y el QR ya lo incluyen: compártelos solo con tu grupo.',
 			'lobby.newRoom.open' => 'Abrir frecu',
 			'lobby.newRoom.clockLabel' => ({required Object time, required Object note}) => 'Reloj de quintas: ${time}, ${note}',
-			'lobby.noteNames.0' => 'Do',
-			'lobby.noteNames.1' => 'Re♭',
-			'lobby.noteNames.2' => 'Re',
-			'lobby.noteNames.3' => 'Mi♭',
-			'lobby.noteNames.4' => 'Mi',
-			'lobby.noteNames.5' => 'Fa',
-			'lobby.noteNames.6' => 'Fa♯',
-			'lobby.noteNames.7' => 'Sol',
-			'lobby.noteNames.8' => 'La♭',
-			'lobby.noteNames.9' => 'La',
-			'lobby.noteNames.10' => 'Si♭',
-			'lobby.noteNames.11' => 'Si',
 			'lobby.noNote' => '—',
 			'lobby.hz' => ({required Object value}) => '${value} Hz',
 			'lobby.decimalSeparator' => ',',
@@ -3092,8 +3066,6 @@ extension on Translations {
 			'splash.mesh' => 'Malla P2P',
 			'splash.skip' => 'Toca para entrar',
 			'messages.button' => 'Mensajes',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kicker' => 'Para toda la frecu',
 			'messages.title' => 'Mensajes rápidos',
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
@@ -3106,6 +3078,8 @@ extension on Translations {
 			'messages.sosHold' => 'Mantén para enviar SOS',
 			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
 			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
+			_ => null,
+		} ?? switch (path) {
 			'messages.sosSent' => 'SOS enviado a tu grupo',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',

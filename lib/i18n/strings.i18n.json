@@ -236,7 +236,6 @@
       "open": "Abrir frecu",
       "clockLabel": "Reloj de quintas: $time, $note"
     },
-    "noteNames": ["Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"],
     "noNote": "—",
     "hz": "$value Hz",
     "decimalSeparator": ","

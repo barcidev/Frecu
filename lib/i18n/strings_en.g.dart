@@ -85,20 +85,6 @@ class _Translations$lobby$en extends Translations$lobby$es {
 	@override late final _Translations$lobby$empty$en empty = _Translations$lobby$empty$en._(_root);
 	@override late final _Translations$lobby$offline$en offline = _Translations$lobby$offline$en._(_root);
 	@override late final _Translations$lobby$newRoom$en newRoom = _Translations$lobby$newRoom$en._(_root);
-	@override List<String> get noteNames => [
-		'C',
-		'D♭',
-		'D',
-		'E♭',
-		'E',
-		'F',
-		'F♯',
-		'G',
-		'A♭',
-		'A',
-		'B♭',
-		'B',
-	];
 	@override String get noNote => '—';
 	@override String hz({required Object value}) => '${value} Hz';
 	@override String get decimalSeparator => '.';
@@ -1629,18 +1615,6 @@ extension on TranslationsEn {
 			'lobby.newRoom.codeHelpInternet' => 'The link and the QR already include it: share them only with your group.',
 			'lobby.newRoom.open' => 'Open room',
 			'lobby.newRoom.clockLabel' => ({required Object time, required Object note}) => 'Circle of fifths clock: ${time}, ${note}',
-			'lobby.noteNames.0' => 'C',
-			'lobby.noteNames.1' => 'D♭',
-			'lobby.noteNames.2' => 'D',
-			'lobby.noteNames.3' => 'E♭',
-			'lobby.noteNames.4' => 'E',
-			'lobby.noteNames.5' => 'F',
-			'lobby.noteNames.6' => 'F♯',
-			'lobby.noteNames.7' => 'G',
-			'lobby.noteNames.8' => 'A♭',
-			'lobby.noteNames.9' => 'A',
-			'lobby.noteNames.10' => 'B♭',
-			'lobby.noteNames.11' => 'B',
 			'lobby.noNote' => '—',
 			'lobby.hz' => ({required Object value}) => '${value} Hz',
 			'lobby.decimalSeparator' => '.',
@@ -1941,8 +1915,6 @@ extension on TranslationsEn {
 			'splash.mesh' => 'P2P mesh',
 			'splash.skip' => 'Tap to enter',
 			'messages.button' => 'Messages',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kicker' => 'For the whole frecu',
 			'messages.title' => 'Quick messages',
 			'messages.message' => 'They arrive instantly and vibrate, even with the screen off.',
@@ -1955,6 +1927,8 @@ extension on TranslationsEn {
 			'messages.sosHold' => 'Hold to send SOS',
 			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
+			_ => null,
+		} ?? switch (path) {
 			'messages.sosSent' => 'SOS sent to your group',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-unificar-lobby-notenames-con-room-notenames",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/unificar-lobby-notenames-con-room-notenames",
   "baseCommit": "166371723b1273ca0bdccc79cc667350b095be7c",
   "revision": 1,
@@ -35,12 +35,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "27afc9d144394af5c41b919a4b4570ac0b3c5410",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:31:03.796Z",
       "doneAt": "2026-11-13T08:31:46.358Z",
-      "summary": "Apuntados room_note_label, fifths_clock, lobby_tuner y fifths_clock_test a t.room.noteNames"
+      "summary": "Apuntados room_note_label, fifths_clock, lobby_tuner y fifths_clock_test a t.room.noteNames",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "561babb58967f28e1c83753e9fdd4227dc148c19",
+      "startedAt": "2026-11-13T08:31:46.770Z",
+      "doneAt": "2026-11-13T08:36:35.229Z",
+      "summary": "Eliminada lobby.noteNames en strings*.i18n.json y regenerados los archivos slang"
     }
   },
   "pending": {

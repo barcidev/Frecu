@@ -236,7 +236,6 @@
       "open": "Open room",
       "clockLabel": "Circle of fifths clock: $time, $note"
     },
-    "noteNames": ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
     "noNote": "—",
     "hz": "$value Hz",
     "decimalSeparator": "."
