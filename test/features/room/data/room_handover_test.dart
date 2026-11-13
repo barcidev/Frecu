@@ -198,5 +198,29 @@ void main() {
       expect(await andres.watchStatus().first, const RoomStatus.connected());
       expect(await leo.watchStatus().first, const RoomStatus.connected());
     });
+
+    test('AC7: los demás no pasan por reconnecting durante el traspaso '
+        'voluntario', () async {
+      final (andres, ana, leo) = await _room();
+      final anaId = ana.localParticipantId!;
+      final statuses = <RoomStatus>[];
+      final sub = leo.watchStatus().listen(statuses.add);
+      addTearDown(sub.cancel);
+      final change = _first(leo.watchHostChanges(), (_) => true);
+
+      await andres.handOver(anaId);
+      await change;
+
+      expect(
+        statuses.where(
+          (s) => s.maybeWhen(reconnecting: (_, _) => true, orElse: () => false),
+        ),
+        isEmpty,
+      );
+      expect(
+        statuses.any((s) => s == const RoomStatus.connecting()),
+        isTrue,
+      );
+    });
   });
 }

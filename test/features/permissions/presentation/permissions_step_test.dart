@@ -21,7 +21,9 @@ import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/permissions/domain/entities/app_permission.dart';
 import 'package:frecu/features/permissions/domain/repositories/permission_repository.dart';
+import 'package:frecu/features/permissions/presentation/pages/permissions_page.dart';
 import 'package:frecu/features/permissions/presentation/providers/onboarding_permissions_provider.dart';
+import 'package:frecu/features/permissions/presentation/providers/onboarding_provider.dart';
 import 'package:frecu/features/permissions/presentation/providers/permission_provider.dart';
 import 'package:frecu/features/permissions/presentation/widgets/name_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/permission_row.dart';
@@ -127,7 +129,7 @@ Future<AppRouter> _reachPermissions(
     ),
   );
   await tester.pumpAndSettle();
-  unawaited(router.push(const PermissionsRoute()));
+  unawaited(router.push(PermissionsRoute()));
   await tester.pumpAndSettle();
 
   await tester.tap(
@@ -518,5 +520,68 @@ void main() {
       expect(_row('Microphone'), findsOneWidget);
       expect(_buttonIn(_step, 'Grant permissions'), findsOneWidget);
     });
+
+    testWidgets('AC2: PermissionsRoute directo en permisos abre sin botón Atrás '
+        'y termina en el inicio', (tester) async {
+        tester.view
+          ..physicalSize = const Size(1170, 2532)
+          ..devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.empty();
+
+        final permissions = _FakePermissions();
+        final container = _container(permissions);
+        await container.read(preferencesProvider.future);
+        final router = AppRouter();
+        await tester.pumpWidget(
+          TranslationProvider(
+            child: UncontrolledProviderScope(
+              container: container,
+              child: FrecuApp(appRouter: router),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        unawaited(
+          router.push(
+            PermissionsRoute(initialStep: OnboardingStep.permissions),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(_step, findsOneWidget);
+        expect(find.byType(WelcomeStep), findsNothing);
+        expect(find.byType(NameStep), findsNothing);
+        expect(
+          _inStep(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is FrIconButton && widget.semanticLabel == 'Atrás',
+            ),
+          ),
+          findsNothing,
+        );
+        expect(_inStep(find.text('03 / 03')), findsOneWidget);
+
+        await tester.tap(_grant);
+        await tester.pumpAndSettle();
+        await tester.tap(_finish);
+        await tester.pumpAndSettle();
+
+        expect(router.stack, hasLength(1));
+        expect(router.current.name, LobbyRoute.name);
+        expect(
+          await container.read(onboardingCompletedProvider.future),
+          isTrue,
+        );
+      },
+    );
   });
 }
