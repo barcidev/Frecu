@@ -278,3 +278,168 @@ export class SharedAudio {
     this.opts.onLevel(level);
   }
 }
+
+/* ---------- Salida de audio (sin DOM) ---------- */
+
+export interface NavigatorLike {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+}
+
+export interface AudioElLike {
+  srcObject: unknown;
+  muted: boolean;
+  volume: number;
+  play(): Promise<void>;
+}
+
+export interface GainNodeLike {
+  gain: { value: number };
+  connect(dest: unknown): void;
+}
+
+export interface MediaSourceLike {
+  connect(dest: unknown): void;
+  disconnect(): void;
+}
+
+export interface AudioContextLike {
+  readonly state: string;
+  readonly destination: unknown;
+  resume(): Promise<void>;
+  createGain(): GainNodeLike;
+  createMediaStreamSource(stream: unknown): MediaSourceLike;
+}
+
+export interface SharedAudioOutDeps {
+  el: AudioElLike;
+  navigator?: NavigatorLike | null;
+  createContext?: () => AudioContextLike | null;
+  toMediaStream: (streamOrTrack: unknown) => unknown;
+}
+
+/** En iOS/iPadOS Safari ignora `audio.volume` en la salida real aunque JS devuelva el valor escrito. */
+export function isIosDevice(nav?: NavigatorLike | null): boolean {
+  if (!nav) return false;
+  const ua = nav.userAgent ?? "";
+  if (/iP(hone|ad|od)/i.test(ua)) return true;
+  return (/Macintosh/i.test(ua) || nav.platform === "MacIntel") && (nav.maxTouchPoints ?? 0) > 1;
+}
+
+/** Comprueba si `el.volume` acepta cambios en JS. */
+export function volumeWorks(el: { volume: number }): boolean {
+  try {
+    el.volume = 0.5;
+    const ok = Math.abs(el.volume - 0.5) < 0.01;
+    el.volume = 1;
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** El volumen propio necesita `GainNode` en iOS/iPadOS o donde `audio.volume` no cambia. */
+export function needsGainNode(el: { volume: number }, nav?: NavigatorLike | null): boolean {
+  return isIosDevice(nav) || !volumeWorks(el);
+}
+
+/** Sincroniza el `<input type="range">` desde el estado salvo si tiene foco o se arrastra. */
+export function shouldSyncRange(activeElement: unknown, range: unknown, dragging: boolean): boolean {
+  return !dragging && activeElement !== range;
+}
+
+/** Control sin DOM del `<audio>` y del `GainNode` del audio compartido. */
+export class SharedAudioOutput {
+  private readonly fixedVolume: boolean;
+  private ctx: AudioContextLike | null = null;
+  private gain: GainNodeLike | null = null;
+  private source: MediaSourceLike | null = null;
+  private level = 0;
+  private stalled = false;
+
+  constructor(private readonly deps: SharedAudioOutDeps) {
+    this.fixedVolume = needsGainNode(deps.el, deps.navigator);
+    this.apply();
+  }
+
+  /** En el gesto: arranca el `<audio>` y, si hace falta, Web Audio. */
+  unlock(): void {
+    this.deps.el.play().catch(() => undefined);
+    this.ensureContext();
+    this.resumeIfNeeded();
+    this.apply();
+  }
+
+  /** Suena [stream] (en `GainNode` silencia el `<audio>` antes de asignar `srcObject`). */
+  attach(stream: unknown): void {
+    const media = this.deps.toMediaStream(stream);
+    this.ensureContext();
+    if (this.ctx && this.gain) {
+      this.deps.el.muted = true;
+      this.deps.el.volume = 0;
+    }
+    if (this.deps.el.srcObject !== media) this.deps.el.srcObject = media;
+    if (this.ctx && this.gain) {
+      this.resumeIfNeeded();
+      this.source?.disconnect();
+      this.source = this.ctx.createMediaStreamSource(media);
+      this.source.connect(this.gain);
+    }
+    this.apply();
+    this.deps.el.play().catch(() => {
+      this.stalled = true;
+    });
+  }
+
+  /** El volumen que debe sonar (0..1); reanuda `AudioContext` si iOS lo suspendió. */
+  setLevel(level: number): void {
+    this.level = level;
+    this.resumeIfNeeded();
+    this.apply();
+  }
+
+  /** Un toque en la sala: vuelve a intentar lo que no suena. */
+  retry(): void {
+    this.resumeIfNeeded();
+    if (!this.stalled) return;
+    this.stalled = false;
+    this.deps.el.play().catch(() => {
+      this.stalled = true;
+    });
+  }
+
+  /** Deja de sonar. */
+  clear(): void {
+    this.source?.disconnect();
+    this.source = null;
+    this.deps.el.srcObject = null;
+    this.stalled = false;
+    this.level = 0;
+    this.apply();
+  }
+
+  private ensureContext(): void {
+    if (!this.fixedVolume || this.ctx) return;
+    this.ctx = this.deps.createContext?.() ?? null;
+    if (!this.ctx) return;
+    this.gain = this.ctx.createGain();
+    this.gain.connect(this.ctx.destination);
+  }
+
+  private resumeIfNeeded(): void {
+    if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => undefined);
+  }
+
+  private apply(): void {
+    const level = Math.min(1, Math.max(0, this.level));
+    if (this.gain) {
+      this.deps.el.muted = true;
+      this.deps.el.volume = 0;
+      this.gain.gain.value = level;
+    } else {
+      this.deps.el.muted = level <= 0;
+      this.deps.el.volume = level;
+    }
+  }
+}

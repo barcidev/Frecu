@@ -7,7 +7,7 @@
 
 import type { Strings } from "../i18n";
 import { esc } from "../invite";
-import type { ShareView } from "../share";
+import { SharedAudioOutput, shouldSyncRange, type AudioContextLike, type ShareView } from "../share";
 
 /* ---------- Globales del motor del prototipo (vendor/) ---------- */
 
@@ -46,12 +46,12 @@ export function stripView(t: Strings, name: string, ck: string, view: ShareView)
 }
 
 /** Silencio, atenuación y volumen de la franja ya pintada. */
-export function syncStrip(root: HTMLElement, t: Strings, view: ShareView): void {
+export function syncStrip(root: HTMLElement, t: Strings, view: ShareView, dragging = false): void {
   const strip = root.querySelector<HTMLElement>(".sa-strip");
   if (!strip) return;
   strip.classList.toggle("muted", view.muted);
   strip.classList.toggle("duck", view.ducked);
-  syncRange(strip.querySelector<HTMLInputElement>('[data-gw="sa-vol"]'), view);
+  syncRange(strip.querySelector<HTMLInputElement>('[data-gw="sa-vol"]'), view, dragging);
   const sig = strip.querySelector<HTMLCanvasElement>("canvas.sig");
   if (sig) {
     sig.dataset.mode = view.muted ? "idle" : "speak";
@@ -60,10 +60,10 @@ export function syncStrip(root: HTMLElement, t: Strings, view: ShareView): void 
   syncMute(strip.querySelector<HTMLButtonElement>('[data-gw="sa-mute"]'), t, view.muted);
 }
 
-/** El control de volumen, salvo mientras se arrastra. */
-function syncRange(range: HTMLInputElement | null, view: ShareView): void {
+/** El control de volumen, salvo mientras tiene foco o se arrastra. */
+function syncRange(range: HTMLInputElement | null, view: ShareView, dragging = false): void {
   if (!range) return;
-  if (document.activeElement !== range) range.value = String(percent(view));
+  if (shouldSyncRange(document.activeElement, range, dragging)) range.value = String(percent(view));
   range.style.setProperty("--v", `${range.value}%`);
 }
 
@@ -111,17 +111,40 @@ export interface StripHandlers {
 export class ShareStrip {
   private key = "";
   private sharer: string | null = null;
+  private dragging = false;
 
   constructor(
     private readonly box: HTMLElement | null,
     private readonly t: Strings,
     private readonly handlers: StripHandlers,
   ) {
-    box?.addEventListener("input", (e) => {
+    const startDrag = (e: Event) => {
+      if (!(e.target as Element).closest('[data-gw="sa-vol"]')) return;
+      this.dragging = true;
+      const stop = () => {
+        this.dragging = false;
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+        window.removeEventListener("touchend", stop);
+        window.removeEventListener("touchcancel", stop);
+      };
+      window.addEventListener("pointerup", stop, { once: true });
+      window.addEventListener("pointercancel", stop, { once: true });
+      window.addEventListener("touchend", stop, { once: true });
+      window.addEventListener("touchcancel", stop, { once: true });
+    };
+    const onRange = (e: Event) => {
       const range = e.target as HTMLInputElement;
       if (range.dataset.gw !== "sa-vol") return;
       range.style.setProperty("--v", `${range.value}%`);
       handlers.setVolume(Number(range.value) / 100);
+    };
+    box?.addEventListener("pointerdown", startDrag);
+    box?.addEventListener("touchstart", startDrag, { passive: true });
+    box?.addEventListener("input", onRange);
+    box?.addEventListener("change", (e) => {
+      this.dragging = false;
+      onRange(e);
     });
     box?.addEventListener("click", (e) => {
       if ((e.target as Element).closest('[data-gw="sa-mute"]')) handlers.toggleMute();
@@ -138,7 +161,7 @@ export class ShareStrip {
       this.box.innerHTML = sharer ? stripView(this.t, sharer.displayName, sharer.ck, sharer.view) : "";
       hydrate(this.box);
     }
-    if (sharer) syncStrip(this.box, this.t, sharer.view);
+    if (sharer) syncStrip(this.box, this.t, sharer.view, this.dragging);
   }
 }
 
@@ -165,19 +188,13 @@ const TOAST_MS = 2_600;
 
 /**
  * El `<audio>` del audio compartido, fuera de la vista. Se crea y arranca
- * en el toque de «Entrar» (Safari no reproduce sin un gesto). Donde
- * `audio.volume` no se puede cambiar (Safari en iPhone), el volumen pasa
- * por un `GainNode` de Web Audio y el `<audio>` queda en silencio.
+ * en el toque de «Entrar» (Safari no reproduce sin un gesto). En iOS/iPadOS
+ * o donde `audio.volume` no cambia, el volumen pasa por un `GainNode` de
+ * Web Audio y el `<audio>` queda en silencio antes de asignar `srcObject`.
  */
 export class SharedAudioOut {
   private static instance: SharedAudioOut | null = null;
-  private readonly el: HTMLAudioElement;
-  private readonly fixedVolume: boolean;
-  private ctx: AudioContext | null = null;
-  private gain: GainNode | null = null;
-  private source: MediaStreamAudioSourceNode | null = null;
-  private level = 0;
-  private stalled = false;
+  private readonly out: SharedAudioOutput;
 
   static shared(): SharedAudioOut {
     SharedAudioOut.instance ??= new SharedAudioOut();
@@ -185,87 +202,56 @@ export class SharedAudioOut {
   }
 
   private constructor() {
-    this.el = document.createElement("audio");
-    this.el.autoplay = true;
-    this.el.setAttribute("playsinline", "");
-    this.el.hidden = true;
-    document.body.appendChild(this.el);
-    this.fixedVolume = !volumeWorks(this.el);
-    this.apply();
+    const el = document.createElement("audio");
+    el.autoplay = true;
+    el.setAttribute("playsinline", "");
+    el.hidden = true;
+    document.body.appendChild(el);
+    this.out = new SharedAudioOutput({
+      el,
+      navigator: window.navigator,
+      createContext: createAudioContext,
+      toMediaStream: (stream) => (stream instanceof MediaStream ? stream : new MediaStream([stream as MediaStreamTrack])),
+    });
   }
 
   /** En el gesto: arranca el `<audio>` y, si hace falta, Web Audio. */
   unlock(): void {
-    this.el.play().catch(() => undefined);
-    if (this.fixedVolume && !this.ctx) {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (Ctx) {
-        this.ctx = new Ctx();
-        this.gain = this.ctx.createGain();
-        this.gain.connect(this.ctx.destination);
-      }
-    }
-    this.ctx?.resume().catch(() => undefined);
-    this.apply();
+    this.out.unlock();
   }
 
   /** Suena [stream] (una pista sola se envuelve en un stream). */
   attach(stream: MediaStream | MediaStreamTrack): void {
-    const media = stream instanceof MediaStream ? stream : new MediaStream([stream]);
-    if (this.el.srcObject !== media) this.el.srcObject = media;
-    if (this.ctx && this.gain) {
-      this.el.muted = true;
-      this.source?.disconnect();
-      this.source = this.ctx.createMediaStreamSource(media);
-      this.source.connect(this.gain);
-    }
-    this.apply();
-    this.el.play().catch(() => {
-      this.stalled = true;
-    });
+    this.out.attach(stream);
   }
 
   /** El volumen que debe sonar (0..1). */
   setLevel(level: number): void {
-    this.level = level;
-    this.apply();
+    this.out.setLevel(level);
   }
 
   /** Un toque en la sala: vuelve a intentar lo que no suena. */
   retry(): void {
-    this.ctx?.resume().catch(() => undefined);
-    if (!this.stalled) return;
-    this.stalled = false;
-    this.el.play().catch(() => {
-      this.stalled = true;
-    });
+    this.out.retry();
   }
 
   /** Deja de sonar. */
   clear(): void {
-    this.source?.disconnect();
-    this.source = null;
-    this.el.srcObject = null;
-    this.stalled = false;
-    this.level = 0;
-    this.apply();
-  }
-
-  private apply(): void {
-    const level = Math.min(1, Math.max(0, this.level));
-    if (this.gain) this.gain.gain.value = level;
-    else this.el.volume = level;
+    this.out.clear();
   }
 }
 
-/** Safari en iPhone ignora `audio.volume` (siempre vale 1). */
-function volumeWorks(el: HTMLAudioElement): boolean {
-  try {
-    el.volume = 0.5;
-    const ok = Math.abs(el.volume - 0.5) < 0.01;
-    el.volume = 1;
-    return ok;
-  } catch {
-    return false;
-  }
+function createAudioContext(): AudioContextLike | null {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  const ctx = new Ctx();
+  return {
+    get state() {
+      return ctx.state;
+    },
+    destination: ctx.destination,
+    resume: () => ctx.resume(),
+    createGain: () => ctx.createGain(),
+    createMediaStreamSource: (stream) => ctx.createMediaStreamSource(stream as MediaStream),
+  };
 }

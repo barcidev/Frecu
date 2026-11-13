@@ -42,7 +42,7 @@ Verificar en teléfonos reales (Safari en iPhone físico y Chrome en Android, co
   - files: cloud/guest/call.ts
   - ac: AC4
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: Ejecutar verificación en teléfonos reales (datos móviles, iPhone físico, traspaso voluntario por internet y audio compartido) y aplicar ajustes si surgen
+- [x] T2: Ejecutar verificación en teléfonos reales (datos móviles, iPhone físico, traspaso voluntario por internet y audio compartido) y aplicar ajustes si surgen
   - files: cloud/guest/call.ts
   - ac: AC1, AC2, AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test
