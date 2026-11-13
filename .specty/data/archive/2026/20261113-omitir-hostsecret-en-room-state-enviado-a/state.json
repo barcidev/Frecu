@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-omitir-hostsecret-en-room-state-enviado-a",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/omitir-hostsecret-en-room-state-enviado-a",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
@@ -25,14 +25,14 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/signaling_server_routing.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "420f32001aa3128f92d5a62c50d6bef6bce4b459",
+      "attempts": 1,
       "startedAt": "2026-11-13T07:16:09.010Z",
       "doneAt": "2026-11-13T07:20:15.070Z",
-      "summary": "Omitir hostSecret en room_state enviado a invitados web, mover envío/difusión a signaling_server_routing.dart y probar en web_participant_test.dart"
+      "summary": "Omitir hostSecret en room_state enviado a invitados web, mover envío/difusión a signaling_server_routing.dart y probar en web_participant_test.dart",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/signaling_server_routing.dart"
+      ]
     }
   },
   "pending": {
