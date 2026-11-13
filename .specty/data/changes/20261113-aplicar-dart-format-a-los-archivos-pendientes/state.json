@@ -30,12 +30,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f7b71d7835e489b2300fdee7918ded4c546c0648",
+      "attempts": 1,
       "startedAt": "2026-11-13T07:55:07.019Z",
       "doneAt": "2026-11-13T08:07:29.630Z",
-      "summary": "Aplicado dart format a voice_repository_impl.dart y voice_provider.dart"
+      "summary": "Aplicado dart format a voice_repository_impl.dart y voice_provider.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "fe46c1870a303cf7f3447d97ebf1999362c89bc6",
+      "startedAt": "2026-11-13T08:07:29.961Z",
+      "doneAt": "2026-11-13T08:08:43.789Z",
+      "summary": "Aplicado dart format a internet_voice_mesh_test.dart, opus_negotiation_test.dart, opus_sdp_test.dart y room_succession_test.dart"
     }
   },
   "pending": {

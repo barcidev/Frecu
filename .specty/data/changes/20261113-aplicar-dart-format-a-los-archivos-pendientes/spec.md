@@ -43,7 +43,7 @@ Dejar la base de código Dart en `develop` cumpliendo `dart format --output=none
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/presentation/providers/voice_provider.dart
   - ac: AC1, AC2
   - verify: dart format --output=none --set-exit-if-changed lib && flutter analyze
-- [ ] T2: Formatear primera mitad de pruebas en `test/features/room/data/`
+- [x] T2: Formatear primera mitad de pruebas en `test/features/room/data/`
   - files: test/features/room/data/internet_voice_mesh_test.dart, test/features/room/data/opus_negotiation_test.dart, test/features/room/data/opus_sdp_test.dart, test/features/room/data/room_succession_test.dart
   - ac: AC1, AC2
   - verify: dart format --output=none --set-exit-if-changed test/features/room/data/internet_voice_mesh_test.dart test/features/room/data/opus_negotiation_test.dart test/features/room/data/opus_sdp_test.dart test/features/room/data/room_succession_test.dart

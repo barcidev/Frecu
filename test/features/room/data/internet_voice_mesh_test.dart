@@ -93,12 +93,10 @@ class _Rig {
     });
     when(audio.activate).thenAnswer((_) async {});
     when(audio.deactivate).thenAnswer((_) async {});
-    when(
-      () => audio.devicesStream,
-    ).thenAnswer((_) => const Stream<Set<AudioDevice>>.empty());
-    when(
-      () => audio.webRtcDeviceChanges,
-    ).thenAnswer((_) => const Stream<void>.empty());
+    when(() => audio.devicesStream)
+        .thenAnswer((_) => const Stream<Set<AudioDevice>>.empty());
+    when(() => audio.webRtcDeviceChanges)
+        .thenAnswer((_) => const Stream<void>.empty());
     when(() => audio.setSpeakerphoneOn(any())).thenAnswer((_) async {});
     when(audio.setSpeakerphoneOnButPreferBluetooth).thenAnswer((_) async {});
   }
@@ -211,10 +209,10 @@ void main() {
       );
       await pumpEventQueue();
 
-      expect(
-        rig.sentOf<SignalingOfferMessage>().map((o) => o.to).toSet(),
-        {'peer_1', 'peer_2'},
-      );
+      expect(rig.sentOf<SignalingOfferMessage>().map((o) => o.to).toSet(), {
+        'peer_1',
+        'peer_2',
+      });
       expect(rig.sentOf<SignalingAnswerMessage>().single.to, 'peer_4');
       expect(rig.pc('peer_1').iceServers, _expectedIceMaps);
       expect(rig.pc('peer_2').iceServers, _expectedIceMaps);
@@ -222,36 +220,33 @@ void main() {
     },
   );
 
-  test(
-    'AC1: al reconectar con un peerId nuevo conserva los iceServers de la '
-    'frecu por internet y al salir los limpia',
-    () async {
-      await rig.voice.joinMesh(
-        localPeerId: 'peer_2',
-        peerIds: const ['peer_1'],
-        iceServers: _iceServers,
-      );
-      expect(rig.pc('peer_1').iceServers, _expectedIceMaps);
+  test('AC1: al reconectar con un peerId nuevo conserva los iceServers de la '
+      'frecu por internet y al salir los limpia', () async {
+    await rig.voice.joinMesh(
+      localPeerId: 'peer_2',
+      peerIds: const ['peer_1'],
+      iceServers: _iceServers,
+    );
+    expect(rig.pc('peer_1').iceServers, _expectedIceMaps);
 
-      await rig.send(
-        const SignalingMessage.welcome(
-          peerId: 'peer_5',
-          participants: [
-            _host,
-            _webGuest,
-            Participant(id: 'peer_5', displayName: 'App', remote: true),
-          ],
-        ),
-      );
-      await pumpEventQueue();
+    await rig.send(
+      const SignalingMessage.welcome(
+        peerId: 'peer_5',
+        participants: [
+          _host,
+          _webGuest,
+          Participant(id: 'peer_5', displayName: 'App', remote: true),
+        ],
+      ),
+    );
+    await pumpEventQueue();
 
-      expect(rig.pc('peer_1').iceServers, _expectedIceMaps);
-      expect(rig.pc('peer_3').iceServers, _expectedIceMaps);
+    expect(rig.pc('peer_1').iceServers, _expectedIceMaps);
+    expect(rig.pc('peer_3').iceServers, _expectedIceMaps);
 
-      await rig.voice.leaveMesh();
-      expect(rig.peers.iceServers, isEmpty);
-    },
-  );
+    await rig.voice.leaveMesh();
+    expect(rig.peers.iceServers, isEmpty);
+  });
 
   test(
     'AC1: si la malla del mismo par se abrió sin ICE (audio ya iniciado) y '
