@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261113-activar-dtx-de-opus-en-opusvoiceparams",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/activar-dtx-de-opus-en-opusvoiceparams",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:efb698f1a6be828dad65771b6d03e425a5d42381428e1579e6616d26bb5a7cdb",
+    "at": "2026-11-13T07:15:59.083Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "fef3139d3ebfda12eaf3c071b23bdbb347177453",
+      "startedAt": "2026-11-13T07:15:59.474Z",
+      "doneAt": "2026-11-13T07:16:56.829Z",
+      "summary": "Activar usedtx=1 en opusVoiceParams sin modificar opusMusicParams y actualizar pruebas de SDP de voz"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:efb698f1a6be828dad65771b6d03e425a5d42381428e1579e6616d26bb5a7cdb",
-    "at": "2026-11-13T07:15:59.083Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
