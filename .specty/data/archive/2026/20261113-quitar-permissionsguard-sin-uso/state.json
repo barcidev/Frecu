@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "20261113-quitar-permissionsguard-sin-uso",
+  "kind": "quick",
+  "phase": "done",
+  "branch": "feature/quitar-permissionsguard-sin-uso",
+  "baseCommit": "698a46f021ade60025876148d089f19d8ffadc0e",
+  "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3e1048156f450748c1a59583f67f0ff7877be10e3f00cc119f7329b2c017c2cc",
+    "at": "2026-11-13T08:47:07.861Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "00c7a684a74d437cc8b6bccd56bf721064aff115",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:47:08.460Z",
+      "doneAt": "2026-11-13T08:49:50.025Z",
+      "summary": "Eliminado PermissionsGuard sin uso y su prueba obsoleta en test/app_test.dart",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "integration": {
+    "target": "develop",
+    "commit": "bd831501f39238118d5aa54b25d6a86901835374",
+    "reason": "conflicts",
+    "conflicts": [
+      "lib/app/router/guards/permissions_guard.dart"
+    ],
+    "paths": [
+      "lib/app/app.dart",
+      "lib/app/needs_onboarding_provider.dart",
+      "lib/app/needs_onboarding_provider.g.dart",
+      "lib/app/router/app_router.dart",
+      "lib/app/router/app_router.gr.dart",
+      "lib/app/router/guards/permissions_guard.dart",
+      "lib/features/permissions/presentation/pages/permissions_page.dart",
+      "lib/features/permissions/presentation/widgets/permissions_step.dart",
+      "lib/features/room/data/repositories/room_repository_reconnection.dart",
+      "lib/features/room/data/repositories/room_repository_takeover.dart",
+      "lib/features/share_audio/presentation/providers/share_audio_repository_provider.g.dart",
+      "test/app/first_open_test.dart",
+      "test/app_test.dart",
+      "test/features/permissions/presentation/name_step_test.dart",
+      "test/features/permissions/presentation/permissions_step_test.dart",
+      "test/features/permissions/presentation/welcome_test.dart",
+      "test/features/room/data/room_handover_test.dart",
+      "test/features/room/presentation/host_silence_test.dart"
+    ],
+    "at": "2026-11-13T08:49:59.733Z",
+    "resolved": {
+      "commit": "50709ef",
+      "at": "2026-11-13T08:53:30.131Z"
+    }
+  }
+}
