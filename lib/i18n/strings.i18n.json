@@ -296,7 +296,6 @@
           "message": "Sirven desde cualquier lugar y ya incluyen el código.",
           "connection": "Conexión",
           "internet": "Internet",
-          "andWifi": "y Wi-Fi «$name»",
           "share": "Compartir enlace",
           "shareText": "Únete a mi frecu «$name» en Frecu: $link"
         },
@@ -391,11 +390,6 @@
       "people": "Personas",
       "note": "Nota",
       "home": "Volver al inicio"
-    },
-    "internet": {
-      "cutTitle": "La red de Frecu no tiene internet.",
-      "cutMessage": "No oirás a $names, que entraron por internet, ni ellos a ti.",
-      "nor": " ni a "
     },
     "talk": {
       "modePtt": "PTT",
