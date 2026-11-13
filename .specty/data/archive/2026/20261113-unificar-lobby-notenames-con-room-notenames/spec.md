@@ -45,3 +45,21 @@ Unificar los nombres de notas musicales en `lib/i18n/` eliminando la clave dupli
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart
   - ac: AC1, AC3
   - verify: dart run slang && flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+Se eliminó la clave duplicada `lobby.noteNames` de `lib/i18n/strings.i18n.json` y `lib/i18n/strings_en.i18n.json`, se regeneraron los archivos de `slang` y se actualizaron `RoomNoteLabels`, `FifthsClock`, `LobbyTuner` y `fifths_clock_test.dart` para leer `t.room.noteNames`, resolviendo `P84` sin tocar `features/room/`.
+
+### Desviaciones
+
+Ninguna respecto al plan aprobado (el carril se ajustó de `quick` a `standard` antes de proponer por cantidad de archivos de código; `dart run slang` actualizó además `lib/i18n/strings.g.dart` en el conteo de cadenas).
+
+### Decisiones
+
+- Se mantuvo `room.noteNames` como fuente única en `i18n` y se migraron los consumidores de `lobby` para no modificar el módulo `features/room/`.
+
+### Pendientes
+
+- Ninguno nuevo. Resolver `P84` en `specty memory` tras el aterrizaje en `develop`.
