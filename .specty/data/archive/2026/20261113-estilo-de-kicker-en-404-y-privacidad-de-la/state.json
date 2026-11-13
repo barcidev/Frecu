@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261113-estilo-de-kicker-en-404-y-privacidad-de-la",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/estilo-de-kicker-en-404-y-privacidad-de-la",
   "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b1473f292df04b36a31a9c279f30f3bdf222806e",
+      "attempts": 1,
       "startedAt": "2026-11-13T07:17:19.405Z",
       "doneAt": "2026-11-13T07:20:02.613Z",
-      "summary": "Enlazado vendor/screens.css en 404.html y generar_privacidad.py, y regenerado privacidad.html"
+      "summary": "Enlazado vendor/screens.css en 404.html y generar_privacidad.py, y regenerado privacidad.html",
+      "scopeExtra": []
     }
   },
   "pending": {

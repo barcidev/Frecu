@@ -19,3 +19,9 @@ Las páginas `/404` (`web/public/404.html`) y `/privacidad` (`web/public/privaci
 - [x] T1: Cargar `vendor/screens.css` en 404 y privacidad para estilizar `.kicker`
   - files: web/public/404.html, web/generar_privacidad.py, web/public/privacidad.html
   - verify: bash web/verificar.sh && grep -q 'href="/vendor/screens.css"' web/public/404.html && grep -q 'href="vendor/screens.css"' web/public/privacidad.html
+
+## Cierre
+
+### Resumen
+
+Enlazado vendor/screens.css en 404.html y generar_privacidad.py, y regenerado privacidad.html
