@@ -66,7 +66,8 @@ void main() {
     while (DateTime.now().isBefore(deadline)) {
       final answer = peer.received
           .where(
-            (m) => m is SignalingWelcomeMessage || m is SignalingRejectedMessage,
+            (m) =>
+                m is SignalingWelcomeMessage || m is SignalingRejectedMessage,
           )
           .firstOrNull;
       if (answer != null) return answer;
