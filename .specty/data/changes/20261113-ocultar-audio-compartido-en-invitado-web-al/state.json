@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-ocultar-audio-compartido-en-invitado-web-al",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/ocultar-audio-compartido-en-invitado-web-al",
+  "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d627f98027c3cd95a0a6896e6baacc80d141fdd48a446c9b43d9ccc1ff06e0ae",
+    "at": "2026-11-13T07:18:55.758Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
