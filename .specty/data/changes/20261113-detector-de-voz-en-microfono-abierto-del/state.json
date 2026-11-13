@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261113-detector-de-voz-en-microfono-abierto-del",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "feature/detector-de-voz-en-microfono-abierto-del",
+  "baseCommit": "ed7a7e18fdae677f00ad1d548f8688ba38e1ccde",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cc945619ef5b207b60444685be158d25c2ae7dabdf5d0ee4e55144c6c7641cdb",
+    "at": "2026-11-13T07:18:25.292Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
