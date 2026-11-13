@@ -39,7 +39,7 @@ Dejar la base de código Dart en `develop` cumpliendo `dart format --output=none
 
 ## Tareas
 
-- [ ] T1: Formatear archivos de producción en `lib/`
+- [x] T1: Formatear archivos de producción en `lib/`
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/presentation/providers/voice_provider.dart
   - ac: AC1, AC2
   - verify: dart format --output=none --set-exit-if-changed lib && flutter analyze
