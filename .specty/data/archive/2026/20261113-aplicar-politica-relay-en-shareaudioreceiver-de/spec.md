@@ -18,3 +18,9 @@ Hacer que la recepción de audio compartido en iOS (`ShareAudioReceiver.swift`) 
 - [x] T1: Aplicar `iceTransportPolicy = .relay` en `ShareAudioReceiver.swift` y cubrir con pruebas en `RunnerTests`
   - files: ios/Runner/ShareAudioReceiver.swift, ios/RunnerTests/RunnerTests.swift
   - verify: xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,id=E9AA03C3-D2DF-4CC8-8879-CFB221FD21FC' -only-testing:RunnerTests
+
+## Cierre
+
+### Resumen
+
+Leer iceTransportPolicy en ShareAudioReceiver.swift, aplicar config.iceTransportPolicy = .relay cuando sea 'relay' y cubrir con pruebas en RunnerTests
