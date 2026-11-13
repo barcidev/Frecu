@@ -20,3 +20,9 @@ En modo micrófono abierto (`open`), el invitado web pasa a medir la actividad y
 - [x] T1: Implementar detección y nivel real de voz en micrófono abierto del invitado web y sus pruebas
   - files: cloud/guest/talk.ts, cloud/guest/call.ts, cloud/guest/ui/room.ts, cloud/test/talk.test.ts
   - verify: cd cloud && npm run typecheck && npm test
+
+## Cierre
+
+### Resumen
+
+Detector de voz (-36 dBFS, 400 ms hold) y medidor VU con AnalyserNode en micrófono abierto, emisión de talk_state y nivel real en ptt.level y nodo propio
