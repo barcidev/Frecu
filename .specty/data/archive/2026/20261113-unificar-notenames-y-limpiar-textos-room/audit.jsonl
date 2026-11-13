@@ -7,3 +7,7 @@
 {"ts":"2026-11-13T08:30:55.908Z","actor":"agent","tool":"antigravity","event":"task.started","data":{"task":"T2","baseCommit":"ac791fd8299044e392236925ea25b9ad83e65154"}}
 {"ts":"2026-11-13T08:31:34.248Z","actor":"specty","event":"task.verified","data":{"task":"T2","cmd":"dart run slang && flutter analyze && flutter test test/features/room/presentation/internet_room_ui_test.dart","exit":0,"ms":10801,"tree":"sha256:3566c7db128245f20b5fbb25c276e4da0800c5a9e69b002da83948279196b160"}}
 {"ts":"2026-11-13T08:31:34.347Z","actor":"agent","tool":"antigravity","event":"task.completed","data":{"task":"T2","summary":"Eliminadas las claves room.internet.* y room.sheets.invite.internet.andWifi en i18n y regenerados los archivos de slang"}}
+{"ts":"2026-11-13T08:34:52.646Z","actor":"agent","tool":"antigravity","event":"spec.proposed","data":{"revision":2,"hash":"sha256:76af4cd892df51d8495f6d32a7a9f3705480036084d2c5e6d267604754c45b1b","size":"M","warnings":1}}
+{"ts":"2026-11-13T08:41:13.148Z","actor":"specty","event":"change.verified","data":{"cmd":"flutter analyze && flutter test","exit":0,"ms":87931,"tree":"sha256:1aaa78b6a7e0b0d7bb9c9d71af211fa9e7cca3147f04de52a3d34962231a9baa"}}
+{"ts":"2026-11-13T08:41:13.745Z","actor":"agent","tool":"antigravity","by":"Jorge Palacio Barcinilla","event":"change.accepted","data":{"revision":2,"delegated":true}}
+{"ts":"2026-11-13T08:41:13.834Z","actor":"agent","tool":"antigravity","by":"Jorge Palacio Barcinilla","event":"change.closed","data":{"delegated":true}}

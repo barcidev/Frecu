@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261113-unificar-notenames-y-limpiar-textos-room",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/unificar-notenames-y-limpiar-textos-room",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:f6d2a3d265d1cebcde160dcfadb0803727ad73571f23fcf5fca7c5b1684a0511",
@@ -40,12 +40,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ac791fd8299044e392236925ea25b9ad83e65154",
+      "attempts": 1,
       "startedAt": "2026-11-13T08:30:55.908Z",
       "doneAt": "2026-11-13T08:31:34.345Z",
-      "summary": "Eliminadas las claves room.internet.* y room.sheets.invite.internet.andWifi en i18n y regenerados los archivos de slang"
+      "summary": "Eliminadas las claves room.internet.* y room.sheets.invite.internet.andWifi en i18n y regenerados los archivos de slang",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -56,5 +56,6 @@
     "A": 1,
     "AC": 3,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-13T08:34:52.645Z"
 }
