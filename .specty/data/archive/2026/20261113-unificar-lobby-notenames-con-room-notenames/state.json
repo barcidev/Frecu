@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "20261113-unificar-lobby-notenames-con-room-notenames",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/unificar-lobby-notenames-con-room-notenames",
+  "baseCommit": "166371723b1273ca0bdccc79cc667350b095be7c",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:81f438e3cd3a7246321f3cbed0096f36b7f69314e2aa4a8aa84d424dcc6b1e6c",
+    "at": "2026-11-13T08:31:03.407Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b600360890e7dd419e935bb854e33ab00a70fd7708641620544bf11ddc01f09b",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:6deb9bc1714f057680bd1530be7a286b594d1b6916e13ab7b1703b5c88ea509e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "27afc9d144394af5c41b919a4b4570ac0b3c5410",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:31:03.796Z",
+      "doneAt": "2026-11-13T08:31:46.358Z",
+      "summary": "Apuntados room_note_label, fifths_clock, lobby_tuner y fifths_clock_test a t.room.noteNames",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "561babb58967f28e1c83753e9fdd4227dc148c19",
+      "attempts": 1,
+      "startedAt": "2026-11-13T08:31:46.770Z",
+      "doneAt": "2026-11-13T08:36:35.229Z",
+      "summary": "Eliminada lobby.noteNames en strings*.i18n.json y regenerados los archivos slang",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "closingSubmittedAt": "2026-11-13T08:36:53.168Z",
+  "integration": {
+    "target": "develop",
+    "commit": "811812ba6697f04fa33f4c5f7abebc38918cef27",
+    "reason": "conflicts",
+    "conflicts": [
+      "lib/i18n/strings.g.dart"
+    ],
+    "paths": [
+      "lib/core/network/lan_address.dart",
+      "lib/features/lobby/presentation/widgets/fifths_clock.dart",
+      "lib/features/lobby/presentation/widgets/lobby_tuner.dart",
+      "lib/features/lobby/presentation/widgets/room_note_label.dart",
+      "lib/features/room/presentation/widgets/invite_sheet.dart",
+      "lib/i18n/strings.g.dart",
+      "lib/i18n/strings.i18n.json",
+      "lib/i18n/strings_en.g.dart",
+      "lib/i18n/strings_en.i18n.json",
+      "lib/i18n/strings_es.g.dart",
+      "test/core/network/lan_address_test.dart",
+      "test/features/lobby/presentation/fifths_clock_test.dart",
+      "test/features/room/data/host_network_test.dart",
+      "test/features/room/presentation/internet_room_ui_test.dart"
+    ],
+    "at": "2026-11-13T08:41:16.678Z",
+    "resolved": {
+      "commit": "1d7fef6",
+      "at": "2026-11-13T08:43:08.782Z"
+    }
+  }
+}

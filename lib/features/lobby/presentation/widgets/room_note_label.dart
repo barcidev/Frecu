@@ -7,7 +7,7 @@ import 'package:frecu/i18n/strings.g.dart';
 /// Textos de una [RoomNote] en el idioma de la app.
 extension RoomNoteLabels on RoomNote {
   /// Nombre de la nota en el idioma de la app («Fa♯», «F♯»).
-  String get localizedName => t.lobby.noteNames[pitchClass];
+  String get localizedName => t.room.noteNames[pitchClass];
 
   /// Nombre y octava («Fa♯4»).
   String get label => '$localizedName$octave';

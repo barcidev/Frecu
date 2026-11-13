@@ -666,10 +666,8 @@ class VoiceRepositoryImpl implements VoiceRepository {
     String localPeerId,
     List<String> peerIds,
   ) async {
-    final targets = {
-      ..._peerConnection.peerConnections.keys,
-      ...peerIds,
-    }..remove(localPeerId);
+    final targets = {..._peerConnection.peerConnections.keys, ...peerIds}
+      ..remove(localPeerId);
     for (final peerId in targets) {
       _peerConnection.closePeer(peerId);
     }

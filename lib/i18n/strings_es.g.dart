@@ -109,20 +109,6 @@ class Translations$lobby$es {
 	late final Translations$lobby$empty$es empty = Translations$lobby$empty$es.internal(_root);
 	late final Translations$lobby$offline$es offline = Translations$lobby$offline$es.internal(_root);
 	late final Translations$lobby$newRoom$es newRoom = Translations$lobby$newRoom$es.internal(_root);
-	List<String> get noteNames => [
-		'Do',
-		'Re♭',
-		'Re',
-		'Mi♭',
-		'Mi',
-		'Fa',
-		'Fa♯',
-		'Sol',
-		'La♭',
-		'La',
-		'Si♭',
-		'Si',
-	];
 
 	/// es: '—'
 	String get noNote => '—';
@@ -199,7 +185,6 @@ class Translations$room$es {
 	late final Translations$room$sheets$es sheets = Translations$room$sheets$es.internal(_root);
 	late final Translations$room$handover$es handover = Translations$room$handover$es.internal(_root);
 	late final Translations$room$closure$es closure = Translations$room$closure$es.internal(_root);
-	late final Translations$room$internet$es internet = Translations$room$internet$es.internal(_root);
 	late final Translations$room$talk$es talk = Translations$room$talk$es.internal(_root);
 	late final Translations$room$notification$es notification = Translations$room$notification$es.internal(_root);
 }
@@ -1028,24 +1013,6 @@ class Translations$room$closure$es {
 
 	/// es: 'Volver al inicio'
 	String get home => 'Volver al inicio';
-}
-
-// Path: room.internet
-class Translations$room$internet$es {
-	Translations$room$internet$es.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// es: 'La red de Frecu no tiene internet.'
-	String get cutTitle => 'La red de Frecu no tiene internet.';
-
-	/// es: 'No oirás a $names, que entraron por internet, ni ellos a ti.'
-	String cutMessage({required Object names}) => 'No oirás a ${names}, que entraron por internet, ni ellos a ti.';
-
-	/// es: ' ni a '
-	String get nor => ' ni a ';
 }
 
 // Path: room.talk
@@ -2529,9 +2496,6 @@ class Translations$room$sheets$invite$internet$es {
 	/// es: 'Internet'
 	String get internet => 'Internet';
 
-	/// es: 'y Wi-Fi «$name»'
-	String andWifi({required Object name}) => 'y Wi-Fi «${name}»';
-
 	/// es: 'Compartir enlace'
 	String get share => 'Compartir enlace';
 
@@ -2780,18 +2744,6 @@ extension on Translations {
 			'lobby.newRoom.codeHelpInternet' => 'El enlace y el QR ya lo incluyen: compártelos solo con tu grupo.',
 			'lobby.newRoom.open' => 'Abrir frecu',
 			'lobby.newRoom.clockLabel' => ({required Object time, required Object note}) => 'Reloj de quintas: ${time}, ${note}',
-			'lobby.noteNames.0' => 'Do',
-			'lobby.noteNames.1' => 'Re♭',
-			'lobby.noteNames.2' => 'Re',
-			'lobby.noteNames.3' => 'Mi♭',
-			'lobby.noteNames.4' => 'Mi',
-			'lobby.noteNames.5' => 'Fa',
-			'lobby.noteNames.6' => 'Fa♯',
-			'lobby.noteNames.7' => 'Sol',
-			'lobby.noteNames.8' => 'La♭',
-			'lobby.noteNames.9' => 'La',
-			'lobby.noteNames.10' => 'Si♭',
-			'lobby.noteNames.11' => 'Si',
 			'lobby.noNote' => '—',
 			'lobby.hz' => ({required Object value}) => '${value} Hz',
 			'lobby.decimalSeparator' => ',',
@@ -2850,7 +2802,6 @@ extension on Translations {
 			'room.sheets.invite.internet.message' => 'Sirven desde cualquier lugar y ya incluyen el código.',
 			'room.sheets.invite.internet.connection' => 'Conexión',
 			'room.sheets.invite.internet.internet' => 'Internet',
-			'room.sheets.invite.internet.andWifi' => ({required Object name}) => 'y Wi-Fi «${name}»',
 			'room.sheets.invite.internet.share' => 'Compartir enlace',
 			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Únete a mi frecu «${name}» en Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'También por NFC',
@@ -2933,9 +2884,6 @@ extension on Translations {
 			'room.closure.people' => 'Personas',
 			'room.closure.note' => 'Nota',
 			'room.closure.home' => 'Volver al inicio',
-			'room.internet.cutTitle' => 'La red de Frecu no tiene internet.',
-			'room.internet.cutMessage' => ({required Object names}) => 'No oirás a ${names}, que entraron por internet, ni ellos a ti.',
-			'room.internet.nor' => ' ni a ',
 			'room.talk.modePtt' => 'PTT',
 			'room.talk.modeOpen' => 'Abierto',
 			'room.talk.core.hold' => 'Mantén',
@@ -3092,8 +3040,6 @@ extension on Translations {
 			'splash.mesh' => 'Malla P2P',
 			'splash.skip' => 'Toca para entrar',
 			'messages.button' => 'Mensajes',
-			_ => null,
-		} ?? switch (path) {
 			'messages.kicker' => 'Para toda la frecu',
 			'messages.title' => 'Mensajes rápidos',
 			'messages.message' => 'Llegan al instante y vibran, aunque tengan la pantalla apagada.',
@@ -3110,6 +3056,8 @@ extension on Translations {
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
 			'messages.sos.kicker' => 'SOS',
+			_ => null,
+		} ?? switch (path) {
 			'messages.sos.title' => ({required Object name}) => '${name} necesita ayuda',
 			'messages.sos.body' => 'Avisa al grupo si vas hacia allá. La alarma sigue hasta que la atiendas.',
 			'messages.sos.onMyWay' => 'Voy en camino',

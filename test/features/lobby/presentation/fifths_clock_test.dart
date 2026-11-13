@@ -48,7 +48,7 @@ void main() {
 
   group('Reloj de quintas', () {
     test('AC7: las 12 notas van en el orden del círculo de quintas', () {
-      expect(fifthsLabels(t.lobby.noteNames), [
+      expect(fifthsLabels(t.room.noteNames), [
         'Do',
         'Sol',
         'Re',
@@ -70,7 +70,7 @@ void main() {
       await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.es));
 
-      expect(fifthsLabels(t.lobby.noteNames), [
+      expect(fifthsLabels(t.room.noteNames), [
         'C',
         'G',
         'D',

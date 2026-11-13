@@ -107,7 +107,7 @@ class _LobbyTunerState extends State<LobbyTuner> {
   /// Colores del tema y textos del idioma para el pintor.
   TunerLook _lookOf(FrTheme fr) {
     final c = fr.colors;
-    final names = t.lobby.noteNames;
+    final names = t.room.noteNames;
     return (
       signal: c.signal,
       signalFg: c.signalFg,

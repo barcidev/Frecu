@@ -50,17 +50,17 @@ _MockVoiceRepository _mockVoice() {
   registerFallbackValue(TalkMode.pushToTalk);
   final voice = _MockVoiceRepository();
   const ok = Result<void>.success(null);
-  when(() => voice.initializeAudio()).thenAnswer((_) async => ok);
-  when(() => voice.watchIsTalking()).thenAnswer((_) => const Stream.empty());
-  when(() => voice.watchSpeakingPeers()).thenAnswer((_) => const Stream.empty());
-  when(() => voice.watchTalkMode()).thenAnswer((_) => const Stream.empty());
-  when(() => voice.watchAudioRoute())
+  when(voice.initializeAudio).thenAnswer((_) async => ok);
+  when(voice.watchIsTalking).thenAnswer((_) => const Stream.empty());
+  when(voice.watchSpeakingPeers).thenAnswer((_) => const Stream.empty());
+  when(voice.watchTalkMode).thenAnswer((_) => const Stream.empty());
+  when(voice.watchAudioRoute)
       .thenAnswer((_) => const Stream<AudioRoute>.empty());
-  when(() => voice.watchAvailableAudioRoutes())
+  when(voice.watchAvailableAudioRoutes)
       .thenAnswer((_) => const Stream.empty());
   when(() => voice.setTalkMode(any())).thenAnswer((_) async => ok);
-  when(() => voice.leaveMesh()).thenAnswer((_) async {});
-  when(() => voice.dispose()).thenAnswer((_) async {});
+  when(voice.leaveMesh).thenAnswer((_) async {});
+  when(voice.dispose).thenAnswer((_) async {});
   return voice;
 }
 
