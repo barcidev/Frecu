@@ -35,7 +35,7 @@ Eliminar los textos en desuso `room.internet.*` y `room.sheets.invite.internet.a
 
 ## Tareas
 
-- [ ] T1: Quitar la rama «y Wi-Fi» de `InviteSheet` y desvincular `internet_room_ui_test.dart` de `t.room.internet`
+- [x] T1: Quitar la rama «y Wi-Fi» de `InviteSheet` y desvincular `internet_room_ui_test.dart` de `t.room.internet`
   - files: lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/internet_room_ui_test.dart
   - ac: AC1, AC3
   - verify: flutter analyze && flutter test test/features/room/presentation/internet_room_ui_test.dart

@@ -6,6 +6,13 @@
   "branch": "feature/unificar-notenames-y-limpiar-textos-room",
   "baseCommit": "6da0ee01518f1761f024c36720fc4627200f31d1",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f6d2a3d265d1cebcde160dcfadb0803727ad73571f23fcf5fca7c5b1684a0511",
+    "at": "2026-11-13T08:18:51.124Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -21,7 +28,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "42af149779ab24ce27febfb6f644dd76cbc5fcec",
+      "startedAt": "2026-11-13T08:18:51.470Z",
+      "doneAt": "2026-11-13T08:30:55.601Z",
+      "summary": "Quitada la rama y Wi-Fi de InviteSheet en frecus por internet y desvinculado internet_room_ui_test.dart de t.room.internet"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -30,12 +47,5 @@
     "A": 1,
     "AC": 3,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f6d2a3d265d1cebcde160dcfadb0803727ad73571f23fcf5fca7c5b1684a0511",
-    "at": "2026-11-13T08:18:51.124Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
