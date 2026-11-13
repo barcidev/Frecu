@@ -53,3 +53,23 @@ Al abrir la app con un nombre ya guardado pero sin haber completado el recorrido
   - files: lib/app/needs_onboarding_provider.dart, lib/app/needs_onboarding_provider.g.dart, lib/app/app.dart, test/app/first_open_test.dart
   - ac: AC1, AC3
   - verify: dart run build_runner build -d && flutter analyze lib/app && flutter test test/app/first_open_test.dart
+
+## Cierre
+
+### Resumen
+
+Se añadió `OnboardingStep` e `initialStep` (por defecto `OnboardingStep.welcome`) en `PermissionsPage`, se hizo opcional `onBack` en `PermissionsStep` para omitir el botón Atrás al entrar directo al paso de permisos, y se actualizó `initialOnboardingStepProvider` en `needs_onboarding_provider.dart` y `_firstRoute` en `app.dart` para abrir directamente `PermissionsRoute(initialStep: OnboardingStep.permissions)` cuando ya existe nombre guardado, el recorrido no se completó y faltan permisos (`!allGranted`).
+
+### Desviaciones
+
+- Al añadir `initialStep` a `PermissionsPage`, `auto_route_generator` generó `PermissionsRoute` sin constructor `const`, por lo que hubo que quitar `const` en `lib/app/router/guards/permissions_guard.dart` (ampliación de alcance S1 en T1), `lib/app/app.dart`, `test/features/permissions/presentation/name_step_test.dart` y `test/features/permissions/presentation/welcome_test.dart`.
+- El cambio se restringió a `P78` (2 módulos) dejando `P80` fuera para evitar superar el límite de 2 módulos al incluir `lib/app/router/app_router.dart` y `lib/app/router/guards/permissions_guard.dart`.
+
+### Decisiones
+
+- Se mantuvo la entrada a `WelcomeStep` cuando ya hay nombre guardado, no se completó el recorrido y todos los permisos están concedidos (`allGranted == true`), preservando el criterio previo de `first_open_test.dart` (AC2).
+- Al entrar directo a `OnboardingStep.permissions`, el navegador interno de `PermissionsPage` inicia únicamente con `_permissions` y `onBack: null`.
+
+### Pendientes
+
+- Queda pendiente `P80`: eliminar `PermissionsGuard` (`lib/app/router/guards/permissions_guard.dart`), su uso en `lib/app/router/app_router.dart` y la prueba obsoleta con `hasPermissions: false` en `test/app_test.dart` en un cambio aparte.
