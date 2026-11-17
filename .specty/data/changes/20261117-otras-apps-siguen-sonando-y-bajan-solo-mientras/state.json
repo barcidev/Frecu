@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "20261117-otras-apps-siguen-sonando-y-bajan-solo-mientras",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/otras-apps-siguen-sonando-y-bajan-solo-mientras",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1d61c3d6e4ccbf4e6c5bacd400a5e35195672a92655212ef56a23146f8bbf103",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:a06bd20c2804209dfb64f11bf95ca86da5783abe1b4d71f43995d1b77c8049b5",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:6f5bd8e2f51b3557b8f6a44d388483ef5c46a6920a1bbe1767f4d8d8e220da2e",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:1d014bf43bd1606af1a07cefb2505be53b133b9368c6fb6fa3db3618ad978fa6",
+      "decision": "confirmed"
+    },
+    "A5": {
+      "hash": "sha256:f23e55299d5d9c98add1c24f69117be7adfe77458c5c84f9f8dbad3f2d9e582e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 5,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9043141cf18c7eb885db86953cfb077fd3e84da580ae2aaa69463f13e434b696",
+    "at": "2026-11-17T15:52:48.581Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
