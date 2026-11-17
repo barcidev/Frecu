@@ -6,6 +6,13 @@
   "branch": "feature/cerrar-una-frecu-por-internet-la-cierra-para",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:42ae85be5c2fc22eee0a5c58e2077496143a3cc89ed13a1d70d8d00602d24128",
+    "at": "2026-11-17T15:50:47.162Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e18229a1da8c773c2a39ddf9f550874e8ff31eab",
+      "startedAt": "2026-11-17T15:50:47.742Z",
+      "doneAt": "2026-11-17T15:51:39.672Z",
+      "summary": "El Durable Object trata el cierre 4001 del anfitrión vigente como cierre sin gracia: cierra invitados (1000), libera el alias y responde 410 a anfitriones posteriores; protocolo documentado"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:42ae85be5c2fc22eee0a5c58e2077496143a3cc89ed13a1d70d8d00602d24128",
-    "at": "2026-11-17T15:50:47.162Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

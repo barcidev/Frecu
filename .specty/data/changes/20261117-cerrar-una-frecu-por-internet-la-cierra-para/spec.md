@@ -47,7 +47,7 @@ Hoy, al cerrar una frecu por internet, el anfitrión corta el relé antes que su
 
 ## Tareas
 
-- [ ] T1: Cierre a propósito en el Worker
+- [x] T1: Cierre a propósito en el Worker
   - files: cloud/src/room.ts, cloud/test/host_close.test.ts, docs/protocolo.md
   - ac: AC2, AC3
   - verify: cd cloud && npm run typecheck && npm test
