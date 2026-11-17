@@ -217,10 +217,7 @@ void main() {
         ),
         isEmpty,
       );
-      expect(
-        statuses.any((s) => s == const RoomStatus.connecting()),
-        isTrue,
-      );
+      expect(statuses.any((s) => s == const RoomStatus.connecting()), isTrue);
     });
   });
 }

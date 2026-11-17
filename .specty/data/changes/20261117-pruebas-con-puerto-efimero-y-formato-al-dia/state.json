@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-pruebas-con-puerto-efimero-y-formato-al-dia",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/pruebas-con-puerto-efimero-y-formato-al-dia",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
@@ -35,12 +35,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "56d49b08ef076045c78807c4ebb212236e469ec4",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:26:41.358Z",
       "doneAt": "2026-11-17T19:29:17.744Z",
-      "summary": "signalingPort: 0 en los RoomRepositoryImpl de room_repository_test y seat_hold_test; con el 47800 ocupado pasan las 27 pruebas"
+      "summary": "signalingPort: 0 en los RoomRepositoryImpl de room_repository_test y seat_hold_test; con el 47800 ocupado pasan las 27 pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bba27faf14aed23c5ca51bc3ee5fb0666043b2d7",
+      "startedAt": "2026-11-17T19:29:18.138Z",
+      "doneAt": "2026-11-17T19:32:39.242Z",
+      "summary": "dart format de app_router, permissions_page, permissions_step, permissions_step_test, room_handover_test y host_silence_test; el grupo del traspaso voluntario pasa a host_silence_handover_test.dart para no superar 600 líneas; 20 pruebas iguales"
     }
   },
   "pending": {

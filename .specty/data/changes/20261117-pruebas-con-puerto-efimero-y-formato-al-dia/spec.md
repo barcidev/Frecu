@@ -44,7 +44,7 @@ Que `flutter test` pase aunque el puerto 47800 del Mac esté ocupado (por ejempl
   - files: test/features/room/data/room_repository_test.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/room_repository_test.dart test/features/room/data/seat_hold_test.dart
-- [ ] T2: Formato al día
+- [x] T2: Formato al día
   - files: lib/app/router/app_router.dart, lib/features/permissions/presentation/pages/permissions_page.dart, lib/features/permissions/presentation/widgets/permissions_step.dart, test/features/permissions/presentation/permissions_step_test.dart, test/features/room/data/room_handover_test.dart, test/features/room/presentation/host_silence_test.dart
   - ac: AC2
   - verify: dart format --output=none --set-exit-if-changed lib/app/router/app_router.dart lib/features/permissions/presentation/pages/permissions_page.dart lib/features/permissions/presentation/widgets/permissions_step.dart test/features/permissions/presentation/permissions_step_test.dart test/features/room/data/room_handover_test.dart test/features/room/presentation/host_silence_test.dart
