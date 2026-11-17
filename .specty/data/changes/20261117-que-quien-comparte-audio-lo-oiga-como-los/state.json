@@ -65,12 +65,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "aaf830b457ebc5d5a9e5f512eac18a58bbf404aa",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:12:51.817Z",
       "doneAt": "2026-11-17T06:13:37.796Z",
-      "summary": "ShareAudioCaptureDataSource gana setMonitor {enabled}, setMonitorVolume {volume} recortado y setMonitorTone; el mapa de las curvas pasa a toneArguments en share_audio_channel.dart, que usa también setTone."
+      "summary": "ShareAudioCaptureDataSource gana setMonitor {enabled}, setMonitorVolume {volume} recortado y setMonitorTone; el mapa de las curvas pasa a toneArguments en share_audio_channel.dart, que usa también setTone.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d76eeb85713b07e8a9b313a1eb02bba4275301d1",
+      "startedAt": "2026-11-17T06:13:38.090Z",
+      "doneAt": "2026-11-17T06:15:55.867Z",
+      "summary": "El repositorio enciende el monitor con la primera respuesta (setMonitor, entrada suave, curvas del 100 %) y lo apaga sin respuestas o antes de stop; SharedAudioPlayback suena en receiver o monitor y baja al 25 % igual en ambos."
     }
   },
   "pending": {

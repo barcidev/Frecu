@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
+import 'package:frecu/features/share_audio/data/datasources/share_audio_capture_datasource.dart';
 import 'package:frecu/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart';
 import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
 import 'package:frecu/features/share_audio/domain/usecases/shared_audio_tone.dart';
@@ -21,17 +22,28 @@ Future<void> quietly(Future<void> Function() call) async {
   }
 }
 
-/// Volumen y curva del audio compartido que suena en este teléfono: el de
-/// otra persona, por el enlace de recepción.
+/// Dónde suena el audio compartido en este teléfono.
+enum PlaybackTarget {
+  /// El enlace de recepción: el audio de otra persona.
+  receiver,
+
+  /// La escucha propia (monitor) de quien comparte: su captura.
+  monitor,
+}
+
+/// Volumen y curva del audio compartido que suena en este teléfono, en una
+/// sola salida a la vez ([PlaybackTarget]).
 ///
 /// Entrada suave desde que empieza a sonar ([play]), bajada al
-/// [sharedAudioDuck] mientras alguien habla (otra persona o la voz propia),
-/// el volumen y el silencio elegidos, y la curva tipo Bose del volumen
-/// elegido, que solo se reenvía cuando ese volumen cambia.
+/// [sharedAudioDuck] mientras alguien habla (otra persona o la voz propia) y
+/// la curva tipo Bose, que solo se reenvía cuando cambia su volumen. El audio
+/// ajeno usa el volumen y el silencio elegidos; el propio,
+/// [sharedAudioMonitorVolume] y sin silencio.
 class SharedAudioPlayback {
   /// Crea la salida y escucha quién habla desde ya. `fadeOver` y `fadeStep`
   /// fijan la entrada suave.
   SharedAudioPlayback({
+    required this._capture,
     required this._receiver,
     required VoiceRepository voice,
     required this._clock,
@@ -58,6 +70,7 @@ class SharedAudioPlayback {
     ]);
   }
 
+  final ShareAudioCaptureDataSource _capture;
   final SharedAudioReceiverDataSource _receiver;
   final DateTime Function() _clock;
   final Duration _fadeOver;
@@ -71,7 +84,7 @@ class SharedAudioPlayback {
   TalkMode _talkMode = TalkMode.pushToTalk;
   bool _voiceDetected = false;
 
-  bool _playing = false;
+  PlaybackTarget? _target;
   DateTime? _fadeStart;
   Timer? _fadeTimer;
   double? _applied;
@@ -79,17 +92,22 @@ class SharedAudioPlayback {
   /// Volumen elegido con el que se envió la última curva a la salida actual.
   double? _toneVolume;
 
-  /// Empieza a sonar: entrada suave desde 0 y la curva del volumen elegido.
-  void play() {
-    _playing = true;
+  /// Dónde suena ahora, o nulo.
+  PlaybackTarget? get target => _target;
+
+  /// Empieza a sonar en [target]: entrada suave desde 0 y su curva.
+  void play(PlaybackTarget target) {
+    _target = target;
     _toneVolume = null;
     _startFade();
     _applyTone();
   }
 
-  /// Deja de sonar: olvida la entrada suave y la curva enviada.
-  void release() {
-    _playing = false;
+  /// Si suena en [target], deja de sonar: olvida la entrada suave y la curva
+  /// enviada.
+  void release(PlaybackTarget target) {
+    if (_target != target) return;
+    _target = null;
     _fadeTimer?.cancel();
     _fadeTimer = null;
     _fadeStart = null;
@@ -127,38 +145,49 @@ class SharedAudioPlayback {
 
   /// Fija el volumen de la salida mientras suena.
   void _applyVolume() {
+    final target = _target;
     final start = _fadeStart;
-    if (!_playing || start == null) return;
+    if (target == null || start == null) return;
     final fade = fadeIn(_clock().difference(start), over: _fadeOver);
     if (fade >= 1) {
       _fadeTimer?.cancel();
       _fadeTimer = null;
     }
+    final own = target == PlaybackTarget.monitor;
     final level =
         sharedAudioVolume(
-          _volume,
-          muted: _muted,
+          own ? sharedAudioMonitorVolume : _volume,
+          muted: !own && _muted,
           someoneSpeaking: _someoneSpeaking,
         ) *
         fade;
     if (level == _applied) return;
     _applied = level;
-    unawaited(quietly(() => _receiver.setVolume(level)));
+    unawaited(
+      quietly(
+        () =>
+            own ? _capture.setMonitorVolume(level) : _receiver.setVolume(level),
+      ),
+    );
   }
 
   /// Envía las curvas del altavoz y de audífonos para el volumen elegido
   /// mientras suena; solo cuando cambia ese volumen, no con el silencio, la
   /// bajada al hablar ni la entrada suave.
   void _applyTone() {
-    final v = _volume;
-    if (!_playing || _fadeStart == null || v == _toneVolume) return;
+    final target = _target;
+    if (target == null || _fadeStart == null) return;
+    final own = target == PlaybackTarget.monitor;
+    final v = own ? sharedAudioMonitorVolume : _volume;
+    if (v == _toneVolume) return;
     _toneVolume = v;
+    final builtIn = sharedAudioTone(v, output: SharedAudioOutput.builtIn);
+    final headphones = sharedAudioTone(v, output: SharedAudioOutput.headphones);
     unawaited(
       quietly(
-        () => _receiver.setTone(
-          builtIn: sharedAudioTone(v, output: SharedAudioOutput.builtIn),
-          headphones: sharedAudioTone(v, output: SharedAudioOutput.headphones),
-        ),
+        () => own
+            ? _capture.setMonitorTone(builtIn: builtIn, headphones: headphones)
+            : _receiver.setTone(builtIn: builtIn, headphones: headphones),
       ),
     );
   }

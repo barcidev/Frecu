@@ -2,6 +2,11 @@
 /// (PTT o voz detectada en micrófono abierto, propia o ajena).
 const double sharedAudioDuck = 0.25;
 
+/// Volumen elegido del audio propio en quien lo comparte (su escucha
+/// propia): el 100 %, como un receptor que no lo movió. Se ajusta con el
+/// volumen de llamada, junto con las voces.
+const double sharedAudioMonitorVolume = 1;
+
 /// Lo que tarda el audio compartido en entrar, desde 0 hasta su volumen.
 const Duration sharedAudioFadeIn = Duration(seconds: 1);
 

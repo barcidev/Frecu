@@ -50,6 +50,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
        _clock = clock ?? DateTime.now {
     _localId = rooms.localParticipantId;
     _playback = SharedAudioPlayback(
+      capture: _capture,
       receiver: _receiver,
       voice: voice,
       clock: _clock,
@@ -199,7 +200,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   void _dropSender(String peerId) {
     _senders.remove(peerId);
     _forgetIce(peerId);
-    if (_answered.remove(peerId)) _emitListeners();
+    if (_answered.remove(peerId)) _listenersChanged();
     unawaited(quietly(() => _capture.closePeer(peerId)));
   }
 
@@ -214,7 +215,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     }
     if (epoch != _sendEpoch || !_senders.contains(from)) return;
     _answered.add(from);
-    _emitListeners();
+    _listenersChanged();
     _markReady(from);
   }
 
@@ -240,7 +241,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     _senders.clear();
     if (_answered.isNotEmpty) {
       _answered.clear();
-      _emitListeners();
+      _listenersChanged();
     }
     await quietly(_capture.stop);
   }
@@ -264,7 +265,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       final answer = tuneOpusMusic(raw);
       await _receiver.setLocalAnswer(from, answer);
       if (epoch != _receiveEpoch) return;
-      _playback.play();
+      _playback.play(PlaybackTarget.receiver);
       _markReady(from);
       if (_signaling.isConnected) {
         _signaling.send(
@@ -281,7 +282,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     final peerId = _receiving;
     _receiving = null;
     _receiveEpoch++;
-    _playback.release();
+    _playback.release(PlaybackTarget.receiver);
     if (peerId == null) return;
     _forgetIce(peerId);
     unawaited(quietly(() => _receiver.closePeer(peerId)));
@@ -489,9 +490,25 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     if (!_shareController.isClosed) _shareController.add(share);
   }
 
-  void _emitListeners() {
+  /// Cambiaron quienes respondieron la oferta propia.
+  void _listenersChanged() {
     if (!_listenersController.isClosed) {
       _listenersController.add(_answered.length);
+    }
+    _syncMonitor();
+  }
+
+  /// La escucha propia suena mientras se comparte y alguien respondió (antes
+  /// WebRTC no lee la captura); se apaga antes de soltar la captura.
+  void _syncMonitor() {
+    final on = _capturing && _answered.isNotEmpty;
+    if (on == (_playback.target == PlaybackTarget.monitor)) return;
+    if (on) {
+      unawaited(quietly(() => _capture.setMonitor(enabled: true)));
+      _playback.play(PlaybackTarget.monitor);
+    } else {
+      _playback.release(PlaybackTarget.monitor);
+      unawaited(quietly(() => _capture.setMonitor(enabled: false)));
     }
   }
 
