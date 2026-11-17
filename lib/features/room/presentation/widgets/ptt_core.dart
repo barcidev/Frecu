@@ -17,7 +17,9 @@ const double _zone = 248;
 /// En las fases de presión el primer dedo llama [onStart] y el último en
 /// salir [onStop]; mientras hay un dedo apoyado se ve al aire. Con micrófono
 /// abierto un toque llama [onToggle]. En espera no responde. Si la fase deja
-/// de ser de presión con un dedo apoyado, llama [onStop].
+/// de ser de presión con un dedo apoyado, llama [onStop]. Con [blocked] (el
+/// micrófono no transmite) la presión no se ve al aire, y si se bloquea con
+/// un dedo apoyado lo suelta sin llamar [onStop]: no se transmitía.
 class PttCore extends StatefulWidget {
   /// Crea el núcleo en la fase [phase].
   const PttCore({
@@ -31,6 +33,7 @@ class PttCore extends StatefulWidget {
     this.speakerColor,
     this.speakerLevel = 0,
     this.idleHint,
+    this.blocked = false,
     super.key,
   });
 
@@ -64,6 +67,9 @@ class PttCore extends StatefulWidget {
   /// Pista en reposo en lugar de «Mantén para hablar», si la hay.
   final String? idleHint;
 
+  /// El micrófono no pudo transmitir: presionar no se ve al aire.
+  final bool blocked;
+
   @override
   State<PttCore> createState() => _PttCoreState();
 }
@@ -80,7 +86,9 @@ class _PttCoreState extends State<PttCore> {
   bool get _pressed => _pointers.isNotEmpty;
 
   PttPhase get _shown =>
-      _pressed && widget.phase.isPush ? PttPhase.onAir : widget.phase;
+      _pressed && widget.phase.isPush && !widget.blocked
+      ? PttPhase.onAir
+      : widget.phase;
 
   @override
   void didUpdateWidget(PttCore oldWidget) {
@@ -88,6 +96,8 @@ class _PttCoreState extends State<PttCore> {
     if (_pressed && !widget.phase.isPush) {
       _pointers.clear();
       widget.onStop();
+    } else if (_pressed && widget.blocked && !oldWidget.blocked) {
+      _pointers.clear();
     }
   }
 

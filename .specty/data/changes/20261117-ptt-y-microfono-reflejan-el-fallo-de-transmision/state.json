@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-ptt-y-microfono-reflejan-el-fallo-de-transmision",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ptt-y-microfono-reflejan-el-fallo-de-transmision",
   "baseCommit": "17b35afef4b64ec488796fb198d935d79bcb783b",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "059352ba9b5f4ffd6d0fe62da0d036a069f03779",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:08:27.417Z",
       "doneAt": "2026-11-17T16:10:09.425Z",
-      "summary": "startTalking falla con Failure.audio si initializeAudio terminó sin pista (_microphoneMissing) y solo marca _isTalking tras abrir el micrófono; pruebas en mic_failure_voice_test"
+      "summary": "startTalking falla con Failure.audio si initializeAudio terminó sin pista (_microphoneMissing) y solo marca _isTalking tras abrir el micrófono; pruebas en mic_failure_voice_test",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f46d38ee203e91ea7fc3d6a302b05e8628673333",
+      "startedAt": "2026-11-17T16:10:09.721Z",
+      "doneAt": "2026-11-17T16:12:40.965Z",
+      "summary": "PttCore con blocked: sin micrófono la presión no se ve al aire; MicControlSection entrega el Result de abrir el micrófono y RoomPage muestra o quita mic_notice; docs/audio.md documentado"
     }
   },
   "pending": {

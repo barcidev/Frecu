@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:frecu/core/design/motion/reduced_motion.dart';
 import 'package:frecu/core/design/widgets/fr_banner.dart';
 import 'package:frecu/core/design/widgets/fr_pressable.dart';
 import 'package:frecu/core/design/widgets/fr_segmented.dart';
+import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/room/domain/entities/audio_route.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
@@ -29,6 +31,8 @@ class MicControlSection extends ConsumerWidget {
     required this.talk,
     required this.onRoute,
     this.compact = false,
+    this.micUnavailable = false,
+    this.onTransmit,
     super.key,
   });
 
@@ -44,6 +48,12 @@ class MicControlSection extends ConsumerWidget {
   /// Con la franja del audio compartido, el núcleo ocupa y se ve al 76 %
   /// (`.sa-compact .ptt` del prototipo) para que todo quepa.
   final bool compact;
+
+  /// El micrófono no está disponible: el núcleo no se ve al aire.
+  final bool micUnavailable;
+
+  /// Recibe el resultado de cada intento de abrir el micrófono.
+  final ValueChanged<Result<void>>? onTransmit;
 
   /// Escala del núcleo compacto.
   static const double compactScale = 0.76;
@@ -116,16 +126,33 @@ class MicControlSection extends ConsumerWidget {
         speakerLevel:
             ref.watch(peerVoiceLevelsProvider).value?[speaker?.id] ?? 0,
         idleHint: talk.silence?.hint,
-        onStart: voice.startTalking,
+        blocked: micUnavailable,
+        onStart: () => _report(voice.startTalking()),
         onStop: voice.stopTalking,
-        onToggle: voice.toggleMicrophone,
+        onToggle: () {
+          final opening = !voiceState.isTalking;
+          final toggled = voice.toggleMicrophone();
+          if (opening) _report(toggled);
+        },
       ),
     );
   }
 
+  /// Entrega a [onTransmit] el resultado de abrir el micrófono.
+  void _report(Future<Result<void>> opening) {
+    final report = onTransmit;
+    if (report == null) return;
+    unawaited(opening.then(report));
+  }
+
+  void _chooseTalkMode(VoiceNotifier voice, TalkMode mode) {
+    final chosen = voice.chooseTalkMode(mode);
+    if (mode == TalkMode.openMic) _report(chosen);
+  }
+
   Widget _modeSelector(VoiceNotifier voice) => FrSegmented<TalkMode>(
     value: voiceState.talkMode,
-    onChanged: talk.enabled ? voice.chooseTalkMode : null,
+    onChanged: talk.enabled ? (mode) => _chooseTalkMode(voice, mode) : null,
     segments: [
       FrSegment(
         value: TalkMode.pushToTalk,

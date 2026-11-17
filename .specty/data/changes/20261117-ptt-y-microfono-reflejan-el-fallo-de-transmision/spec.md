@@ -54,7 +54,7 @@ Hoy, si el micrófono no se pudo capturar o abrir, el núcleo PTT se ve «al air
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/mic_failure_voice_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/mic_failure_voice_test.dart test/features/room/data/open_mic_voice_test.dart
-- [ ] T2: El núcleo y el aviso reflejan el fallo de transmisión
+- [x] T2: El núcleo y el aviso reflejan el fallo de transmisión
   - files: lib/features/room/presentation/widgets/ptt_core.dart, lib/features/room/presentation/widgets/mic_control_section.dart, lib/features/room/presentation/pages/room_page.dart, docs/audio.md, test/features/room/presentation/mic_failure_ui_test.dart
   - ac: AC3, AC4, AC5
   - verify: flutter test test/features/room/presentation/mic_failure_ui_test.dart test/features/room/presentation/ptt_core_test.dart test/features/room/presentation/talk_flow_test.dart test/features/room/presentation/room_session_test.dart
