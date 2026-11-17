@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261117-paso-a-paso-de-firebase-en-docs-plataforma-md-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/paso-a-paso-de-firebase-en-docs-plataforma-md-y",
+  "baseCommit": "c17b1e148b97413768f7a11ef56c2debb1cf054d",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6a01f44ce90f2b51a336ab81f5a18143e449eeaff5ce30d627e876aa0d1dd432",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:850dbfc48cd199a4bc43362789b153370ecb1501184ea3cf3315ba342f565987",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b97e63296ae2c9b3fea5763c9e70f43a10f4e652258e1b69bc95e9e255184db2",
+    "at": "2026-11-17T19:47:14.884Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
