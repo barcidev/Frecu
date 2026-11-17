@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-registro-de-diagnostico-en-archivo-para-pruebas",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/registro-de-diagnostico-en-archivo-para-pruebas",
   "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:7e6df2f8eb3bb80faa89bcdd667407652e4dd5849f63ec4699227bd0484a5275",
@@ -64,14 +64,14 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [
-        "test/features/room/presentation/diagnostic_sampler_test.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "72130b540bc2e552a7a3bd976808ec36723599f8",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:54:30.341Z",
       "doneAt": "2026-11-17T20:57:55.638Z",
-      "summary": "Muestreador de la frecu (cada 2 s transmitiendo, 10 s el resto) con eventos de estado, PTT, VAD, red, ruta, ciclo de vida y audio compartido, creado por RoomNotifier solo con el registro activo; sección Registro de diagnóstico en docs/plataforma.md"
+      "summary": "Muestreador de la frecu (cada 2 s transmitiendo, 10 s el resto) con eventos de estado, PTT, VAD, red, ruta, ciclo de vida y audio compartido, creado por RoomNotifier solo con el registro activo; sección Registro de diagnóstico en docs/plataforma.md",
+      "scopeExtra": [
+        "test/features/room/presentation/diagnostic_sampler_test.dart"
+      ]
     }
   },
   "pending": {
@@ -84,5 +84,6 @@
     "T": 3,
     "R": 3,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T20:59:17.071Z"
 }

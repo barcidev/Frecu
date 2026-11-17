@@ -81,3 +81,26 @@ En compilaciones debug y profile la app escribe un registro de diagnóstico en u
 - R1: Escribir a disco en caliente — búfer y vaciado cada 2 s con E/S asíncrona; los fallos de E/S se ignoran.
 - R2: Datos personales en mensajes existentes — se pasan por `sanitizeCrashMessage`.
 - R3: `getStats` cada 2 s en la moto — ya lo hace el monitor de calidad; el muestreador no lanza otra lectura si la anterior sigue en curso.
+
+## Cierre
+
+### Resumen
+
+Registro de diagnóstico en `frecu-diagnostico.log` (directorio de soporte de la app) solo en debug y profile: líneas de `AppLogger` limpias de datos personales, eventos de la frecu y muestras clave=valor (cada 2 s transmitiendo, 10 s el resto) con el estado de la sala, el micrófono propio (RMS en dBFS y piso de ruido) y, por enlace, candidatos, RTT, salida, lo que reporta el otro lado y entrada con jitter buffer y ocultación. Rota a 5 MB y vacía cada 2 s y al pasar a segundo plano.
+
+### Desviaciones
+
+- El diagnóstico de enlaces vive en un `part` nuevo, `peer_connection_diagnostics.dart`, para no pasar de 500 líneas en `peer_connection_datasource.dart` (S1).
+- El muestreador es una clase que crea `RoomNotifier.build` con `listenSelf`, no un provider generado: escuchar `roomProvider` desde un provider creado por él sería una dependencia circular. No hay `diagnostic_sampler_provider.g.dart`.
+- Prueba extra `test/features/room/presentation/diagnostic_sampler_test.dart`.
+
+### Decisiones
+
+- Activo con `!kReleaseMode` y sin `FLUTTER_TEST`, para que las pruebas no creen archivos ni temporizadores.
+- Las interfaces de dominio usan getters (`linkDiagnostics`, `diagnosticFields`) para no apagar `one_member_abstracts`.
+- El tipo de red sale de los nombres de las interfaces (`dart:io`), sin `connectivity_plus`.
+
+### Pendientes
+
+- Probarlo en teléfonos reales (Android y iPhone) y leer el archivo con los comandos de docs/plataforma.md.
+- Sin batería ni tipo/intensidad de red celular: pedirían plugins o código nativo.
