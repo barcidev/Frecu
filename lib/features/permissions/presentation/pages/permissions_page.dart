@@ -32,10 +32,7 @@ enum OnboardingStep {
 @RoutePage()
 class PermissionsPage extends ConsumerStatefulWidget {
   /// Constructor constante; por defecto arranca en la bienvenida.
-  const PermissionsPage({
-    this.initialStep = OnboardingStep.welcome,
-    super.key,
-  });
+  const PermissionsPage({this.initialStep = OnboardingStep.welcome, super.key});
 
   /// Paso inicial con el que arranca el recorrido.
   final OnboardingStep initialStep;
@@ -95,10 +92,7 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
   Widget build(BuildContext context) {
     return NavigatorPopHandler<Object?>(
       onPopWithResult: (_) => _back(),
-      child: Navigator(
-        key: _steps,
-        onGenerateInitialRoutes: _initialRoutes,
-      ),
+      child: Navigator(key: _steps, onGenerateInitialRoutes: _initialRoutes),
     );
   }
 }

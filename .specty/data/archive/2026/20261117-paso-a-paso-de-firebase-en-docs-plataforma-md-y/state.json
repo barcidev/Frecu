@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "20261117-paso-a-paso-de-firebase-en-docs-plataforma-md-y",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/paso-a-paso-de-firebase-en-docs-plataforma-md-y",
+  "baseCommit": "c17b1e148b97413768f7a11ef56c2debb1cf054d",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b97e63296ae2c9b3fea5763c9e70f43a10f4e652258e1b69bc95e9e255184db2",
+    "at": "2026-11-17T19:47:14.884Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6a01f44ce90f2b51a336ab81f5a18143e449eeaff5ce30d627e876aa0d1dd432",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:850dbfc48cd199a4bc43362789b153370ecb1501184ea3cf3315ba342f565987",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "4af762c48f1000a39219d836c53cab9920160566",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:47:18.185Z",
+      "doneAt": "2026-11-17T19:49:19.882Z",
+      "summary": "Sección «Firebase Crashlytics (opcional)» en docs/plataforma.md: paso a paso, cómo se enciende en Android, iOS y Dart, qué se envía y notas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "7238d31e2c59636518738d81b49e6f4c5b10a2de",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:49:20.281Z",
+      "doneAt": "2026-11-17T19:51:27.040Z",
+      "summary": "Informes de fallos opcionales en docs/tiendas.md: qué sale del teléfono, declaraciones de diagnóstico en Play y App Store y pendiente de decidir Crashlytics",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "closingSubmittedAt": "2026-11-17T19:51:35.410Z"
+}

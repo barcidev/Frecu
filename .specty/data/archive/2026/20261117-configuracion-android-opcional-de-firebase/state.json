@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "20261117-configuracion-android-opcional-de-firebase",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/configuracion-android-opcional-de-firebase",
+  "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:1da94a2976b7be79a713980d7a68bac16ccaddf96afd6075e7da97c6cace74b5",
+    "at": "2026-11-17T19:36:32.811Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos",
+      "cambia dependencias"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1347d9f90e1c014d289541eeee9e1adec34941483a91512cd8fbf3dc870fab28",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:248c2ed1aebd024597ee7492694f8eb6ff83a123e17abd61f2e47a44b37eefe7",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "3ea9c42d18e22441b745ae4ea6968ed8e312e85b",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:36:35.005Z",
+      "doneAt": "2026-11-17T19:39:04.337Z",
+      "summary": "Plugins google-services 4.6.0 y crashlytics 3.0.8 con apply false en settings.gradle.kts, aplicados en app/build.gradle.kts solo si existe google-services.json; meta-data firebase_crashlytics_collection_enabled=false en el manifiesto",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "38ece6acd043456dffd23d0bb39729618d9f7ab7",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:39:04.829Z",
+      "doneAt": "2026-11-17T19:39:13.030Z",
+      "summary": "Ignorados google-services.json y GoogleService-Info.plist en .gitignore",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-17T19:39:22.124Z"
+}
