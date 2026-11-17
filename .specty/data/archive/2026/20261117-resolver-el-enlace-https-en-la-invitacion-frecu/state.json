@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "20261117-resolver-el-enlace-https-en-la-invitacion-frecu",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/resolver-el-enlace-https-en-la-invitacion-frecu",
+  "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8e4aff05c2444224d7b68fae0eaddd2e636abbdd614f1e2086e80906339811ac",
+    "at": "2026-11-17T06:20:52.565Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "7 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c66158c186e6f1cb4b747f7a6b6039a84aea9277f62d9dbf14ea375331463cfe",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:d351380312545fabadd9a7aa065ae8dfa63244c68524e908a733ea60f1ffe17e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:bbfe948dd4041b09ff2e81572e0ec04b6bf87e8dd03c932b5156e7b63df1acc2",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:2dad60c1b5b764d4f4554ad818dc90adc01943571cdb9553a1c65123945d7ede",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:e83c25cf1ad32bb1b1c31bd8a8cb0483f2c72f6239f6c414ec486644c03cabbc",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "ddf39ea60a45c7da953c286393709994ef84c309",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:20:53.296Z",
+      "doneAt": "2026-11-17T06:24:19.337Z",
+      "summary": "CloudConfig.aliasInfo (<base>/a/<alias>) e isOwnLink (http(s) del mismo host, sin mayúsculas; falso sin punto de encuentro); pruebas en cloud_config_links_test.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "60dcd15d2fbe6657a8cf8c95c532baba6bb562cc",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:24:19.706Z",
+      "doneAt": "2026-11-17T06:31:22.982Z",
+      "summary": "Contrato InviteAliasLookup (isAvailable y resolve) e InviteAliasDataSource: GET /a/<alias> con HttpClient y espera de 5 s, sin el código; 404 o algo que no es una frecu da hostUnreachable, sin conexión/otro estado/espera/sin punto de encuentro da network; pruebas contra un servidor HTTP local",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "f0778bdb3e024686d3a92c87b577342796103b86",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:31:23.274Z",
+      "doneAt": "2026-11-17T06:33:11.744Z",
+      "summary": "Caso de uso ResolveInviteLink: frecu:// pasa tal cual; /j/<id> arma la invitación por internet sin red; /<alias> con el código del fragmento consulta InviteAliasLookup; lo demás da invalidAccessCode",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 6,
+    "T": 3,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-17T06:39:35.932Z"
+}

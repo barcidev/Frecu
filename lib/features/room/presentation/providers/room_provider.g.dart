@@ -298,7 +298,7 @@ final class RoomRepositoryProvider
   }
 }
 
-String _$roomRepositoryHash() => r'2fa043e4227227878e20c0d3eb278f70487c0224';
+String _$roomRepositoryHash() => r'f9eda11cb78f7711884aac5e2eba0094120fe10e';
 
 /// Stream de los participantes de la sala activa.
 
@@ -660,7 +660,7 @@ final class RoomNotifierProvider
   }
 }
 
-String _$roomNotifierHash() => r'2e23bd204d91b8efbf6f8632921ef097d721f204';
+String _$roomNotifierHash() => r'1388da69a795253a0b960474693b5edd438ac93e';
 
 /// Gestor del ciclo de vida y estado de la sala activa.
 

@@ -21,8 +21,15 @@ import android.media.AudioTrack as OutputTrack
  * propio, sin bloquear el hilo de WebRTC: su búfer (4 veces el mínimo) es la
  * cola, y si se llena se descarta el resto del tramo. Empieza a sonar con
  * 40 ms escritos. La curva sigue la salida real del `AudioTrack` propio.
+ *
+ * [usage] es el uso de ese `AudioTrack`: música (`USAGE_MEDIA`) en quien oye
+ * a otra persona; voz (`USAGE_VOICE_COMMUNICATION`) en la escucha propia de
+ * quien comparte ([ShareAudioMonitor]), con el volumen de llamada.
  */
-internal class ShareAudioPlayer(val eq: ShareAudioEq) : AudioTrackSink {
+internal class ShareAudioPlayer(
+    val eq: ShareAudioEq,
+    private val usage: Int = AudioAttributes.USAGE_MEDIA,
+) : AudioTrackSink {
     private companion object {
         const val TAG = "FrecuShareAudio"
         const val PCM_16 = 16
@@ -128,7 +135,7 @@ internal class ShareAudioPlayer(val eq: ShareAudioEq) : AudioTrackSink {
             OutputTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setUsage(usage)
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )

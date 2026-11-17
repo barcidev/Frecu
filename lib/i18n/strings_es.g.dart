@@ -578,6 +578,8 @@ class Translations$lobby$join$es {
 	/// es: 'Cerrar'
 	String get close => 'Cerrar';
 
+	late final Translations$lobby$join$link$es link = Translations$lobby$join$link$es.internal(_root);
+
 	/// es: 'Por internet'
 	String get internet => 'Por internet';
 
@@ -1594,6 +1596,24 @@ class Translations$lobby$join$bluetooth$es {
 	String get unreachableHint => 'Acércate a su teléfono e intenta otra vez.';
 }
 
+// Path: lobby.join.link
+class Translations$lobby$join$link$es {
+	Translations$lobby$join$link$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Esa frecu ya no está al aire.'
+	String get offAir => 'Esa frecu ya no está al aire.';
+
+	/// es: 'No se pudo abrir el enlace. Revisa que tengas internet.'
+	String get unreachable => 'No se pudo abrir el enlace. Revisa que tengas internet.';
+
+	/// es: 'Al enlace le falta el código de la frecu.'
+	String get missingCode => 'Al enlace le falta el código de la frecu.';
+}
+
 // Path: lobby.join.wifi
 class Translations$lobby$join$wifi$es {
 	Translations$lobby$join$wifi$es.internal(this._root);
@@ -2498,9 +2518,6 @@ class Translations$room$sheets$invite$internet$es {
 
 	/// es: 'Compartir enlace'
 	String get share => 'Compartir enlace';
-
-	/// es: 'Únete a mi frecu «$name» en Frecu: $link'
-	String shareText({required Object name, required Object link}) => 'Únete a mi frecu «${name}» en Frecu: ${link}';
 }
 
 // Path: room.sheets.invite.nfcSheet
@@ -2562,6 +2579,9 @@ extension on Translations {
 			'lobby.join.bluetooth.unreachable' => 'El anfitrión no responde por Bluetooth.',
 			'lobby.join.bluetooth.unreachableHint' => 'Acércate a su teléfono e intenta otra vez.',
 			'lobby.join.close' => 'Cerrar',
+			'lobby.join.link.offAir' => 'Esa frecu ya no está al aire.',
+			'lobby.join.link.unreachable' => 'No se pudo abrir el enlace. Revisa que tengas internet.',
+			'lobby.join.link.missingCode' => 'Al enlace le falta el código de la frecu.',
 			'lobby.join.internet' => 'Por internet',
 			'lobby.join.internetUnreachableHint' => 'Revisa que tengas internet y que la frecu siga abierta.',
 			'lobby.join.noInternet' => 'No tienes internet',
@@ -2803,7 +2823,6 @@ extension on Translations {
 			'room.sheets.invite.internet.connection' => 'Conexión',
 			'room.sheets.invite.internet.internet' => 'Internet',
 			'room.sheets.invite.internet.share' => 'Compartir enlace',
-			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Únete a mi frecu «${name}» en Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'También por NFC',
 			'room.sheets.invite.nfcMessage' => 'Acerca otro teléfono al tuyo',
 			'room.sheets.invite.nfcMessageTag' => 'Grábala en una etiqueta NFC',
@@ -3054,10 +3073,10 @@ extension on Translations {
 			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
 			'messages.sosSent' => 'SOS enviado a tu grupo',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
-			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
-			'messages.sos.kicker' => 'SOS',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
+			'messages.sos.kicker' => 'SOS',
 			'messages.sos.title' => ({required Object name}) => '${name} necesita ayuda',
 			'messages.sos.body' => 'Avisa al grupo si vas hacia allá. La alarma sigue hasta que la atiendas.',
 			'messages.sos.onMyWay' => 'Voy en camino',

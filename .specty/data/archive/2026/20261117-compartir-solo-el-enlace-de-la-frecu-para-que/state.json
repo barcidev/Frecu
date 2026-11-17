@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "20261117-compartir-solo-el-enlace-de-la-frecu-para-que",
+  "kind": "epic",
+  "phase": "done",
+  "branch": "bugfix/compartir-solo-el-enlace-de-la-frecu-para-que",
+  "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:02f7c346ae7593e3bf3abd032667b069c61c2e74147d2c195cd57f6b1d834ad3",
+    "at": "2026-11-17T06:11:34.122Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6db9e5de1ef7194b006f7eaa78471f2abd152154ee16d280e4f3a9148fefb8e3",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:b4758e8e1918294d5b5b7a77bf2d6228c73b0d2c0b3c7b96b502d4d7e178394a",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:f40cda4e9458a10442e32d0ea75e47c68a4b9ec10c9368bc00c519a9a1aab46a",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:3fb41f657fd73af22cdce996ba67297fb4edc4ab6a1bd3dfcc226d9c073729e1",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:61fefc16873993054761b7fb8f4d34301459d38df2d5e7ff2d84d946cca898f7",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 6,
+    "C": 2,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-17T06:44:42.282Z"
+}

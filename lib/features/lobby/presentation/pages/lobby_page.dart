@@ -4,13 +4,18 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
+import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
+import 'package:frecu/core/design/widgets/fr_toast.dart';
+import 'package:frecu/core/error/failure.dart';
+import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
 import 'package:frecu/features/bluetooth_invite/presentation/providers/bluetooth_invite_provider.dart';
 import 'package:frecu/features/lobby/domain/entities/nearby_room.dart';
 import 'package:frecu/features/lobby/domain/usecases/merge_nearby_rooms.dart';
 import 'package:frecu/features/lobby/presentation/providers/discovery_provider.dart';
 import 'package:frecu/features/lobby/presentation/providers/invite_links_provider.dart';
+import 'package:frecu/features/lobby/presentation/providers/resolve_invite_link_provider.dart';
 import 'package:frecu/features/lobby/presentation/widgets/ip_join_sheet.dart';
 import 'package:frecu/features/lobby/presentation/widgets/lobby_sections.dart';
 import 'package:frecu/features/lobby/presentation/widgets/lobby_tuner.dart';
@@ -24,6 +29,7 @@ import 'package:frecu/features/nfc_invite/presentation/widgets/nfc_join_sheet.da
 import 'package:frecu/features/room/domain/entities/room.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/presentation/providers/room_provider.dart';
+import 'package:frecu/i18n/strings.g.dart';
 
 /// Inicio en Portadora (pantalla `lobby` del prototipo): la marca, el
 /// estado de la red local y Ajustes; el sintonizador de dos octavas con un
@@ -90,7 +96,10 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
         bluetoothNearbyRoomsProvider,
         (_, _) => _dropMissingSelection(),
       );
-    _links = ref.read(inviteLinksProvider).watch().listen(_onLink);
+    _links = ref
+        .read(inviteLinksProvider)
+        .watch()
+        .listen((link) => unawaited(_onLink(link)));
   }
 
   @override
@@ -102,11 +111,31 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
   }
 
   /// Un enlace de invitación (o, en Android, NFC) abre su tarjeta como un
-  /// QR leído; con una frecu activa se ignora.
-  void _onLink(Uri link) {
+  /// QR leído; con una frecu activa, también si empezó mientras se
+  /// resolvía, se ignora. El enlace https se convierte antes en la
+  /// invitación (el corto, preguntando su alias); si no se puede, lo avisa.
+  Future<void> _onLink(Uri link) async {
     if (!mounted || ref.read(roomNotifierProvider) != null) return;
-    unawaited(context.router.push(ScanQrRoute(invite: link.toString())));
+    final resolved = await ref.read(resolveInviteLinkProvider)(link);
+    if (!mounted || ref.read(roomNotifierProvider) != null) return;
+    switch (resolved) {
+      case Success(:final data):
+        unawaited(context.router.push(ScanQrRoute(invite: data)));
+      case FailureResult(:final failure):
+        showFrToast(
+          context,
+          FrToast.drawn(icon: FrIcons.alert, message: _linkFailure(failure)),
+        );
+    }
   }
+
+  /// Por qué no se pudo abrir el enlace: la frecu ya no está al aire, no
+  /// hay internet o al enlace le falta el código.
+  static String _linkFailure(Failure failure) => failure.maybeWhen(
+    hostUnreachable: () => t.lobby.join.link.offAir,
+    network: (_) => t.lobby.join.link.unreachable,
+    orElse: () => t.lobby.join.link.missingCode,
+  );
 
   /// Lee la invitación por NFC y la abre como un QR leído.
   Future<void> _joinByNfc() async {

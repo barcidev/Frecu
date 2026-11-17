@@ -36,6 +36,7 @@ La política de privacidad está en `docs/privacidad.md`: hay que publicarla en 
 - **Capacidades del App ID** (las activa la firma automática al compilar para un teléfono):
   - Hotspot Configuration: unirse a la red de la frecu.
   - NFC Tag Reading: leer y grabar invitaciones.
+  - Associated Domains (`applinks:join.frecu.app`): abrir la app al tocar el enlace de una frecu.
 - **Norma 2.5.9:** el botón de volumen para hablar solo existe en Android; en iPhone no se ofrece.
 - **Cifrado (exportación):** la voz usa el cifrado estándar de WebRTC, exento. Responder en App Store Connect, o añadir `ITSAppUsesNonExemptEncryption` = `NO` en `Info.plist` si se confirma la exención.
 - **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`).

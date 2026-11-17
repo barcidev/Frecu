@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
@@ -91,10 +93,18 @@ RoomRepository roomRepository(Ref ref) {
     preferredLanInterface: () => ref.exists(localHotspotProvider)
         ? ref.read(localHotspotProvider.notifier).interfaceName
         : null,
+    keepReconnecting: () =>
+        reconnectsInBackground(WidgetsBinding.instance.lifecycleState),
   );
   ref.onDispose(repository.dispose);
   return repository;
 }
+
+/// Si con la app en [state] el invitado sigue reconectando sin rendirse:
+/// con la pantalla apagada o en segundo plano (`paused` o `hidden`), donde
+/// el sistema puede dejarlo sin red un rato y nadie ve la frecu.
+bool reconnectsInBackground(AppLifecycleState? state) =>
+    state == AppLifecycleState.paused || state == AppLifecycleState.hidden;
 
 /// Stream de los participantes de la sala activa.
 @riverpod

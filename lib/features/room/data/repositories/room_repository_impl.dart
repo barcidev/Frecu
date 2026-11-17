@@ -61,6 +61,7 @@ class RoomRepositoryImpl
     this.welcomeTimeout = const Duration(seconds: 5),
     this.rejoinWelcomeTimeout = const Duration(seconds: 3),
     HostProbe? hostProbe,
+    this._keepReconnecting,
   }) : _server = serverDataSource,
        _probe = hostProbe ?? HostProbe(),
        _client = clientDataSource,
@@ -124,6 +125,10 @@ class RoomRepositoryImpl
 
   /// Reintentos para volver a la frecu tras perder el socket.
   final RejoinLoop _rejoin;
+
+  /// Verdadero mientras la app no está a la vista: la reconexión sin plan
+  /// de caída no se rinde ([RejoinLoop.run] con `keepTrying`).
+  final bool Function()? _keepReconnecting;
 
   /// Traspaso de la frecu entre anfitriones.
   final HostTakeover _takeover = HostTakeover();

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "20261117-android-e-ios-asocian-join-frecu-app-a-la-app",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/android-e-ios-asocian-join-frecu-app-a-la-app",
+  "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:37430e91128b4749692343574f8d0fb9bc82496639717962e96dde2818dfc640",
+    "at": "2026-11-17T06:15:26.335Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:d8849b11f82a8bc00cb971423e7f416018cd310cbebfc10099190e682a29b11a",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:565d67ebe66be5a0003461b1cc457c70be698cec3fcdca13dcabc3fd13567bba",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:b69cb24b8219badfaef5be652b1894f4599d68061bf99ea400c0ea025d7dea57",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:2cfe34a8dcb029a258e45a0dfdc61811d1e96f8a5ce80771ebe66495b3e0765a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "622fae7db18866147443d24f285346e863ce5a93",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:15:27.812Z",
+      "doneAt": "2026-11-17T06:24:00.441Z",
+      "summary": "MainActivity suma un intent-filter con autoVerify para https://join.frecu.app (/j/ y alias de 6 caracteres), aparte del de frecu://join, y Runner.entitlements declara Associated Domains con applinks:join.frecu.app.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 2,
+    "T": 1,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-17T06:24:10.687Z"
+}

@@ -333,6 +333,7 @@ class _Translations$lobby$join$en extends Translations$lobby$join$es {
 	// Translations
 	@override late final _Translations$lobby$join$bluetooth$en bluetooth = _Translations$lobby$join$bluetooth$en._(_root);
 	@override String get close => 'Close';
+	@override late final _Translations$lobby$join$link$en link = _Translations$lobby$join$link$en._(_root);
 	@override String get internet => 'Over the internet';
 	@override String get internetUnreachableHint => 'Check that you have internet and that the frecu is still open.';
 	@override String get noInternet => 'You\'re offline';
@@ -900,6 +901,18 @@ class _Translations$lobby$join$bluetooth$en extends Translations$lobby$join$blue
 	@override String get unreachableHint => 'Move closer to their phone and try again.';
 }
 
+// Path: lobby.join.link
+class _Translations$lobby$join$link$en extends Translations$lobby$join$link$es {
+	_Translations$lobby$join$link$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get offAir => 'That frecu is no longer on the air.';
+	@override String get unreachable => 'Couldn\'t open the link. Check that you have internet.';
+	@override String get missingCode => 'The link is missing the frecu\'s code.';
+}
+
 // Path: lobby.join.wifi
 class _Translations$lobby$join$wifi$en extends Translations$lobby$join$wifi$es {
 	_Translations$lobby$join$wifi$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1373,7 +1386,6 @@ class _Translations$room$sheets$invite$internet$en extends Translations$room$she
 	@override String get connection => 'Connection';
 	@override String get internet => 'Internet';
 	@override String get share => 'Share link';
-	@override String shareText({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}';
 }
 
 // Path: room.sheets.invite.nfcSheet
@@ -1419,6 +1431,9 @@ extension on TranslationsEn {
 			'lobby.join.bluetooth.unreachable' => 'The host isn\'t answering over Bluetooth.',
 			'lobby.join.bluetooth.unreachableHint' => 'Move closer to their phone and try again.',
 			'lobby.join.close' => 'Close',
+			'lobby.join.link.offAir' => 'That frecu is no longer on the air.',
+			'lobby.join.link.unreachable' => 'Couldn\'t open the link. Check that you have internet.',
+			'lobby.join.link.missingCode' => 'The link is missing the frecu\'s code.',
 			'lobby.join.internet' => 'Over the internet',
 			'lobby.join.internetUnreachableHint' => 'Check that you have internet and that the frecu is still open.',
 			'lobby.join.noInternet' => 'You\'re offline',
@@ -1660,7 +1675,6 @@ extension on TranslationsEn {
 			'room.sheets.invite.internet.connection' => 'Connection',
 			'room.sheets.invite.internet.internet' => 'Internet',
 			'room.sheets.invite.internet.share' => 'Share link',
-			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'Also by NFC',
 			'room.sheets.invite.nfcMessage' => 'Bring another phone close to yours',
 			'room.sheets.invite.nfcMessageTag' => 'Write it to an NFC tag',
@@ -1911,10 +1925,10 @@ extension on TranslationsEn {
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
 			'messages.sosSent' => 'SOS sent to your group',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
-			'messages.sendError' => 'Couldn\'t send: no connection to the host',
-			'messages.sos.kicker' => 'SOS',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sendError' => 'Couldn\'t send: no connection to the host',
+			'messages.sos.kicker' => 'SOS',
 			'messages.sos.title' => ({required Object name}) => '${name} needs help',
 			'messages.sos.body' => 'Tell the group if you\'re heading there. The alarm continues until you answer.',
 			'messages.sos.onMyWay' => 'On my way',
