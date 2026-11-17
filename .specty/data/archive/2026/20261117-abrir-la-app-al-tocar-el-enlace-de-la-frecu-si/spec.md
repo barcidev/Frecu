@@ -86,3 +86,26 @@ Si quien recibe el enlace de una frecu por internet (`join.frecu.app/7KQ2X9#4827
 - R2: Sin desplegar el Worker, Android no verifica los App Links e iOS no asocia el dominio, así que el enlace sigue abriendo el navegador. Mitigación: anotarlo. Tras desplegar, reinstalar la app o ejecutar `adb shell pm verify-app-links --re-verify com.frecu.frecu`. iOS lee el archivo por la CDN de Apple, que puede tardar en actualizarse.
 - R3: En iOS, escribir el enlace en Safari o tocarlo dentro de la propia página de `join.frecu.app` no abre la app; es regla de Apple. Si la persona eligió «abrir en Safari», iOS lo recuerda. Mitigación: el invitado web sigue ofreciendo «Abrir en la app» con `frecu://join`.
 - R4: Hay otro cambio en paralelo sobre `cloud/src/index.ts`. Mitigación: las rutas nuevas viven en `cloud/src/app_links.ts`, e `index.ts` solo suma una entrada en `ROUTES` y un import.
+
+## Cierre
+
+### Resumen
+
+Tocar el enlace https de una frecu (`join.frecu.app/j/<id>#c=…` o el corto `join.frecu.app/<alias>#<código>`) abre Frecu, si está instalada, en la tarjeta «Frecu encontrada», y no el navegador. En cinco cortes: el Worker publica `assetlinks.json` y `apple-app-site-association` (C1); Android declara el `intent-filter` verificable e iOS los Associated Domains (C2); el caso de uso `ResolveInviteLink` convierte el enlace en la invitación `frecu://join`, con el alias resuelto por `GET /a/<alias>` sin el código (C3); el inicio abre la tarjeta o avisa por qué no (C4); y se probó en teléfonos con el Worker desplegado (C5). El Worker se desplegó el 2026-11-17 (versión f10c04d9) con permiso del usuario.
+
+### Desviaciones (respecto al plan)
+
+- `InviteAliasLookup` lleva también `bool get isAvailable`, porque el lint `one_member_abstracts` rechaza un contrato de un solo método y Specty no admite `// ignore:` (C3).
+- `InviteLinksDataSource` recibe `CloudConfig? config` en lugar de llevar el valor por defecto en la firma, para que la prueba aprobada no dispare `avoid_redundant_argument_values` (C4).
+- C5 no probó el iPhone: el iPhone 15 Pro no estaba disponible. AC7 quedó verificado solo en Android.
+
+### Decisiones
+
+- El usuario confirmó usar por ahora la huella SHA-256 de la clave de depuración de este Mac en `assetlinks.json` (A1), porque aún no hay clave de subida ni Play App Signing.
+- Las rutas asociadas son `/j/*` y `/??????`; las demás rutas de `join.frecu.app` siguen abriendo el navegador (comprobado en el Samsung).
+
+### Pendientes
+
+- P353: probar los Universal Links en el iPhone, que necesitan Associated Domains activado en el App ID (P338).
+- P354: la vista previa en Mensajes y Telegram, y al compartir con «Compartir enlace» de la app.
+- P336: cambiar la huella de depuración por la de Play App Signing (y la de subida) antes de publicar en Play.

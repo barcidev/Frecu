@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261117-abrir-la-app-al-tocar-el-enlace-de-la-frecu-si",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/abrir-la-app-al-tocar-el-enlace-de-la-frecu-si",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:313b64ca66fb107a46752ae8ccaf2a475e36f6b9be89886e8664ee75e759e6ff",
+    "at": "2026-11-17T06:10:16.639Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -51,11 +58,5 @@
     "C": 5,
     "R": 4
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:313b64ca66fb107a46752ae8ccaf2a475e36f6b9be89886e8664ee75e759e6ff",
-    "at": "2026-11-17T06:10:16.639Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-17T08:13:57.872Z"
 }
