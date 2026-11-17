@@ -5,18 +5,25 @@
   "phase": "implementing",
   "branch": "feature/sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:50f3d42c71d1d2116d4a70fd61d3624247163a991147f04d997d7fffcc30af8a",
+    "at": "2026-11-17T19:27:41.157Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
-    "score": 12,
+    "score": 11,
     "adjust": 0,
     "reasons": [
-      "12 archivos"
+      "11 archivos"
     ]
   },
   "items": {
     "A1": {
-      "hash": "sha256:e44935c75ede4ee53be87b659eaf3e226e140a5ad89a7b9c22458aca8cf7acf1",
+      "hash": "sha256:05ce61b6bf13ee219a062ebff45c814aea2f5e3209535667dfc6181266e0c3bc",
       "decision": "confirmed"
     },
     "A2": {
@@ -24,7 +31,7 @@
       "decision": "implicit"
     },
     "A3": {
-      "hash": "sha256:27b0c0087ce98c448b2d77845f0a0effb6c9b02145c9e950b08a54d72dc46fe7",
+      "hash": "sha256:b2c7afb4bc00f021ce0f98884f38809579968869a3edff082c6b6d623f37ba88",
       "decision": "implicit"
     },
     "A4": {
@@ -36,7 +43,15 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "active",
+      "baseCommit": "80a31dbe25480002ca5a583a3c645ee02b061451",
+      "attempts": 0,
+      "startedAt": "2026-11-17T19:24:37.959Z",
+      "scopeExtra": []
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -46,12 +61,5 @@
     "AC": 2,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:ae0d21628f5a521e5d0404e72cc6fa614ad9f949b8d3ab40bb39ff23171cf102",
-    "at": "2026-11-17T19:24:34.120Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
