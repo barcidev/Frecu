@@ -8,48 +8,51 @@ part of 'share_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Compartir del sistema (WhatsApp, mensajes…); en pruebas se reemplaza.
+/// Compartir del sistema (WhatsApp, mensajes…) solo con el enlace, para que
+/// los chats armen su vista previa; en pruebas se reemplaza.
 
-@ProviderFor(shareText)
-final shareTextProvider = ShareTextProvider._();
+@ProviderFor(shareLink)
+final shareLinkProvider = ShareLinkProvider._();
 
-/// Compartir del sistema (WhatsApp, mensajes…); en pruebas se reemplaza.
+/// Compartir del sistema (WhatsApp, mensajes…) solo con el enlace, para que
+/// los chats armen su vista previa; en pruebas se reemplaza.
 
-final class ShareTextProvider
-    extends $FunctionalProvider<ShareText, ShareText, ShareText>
-    with $Provider<ShareText> {
-  /// Compartir del sistema (WhatsApp, mensajes…); en pruebas se reemplaza.
-  ShareTextProvider._()
+final class ShareLinkProvider
+    extends $FunctionalProvider<ShareLink, ShareLink, ShareLink>
+    with $Provider<ShareLink> {
+  /// Compartir del sistema (WhatsApp, mensajes…) solo con el enlace, para que
+  /// los chats armen su vista previa; en pruebas se reemplaza.
+  ShareLinkProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'shareTextProvider',
+        name: r'shareLinkProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$shareTextHash();
+  String debugGetCreateSourceHash() => _$shareLinkHash();
 
   @$internal
   @override
-  $ProviderElement<ShareText> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ShareLink> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  ShareText create(Ref ref) {
-    return shareText(ref);
+  ShareLink create(Ref ref) {
+    return shareLink(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ShareText value) {
+  Override overrideWithValue(ShareLink value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<ShareText>(value),
+      providerOverride: $SyncValueProvider<ShareLink>(value),
     );
   }
 }
 
-String _$shareTextHash() => r'0b8d22589a55001de2298d8eb627b68f0c02e886';
+String _$shareLinkHash() => r'f021a4d225b4fb2587224a726318249f4bd16c1d';

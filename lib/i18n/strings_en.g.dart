@@ -1373,7 +1373,6 @@ class _Translations$room$sheets$invite$internet$en extends Translations$room$she
 	@override String get connection => 'Connection';
 	@override String get internet => 'Internet';
 	@override String get share => 'Share link';
-	@override String shareText({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}';
 }
 
 // Path: room.sheets.invite.nfcSheet
@@ -1660,7 +1659,6 @@ extension on TranslationsEn {
 			'room.sheets.invite.internet.connection' => 'Connection',
 			'room.sheets.invite.internet.internet' => 'Internet',
 			'room.sheets.invite.internet.share' => 'Share link',
-			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Join my frecu “${name}” on Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'Also by NFC',
 			'room.sheets.invite.nfcMessage' => 'Bring another phone close to yours',
 			'room.sheets.invite.nfcMessageTag' => 'Write it to an NFC tag',
@@ -1913,9 +1911,9 @@ extension on TranslationsEn {
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',
 			'messages.sos.kicker' => 'SOS',
+			'messages.sos.title' => ({required Object name}) => '${name} needs help',
 			_ => null,
 		} ?? switch (path) {
-			'messages.sos.title' => ({required Object name}) => '${name} needs help',
 			'messages.sos.body' => 'Tell the group if you\'re heading there. The alarm continues until you answer.',
 			'messages.sos.onMyWay' => 'On my way',
 			'messages.sos.dismiss' => 'Got it',
