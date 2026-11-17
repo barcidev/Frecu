@@ -76,6 +76,10 @@ class CloudRelayDataSource {
   /// el mismo secreto, le tomó la sala.
   static const int replacedCloseCode = 4000;
 
+  /// Código con que el anfitrión cierra el relé al cerrar la frecu a
+  /// propósito: la nube la cierra sin gracia ni traspaso.
+  static const int closedCloseCode = 4001;
+
   /// Código HTTP con que la nube rechaza un turno menor que el vigente.
   static const int outrankedStatus = 409;
 
@@ -266,8 +270,23 @@ class CloudRelayDataSource {
     }
   }
 
+  /// Código con que [stop] cierra el socket; [closeRoom] lo fija una vez.
+  int? _closeCode;
+
+  /// El anfitrión cerró la frecu: detiene el relé cerrando el socket con
+  /// [closedCloseCode] para que la nube la cierre sin gracia ni traspaso.
+  Future<void> closeRoom() async {
+    _closeCode = closedCloseCode;
+    try {
+      await stop();
+    } finally {
+      _closeCode = null;
+    }
+  }
+
   /// Cierra el relé y a todos sus invitados; no vuelve a conectar.
   Future<void> stop() async {
+    final closeCode = _closeCode;
     _generation++;
     _uri = null;
     _onGuest = null;
@@ -280,7 +299,10 @@ class CloudRelayDataSource {
     if (channel != null) {
       _connectionController.add(false);
       try {
-        await channel.sink.close().timeout(const Duration(seconds: 1));
+        final close = closeCode == null
+            ? channel.sink.close()
+            : channel.sink.close(closeCode, 'Frecu cerrada');
+        await close.timeout(const Duration(seconds: 1));
       } on Object catch (e) {
         AppLogger.w('Could not close cloud relay: $e');
       }

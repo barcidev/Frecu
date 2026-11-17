@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-cerrar-una-frecu-por-internet-la-cierra-para",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/cerrar-una-frecu-por-internet-la-cierra-para",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e18229a1da8c773c2a39ddf9f550874e8ff31eab",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:50:47.742Z",
       "doneAt": "2026-11-17T15:51:39.672Z",
-      "summary": "El Durable Object trata el cierre 4001 del anfitrión vigente como cierre sin gracia: cierra invitados (1000), libera el alias y responde 410 a anfitriones posteriores; protocolo documentado"
+      "summary": "El Durable Object trata el cierre 4001 del anfitrión vigente como cierre sin gracia: cierra invitados (1000), libera el alias y responde 410 a anfitriones posteriores; protocolo documentado",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "3a75b6f113f61943cfd0c756cfd1c72e006d8f7f",
+      "startedAt": "2026-11-17T15:51:40.025Z",
+      "doneAt": "2026-11-17T15:55:17.330Z",
+      "summary": "Al cerrar, la app detiene el servidor antes que el relé (room_closed sale por el relé) y cierra el relé con 4001 vía CloudRelayDataSource.closeRoom(); tras pasar la frecu no manda 4001. Se usó closeRoom() en vez de stop(closeRoom:) porque una prueba existente sobrescribe stop()"
     }
   },
   "pending": {

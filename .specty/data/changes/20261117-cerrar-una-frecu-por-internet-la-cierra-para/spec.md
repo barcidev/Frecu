@@ -51,7 +51,7 @@ Hoy, al cerrar una frecu por internet, el anfitrión corta el relé antes que su
   - files: cloud/src/room.ts, cloud/test/host_close.test.ts, docs/protocolo.md
   - ac: AC2, AC3
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: Servidor antes que relé y relé cerrado con 4001 en la app
+- [x] T2: Servidor antes que relé y relé cerrado con 4001 en la app
   - files: lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/data/repositories/room_repository_messages.dart, test/features/room/data/internet_close_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/internet_close_test.dart test/features/room/data/internet_room_test.dart test/features/room/data/internet_handover_test.dart test/features/room/data/cloud_relay_outranked_test.dart
