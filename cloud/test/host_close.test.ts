@@ -99,8 +99,11 @@ async function joinGuest(id: string, host: TestSocket): Promise<{ guest: TestSoc
   const res = await upgrade(`/rooms/${id}/guest`);
   expect(res.status).toBe(101);
   const guest = new TestSocket(res.webSocket!);
+  // El Durable Object solo avisa al anfitrión tras el `join` (`open` y su `msg`).
+  guest.send(JSON.stringify({ type: "join" }));
   const open = await host.nextJson();
   expect(open.t).toBe("open");
+  expect((await host.nextJson()).t).toBe("msg");
   return { guest, c: open.c as string };
 }
 

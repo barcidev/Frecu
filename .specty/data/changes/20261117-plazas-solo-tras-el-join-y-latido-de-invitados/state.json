@@ -6,6 +6,13 @@
   "branch": "feature/plazas-solo-tras-el-join-y-latido-de-invitados",
   "baseCommit": "91bb4e0fcdc120b7078e17139f76bf580cdc1bdb",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7a6ff705f68d280dad855d96ace6c76a1387e5b83542bcc4e24cc61eb657213d",
+    "at": "2026-11-17T19:36:47.054Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 12,
@@ -38,7 +45,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c4f080714044b428b04b6e7d7b311968ae02059e",
+      "startedAt": "2026-11-17T19:36:49.221Z",
+      "doneAt": "2026-11-17T19:42:30.369Z",
+      "summary": "El Durable Object deja pendiente al invitado hasta su join (open y msg entonces), lo cierra con 1008 sin join en 10 s, topa 16 pendientes, los saca de /turn y responde beat con beat_ack."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -48,12 +65,5 @@
     "AC": 7,
     "T": 4,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:7a6ff705f68d280dad855d96ace6c76a1387e5b83542bcc4e24cc61eb657213d",
-    "at": "2026-11-17T19:36:47.054Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

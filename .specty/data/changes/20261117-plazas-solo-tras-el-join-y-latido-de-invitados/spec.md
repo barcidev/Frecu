@@ -60,7 +60,7 @@ Que un socket de invitado del Worker no ocupe plaza ni moleste al anfitrión has
 
 ## Tareas
 
-- [ ] T1: Plazas solo tras el `join` y auto-respuesta del latido en el Durable Object
+- [x] T1: Plazas solo tras el `join` y auto-respuesta del latido en el Durable Object
   - files: cloud/src/room.ts, cloud/test/worker.test.ts, cloud/test/handover.test.ts, cloud/test/alias.test.ts, cloud/test/host_close.test.ts
   - ac: AC1, AC2, AC3, AC4
   - verify: cd cloud && npm test

@@ -1,7 +1,8 @@
 import { env, exports } from "cloudflare:workers";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLOUDFLARE_STUN, TURN_API } from "../src/turn";
-import { MAX_GUESTS, sha256Hex } from "../src/room";
+import { BEAT, BEAT_ACK, MAX_GUESTS, MAX_PENDING_GUESTS, sha256Hex } from "../src/room";
 
 const BASE = "https://frecu.test";
 
@@ -105,16 +106,38 @@ async function connectGuest(
   return new TestSocket(res.webSocket!);
 }
 
-/** Conecta un invitado y devuelve también su id `c` según el anfitrión. */
+/** El `join` con que todo invitado empieza (el Durable Object solo mira `type`). */
+const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 1 });
+
+/**
+ * Conecta un invitado, envía su `join` y devuelve también su id `c` según el
+ * anfitrión (que recibe `open` y el `msg` con el `join`).
+ */
 async function joinGuest(
   id: string,
   host: TestSocket,
   ip?: string,
 ): Promise<{ guest: TestSocket; c: string }> {
   const guest = await connectGuest(id, ip);
+  guest.send(JOIN);
   const open = await host.nextJson();
   expect(open.t).toBe("open");
+  expect(await host.nextJson()).toEqual({ t: "msg", c: open.c, d: JOIN });
   return { guest, c: open.c as string };
+}
+
+function roomStub(id: string) {
+  return env.ROOMS.get(env.ROOMS.idFromName(id));
+}
+
+/** Da por vencido el plazo del `join` de los sockets pendientes de la sala. */
+async function expirePending(id: string): Promise<void> {
+  await runInDurableObject(roomStub(id), (_room, state) => {
+    for (const ws of state.getWebSockets("guest")) {
+      const att = ws.deserializeAttachment() as Record<string, unknown>;
+      if (att.pending) ws.serializeAttachment({ ...att, at: 0 });
+    }
+  });
 }
 
 /** `POST /rooms/<id>/turn` desde [ip]. */
@@ -227,7 +250,8 @@ describe("invitados", () => {
   it("el anfitrión recibe open con c y k", async () => {
     const id = newRoomId();
     const host = await connectHost(id);
-    await connectGuest(id, "198.51.100.4");
+    const guest = await connectGuest(id, "198.51.100.4");
+    guest.send(JOIN);
     const open = await host.nextJson();
     const k = (await sha256Hex("198.51.100.4")).slice(0, 16);
     expect(open).toEqual({ t: "open", c: expect.any(String), k });
@@ -305,6 +329,115 @@ describe("invitados", () => {
     const host = await connectHost(id);
     for (let i = 0; i < MAX_GUESTS; i++) await joinGuest(id, host);
     expect((await upgrade(`/rooms/${id}/guest`)).status).toBe(503);
+  });
+});
+
+describe("plazas y latido", () => {
+  it("AC1: el anfitrión no recibe open hasta el join, y luego open y el msg", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const guest = await connectGuest(id);
+    // Sin join, nada llega al anfitrión: un mensaje propio del anfitrión
+    // (ida y vuelta por el Durable Object) se procesa antes.
+    host.send({ t: "room_info", name: "Ruta" });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(host.messages).toEqual([]);
+    guest.send(JOIN);
+    const open = await host.nextJson();
+    expect(open).toMatchObject({ t: "open", c: expect.any(String) });
+    expect(await host.nextJson()).toEqual({ t: "msg", c: open.c, d: JOIN });
+  });
+
+  it("AC1: si el primer mensaje no es un join, cierra con 1008 sin avisar al anfitrión", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const guest = await connectGuest(id);
+    guest.send({ type: "ping", timestamp: 1 });
+    expect((await guest.waitClosed()).code).toBe(1008);
+    // El siguiente invitado es lo primero que oye el anfitrión.
+    const { c } = await joinGuest(id, host);
+    expect(c).toEqual(expect.any(String));
+    expect(host.messages).toEqual([]);
+  });
+
+  it("AC2: un socket sin join a los 10 s se cierra con 1008 y el anfitrión no recibe nada", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const guest = await connectGuest(id);
+    await expirePending(id);
+    expect(await runDurableObjectAlarm(roomStub(id))).toBe(true);
+    expect((await guest.waitClosed()).code).toBe(1008);
+    await joinGuest(id, host);
+    expect(host.messages).toEqual([]);
+  });
+
+  it("AC2: la alarma no cierra a quien ya envió su join ni a un pendiente en plazo", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const { guest: joined } = await joinGuest(id, host);
+    const pending = await connectGuest(id);
+    expect(await runDurableObjectAlarm(roomStub(id))).toBe(true);
+    pending.send(JOIN);
+    expect((await host.nextJson()).t).toBe("open");
+    expect(joined.closed).toBeUndefined();
+    expect(pending.closed).toBeUndefined();
+  });
+
+  it(`AC3: los pendientes no ocupan plaza y hay un tope de ${MAX_PENDING_GUESTS}`, async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    for (let i = 0; i < MAX_PENDING_GUESTS; i++) await connectGuest(id);
+    expect((await upgrade(`/rooms/${id}/guest`)).status).toBe(503);
+    // Con los pendientes vencidos y cerrados, vuelve a haber sitio.
+    await expirePending(id);
+    await runDurableObjectAlarm(roomStub(id));
+    for (let i = 0; i < MAX_GUESTS; i++) await joinGuest(id, host);
+    expect((await upgrade(`/rooms/${id}/guest`)).status).toBe(503);
+  });
+
+  it("AC3: si la sala se llena mientras estaba pendiente, su join cierra con 1013", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const late = await connectGuest(id);
+    for (let i = 0; i < MAX_GUESTS; i++) await joinGuest(id, host);
+    late.send(JOIN);
+    expect((await late.waitClosed()).code).toBe(1013);
+  });
+
+  it("AC3: un pendiente no recibe credenciales TURN", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
+    const ip = newIp();
+    const guest = await connectGuest(id, ip);
+    const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
+    expect((await postTurn(id, ip)).status).toBe(403);
+    guest.send(JOIN);
+    expect((await host.nextJson()).t).toBe("open");
+    expect((await postTurn(id, ip)).status).toBe(200);
+    expect(turnApiCalls(spy)).toBe(1);
+  });
+
+  it("AC4: el beat lo responde el Durable Object sin llegar al anfitrión", async () => {
+    expect(BEAT).toBe('{"type":"beat"}');
+    expect(BEAT_ACK).toBe('{"type":"beat_ack"}');
+    const id = newRoomId();
+    const host = await connectHost(id);
+    const { guest, c } = await joinGuest(id, host);
+    guest.send(BEAT);
+    expect(await guest.next()).toBe(BEAT_ACK);
+    guest.send("hola");
+    expect(await host.nextJson()).toEqual({ t: "msg", c, d: "hola" });
+  });
+
+  it("AC4: el beat de un pendiente también se responde y no cuenta como join", async () => {
+    const id = newRoomId();
+    await connectHost(id);
+    const guest = await connectGuest(id);
+    guest.send(BEAT);
+    expect(await guest.next()).toBe(BEAT_ACK);
+    await expirePending(id);
+    await runDurableObjectAlarm(roomStub(id));
+    expect((await guest.waitClosed()).code).toBe(1008);
   });
 });
 
