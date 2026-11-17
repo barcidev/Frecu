@@ -64,3 +64,22 @@ En un iPhone que recibe audio compartido, el `AVAudioEngine` propio de `StereoPl
 ## Riesgos
 
 - R1: Reintentar mientras la llamada sigue (una interrupción encadenada) gasta los intentos. Mitigación: cada `.ended` reinicia la cuenta, y un cambio de configuración también rearranca.
+
+## Cierre
+
+### Resumen
+
+`StereoPlayoutDevice` observa `interruptionNotification` y `mediaServicesWereResetNotification`. Al terminar una interrupción avisa a WebRTC y rearranca el motor con hasta 5 intentos (0,25 s que se duplica); tras el reinicio de servicios rehace motor, nodo y renderer con el mismo delegado y lo arranca si sonaba, sin renegociar. Los fallos de arranque (inicio, cambio de configuración, interrupción, reinicio) y de candidatos ICE se registran con `Logger` `app.frecu`/`share_audio`. Verificado: compila para simulador (`flutter build ios --simulator --debug --no-codesign`), `flutter analyze` y `flutter test` (1550) en verde.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Se rearranca tras `.ended` aunque no venga `shouldResume`, porque la voz de la frecu sigue activa.
+- `PlayoutRenderer` sigue en `StereoPlayoutDevice.swift` (344 líneas): separarlo exige tocar `project.pbxproj` y no aporta a este corte.
+
+### Pendientes
+
+- Probar AC1–AC3 en un iPhone real (llamada, Siri y reinicio de servicios de medios mientras se recibe audio compartido), dentro de C8.

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-ios-el-audio-compartido-vuelve-tras-una",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ios-el-audio-compartido-vuelve-tras-una",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:d94e067b2778b2463c9ffb8806577998f5715dbfed0f680e00badb5eaadba733",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5908f73985acf51885d273cba4ce767eda790b0f",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:50:56.567Z",
       "doneAt": "2026-11-17T15:51:12.126Z",
-      "summary": "docs/audio.md documenta el rearranque tras interrupciones, el rehacer del motor tras el reinicio de servicios de medios y el registro share_audio."
+      "summary": "docs/audio.md documenta el rearranque tras interrupciones, el rehacer del motor tras el reinicio de servicios de medios y el registro share_audio.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 3,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T15:53:04.191Z"
 }
