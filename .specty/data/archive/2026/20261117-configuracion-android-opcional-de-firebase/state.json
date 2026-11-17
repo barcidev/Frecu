@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-configuracion-android-opcional-de-firebase",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/configuracion-android-opcional-de-firebase",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:1da94a2976b7be79a713980d7a68bac16ccaddf96afd6075e7da97c6cace74b5",
@@ -45,12 +45,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "38ece6acd043456dffd23d0bb39729618d9f7ab7",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:39:04.829Z",
       "doneAt": "2026-11-17T19:39:13.030Z",
-      "summary": "Ignorados google-services.json y GoogleService-Info.plist en .gitignore"
+      "summary": "Ignorados google-services.json y GoogleService-Info.plist en .gitignore",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -62,5 +62,6 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:39:22.124Z"
 }

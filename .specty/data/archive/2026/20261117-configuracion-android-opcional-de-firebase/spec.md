@@ -56,3 +56,21 @@ Preparar Android para Firebase Crashlytics (C6 ya añadió `firebase_core` y `fi
 ## Riesgos
 
 - R1: El plugin de Crashlytics 3.0.8 podría no admitir AGP 9.1 — solo se aplica con `google-services.json`, así que la build sin Firebase no se rompe; se revisa al crear el proyecto de Firebase.
+
+## Cierre
+
+### Resumen
+
+Android declara `com.google.gms.google-services` 4.6.0 y `com.google.firebase.crashlytics` 3.0.8 con `apply false` y los aplica solo si existe `android/app/google-services.json`; el manifiesto arranca con `firebase_crashlytics_collection_enabled=false` y git ignora `google-services.json` y `GoogleService-Info.plist`. `flutter build apk --debug` compila sin `google-services.json`.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Aplicar los plugins con `apply(plugin = …)` condicionado a `file("google-services.json").exists()` en vez de dentro del bloque `plugins`, que no admite condiciones.
+
+### Pendientes
+
+- Compilar con un `google-services.json` real para comprobar AC2 y la compatibilidad de Crashlytics 3.0.8 con AGP 9.1 (sin proyecto de Firebase aún).
