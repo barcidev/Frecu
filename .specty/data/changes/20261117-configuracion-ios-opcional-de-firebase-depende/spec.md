@@ -45,7 +45,7 @@ Que la app de iOS use Firebase Crashlytics (C6) solo cuando la persona deja su `
 
 ## Tareas
 
-- [ ] T1: Fase que copia el plist de Firebase y recolección nativa apagada
+- [x] T1: Fase que copia el plist de Firebase y recolección nativa apagada
   - files: ios/Runner.xcodeproj/project.pbxproj, ios/Runner/Info.plist
   - ac: AC2, AC3
   - verify: plutil -lint ios/Runner/Info.plist ios/Runner.xcodeproj/project.pbxproj && test "$(/usr/libexec/PlistBuddy -c 'Print :FirebaseCrashlyticsCollectionEnabled' ios/Runner/Info.plist)" = false

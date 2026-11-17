@@ -6,6 +6,13 @@
   "branch": "feature/configuracion-ios-opcional-de-firebase-depende",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:736d2c89886cf5f36327607645c948b13aa17130ff8af4d33db19d9f0a4e0f04",
+    "at": "2026-11-17T19:36:54.912Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "443e8eaed9fcac4b798a095dc6580a72e847131c",
+      "startedAt": "2026-11-17T19:36:56.578Z",
+      "doneAt": "2026-11-17T19:37:18.453Z",
+      "summary": "Fase de Xcode «Copiar GoogleService-Info.plist» tras Resources que copia el plist al paquete solo si existe; FirebaseCrashlyticsCollectionEnabled=false en Info.plist"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:736d2c89886cf5f36327607645c948b13aa17130ff8af4d33db19d9f0a4e0f04",
-    "at": "2026-11-17T19:36:54.912Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
