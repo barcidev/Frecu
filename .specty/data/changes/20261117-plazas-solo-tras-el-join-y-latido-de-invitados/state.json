@@ -48,12 +48,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c4f080714044b428b04b6e7d7b311968ae02059e",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:36:49.221Z",
       "doneAt": "2026-11-17T19:42:30.369Z",
-      "summary": "El Durable Object deja pendiente al invitado hasta su join (open y msg entonces), lo cierra con 1008 sin join en 10 s, topa 16 pendientes, los saca de /turn y responde beat con beat_ack."
+      "summary": "El Durable Object deja pendiente al invitado hasta su join (open y msg entonces), lo cierra con 1008 sin join en 10 s, topa 16 pendientes, los saca de /turn y responde beat con beat_ack.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f0b5825749bcaf4e413f412f45709259ea6bd9e5",
+      "startedAt": "2026-11-17T19:42:30.761Z",
+      "doneAt": "2026-11-17T19:45:57.345Z",
+      "summary": "El invitado web prueba el beat tras el welcome; con beat_ack manda beat cada 5 s y ping cada 30 s, y se da por caído tras 15 s sin nada o 45 s sin el anfitrión; sin beat_ack sigue como hoy."
     }
   },
   "pending": {
