@@ -2,6 +2,7 @@ export { Alias } from "./alias";
 export { Room } from "./room";
 import { esc, noteFromSemitone } from "../guest/invite";
 import { normalizeAlias, releaseAlias } from "./alias";
+import { wellKnownRoute } from "./app_links";
 import type { RoomInfo } from "./room";
 import { turnCredentials } from "./turn";
 
@@ -39,6 +40,7 @@ const ROUTES: Record<string, Route> = {
   "j/2": guestRoute,
   "a/2": aliasRoute,
   "rooms/3": roomsRoute,
+  ".well-known/2": wellKnownRoute,
 };
 
 /** `GET /j/<id>`: la página del invitado. */
