@@ -6,6 +6,13 @@
   "branch": "feature/que-quien-comparte-audio-lo-oiga-como-los",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7f58329deb4216a8ebad5e16c57735686ed1b6947464b7c2b0ce2ab423b095c3",
+    "at": "2026-11-17T06:11:23.022Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 14,
@@ -46,7 +53,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c868e0172e750c9b3060063c2e706d5606eddb7b",
+      "startedAt": "2026-11-17T06:11:23.418Z",
+      "doneAt": "2026-11-17T06:12:51.529Z",
+      "summary": "SharedAudioPlayback (shared_audio_playback.dart) tiene ahora la voz, el volumen y silencio elegidos, la entrada suave, la bajada y la curva, más sharedAudioFadeStep y quietly; el repositorio delega en play/release/setVolume/setMuted sin cambiar su constructor."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -56,12 +73,5 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:7f58329deb4216a8ebad5e16c57735686ed1b6947464b7c2b0ce2ab423b095c3",
-    "at": "2026-11-17T06:11:23.022Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

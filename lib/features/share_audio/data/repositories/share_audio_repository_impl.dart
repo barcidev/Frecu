@@ -9,20 +9,15 @@ import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/data/repositories/current_then.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
-import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
 import 'package:frecu/features/share_audio/data/datasources/share_audio_capture_datasource.dart';
 import 'package:frecu/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart';
 import 'package:frecu/features/share_audio/data/models/share_audio_event.dart';
+import 'package:frecu/features/share_audio/data/repositories/shared_audio_playback.dart';
 import 'package:frecu/features/share_audio/domain/entities/audio_share.dart';
-import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
 import 'package:frecu/features/share_audio/domain/repositories/share_audio_repository.dart';
-import 'package:frecu/features/share_audio/domain/usecases/shared_audio_tone.dart';
 import 'package:frecu/features/share_audio/domain/usecases/shared_audio_volume.dart';
-
-/// Cada cuánto se sube el volumen durante la entrada suave.
-const Duration sharedAudioFadeStep = Duration(milliseconds: 50);
 
 /// Audio compartido sobre la señalización de la frecu (`share_audio`,
 /// `share_offer`, `share_answer`, `share_ice`) y el canal nativo
@@ -31,7 +26,8 @@ const Duration sharedAudioFadeStep = Duration(milliseconds: 50);
 /// Quien comparte ofrece a cada persona un enlace de solo envío; quien lo oye
 /// responde desde la fábrica de recepción nativa. Una persona a la vez: el
 /// anfitrión arbitra y, si devuelve el `share_audio` de otra, se deja de
-/// captar.
+/// captar. El volumen y la curva de lo que suena viven en
+/// [SharedAudioPlayback].
 class ShareAudioRepositoryImpl implements ShareAudioRepository {
   /// Crea el repositorio y escucha la frecu desde ya.
   ///
@@ -47,32 +43,23 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     required VoiceRepository voice,
     required this._iceServers,
     DateTime Function()? clock,
-    this._fadeOver = sharedAudioFadeIn,
-    this._fadeStep = sharedAudioFadeStep,
+    Duration fadeOver = sharedAudioFadeIn,
+    Duration fadeStep = sharedAudioFadeStep,
   }) : _signaling = signaling,
        _rooms = rooms,
        _clock = clock ?? DateTime.now {
     _localId = rooms.localParticipantId;
+    _playback = SharedAudioPlayback(
+      receiver: _receiver,
+      voice: voice,
+      clock: _clock,
+      fadeOver: fadeOver,
+      fadeStep: fadeStep,
+    );
     _subscriptions.addAll([
       signaling.messages.listen(_onMessage),
       events.listen(_onEvent),
       rooms.watchStatus().listen(_onStatus),
-      voice.watchSpeakingPeers().listen((peers) {
-        _speakingPeers = peers;
-        _applyVolume();
-      }),
-      voice.watchIsTalking().listen((talking) {
-        _talking = talking;
-        _applyVolume();
-      }),
-      voice.watchTalkMode().listen((mode) {
-        _talkMode = mode;
-        _applyVolume();
-      }),
-      voice.watchVoiceDetected().listen((detected) {
-        _voiceDetected = detected;
-        _applyVolume();
-      }),
     ]);
   }
 
@@ -82,8 +69,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   final RoomRepository _rooms;
   final List<Map<String, Object?>> Function() _iceServers;
   final DateTime Function() _clock;
-  final Duration _fadeOver;
-  final Duration _fadeStep;
+  late final SharedAudioPlayback _playback;
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final StreamController<AudioShare?> _shareController =
@@ -113,21 +99,6 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   /// candidatos van directo; los demás esperan en [_pendingIce].
   final Set<String> _ready = {};
   final Map<String, List<SignalingShareIceMessage>> _pendingIce = {};
-
-  // Volumen.
-  double _volume = 1;
-  bool _muted = false;
-  Set<String> _speakingPeers = const {};
-  bool _talking = false;
-  TalkMode _talkMode = TalkMode.pushToTalk;
-  bool _voiceDetected = false;
-  DateTime? _fadeStart;
-  Timer? _fadeTimer;
-  double? _applied;
-
-  /// Volumen elegido con el que se envió la última curva al enlace de
-  /// recepción actual.
-  double? _toneVolume;
 
   @override
   Future<bool> isSupported() => _capture.supported();
@@ -229,7 +200,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     _senders.remove(peerId);
     _forgetIce(peerId);
     if (_answered.remove(peerId)) _emitListeners();
-    unawaited(_quietly(() => _capture.closePeer(peerId)));
+    unawaited(quietly(() => _capture.closePeer(peerId)));
   }
 
   Future<void> _onShareAnswer(String from, String sdp) async {
@@ -271,7 +242,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       _answered.clear();
       _emitListeners();
     }
-    await _quietly(_capture.stop);
+    await quietly(_capture.stop);
   }
 
   // ---- Oír ----
@@ -293,8 +264,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       final answer = tuneOpusMusic(raw);
       await _receiver.setLocalAnswer(from, answer);
       if (epoch != _receiveEpoch) return;
-      _startFade();
-      _applyTone();
+      _playback.play();
       _markReady(from);
       if (_signaling.isConnected) {
         _signaling.send(
@@ -311,14 +281,10 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     final peerId = _receiving;
     _receiving = null;
     _receiveEpoch++;
-    _fadeTimer?.cancel();
-    _fadeTimer = null;
-    _fadeStart = null;
-    _applied = null;
-    _toneVolume = null;
+    _playback.release();
     if (peerId == null) return;
     _forgetIce(peerId);
-    unawaited(_quietly(() => _receiver.closePeer(peerId)));
+    unawaited(quietly(() => _receiver.closePeer(peerId)));
   }
 
   /// Quien compartía dejó de hacerlo o se fue.
@@ -330,69 +296,11 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   // ---- Volumen ----
 
   @override
-  Future<void> setVolume(double volume) async {
-    _volume = volume.clamp(0.0, 1.0);
-    _applyVolume();
-    _applyTone();
-  }
+  Future<void> setVolume(double volume) async => _playback.setVolume(volume);
 
   @override
-  Future<void> setMuted({required bool muted}) async {
-    _muted = muted;
-    _applyVolume();
-  }
-
-  bool get _someoneSpeaking =>
-      _speakingPeers.isNotEmpty ||
-      (_talking && _talkMode == TalkMode.pushToTalk) ||
-      _voiceDetected;
-
-  void _startFade() {
-    _fadeStart = _clock();
-    _applied = null;
-    _applyVolume();
-    _fadeTimer?.cancel();
-    _fadeTimer = _fadeOver > Duration.zero
-        ? Timer.periodic(_fadeStep, (_) => _applyVolume())
-        : null;
-  }
-
-  /// Fija la salida del audio compartido mientras se oye a otra persona.
-  void _applyVolume() {
-    final start = _fadeStart;
-    if (_receiving == null || start == null) return;
-    final fade = fadeIn(_clock().difference(start), over: _fadeOver);
-    if (fade >= 1) {
-      _fadeTimer?.cancel();
-      _fadeTimer = null;
-    }
-    final level =
-        sharedAudioVolume(
-          _volume,
-          muted: _muted,
-          someoneSpeaking: _someoneSpeaking,
-        ) *
-        fade;
-    if (level == _applied) return;
-    _applied = level;
-    unawaited(_quietly(() => _receiver.setVolume(level)));
-  }
-
-  /// Envía las curvas del altavoz y de audífonos para el volumen elegido
-  /// mientras se oye a otra persona; solo cuando cambia ese volumen, no con
-  /// el silencio, la bajada al hablar ni la entrada suave.
-  void _applyTone() {
-    final v = _volume;
-    if (_receiving == null || _fadeStart == null || v == _toneVolume) return;
-    _toneVolume = v;
-    unawaited(_quietly(() => _sendTone(v)));
-  }
-
-  /// Las dos curvas para el volumen elegido [v].
-  Future<void> _sendTone(double v) => _receiver.setTone(
-    builtIn: sharedAudioTone(v, output: SharedAudioOutput.builtIn),
-    headphones: sharedAudioTone(v, output: SharedAudioOutput.headphones),
-  );
+  Future<void> setMuted({required bool muted}) async =>
+      _playback.setMuted(muted: muted);
 
   // ---- Candidatos ----
 
@@ -409,7 +317,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
 
   void _addIce(SignalingShareIceMessage m, {required bool sending}) {
     unawaited(
-      _quietly(
+      quietly(
         () => sending
             ? _capture.addIce(
                 m.from,
@@ -519,7 +427,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     if (share != null && share.sharerId != peerId) {
       _setShare(share.copyWith(sharerId: peerId));
     }
-    unawaited(_quietly(() => _capture.setSending(enabled: true)));
+    unawaited(quietly(() => _capture.setSending(enabled: true)));
     _announce();
     for (final sender in [..._senders]) {
       _dropSender(sender);
@@ -558,7 +466,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     status.maybeWhen(
       reconnecting: (_, _) {
         if (_capturing) {
-          unawaited(_quietly(() => _capture.setSending(enabled: false)));
+          unawaited(quietly(() => _capture.setSending(enabled: false)));
         }
       },
       closed: (_) => unawaited(_shutdown()),
@@ -587,20 +495,12 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     }
   }
 
-  static Future<void> _quietly(Future<void> Function() call) async {
-    try {
-      await call();
-    } on Object catch (e, st) {
-      AppLogger.w('Share audio channel call failed', e, st);
-    }
-  }
-
   /// Deja de compartir y de escuchar.
   Future<void> dispose() async {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    _fadeTimer?.cancel();
+    await _playback.dispose();
     if (_capturing) await _releaseCapture();
     _closeReceiver();
     await _shareController.close();

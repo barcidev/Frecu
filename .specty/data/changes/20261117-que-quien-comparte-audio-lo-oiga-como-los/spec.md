@@ -67,7 +67,7 @@ Hoy, quien comparte audio desde Android oye la música directamente de la app de
 
 ## Tareas
 
-- [ ] T1: Sacar el volumen y la curva del repositorio a `SharedAudioPlayback`, sin cambiar el comportamiento
+- [x] T1: Sacar el volumen y la curva del repositorio a `SharedAudioPlayback`, sin cambiar el comportamiento
   - files: lib/features/share_audio/data/repositories/shared_audio_playback.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart
   - ac: AC6
   - verify: flutter test test/features/share_audio
