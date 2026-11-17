@@ -6,6 +6,13 @@
   "branch": "feature/registro-de-diagnostico-en-archivo-para-pruebas",
   "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7e6df2f8eb3bb80faa89bcdd667407652e4dd5849f63ec4699227bd0484a5275",
+    "at": "2026-11-17T20:44:53.365Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 16,
@@ -34,7 +41,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "af234b752ec69d36a1f2d6a51a4af0f21a9ebf78",
+      "startedAt": "2026-11-17T20:44:53.782Z",
+      "doneAt": "2026-11-17T20:47:20.174Z",
+      "summary": "Sumidero de archivo para AppLogger (diagnostic_log.dart): búfer con vaciado asíncrono cada 2 s, rotación a .1 a 5 MB, líneas con hora local y ms, limpieza con sanitizeCrashMessage; activo solo fuera de release y fuera de flutter test; path_provider directo"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -44,12 +61,5 @@
     "AC": 6,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:7e6df2f8eb3bb80faa89bcdd667407652e4dd5849f63ec4699227bd0484a5275",
-    "at": "2026-11-17T20:44:53.365Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

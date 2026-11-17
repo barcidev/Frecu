@@ -63,7 +63,7 @@ En compilaciones debug y profile la app escribe un registro de diagnóstico en u
 
 ## Tareas
 
-- [ ] T1: Sumidero de archivo para AppLogger, solo fuera de release
+- [x] T1: Sumidero de archivo para AppLogger, solo fuera de release
   - files: pubspec.yaml, pubspec.lock, lib/core/logging/diagnostic_log.dart, lib/core/logging/app_logger.dart, test/core/logging/diagnostic_log_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/core/logging
