@@ -68,3 +68,25 @@ Al tocar «Compartir enlace» en la hoja de invitar de una frecu por internet, l
 
 - R1: Sin el texto, quien recibe el enlace no lee el nombre de la frecu en el mensaje — la tarjeta del enlace corto lo trae en `og:title`; el largo solo se usa mientras llega el alias.
 - R2: Hasta desplegar el Worker de C2, `/j/<id>` no tiene tarjeta en producción — queda anotado en la memoria de Specty, junto con probar en WhatsApp en un teléfono real.
+
+## Cierre
+
+### Resumen
+
+«Compartir enlace» de la hoja de invitar de una frecu por internet ya comparte solo el enlace https completo: el corto del alias (`https://join.frecu.app/7KQ2X9#7788`) o, sin alias, el largo (`https://join.frecu.app/j/<id>#c=7788&name=Ruta`), sin el texto «Únete a mi frecu…». `shareTextProvider` pasó a `shareLinkProvider`, que llama `SharePlus.instance.share(ShareParams(uri: link))`, e `InviteShareLink` dejó de recibir `roomName`; bajo el botón se sigue leyendo `join.frecu.app/<alias>`. Se quitó `room.sheets.invite.internet.shareText` de `strings.i18n.json` y `strings_en.i18n.json` y se regeneró slang. Las pruebas de la hoja (AC1 en español e inglés, AC2) y U2 de `internet_room_ui_test.dart` comprueban la URL exacta; AC6 se comprobó con `! grep -rn "shareText" lib` y `flutter analyze` sin avisos.
+
+### Desviaciones
+
+- Se regeneró también `lib/features/room/presentation/providers/room_provider.g.dart`: solo cambia el hash de `roomNotifier`, que ya estaba desfasado en develop y que la comprobación `generated` de Specty pedía regenerar.
+- `dart format` reacomodó una línea larga de `internet_room_ui_test.dart` (el `find.textContaining` del aviso de red sin internet), que ya estaba sin formatear.
+- En `invite_short_link_test.dart` se añadieron las cabeceras de AC1 y AC2 y la de AC5 (del enlace corto) dejó de describir el texto compartido, que ya no existe; las pruebas de AC5 sobre el alias en el estado de la frecu no cambian.
+
+### Decisiones
+
+- El doble de `shareLinkProvider` guarda `Uri` y las pruebas comparan `toString()` con la URL exacta, para que fallen si vuelve a aparecer texto alrededor o cambia el fragmento.
+- `CloudConfig.visibleLink` se queda: lo usa el texto bajo el botón.
+
+### Pendientes
+
+- Comprobar en un teléfono real que WhatsApp (y Mensajes/Telegram) arma la tarjeta con la imagen de Frecu, con el enlace corto y con el largo (este, tras desplegar el Worker de C2) — anotado en la memoria de Specty (P337).
+- El Worker y el invitado web (`cloud/`) van en C2 de la épica.

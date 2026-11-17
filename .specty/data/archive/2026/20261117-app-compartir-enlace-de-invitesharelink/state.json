@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-app-compartir-enlace-de-invitesharelink",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/app-compartir-enlace-de-invitesharelink",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:7bddb8b99e955776480541a7e5f4ee7c9a1b10c0cff95e0daa9d9ea605169bb0",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "097734d6aa86da580f454f437c7a49004ed21feb",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:31:29.267Z",
       "doneAt": "2026-11-17T06:33:13.917Z",
-      "summary": "Se quitó room.sheets.invite.internet.shareText de strings.i18n.json y strings_en.i18n.json y se regeneró slang; también se regeneró el hash desfasado de room_provider.g.dart."
+      "summary": "Se quitó room.sheets.invite.internet.shareText de strings.i18n.json y strings_en.i18n.json y se regeneró slang; también se regeneró el hash desfasado de room_provider.g.dart.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 6,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T06:39:29.968Z"
 }
