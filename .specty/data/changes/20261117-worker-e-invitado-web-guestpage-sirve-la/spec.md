@@ -55,7 +55,7 @@ El enlace largo `/j/<id>` también trae la tarjeta Open Graph (título «Frecu»
   - files: cloud/src/index.ts, cloud/test/preview.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T2: El invitado web comparte solo la URL
+- [x] T2: El invitado web comparte solo la URL
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/guest/call.ts, cloud/test/guest-alias.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test

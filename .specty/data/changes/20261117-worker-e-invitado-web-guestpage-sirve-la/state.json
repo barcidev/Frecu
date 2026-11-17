@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f8e717b862ca9641eb345ff9d2cc54b4f92d9d7d",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:15:12.315Z",
       "doneAt": "2026-11-17T06:16:21.762Z",
-      "summary": "guestPage pone siempre la vista previa (en /j/<id> título «Frecu» y caché pública; con alias su título y no-store) y withPreview añade og:image:type, og:image:width y og:image:height. Prueba nueva en cloud/test/preview.test.ts."
+      "summary": "guestPage pone siempre la vista previa (en /j/<id> título «Frecu» y caché pública; con alias su título y no-store) y withPreview añade og:image:type, og:image:width y og:image:height. Prueba nueva en cloud/test/preview.test.ts.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c8b3ca6c7851b60d466123a943fc3d0db3ff7e5f",
+      "startedAt": "2026-11-17T06:16:22.146Z",
+      "doneAt": "2026-11-17T06:24:11.653Z",
+      "summary": "shareContent(invite, page) devuelve solo la URL (por alias la corta con https y el código; si no, la de la página) y shareLink(url) comparte {url} o la copia; se quitan ShareContent y shareText, y call.ts usa la firma nueva."
     }
   },
   "pending": {

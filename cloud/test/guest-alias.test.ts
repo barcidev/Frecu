@@ -11,7 +11,7 @@ import {
 } from "../guest/invite";
 
 const ID = "0123456789abcdef0123456789abcdef";
-const PAGE = { href: "https://join.frecu.app/7kq2x9#4827", origin: "https://join.frecu.app", host: "join.frecu.app" };
+const PAGE = { href: "https://join.frecu.app/7kq2x9#4827", origin: "https://join.frecu.app" };
 
 /** `fetch` falso que responde [status] con [body] y anota lo que se pidió. */
 function fakeFetch(status: number, body?: unknown) {
@@ -95,35 +95,34 @@ describe("AC6: resolver el alias con /a/<alias>", () => {
   });
 });
 
-describe("AC6: «Compartir enlace» por alias", () => {
-  const byAlias: Invite = { id: ID, code: "4827", alias: "7KQ2X9" };
+describe("AC3: «Compartir enlace» comparte solo la URL", () => {
+  const SHORT = "https://join.frecu.app/7KQ2X9#4827";
+  const byAlias: Invite = { id: ID, code: "4827", alias: "7KQ2X9", roomName: "Ruta del domingo" };
 
-  it("AC6: si entró por alias comparte el enlace corto con el texto de la app", () => {
-    expect(shareContent(byAlias, "Ruta del domingo", STRINGS.es, PAGE)).toEqual({
-      text: "Únete a mi frecu «Ruta del domingo» en Frecu: join.frecu.app/7KQ2X9#4827",
-    });
-    expect(shareContent(byAlias, "Ruta del domingo", STRINGS.en, PAGE)).toEqual({
-      text: "Join my frecu “Ruta del domingo” on Frecu: join.frecu.app/7KQ2X9#4827",
-    });
+  it("AC3: por alias, la URL corta con https y el código, aunque ya sepa el nombre", () => {
+    expect(shareContent(byAlias, PAGE)).toBe(SHORT);
+    expect(shareContent({ ...byAlias, roomName: undefined }, PAGE)).toBe(SHORT);
   });
 
-  it("AC6: sin nombre todavía comparte solo el enlace corto", () => {
-    expect(shareContent(byAlias, undefined, STRINGS.es, PAGE)).toEqual({ url: "https://join.frecu.app/7KQ2X9#4827" });
+  it("AC3: por el enlace largo, la URL de la página como hoy", () => {
+    const long: Invite = { id: ID, code: "4827", roomName: "Ruta" };
+    const href = `https://join.frecu.app/j/${ID}#c=4827&n=7&name=Ruta`;
+    expect(shareContent(long, { ...PAGE, href })).toBe(href);
   });
 
-  it("AC6: si entró por el enlace largo comparte el largo como hoy", () => {
-    const long: Invite = { id: ID, code: "4827" };
-    const href = `https://join.frecu.app/j/${ID}#c=4827&n=7`;
-    expect(shareContent(long, "Ruta", STRINGS.es, { ...PAGE, href })).toEqual({ url: href });
-  });
-
-  it("AC6: el texto va a la hoja del sistema o, sin ella, al portapapeles", async () => {
-    const text = "Únete a mi frecu «Ruta» en Frecu: join.frecu.app/7KQ2X9#4827";
+  it("AC3: la hoja del sistema recibe solo {url}; sin ella, se copia la misma URL", async () => {
     const shared: unknown[] = [];
-    expect(await shareLink({ text }, { share: async (d) => void shared.push(d), copy: async () => true })).toBe("shared");
-    expect(shared).toEqual([{ text }]);
+    expect(await shareLink(SHORT, { share: async (d) => void shared.push(d), copy: async () => true })).toBe("shared");
+    expect(shared).toEqual([{ url: SHORT }]);
     const copied: string[] = [];
-    expect(await shareLink({ text }, { copy: async (s) => (copied.push(s), true) })).toBe("copied");
-    expect(copied).toEqual([text]);
+    expect(await shareLink(SHORT, { copy: async (s) => (copied.push(s), true) })).toBe("copied");
+    expect(copied).toEqual([SHORT]);
+  });
+});
+
+describe("AC4: sin el texto para compartir", () => {
+  it("AC4: i18n ya no tiene shareText, ni en español ni en inglés", () => {
+    expect(Object.keys(STRINGS.es)).not.toContain("shareText");
+    expect(Object.keys(STRINGS.en)).not.toContain("shareText");
   });
 });
