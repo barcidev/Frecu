@@ -57,12 +57,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f0b5825749bcaf4e413f412f45709259ea6bd9e5",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:42:30.761Z",
       "doneAt": "2026-11-17T19:45:57.345Z",
-      "summary": "El invitado web prueba el beat tras el welcome; con beat_ack manda beat cada 5 s y ping cada 30 s, y se da por caído tras 15 s sin nada o 45 s sin el anfitrión; sin beat_ack sigue como hoy."
+      "summary": "El invitado web prueba el beat tras el welcome; con beat_ack manda beat cada 5 s y ping cada 30 s, y se da por caído tras 15 s sin nada o 45 s sin el anfitrión; sin beat_ack sigue como hoy.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "1b62a6cb376e3f30190ab09e4d868d4b44ecf9e0",
+      "startedAt": "2026-11-17T19:45:57.760Z",
+      "doneAt": "2026-11-17T19:49:27.769Z",
+      "summary": "El cliente de señalización, por el socket de invitado del Worker, prueba el beat tras la primera respuesta; con beat_ack manda beat en cada latido y ping cada 30 s, y cae tras 45 s sin el anfitrión."
     }
   },
   "pending": {

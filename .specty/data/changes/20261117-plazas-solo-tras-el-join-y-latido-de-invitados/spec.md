@@ -68,7 +68,7 @@ Que un socket de invitado del Worker no ocupe plaza ni moleste al anfitrión has
   - files: cloud/guest/session.ts, cloud/test/session.test.ts
   - ac: AC6, AC7
   - verify: cd cloud && npm test
-- [ ] T3: Latido corto del invitado de la app
+- [x] T3: Latido corto del invitado de la app
   - files: lib/features/room/data/datasources/signaling_client_datasource.dart, test/features/room/data/cloud_guest_beat_test.dart
   - ac: AC5, AC7
   - verify: flutter test test/features/room/data/cloud_guest_beat_test.dart test/features/room/data/internet_room_test.dart
