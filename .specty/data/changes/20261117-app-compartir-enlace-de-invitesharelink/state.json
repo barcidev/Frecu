@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-app-compartir-enlace-de-invitesharelink",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/app-compartir-enlace-de-invitesharelink",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
   "revision": 1,
@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "39a615a3171984a566940cc21a203f09c0f474e2",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:23:07.293Z",
       "doneAt": "2026-11-17T06:31:28.984Z",
-      "summary": "InviteShareLink comparte solo el enlace completo (corto o largo) con el nuevo shareLinkProvider y ShareParams(uri:), sin roomName; las pruebas AC1, AC2 y U2 comprueban la URL exacta."
+      "summary": "InviteShareLink comparte solo el enlace completo (corto o largo) con el nuevo shareLinkProvider y ShareParams(uri:), sin roomName; las pruebas AC1, AC2 y U2 comprueban la URL exacta.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "097734d6aa86da580f454f437c7a49004ed21feb",
+      "startedAt": "2026-11-17T06:31:29.267Z",
+      "doneAt": "2026-11-17T06:33:13.917Z",
+      "summary": "Se quitó room.sheets.invite.internet.shareText de strings.i18n.json y strings_en.i18n.json y se regeneró slang; también se regeneró el hash desfasado de room_provider.g.dart."
     }
   },
   "pending": {

@@ -59,7 +59,7 @@ Al tocar «Compartir enlace» en la hoja de invitar de una frecu por internet, l
   - files: lib/features/room/presentation/providers/share_provider.dart, lib/features/room/presentation/providers/share_provider.g.dart, lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_short_link_test.dart, test/features/room/presentation/internet_room_ui_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/presentation/invite_short_link_test.dart test/features/room/presentation/internet_room_ui_test.dart test/features/room/presentation/room_sheets_test.dart
-- [ ] T2: Quitar `shareText` de las traducciones y regenerar slang
+- [x] T2: Quitar `shareText` de las traducciones y regenerar slang
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart
   - ac: AC6
   - verify: flutter analyze && ! grep -rn "shareText" lib
