@@ -62,7 +62,7 @@ Que el Worker solo entregue credenciales TURN a quien está en la frecu (su IP t
   - files: cloud/guest/call.ts, cloud/test/call_turn.test.ts
   - ac: AC10
   - verify: npm --prefix cloud run typecheck && npm --prefix cloud test
-- [ ] T3: Documentar el protocolo y el corte de compatibilidad
+- [x] T3: Documentar el protocolo y el corte de compatibilidad
   - files: docs/protocolo.md, cloud/README.md
   - ac: AC8, AC9, AC10
   - verify: npm --prefix cloud test

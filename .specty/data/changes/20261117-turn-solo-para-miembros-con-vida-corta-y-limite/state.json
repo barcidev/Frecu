@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-turn-solo-para-miembros-con-vida-corta-y-limite",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/turn-solo-para-miembros-con-vida-corta-y-limite",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
@@ -51,14 +51,25 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "cloud/guest/mesh.ts"
-      ],
-      "attempts": 1,
       "baseCommit": "06d38bddc262a6a9632034eb1e30fd58979d1ff5",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:25:57.563Z",
       "doneAt": "2026-11-17T19:27:22.594Z",
-      "summary": "El invitado web crea LazyIceServers (mesh.ts) y pide POST /turn al recibir el welcome, con un reintento a 1 s ante 403; la malla y el audio compartido esperan la misma promesa."
+      "summary": "El invitado web crea LazyIceServers (mesh.ts) y pide POST /turn al recibir el welcome, con un reintento a 1 s ante 403; la malla y el audio compartido esperan la misma promesa.",
+      "scopeExtra": [
+        "cloud/guest/mesh.ts"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/worker-configuration.d.ts"
+      ],
+      "attempts": 1,
+      "baseCommit": "14ec45a7c603e12e51e01199a08ef475f48b2d4f",
+      "startedAt": "2026-11-17T19:27:22.912Z",
+      "doneAt": "2026-11-17T19:29:20.457Z",
+      "summary": "README del Worker y protocolo: /turn solo para miembros (403), 4 h con TURN_TTL_SECONDS, límite de 10/min por IP (429) y el corte de compatibilidad; tipos regenerados con wrangler types."
     }
   },
   "pending": {
