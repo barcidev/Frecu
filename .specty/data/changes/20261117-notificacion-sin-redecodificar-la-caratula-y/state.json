@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-notificacion-sin-redecodificar-la-caratula-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/notificacion-sin-redecodificar-la-caratula-y",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9339c9dc6cfb2a5f8d5555b016fcabfcc09001fd",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:23:43.994Z",
       "doneAt": "2026-11-17T19:25:35.812Z",
-      "summary": "ForegroundServiceDataSource recuerda la última carátula enviada y, si la siguiente es la misma (identical), manda update con keepArt sin bytes; start/stop la olvidan. FrecuRoomService reutiliza el Bitmap del contenido anterior con keepArt. Pruebas AC1/AC2 en room_notification_test.dart."
+      "summary": "ForegroundServiceDataSource recuerda la última carátula enviada y, si la siguiente es la misma (identical), manda update con keepArt sin bytes; start/stop la olvidan. FrecuRoomService reutiliza el Bitmap del contenido anterior con keepArt. Pruebas AC1/AC2 en room_notification_test.dart.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4631d3a30e5f1f15a56a67080aef7b5a59b7c22e",
+      "startedAt": "2026-11-17T19:25:36.245Z",
+      "doneAt": "2026-11-17T19:26:54.877Z",
+      "summary": "HotspotNetworkDetector re-escanea al recibir WIFI_AP_STATE_CHANGED / TETHER_STATE_CHANGED o un cambio de redes de Android (a 0,5 s y 3 s), con repaso de respaldo cada 30 s (antes 5 s); destroy quita el receptor y lo programado. Compila con compileDebugKotlin; prueba en teléfonos queda para C9."
     }
   },
   "pending": {

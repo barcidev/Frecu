@@ -53,7 +53,7 @@ Que la tarjeta de la frecu en Android no reenvíe ni vuelva a decodificar la car
   - files: lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/pages/room_notification.dart, android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, test/features/room/presentation/room_notification_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/presentation/room_notification_test.dart test/features/room/data/foreground_service_datasource_test.dart
-- [ ] T2: Vigía de la zona Wi-Fi por eventos con respaldo de 30 s
+- [x] T2: Vigía de la zona Wi-Fi por eventos con respaldo de 30 s
   - files: android/app/src/main/kotlin/com/frecu/frecu/HotspotNetworkDetector.kt
   - ac: AC3
   - verify: cd android && ./gradlew :app:compileDebugKotlin
