@@ -5,6 +5,8 @@ interface __BaseEnv_Env {
 	ASSETS: Fetcher;
 	TURN_KEY_ID: string;
 	TURN_KEY: string;
+	TURN_TTL_SECONDS: "14400";
+	TURN_LIMITER: RateLimit;
 	ROOMS: DurableObjectNamespace<import("./src/index").Room>;
 	ALIAS: DurableObjectNamespace<import("./src/index").Alias>;
 }

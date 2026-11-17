@@ -54,7 +54,7 @@ Que el Worker solo entregue credenciales TURN a quien está en la frecu (su IP t
 
 ## Tareas
 
-- [ ] T1: TURN solo para miembros, con vida corta y límite por IP en el Worker
+- [x] T1: TURN solo para miembros, con vida corta y límite por IP en el Worker
   - files: cloud/src/room.ts, cloud/src/index.ts, cloud/src/turn.ts, cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/test/worker.test.ts
   - ac: AC8, AC9
   - verify: npm --prefix cloud run typecheck && npm --prefix cloud test

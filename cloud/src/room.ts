@@ -58,9 +58,13 @@ export interface PublicRoomInfo extends RoomInfo {
   alias?: string;
 }
 
+/** `k`: hash de la IP del socket ([ipKey]), para `POST /turn`. */
 type Attachment =
-  | { role: "host"; retired?: boolean; term?: number }
-  | { role: "guest"; c: string; closing?: boolean };
+  | { role: "host"; retired?: boolean; term?: number; k?: string }
+  | { role: "guest"; c: string; closing?: boolean; k?: string };
+
+/** Quién pide `POST /turn`: alguien de la sala, un extraño o una sala sin anfitrión. */
+export type TurnAccess = "member" | "stranger" | "no_host";
 
 /**
  * Una sala: relé en estrella entre un anfitrión y sus invitados.
@@ -80,9 +84,16 @@ type Attachment =
  * anfitrión publica el nombre y la nota con `room_info`, que no se reenvía.
  */
 export class Room extends DurableObject<Env> {
-  /** Si la sala tiene un anfitrión conectado. */
-  async hasHost(): Promise<boolean> {
-    return this.currentHost() !== undefined;
+  /**
+   * Si [ip] tiene un socket abierto en la sala: el anfitrión vigente o un
+   * invitado que no se fue. Así solo los miembros reciben credenciales TURN.
+   */
+  async turnAccess(ip: string): Promise<TurnAccess> {
+    const host = this.currentHost();
+    if (host === undefined) return "no_host";
+    const k = await ipKey(ip);
+    const sockets = [host, ...this.openGuests()];
+    return sockets.some((ws) => attachmentOf(ws)?.k === k) ? "member" : "stranger";
   }
 
   /** El id, el alias y los datos públicos de la sala (`undefined` si no tiene id). */
@@ -122,7 +133,11 @@ export class Room extends DurableObject<Env> {
 
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [HOST_TAG]);
-    server.serializeAttachment({ role: "host", term: claim.term } satisfies Attachment);
+    server.serializeAttachment({
+      role: "host",
+      term: claim.term,
+      k: await ipKey(ipOf(request)),
+    } satisfies Attachment);
     await this.ctx.storage.delete(GRACE_KEY);
     await this.ctx.storage.deleteAlarm();
     const alias = await this.ensureAlias(roomIdOf(request));
@@ -204,12 +219,11 @@ export class Room extends DurableObject<Env> {
     }
 
     const c = randomId();
-    const ip = request.headers.get("CF-Connecting-IP") ?? "";
-    const k = (await sha256Hex(ip)).slice(0, 16);
+    const k = await ipKey(ipOf(request));
 
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [GUEST_TAG, guestTag(c)]);
-    server.serializeAttachment({ role: "guest", c } satisfies Attachment);
+    server.serializeAttachment({ role: "guest", c, k } satisfies Attachment);
     host.send(JSON.stringify({ t: "open", c, k }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -447,6 +461,16 @@ function utf8Length(text: string): number {
   // Atajo: cada unidad UTF-16 ocupa a lo sumo 3 bytes en UTF-8.
   if (text.length * 3 <= MAX_MESSAGE_BYTES) return text.length;
   return new TextEncoder().encode(text).byteLength;
+}
+
+/** La IP de quien llega (`CF-Connecting-IP`), o vacía. */
+export function ipOf(request: Request): string {
+  return request.headers.get("CF-Connecting-IP") ?? "";
+}
+
+/** Hash corto de una IP (16 hex de SHA-256): el `k` de `open` y de `/turn`. */
+export async function ipKey(ip: string): Promise<string> {
+  return (await sha256Hex(ip)).slice(0, 16);
 }
 
 export async function sha256Hex(text: string): Promise<string> {

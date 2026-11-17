@@ -6,6 +6,13 @@
   "branch": "feature/turn-solo-para-miembros-con-vida-corta-y-limite",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a325f23214884cbc4ba3ef71094335f73f918ed56d3b8fe65a7b2eb96b482364",
+    "at": "2026-11-17T19:23:50.602Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -32,7 +39,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "eeaa2be64c835b6b30d47d96ad30d5c810c8d2b9",
+      "startedAt": "2026-11-17T19:23:50.996Z",
+      "doneAt": "2026-11-17T19:25:57.178Z",
+      "summary": "POST /turn: límite TURN_LIMITER de 10/min por IP (429) antes de despertar la sala; Room.turnAccess exige que el hash de IP sea de un socket abierto (403 si no); ttl desde TURN_TTL_SECONDS (14400). Prueba existente de ttl pasa a 14400."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 10,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a325f23214884cbc4ba3ef71094335f73f918ed56d3b8fe65a7b2eb96b482364",
-    "at": "2026-11-17T19:23:50.602Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
