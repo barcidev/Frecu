@@ -59,3 +59,24 @@ Para las pruebas en la calle (en moto), el invitado web puede guardar un registr
 ## Riesgos
 
 - R1: getStats cada 10 s en un teléfono viejo — solo corre con el diagnóstico activo.
+
+## Cierre
+
+### Resumen
+
+El invitado web guarda, solo con `?diag=1` (o la marca `frecu.diag`), un registro en `localStorage` (`frecu.diag.log`, tope 1,5 MB) con eventos de sesión, socket, latido, `/turn`, enlaces y un muestreo de getStats; se lee con `frecuDiag.dump()`.
+
+### Desviaciones
+
+- A pedido del coordinador durante T1: muestreo cada 2 s mientras alguien habla (10 s el resto) y, por pista entrante, `audioLevel`, retardo medio del jitter buffer, cortes (`concealmentEvents`), `concealedSamples/totalSamplesReceived`, aceleración/deceleración y bitrate entrante calculado; formato `clave=valor`.
+- `call.ts` pasaba de 500 líneas: el diagnóstico de la llamada y el socket del navegador van en `cloud/guest/call_diag.ts` (alcance S1).
+
+### Decisiones
+
+- La marca `frecu.diag` queda guardada al abrir con `?diag=1`, para que siga activo al recargar sin el parámetro; `frecuDiag.off()` la quita.
+- Los candidatos ICE solo se resumen a tipo/protocolo; los ids van recortados a 6 caracteres; no se registran mensajes `ice`.
+
+### Pendientes
+
+- AC4 y AC5 se comprueban a mano en la prueba real (no hay prueba automática del cableado en `call.ts`).
+- El Worker no se desplegó: lo despliega la persona.
