@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "20261117-eficiencia-seguridad-del-worker-y-diagnostico",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/eficiencia-seguridad-del-worker-y-diagnostico",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:98a7e05cdf2b6b0e77e1878120bdc33c2190df02481865c265c756ce83f28f58",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:3da3bf2d71e0ef2a01e7982f6bc2499a4686acfcc2076e188f3fb99648f4374b",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:d8027f0c6d8c443eed6ce82e1fc895075e82bdb6a0d8bbc766d8c33c8175c4b1",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:d9f42ff44b3bd376888b2a7d1e8247b73d839203687241f52e0d6791e43c6e3d",
+      "decision": "confirmed"
+    },
+    "A5": {
+      "hash": "sha256:45471cdeb4097533efd172386cb27f0f576a7fb625507700bb62acfc026e6af3",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:ec418ae201ba987abb4f1d2bca1e0f9472d90ae355c206c03e4b995b4e514c14",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:6d797df281290c5e66d3320635a6fce7f07d92f08debb1abc1915df6b67245c8",
+      "decision": "confirmed"
+    },
+    "A8": {
+      "hash": "sha256:4dee7b7458a2fac8938743c94d48cc7692f0c98a563b11d666f0097325730d25",
+      "decision": "confirmed"
+    },
+    "A9": {
+      "hash": "sha256:2d9298940ffc98e3515dec10db81bbca8efa99a0d898c6986bc92102af7abd16",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 9,
+    "AC": 19,
+    "C": 9,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9481c56e26f7c70668e214b7c275619321053ef5b50a6c17f4247de45471eb94",
+    "at": "2026-11-17T19:20:06.325Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
