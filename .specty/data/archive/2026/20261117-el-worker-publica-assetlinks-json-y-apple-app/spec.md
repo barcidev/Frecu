@@ -55,3 +55,25 @@ El Worker de `join.frecu.app` sirve los dos archivos que asocian el dominio a la
 
 - R1: La huella de depuración deja que una app firmada con la clave de depuración de este Mac reclame los enlaces y lea el código del fragmento — esa clave solo está en este Mac; hay que cambiarla por la de Play App Signing antes de publicar en la tienda (queda anotado).
 - R2: Hay cambios en paralelo sobre `cloud/src/index.ts` y `cloud/README.md` — la ruta vive en `cloud/src/app_links.ts`; `index.ts` solo suma un import y una entrada en `ROUTES`, y el README una fila y una sección al final.
+
+## Cierre
+
+### Resumen
+
+El Worker sirve `GET /.well-known/assetlinks.json` (relación `delegate_permission/common.handle_all_urls` para `com.frecu.frecu` con la huella SHA-256 de depuración) y `GET /.well-known/apple-app-site-association` (`applinks.details` para `6C8T355C66.com.frecu.frecu` con `/j/*` y `/??????`) desde `cloud/src/app_links.ts`. Responde `application/json` sin redirección, con `Cache-Control: public, max-age=3600` y `nosniff`; `HEAD` sin cuerpo, `405` a otros métodos y `404` a otros archivos. Verificado con `npm run typecheck`, `npm test` (254 pruebas) y `npx wrangler deploy --dry-run`.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Solo el formato `appIDs` y `components` de `apple-app-site-association` (iOS 13+), porque la app pide iOS 15.
+- La prueba compara contra los valores literales (paquete, App ID y huella de depuración) y no contra las constantes de `app_links.ts`, para que sea un contrato y no repita el código.
+- El `405` lleva `Allow: GET, HEAD`, con su propia respuesta en `app_links.ts` para no tocar más de `index.ts`.
+
+### Pendientes
+
+- Desplegar el Worker para que Android verifique los App Links e iOS asocie el dominio (P335). Lo decide el usuario.
+- Agregar la huella de Play App Signing y quitar la de depuración antes de publicar en Play (P336).
+- C2 a C5 de la épica.
