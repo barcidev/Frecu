@@ -82,16 +82,25 @@ Que una frecu abierta gaste menos batería y CPU (sondeos más espaciados, sobre
 - C5: Plazas solo tras el `join` y latido de invitados con auto-respuesta, depende de C4 (`cloud/src/room.ts`, `cloud/guest/session.ts`, `signaling_client_datasource.dart`, `network_constants.dart`, `signaling_message.dart` si hace falta el latido nuevo, pruebas en `cloud/test/` y `test/`, `docs/protocolo.md`)
   - ac: AC11, AC12
   - depends: C4
-- C6: Firebase Crashlytics opcional y sin datos personales (`pubspec.yaml`, `bootstrap.dart`, `lib/core/logging/`, `android/settings.gradle.kts`, `android/app/build.gradle.kts`, `ios/Runner/AppDelegate.swift` o `Podfile` si hace falta, `.gitignore` de los archivos de Firebase, `docs/plataforma.md`, `docs/tiendas.md`)
-  - ac: AC13, AC14, AC15
+- C6: Firebase Crashlytics opcional y sin datos personales: reportero en Dart (`pubspec.yaml`, `lib/core/logging/`, `bootstrap.dart` y su prueba)
+  - ac: AC13, AC14
 - C7: Pruebas con puerto efímero y formato al día (`signalingPort: 0` o `port: 0` en `room_repository_test.dart`, `host_rivalry_test.dart`, `room_handover_test.dart`, `room_reconnect_test.dart`, `host_failover_test.dart`, `background_reconnect_test.dart`, `host_silence_test.dart`, `room_session_test.dart` y las demás que abran el servidor; `dart format` de `app_router.dart`, `permissions_page.dart`, `permissions_step.dart` y `permissions_step_test.dart`)
   - ac: AC16, AC18
 - C8: Prueba de integración mínima que arranca la app, depende de C6 (`integration_test/app_test.dart`, `integration_test` en `dev_dependencies` de `pubspec.yaml`, instrucciones en `docs/fases.md`)
   - ac: AC17
   - depends: C6
-- C9: Prueba en teléfonos reales de batería, voz, notificación y TURN (manual), depende de C1, C2, C3, C4, C5 y C6
+- C9: Prueba en teléfonos reales de batería, voz, notificación y TURN (manual), depende de C1, C2, C3, C4, C5, C6, C10, C11 y C12
   - ac: AC19
-  - depends: C1, C2, C3, C4, C5, C6
+  - depends: C1, C2, C3, C4, C5, C6, C10, C11, C12
+- C10: Configuración Android opcional de Firebase, depende de C6 (plugins `com.google.gms.google-services` 4.6.0 y `com.google.firebase.crashlytics` 3.0.8 con `apply false` en `android/settings.gradle.kts` y aplicados en `android/app/build.gradle.kts` solo si existe `android/app/google-services.json`; meta-data `firebase_crashlytics_collection_enabled=false` en `android/app/src/main/AndroidManifest.xml`; `.gitignore` de `google-services.json` y `GoogleService-Info.plist`)
+  - ac: AC13, AC14
+  - depends: C6
+- C11: Configuración iOS opcional de Firebase, depende de C6 (fase Run Script en `ios/Runner.xcodeproj/project.pbxproj` que copia `ios/Runner/GoogleService-Info.plist` al paquete solo si existe, `FirebaseCrashlyticsCollectionEnabled=NO` en `ios/Runner/Info.plist`, `ios/Podfile.lock` tras `pod install`; `flutter build ios --no-codesign` sin configuración)
+  - ac: AC13, AC14
+  - depends: C6
+- C12: Paso a paso de Firebase en `docs/plataforma.md` y declaraciones de datos de diagnóstico en `docs/tiendas.md`, depende de C10 y C11
+  - ac: AC15
+  - depends: C10, C11
 
 ## Riesgos
 

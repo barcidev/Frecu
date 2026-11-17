@@ -5,7 +5,14 @@
   "phase": "implementing",
   "branch": "feature/eficiencia-seguridad-del-worker-y-diagnostico",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:428bb276fd17757b6914bfdc42617fec8410c6d1c5e77b370bd7ea29f25e52a0",
+    "at": "2026-11-17T19:33:51.864Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -60,14 +67,7 @@
   "maxIds": {
     "A": 9,
     "AC": 19,
-    "C": 9,
+    "C": 12,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:9481c56e26f7c70668e214b7c275619321053ef5b50a6c17f4247de45471eb94",
-    "at": "2026-11-17T19:20:06.325Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
