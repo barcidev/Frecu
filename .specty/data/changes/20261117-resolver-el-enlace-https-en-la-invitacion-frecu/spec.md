@@ -73,7 +73,7 @@ La app aprende a convertir el enlace https de una frecu (`join.frecu.app/j/<id>#
   - files: lib/core/constants/cloud_config.dart, test/core/constants/cloud_config_links_test.dart
   - ac: AC6
   - verify: flutter test test/core/constants/cloud_config_links_test.dart test/core/constants/cloud_config_test.dart
-- [ ] T2: Contrato `InviteAliasLookup` e `InviteAliasDataSource` (`GET /a/<alias>`)
+- [x] T2: Contrato `InviteAliasLookup` e `InviteAliasDataSource` (`GET /a/<alias>`)
   - files: lib/features/lobby/domain/repositories/invite_alias_lookup.dart, lib/features/lobby/data/datasources/invite_alias_datasource.dart, test/features/lobby/data/invite_alias_datasource_test.dart
   - ac: AC2, AC3
   - verify: flutter test test/features/lobby/data/invite_alias_datasource_test.dart

@@ -47,12 +47,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ddf39ea60a45c7da953c286393709994ef84c309",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:20:53.296Z",
       "doneAt": "2026-11-17T06:24:19.337Z",
-      "summary": "CloudConfig.aliasInfo (<base>/a/<alias>) e isOwnLink (http(s) del mismo host, sin mayúsculas; falso sin punto de encuentro); pruebas en cloud_config_links_test.dart"
+      "summary": "CloudConfig.aliasInfo (<base>/a/<alias>) e isOwnLink (http(s) del mismo host, sin mayúsculas; falso sin punto de encuentro); pruebas en cloud_config_links_test.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "60dcd15d2fbe6657a8cf8c95c532baba6bb562cc",
+      "startedAt": "2026-11-17T06:24:19.706Z",
+      "doneAt": "2026-11-17T06:31:22.982Z",
+      "summary": "Contrato InviteAliasLookup (isAvailable y resolve) e InviteAliasDataSource: GET /a/<alias> con HttpClient y espera de 5 s, sin el código; 404 o algo que no es una frecu da hostUnreachable, sin conexión/otro estado/espera/sin punto de encuentro da network; pruebas contra un servidor HTTP local"
     }
   },
   "pending": {
