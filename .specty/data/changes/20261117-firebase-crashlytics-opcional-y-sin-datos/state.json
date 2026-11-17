@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-firebase-crashlytics-opcional-y-sin-datos",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/firebase-crashlytics-opcional-y-sin-datos",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
@@ -40,12 +40,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "87d88c026d502378fb92f7a670dc22beefc8bd04",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:25:12.996Z",
       "doneAt": "2026-11-17T19:26:43.394Z",
-      "summary": "CrashReporter con CrashSink, CrashReport y sanitizeCrashMessage (URL, correo, UUID, IP, comillas, hex y números de 4+ cifras, recorte a 500); se desactiva sin conexión o en debug y no lanza al enviar; 9 pruebas"
+      "summary": "CrashReporter con CrashSink, CrashReport y sanitizeCrashMessage (URL, correo, UUID, IP, comillas, hex y números de 4+ cifras, recorte a 500); se desactiva sin conexión o en debug y no lanza al enviar; 9 pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ],
+      "attempts": 1,
+      "baseCommit": "eace085ad71c70ff628e2f3b1761c8f9c6b2592d",
+      "startedAt": "2026-11-17T19:26:43.697Z",
+      "doneAt": "2026-11-17T19:30:16.213Z",
+      "summary": "firebase_core y firebase_crashlytics; connectFirebaseCrashlytics devuelve null sin configuración; bootstrap arranca CrashReporter solo en release e installErrorHandlers informa errores de Flutter y plataforma; apk debug compila sin configuración"
     }
   },
   "pending": {
@@ -56,6 +67,7 @@
     "A": 3,
     "AC": 4,
     "T": 2,
-    "R": 1
+    "R": 1,
+    "S": 1
   }
 }

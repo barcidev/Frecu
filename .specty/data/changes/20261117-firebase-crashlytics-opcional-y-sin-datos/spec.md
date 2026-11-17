@@ -55,7 +55,7 @@ Tener en la app el reportero de fallos con Firebase Crashlytics, sin datos perso
   - files: lib/core/logging/crash_reporter.dart, test/core/logging/crash_reporter_test.dart
   - ac: AC2, AC3, AC4
   - verify: flutter test test/core/logging/crash_reporter_test.dart
-- [ ] T2: Firebase Crashlytics como sumidero y arranque en `bootstrap`
+- [x] T2: Firebase Crashlytics como sumidero y arranque en `bootstrap`
   - files: pubspec.yaml, pubspec.lock, lib/core/logging/firebase_crash_sink.dart, lib/bootstrap.dart
   - ac: AC1, AC3
   - verify: flutter test test/bootstrap_test.dart test/bootstrap_locale_test.dart && flutter build apk --debug
