@@ -65,7 +65,7 @@ Hoy entrar a una frecu pausa la música y la navegación de otras apps (Spotify,
   - files: lib/features/room/data/repositories/other_audio_ducker.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/other_audio_focus_test.dart
   - ac: AC2, AC3
   - verify: flutter analyze && flutter test test/features/room
-- [ ] T3: Documentar el foco de audio
+- [x] T3: Documentar el foco de audio
   - files: docs/audio.md
   - ac: AC5
   - verify: flutter analyze && flutter test

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-otras-apps-siguen-sonando-y-bajan-solo-mientras",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/otras-apps-siguen-sonando-y-bajan-solo-mientras",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
@@ -55,12 +55,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6ceefb19369242e59ae2b4c0d528ec7ad22788f7",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:55:20.865Z",
       "doneAt": "2026-11-17T15:59:30.729Z",
-      "summary": "OtherAudioDucker baja a las demás apps una vez con la primera voz de un par y las suelta 1 s tras la última; VoiceRepositoryImpl lo conecta a los pares que hablan y lo suelta enseguida al salir y al liberar."
+      "summary": "OtherAudioDucker baja a las demás apps una vez con la primera voz de un par y las suelta 1 s tras la última; VoiceRepositoryImpl lo conecta a los pares que hablan y lo suelta enseguida al salir y al liberar.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "884937ae60606b5bf99b8ae7a990ba090b5fb6d8",
+      "startedAt": "2026-11-17T15:59:32.135Z",
+      "doneAt": "2026-11-17T16:03:43.986Z",
+      "summary": "docs/audio.md explica el foco de audio: en Android audioswitch sin foco y gainTransientMayDuck solo mientras habla un par (soltado 1 s después); en iOS mixWithOthers y rutas que lo conservan."
     }
   },
   "pending": {
