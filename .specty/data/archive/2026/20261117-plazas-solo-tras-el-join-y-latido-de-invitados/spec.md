@@ -81,3 +81,26 @@ Que un socket de invitado del Worker no ocupe plaza ni moleste al anfitrión has
 
 - R1: Una app anterior con un Worker nuevo sigue mandando `ping` cada 5 s (llega al anfitrión como hoy): no ahorra, pero funciona.
 - R2: Un anfitrión que se queda mudo con el socket abierto se nota a los 45 s en lugar de 15 s — normalmente el Durable Object nota antes el cierre de su relé y manda `host_lost`.
+
+## Cierre
+
+### Resumen
+
+El Durable Object deja pendiente a cada socket de invitado hasta su `join`: no ocupa plaza, no cuenta para `/turn` y el anfitrión no recibe `open` hasta entonces (luego `open` y el `msg` con el `join`); sin `join` en 10 s o con otro primer mensaje se cierra con `1008`, con la sala llena con `1013`, y hay un tope de 16 pendientes. Responde `{"type":"beat"}` con `{"type":"beat_ack"}` por auto-respuesta. El invitado web y el de la app prueban el `beat` tras la primera respuesta del anfitrión y, con `beat_ack`, mandan `beat` cada 5 s y `ping` cada 30 s, dándose por caídos a los 15 s sin nada o a los 45 s sin el anfitrión. Pruebas: `cd cloud && npm test` (todas verdes) y `flutter test test/features/room/data` (verdes, con `cloud_guest_beat_test.dart` nuevo).
+
+### Desviaciones
+
+- Las constantes del latido de la app (`defaultCloudPingInterval`, `defaultHostSilenceTimeout`, `beatSignal`, `beatAck`) viven en `SignalingClientDataSource` en lugar de `network_constants.dart`, para que el corte quede en dos módulos.
+- `cloud/README.md` se actualizó en T4 en vez de T1.
+- El `beat` no sale al abrir el socket sino tras la primera respuesta del anfitrión (el `welcome`): así el `join` sigue siendo lo único que se envía al abrir.
+
+### Decisiones
+
+- Compatibilidad: sin `beat_ack` (Worker anterior o el punto de encuentro falso de las pruebas) el invitado sigue con `ping` cada 5 s; el `beat` de prueba llega al anfitrión, que lo descarta.
+- Plazo de 45 s sin mensajes del anfitrión, para no quedar colgado de un anfitrión mudo ahora que el `beat_ack` mantiene vivo el plazo de 15 s.
+- La alarma del Durable Object, mientras hay anfitrión, solo cierra pendientes vencidos y se reprograma al siguiente plazo.
+
+### Pendientes
+
+- Desplegar el Worker (no se desplegó: solo código y pruebas).
+- Probar en teléfonos reales con el Worker desplegado (corte C9): que los invitados app y web entran, que el `beat_ack` llega y que una frecu larga no suelta a nadie.

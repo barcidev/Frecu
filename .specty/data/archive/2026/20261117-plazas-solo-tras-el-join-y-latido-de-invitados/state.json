@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-plazas-solo-tras-el-join-y-latido-de-invitados",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/plazas-solo-tras-el-join-y-latido-de-invitados",
   "baseCommit": "91bb4e0fcdc120b7078e17139f76bf580cdc1bdb",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:7a6ff705f68d280dad855d96ace6c76a1387e5b83542bcc4e24cc61eb657213d",
@@ -75,12 +75,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "cd7a435d2185e4d4eed717b14b5f7e67e1bd87c3",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:49:28.109Z",
       "doneAt": "2026-11-17T19:51:35.863Z",
-      "summary": "docs/protocolo.md y cloud/README.md explican las plazas tras el join (pendientes, 1008/1013, 10 s, topes) y el latido beat/beat_ack con ping cada 30 s y el plazo de 45 s."
+      "summary": "docs/protocolo.md y cloud/README.md explican las plazas tras el join (pendientes, 1008/1013, 10 s, topes) y el latido beat/beat_ack con ping cada 30 s y el plazo de 45 s.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -92,5 +92,6 @@
     "AC": 7,
     "T": 4,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:51:57.128Z"
 }
