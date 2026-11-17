@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-plazas-solo-tras-el-join-y-latido-de-invitados",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/plazas-solo-tras-el-join-y-latido-de-invitados",
   "baseCommit": "91bb4e0fcdc120b7078e17139f76bf580cdc1bdb",
   "revision": 1,
@@ -66,12 +66,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "1b62a6cb376e3f30190ab09e4d868d4b44ecf9e0",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:45:57.760Z",
       "doneAt": "2026-11-17T19:49:27.769Z",
-      "summary": "El cliente de señalización, por el socket de invitado del Worker, prueba el beat tras la primera respuesta; con beat_ack manda beat en cada latido y ping cada 30 s, y cae tras 45 s sin el anfitrión."
+      "summary": "El cliente de señalización, por el socket de invitado del Worker, prueba el beat tras la primera respuesta; con beat_ack manda beat en cada latido y ping cada 30 s, y cae tras 45 s sin el anfitrión.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "cd7a435d2185e4d4eed717b14b5f7e67e1bd87c3",
+      "startedAt": "2026-11-17T19:49:28.109Z",
+      "doneAt": "2026-11-17T19:51:35.863Z",
+      "summary": "docs/protocolo.md y cloud/README.md explican las plazas tras el join (pendientes, 1008/1013, 10 s, topes) y el latido beat/beat_ack con ping cada 30 s y el plazo de 45 s."
     }
   },
   "pending": {

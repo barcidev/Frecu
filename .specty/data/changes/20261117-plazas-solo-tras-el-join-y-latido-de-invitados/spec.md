@@ -72,7 +72,7 @@ Que un socket de invitado del Worker no ocupe plaza ni moleste al anfitrión has
   - files: lib/features/room/data/datasources/signaling_client_datasource.dart, test/features/room/data/cloud_guest_beat_test.dart
   - ac: AC5, AC7
   - verify: flutter test test/features/room/data/cloud_guest_beat_test.dart test/features/room/data/internet_room_test.dart
-- [ ] T4: Documentar el protocolo
+- [x] T4: Documentar el protocolo
   - files: docs/protocolo.md, cloud/README.md
   - ac: AC1, AC4, AC5
   - verify: flutter analyze
