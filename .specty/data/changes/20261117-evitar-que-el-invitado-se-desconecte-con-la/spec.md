@@ -55,7 +55,7 @@ En una frecu local, un invitado Android con la pantalla apagada (un Xiaomi en la
 
 ## Tareas
 
-- [ ] T1: El invitado no se rinde fuera de la vista y vuelve a intentar al volver a ella
+- [x] T1: El invitado no se rinde fuera de la vista y vuelve a intentar al volver a ella
   - files: lib/features/room/data/repositories/room_reconnection.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/background_reconnect_test.dart, test/features/room/presentation/reconnects_in_background_test.dart, docs/protocolo.md
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/background_reconnect_test.dart test/features/room/presentation/reconnects_in_background_test.dart test/features/room/data/room_reconnect_test.dart

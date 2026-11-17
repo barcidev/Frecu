@@ -40,24 +40,33 @@ class RejoinLoop {
   /// [attempt] (que es `true` si volvió o si ya no hay que seguir) y, si se
   /// agotan los intentos, llama a [onGiveUp]. Con [waits], hace un intento
   /// por cada espera de la lista en lugar del backoff de [maxAttempts].
+  ///
+  /// Con [keepTrying] (solo con el backoff, sin [waits]), al agotar los
+  /// intentos no se rinde mientras devuelva `true` (la app no está a la
+  /// vista): sigue con la última espera de la serie. Cuando pasa a `false`,
+  /// corta la espera en curso, intenta y vuelve a empezar la serie.
   Future<void> run({
     required bool Function() active,
     required void Function(Duration retryIn, int attempt) onWaiting,
     required Future<bool> Function(int attempt) attempt,
     required void Function() onGiveUp,
     List<Duration>? waits,
+    bool Function()? keepTrying,
   }) async {
-    final schedule = waits ?? _backoff();
+    final series = _series(waits, keepTrying);
     try {
       var baseline = await _networkReturn.addresses();
-      for (var n = 1; n <= schedule.length; n++) {
+      for (var n = 1; ; n++) {
         if (!active()) return;
+        final delay = series.next();
+        if (delay == null) break;
         baseline = await _pause(
-          schedule[n - 1],
+          delay,
           n,
           baseline: baseline,
           active: active,
           onWaiting: onWaiting,
+          cut: series.cut,
         );
         if (!active()) return;
         if (await attempt(n)) return;
@@ -69,24 +78,40 @@ class RejoinLoop {
     }
   }
 
+  /// Las esperas de [run]: [waits] o el backoff, sostenidas con
+  /// [keepTrying] solo con el backoff.
+  _RejoinSeries _series(List<Duration>? waits, bool Function()? keepTrying) =>
+      _RejoinSeries(
+        waits ?? _backoff(),
+        holding: () => waits == null && (keepTrying?.call() ?? false),
+        fallback: baseDelay,
+      );
+
   /// Espera [delay] antes del intento [attempt] (adelantándose si vuelve
-  /// la red) y devuelve la referencia de red renovada para el próximo.
+  /// la red o si [cut] da verdadero) y devuelve la referencia de red
+  /// renovada para el próximo.
   Future<Set<String>?> _pause(
     Duration delay,
     int attempt, {
     required Set<String>? baseline,
     required bool Function() active,
     required void Function(Duration retryIn, int attempt) onWaiting,
+    bool Function()? cut,
   }) async {
     onWaiting(delay, attempt);
+    var early = false;
     final networkBack = await _networkReturn.wait(
       delay,
       baseline: baseline,
-      cancelled: () => !active(),
+      cancelled: () {
+        if (!active()) return true;
+        return early = cut?.call() ?? false;
+      },
     );
     if (!active()) return baseline;
-    // Volvió la red antes de tiempo: la cuenta pasa a «intentando».
-    if (networkBack) onWaiting(Duration.zero, attempt);
+    // Volvió la red (o la app a la vista) antes de tiempo: la cuenta pasa
+    // a «intentando».
+    if (networkBack || early) onWaiting(Duration.zero, attempt);
     // La referencia se renueva antes de cada intento: una misma red que
     // aparece solo adelanta un intento.
     return _networkReturn.addresses();
@@ -107,6 +132,43 @@ class RejoinLoop {
       NetworkConstants.maxReconnectBackoff.inMilliseconds,
     ),
   );
+}
+
+/// Esperas de los intentos de [RejoinLoop.run]: la serie y, al agotarla
+/// mientras se sostiene (la app no está a la vista), su última espera sin
+/// fin. Cuando deja de sostenerse, la serie vuelve a empezar.
+class _RejoinSeries {
+  _RejoinSeries(
+    this._waits, {
+    required this._holding,
+    required Duration fallback,
+  }) : _hold = _waits.isEmpty ? fallback : _waits.last;
+
+  final List<Duration> _waits;
+  final bool Function() _holding;
+  final Duration _hold;
+  int _next = 0;
+  bool _held = false;
+
+  /// Con la serie agotada y sostenida, la espera en curso se corta al
+  /// soltarse; nulo mientras dura la serie.
+  bool Function()? get cut => _held ? released : null;
+
+  /// Ya no se sostiene (la app volvió a la vista).
+  bool released() => !_holding();
+
+  /// La espera antes del próximo intento, o nula para rendirse.
+  Duration? next() {
+    if (_held && released()) {
+      // Volvió a la vista: otra serie completa antes de rendirse.
+      _held = false;
+      _next = 0;
+    }
+    if (_next < _waits.length) return _waits[_next++];
+    if (released()) return null;
+    _held = true;
+    return _hold;
+  }
 }
 
 /// Traspaso de la frecu visto desde este teléfono: recuerda quién la

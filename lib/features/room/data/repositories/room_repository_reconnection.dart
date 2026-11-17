@@ -24,6 +24,8 @@ extension _Reconnection on RoomRepositoryImpl {
       active: () => _stillReconnecting(session),
       onWaiting: _onReconnectWait,
       waits: plan?.waits,
+      // Fuera de la vista (p. ej. con la pantalla apagada) no se rinde.
+      keepTrying: plan == null ? _keepReconnecting : null,
       attempt: (attempt) => plan == null
           ? _attemptRejoin(session, attempt)
           : _failoverAttempt(session, plan, attempt),

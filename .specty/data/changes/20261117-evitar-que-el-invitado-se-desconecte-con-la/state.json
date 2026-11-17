@@ -6,6 +6,13 @@
   "branch": "bugfix/evitar-que-el-invitado-se-desconecte-con-la",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:58562542b04f4872afc3ac6359e5c788b7832dcfd0413bc49ab8cf876d7db6d5",
+    "at": "2026-11-17T06:20:36.021Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 10,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8e9b2cc6a2d196fc289e8e6274ffe97d5820244b",
+      "startedAt": "2026-11-17T06:20:36.894Z",
+      "doneAt": "2026-11-17T06:31:24.413Z",
+      "summary": "El invitado no se rinde mientras la app no está a la vista (keepTrying en RejoinLoop, keepReconnecting en el repositorio, reconnectsInBackground en el provider) y al volver a ella intenta enseguida y repite la serie."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:58562542b04f4872afc3ac6359e5c788b7832dcfd0413bc49ab8cf876d7db6d5",
-    "at": "2026-11-17T06:20:36.021Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
