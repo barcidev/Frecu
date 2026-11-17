@@ -74,3 +74,26 @@ Que la frecu abierta gaste menos CPU y batería repintando: la pantalla de la fr
 
 - R1: Con niveles fuera del `build`, la malla podría dejar de mostrar un nivel — las pruebas actuales de `voice_level_mesh_test.dart` (firma y `RoomMesh.levels`) siguen verdes y la nueva comprueba que el nivel llega sin reconstruir.
 - R2: Parar el `Ticker` al ocultarse podría dejar una animación congelada al volver — la prueba de `FrLoop` comprueba que sigue avanzando tras reanudar, desde el mismo tiempo.
+
+## Cierre
+
+### Resumen
+
+`VoiceState` compara por contenido, así que un estado igual (la misma calidad o los mismos que hablan en objetos nuevos) ya no avisa. La `RoomPage` vigila con `select` solo la voz que muestra y lleva los niveles a la malla por un `ValueNotifier` (`listenManual`), sin reconstruirse; la malla (`RoomMesh.liveLevels`) los aplica a sus nodos sin reconstruirse y el bucle los pinta en el siguiente cuadro. `FrLoop` detiene su `Ticker` con `TickerMode` apagado y en segundo plano y sigue desde el mismo tiempo. La cara del núcleo PTT (sombras de 60 y 40 de difuminado) va detrás de un `RepaintBoundary`. `ptt_core.dart` queda formateado.
+
+### Desviaciones
+
+- La prueba de AC5 sobre las sombras cuenta las veces que se pinta la cara con `debugOnProfilePaint` en lugar de los contadores de `RenderRepaintBoundary`, que también suben cuando solo se compone la capa.
+- Con movimiento reducido la malla sí se reconstruye con cada nivel (A3), para mostrarlo a saltos como antes.
+
+### Decisiones
+
+- Igualdad de `VoiceState` a mano (`setEquals`/`mapEquals`, `Object.hashAllUnordered`) y `@immutable`, sin Freezed.
+- `RoomMesh.levels` sigue existiendo como getter de los niveles vigentes (parámetro privado con nombre `levels`), para no cambiar sus usos ni pruebas.
+- Los `MaskFilter.blur` animados (halos, paquetes, bisel, anillo, firmas) ya tenían su `RepaintBoundary`; el único estático de la sala era la sombra de la cara del núcleo.
+
+### Pendientes
+
+- `MicControlSection` y el núcleo PTT siguen reconstruyéndose con cada nivel propio (el bisel lo usa); podría pasarse también por un `ValueListenable`.
+- La malla vigila `locationSharingProvider` entero; con la ubicación compartida se reconstruye con cada lectura de GPS.
+- Medir en teléfonos reales el ahorro (C9 de la épica).

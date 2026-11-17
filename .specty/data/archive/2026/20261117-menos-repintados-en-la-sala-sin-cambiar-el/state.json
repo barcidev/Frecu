@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-menos-repintados-en-la-sala-sin-cambiar-el",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/menos-repintados-en-la-sala-sin-cambiar-el",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:2fa7f11f41f726c845788b83006ac46cc4f8c6fc1d1f193770d8dbb583581602",
@@ -69,12 +69,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f33e07cdd81b625dc97ae8acebda416b4ce6851e",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:37:12.606Z",
       "doneAt": "2026-11-17T19:43:07.309Z",
-      "summary": "La sala vigila con select la voz que muestra y pasa los niveles a la malla por un ValueNotifier; la malla los aplica sin reconstruirse; pruebas de conteo de build (AC4) y de la cara del núcleo (AC5)"
+      "summary": "La sala vigila con select la voz que muestra y pasa los niveles a la malla por un ValueNotifier; la malla los aplica sin reconstruirse; pruebas de conteo de build (AC4) y de la cara del núcleo (AC5)",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -86,5 +86,6 @@
     "AC": 5,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:43:20.417Z"
 }
