@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-notificacion-sin-redecodificar-la-caratula-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/notificacion-sin-redecodificar-la-caratula-y",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:5dc90a6a30b1eebdd6ded11f438f59b55e1b56fae862c2fb3537b86c49411ef1",
@@ -52,12 +52,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4631d3a30e5f1f15a56a67080aef7b5a59b7c22e",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:25:36.245Z",
       "doneAt": "2026-11-17T19:26:54.877Z",
-      "summary": "HotspotNetworkDetector re-escanea al recibir WIFI_AP_STATE_CHANGED / TETHER_STATE_CHANGED o un cambio de redes de Android (a 0,5 s y 3 s), con repaso de respaldo cada 30 s (antes 5 s); destroy quita el receptor y lo programado. Compila con compileDebugKotlin; prueba en teléfonos queda para C9."
+      "summary": "HotspotNetworkDetector re-escanea al recibir WIFI_AP_STATE_CHANGED / TETHER_STATE_CHANGED o un cambio de redes de Android (a 0,5 s y 3 s), con repaso de respaldo cada 30 s (antes 5 s); destroy quita el receptor y lo programado. Compila con compileDebugKotlin; prueba en teléfonos queda para C9.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -69,5 +69,6 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:27:08.720Z"
 }

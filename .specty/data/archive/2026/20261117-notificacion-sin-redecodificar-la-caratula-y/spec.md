@@ -62,3 +62,25 @@ Que la tarjeta de la frecu en Android no reenvíe ni vuelva a decodificar la car
 
 - R1: Si el servicio nativo pierde su contenido (proceso nuevo) mientras Dart cree que ya mandó la carátula, la tarjeta se quedaría sin ella — `start` siempre la manda completa y el motor de Flutter vive en el mismo proceso que el servicio, así que no puede quedar uno sin el otro.
 - R2: En algún fabricante no llega la difusión de la zona Wi-Fi — el repaso de 30 s y los avisos de redes de Android la acaban viendo; C9 lo prueba en teléfonos reales.
+
+## Cierre
+
+### Resumen
+
+- La tarjeta de la frecu ya no reenvía la carátula si es la misma: `ForegroundServiceDataSource.show` manda `update` con `keepArt: true` y sin bytes, y `FrecuRoomService` reutiliza el `Bitmap` ya decodificado; `start` y `stop` olvidan la última enviada, así que el primer `update` tras arrancar la lleva completa.
+- `HotspotNetworkDetector` mira la zona Wi-Fi al recibir `WIFI_AP_STATE_CHANGED`, `TETHER_STATE_CHANGED` o un cambio de redes de Android (a 0,5 s y 3 s), con repaso de respaldo cada 30 s en vez de cada 5 s.
+- Verificado: pruebas de `room_notification_test.dart`, `foreground_service_datasource_test.dart`, `foreground_leave_test.dart` y `room_session_test.dart` en verde; `./gradlew :app:compileDebugKotlin` compila.
+
+### Desviaciones
+
+- Ninguna en el código. Las dos pruebas de AC1 tienen su nombre en una línea aparte (`test(\n 'AC1: …'`) por `dart format`, y Specty no las asocia al criterio aunque existen y pasan.
+
+### Decisiones
+
+- La fuente compara la carátula por identidad (`identical`): `RoomNotification` guarda un PNG por carátula, así que la misma llega como el mismo `Uint8List`.
+- Los `Runnable` del detector y el `Handler` se declaran antes de `NetworkMonitorAutoDetect`, porque sus avisos pueden llegar mientras se construye.
+- El receptor se registra exportado (A4): una difusión falsa solo provoca otra mirada.
+
+### Pendientes
+
+- AC3 (manual): encender y apagar la zona Wi-Fi con la frecu abierta en un Android real y comprobar que la voz sigue; queda para C9.
