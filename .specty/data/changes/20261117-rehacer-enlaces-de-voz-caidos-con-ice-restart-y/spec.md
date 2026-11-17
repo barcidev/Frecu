@@ -57,7 +57,7 @@ En `PeerConnectionDataSource`:
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/link_recovery_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/link_recovery_test.dart test/features/room/data/voice_mesh_test.dart test/features/room/data/seat_return_voice_test.dart
-- [ ] T3: Documentar glare y reintento en el protocolo y pasar toda la suite
+- [x] T3: Documentar glare y reintento en el protocolo y pasar toda la suite
   - files: docs/protocolo.md
   - ac: AC1, AC2
   - verify: flutter analyze && flutter test

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
@@ -51,14 +51,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/peer_connection_links.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "8c616b57b4805b3be45b6cd5ed83101e4d975740",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:55:13.473Z",
       "doneAt": "2026-11-17T15:58:37.379Z",
-      "summary": "El lado de id menor rehace el enlace caído (failed o espera agotada, también en «reconectando») con oferta nueva, esperas 1-16 s y tope de 5; conectar reinicia la cuenta. Lógica de enlaces en peer_connection_links.dart."
+      "summary": "El lado de id menor rehace el enlace caído (failed o espera agotada, también en «reconectando») con oferta nueva, esperas 1-16 s y tope de 5; conectar reinicia la cuenta. Lógica de enlaces en peer_connection_links.dart.",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_links.dart"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d1d8a4af62b1556f7eeff1d7451a013ef0dc33fc",
+      "startedAt": "2026-11-17T15:58:37.709Z",
+      "doneAt": "2026-11-17T16:02:25.842Z",
+      "summary": "protocolo.md: reglas de glare (líder de id menor, sin rollback) y del reintento de enlaces caídos con esperas y tope."
     }
   },
   "pending": {
