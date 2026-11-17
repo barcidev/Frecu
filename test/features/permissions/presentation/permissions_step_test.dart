@@ -521,8 +521,10 @@ void main() {
       expect(_buttonIn(_step, 'Grant permissions'), findsOneWidget);
     });
 
-    testWidgets('AC2: PermissionsRoute directo en permisos abre sin botón Atrás '
-        'y termina en el inicio', (tester) async {
+    testWidgets(
+      'AC2: PermissionsRoute directo en permisos abre sin botón Atrás '
+      'y termina en el inicio',
+      (tester) async {
         tester.view
           ..physicalSize = const Size(1170, 2532)
           ..devicePixelRatio = 3;

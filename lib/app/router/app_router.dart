@@ -12,7 +12,6 @@ import 'package:frecu/core/design/motion/fr_transitions.dart';
 /// todas son un fundido.
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
-
   /// Transición con la que entra cada ruta, por su nombre; las que no están
   /// usan la del tema (`FrPageTransitionsBuilder`).
   static const Map<String, FrTransition> transitions = {

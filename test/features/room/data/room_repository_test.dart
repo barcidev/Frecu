@@ -39,6 +39,7 @@ void main() {
         serverDataSource: hostServer,
         clientDataSource: hostClient,
         networkInterfacesProvider: () async => [],
+        signalingPort: 0,
       );
 
       peerServerStub = SignalingServerDataSource();
@@ -47,6 +48,7 @@ void main() {
         serverDataSource: peerServerStub,
         clientDataSource: peerClient,
         networkInterfacesProvider: () async => [],
+        signalingPort: 0,
       );
     });
 
@@ -321,6 +323,7 @@ void main() {
           clientDataSource: hostClient,
           foregroundServiceDataSource: mockForeground,
           networkInterfacesProvider: () async => [],
+          signalingPort: 0,
         );
 
         final createResult = await repo.createRoom(
