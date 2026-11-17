@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261117-turn-reconoce-al-miembro-por-su-red-ipv6-no",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/turn-reconoce-al-miembro-por-su-red-ipv6-no",
+  "baseCommit": "41008b0ba50ea7b25285f06940ec70fae7c132ca",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:65940f8d5c0f14477f7747bfbbeaacd3883e51ea38d1cd85e8d4b7ddc5d129fb",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:c60b3c7a4627df400ae66f2abbf88e351a9d47f867a13e19dd281ac911769c35",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:640ee4fac540260602098da6b045be6234f1b389597c3c2cf3f6e3dc8afc05cf",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:4814fc649faf1f2e800a765f4694efb8a65e552d6abf74a7c28ac7e9789259fd",
+    "at": "2026-11-17T20:16:09.275Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
