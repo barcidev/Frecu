@@ -46,7 +46,7 @@ El Worker de `join.frecu.app` sirve los dos archivos que asocian el dominio a la
 
 ## Tareas
 
-- [ ] T1: El Worker sirve `assetlinks.json` y `apple-app-site-association` en `/.well-known/`
+- [x] T1: El Worker sirve `assetlinks.json` y `apple-app-site-association` en `/.well-known/`
   - files: cloud/src/app_links.ts, cloud/src/index.ts, cloud/test/app_links.test.ts, cloud/README.md
   - ac: AC1
   - verify: cd cloud && npm run typecheck && npm test && npx wrangler deploy --dry-run

@@ -13,6 +13,7 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
+| `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
 | `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
 | `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
 | `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP: lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
@@ -151,3 +152,30 @@ flutter run --dart-define=FRECU_CLOUD_URL=https://join.frecu.app
 
 Lo mismo para `flutter build apk` / `flutter build ipa`. Las versiones ya
 compiladas con la URL de workers.dev siguen funcionando: es el mismo Worker.
+
+## Abrir la app desde el enlace
+
+`src/app_links.ts` publica los dos archivos de `/.well-known/` con los que
+tocar `join.frecu.app/j/<id>#…` o `join.frecu.app/<alias>#…` abre Frecu, si
+está instalada, en vez del navegador:
+
+- `assetlinks.json` (Android): paquete `com.frecu.frecu` y las huellas SHA-256
+  de `ANDROID_CERT_SHA256`. **Hoy solo lleva la huella de la clave de
+  depuración** del Mac de desarrollo, que firma todas las compilaciones. Antes
+  de publicar en Play hay que agregar la de Play App Signing (*Play Console →
+  Integridad de la app → Firma de apps*) y la de la clave de subida si se
+  reparten compilaciones fuera de Play, y quitar la de depuración.
+- `apple-app-site-association` (iOS): App ID `6C8T355C66.com.frecu.frecu`
+  con las rutas `/j/*` y `/??????`.
+
+Solo surten efecto con el Worker desplegado. Después de desplegar, Android
+verifica el dominio al instalar la app; para repetirlo en un teléfono ya
+instalado:
+
+```bash
+adb shell pm verify-app-links --re-verify com.frecu.frecu
+adb shell pm get-app-links com.frecu.frecu
+```
+
+iOS lee el archivo a través de la CDN de Apple, que puede tardar en
+actualizarse.
