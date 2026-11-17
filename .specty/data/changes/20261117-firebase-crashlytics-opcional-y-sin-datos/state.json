@@ -6,6 +6,13 @@
   "branch": "feature/firebase-crashlytics-opcional-y-sin-datos",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:68b2e868e78fc17495928e2cf3c7062f91793d1ace8ab7ad7b39497da1316821",
+    "at": "2026-11-17T19:25:08.860Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 9,
@@ -30,7 +37,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "87d88c026d502378fb92f7a670dc22beefc8bd04",
+      "startedAt": "2026-11-17T19:25:12.996Z",
+      "doneAt": "2026-11-17T19:26:43.394Z",
+      "summary": "CrashReporter con CrashSink, CrashReport y sanitizeCrashMessage (URL, correo, UUID, IP, comillas, hex y números de 4+ cifras, recorte a 500); se desactiva sin conexión o en debug y no lanza al enviar; 9 pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -40,12 +57,5 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:68b2e868e78fc17495928e2cf3c7062f91793d1ace8ab7ad7b39497da1316821",
-    "at": "2026-11-17T19:25:08.860Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

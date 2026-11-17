@@ -51,7 +51,7 @@ Tener en la app el reportero de fallos con Firebase Crashlytics, sin datos perso
 
 ## Tareas
 
-- [ ] T1: Reportero de fallos sin datos personales
+- [x] T1: Reportero de fallos sin datos personales
   - files: lib/core/logging/crash_reporter.dart, test/core/logging/crash_reporter_test.dart
   - ac: AC2, AC3, AC4
   - verify: flutter test test/core/logging/crash_reporter_test.dart
