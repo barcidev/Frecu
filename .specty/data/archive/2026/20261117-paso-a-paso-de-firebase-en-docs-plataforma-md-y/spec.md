@@ -47,3 +47,23 @@ Que la persona que publica Frecu sepa activar Firebase Crashlytics (C6, C10, C11
   - files: docs/tiendas.md
   - ac: AC3
   - verify: grep -q 'Crashlytics' docs/tiendas.md && grep -q 'Datos de fallos' docs/tiendas.md
+
+## Cierre
+
+### Resumen
+
+`docs/plataforma.md` tiene la sección «Firebase Crashlytics (opcional)»: paso a paso para crear el proyecto, registrar `com.frecu.frecu` en Android e iOS, dónde dejar `google-services.json` y `GoogleService-Info.plist` (ignorados por git), cómo se enciende (plugins condicionados, recolección nativa apagada, Dart solo en release), qué se envía y cómo comprobar el primer informe. `docs/tiendas.md` explica los informes de fallos en «Lo que sale de cada teléfono», las declaraciones de diagnóstico para Play y App Store si se activa Crashlytics y el pendiente de decidirlo.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Las declaraciones de diagnóstico se condicionan a activar Crashlytics: sin configuración se mantiene «no recoge datos para su desarrollador».
+- Se remite a la guía vigente de Firebase para cada tienda en vez de fijar el formulario como definitivo.
+
+### Pendientes
+
+- Si se activa Crashlytics, mencionar los informes de fallos en `docs/privacidad.md` (fuera de alcance de este corte).
+- Comprobar a mano AC1–AC3 leyendo las secciones nuevas.
