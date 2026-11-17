@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-resolver-el-enlace-https-en-la-invitacion-frecu",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/resolver-el-enlace-https-en-la-invitacion-frecu",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
   "revision": 1,
@@ -56,12 +56,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "60dcd15d2fbe6657a8cf8c95c532baba6bb562cc",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:24:19.706Z",
       "doneAt": "2026-11-17T06:31:22.982Z",
-      "summary": "Contrato InviteAliasLookup (isAvailable y resolve) e InviteAliasDataSource: GET /a/<alias> con HttpClient y espera de 5 s, sin el código; 404 o algo que no es una frecu da hostUnreachable, sin conexión/otro estado/espera/sin punto de encuentro da network; pruebas contra un servidor HTTP local"
+      "summary": "Contrato InviteAliasLookup (isAvailable y resolve) e InviteAliasDataSource: GET /a/<alias> con HttpClient y espera de 5 s, sin el código; 404 o algo que no es una frecu da hostUnreachable, sin conexión/otro estado/espera/sin punto de encuentro da network; pruebas contra un servidor HTTP local",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f0778bdb3e024686d3a92c87b577342796103b86",
+      "startedAt": "2026-11-17T06:31:23.274Z",
+      "doneAt": "2026-11-17T06:33:11.744Z",
+      "summary": "Caso de uso ResolveInviteLink: frecu:// pasa tal cual; /j/<id> arma la invitación por internet sin red; /<alias> con el código del fragmento consulta InviteAliasLookup; lo demás da invalidAccessCode"
     }
   },
   "pending": {

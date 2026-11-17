@@ -77,7 +77,7 @@ La app aprende a convertir el enlace https de una frecu (`join.frecu.app/j/<id>#
   - files: lib/features/lobby/domain/repositories/invite_alias_lookup.dart, lib/features/lobby/data/datasources/invite_alias_datasource.dart, test/features/lobby/data/invite_alias_datasource_test.dart
   - ac: AC2, AC3
   - verify: flutter test test/features/lobby/data/invite_alias_datasource_test.dart
-- [ ] T3: Caso de uso `ResolveInviteLink`
+- [x] T3: Caso de uso `ResolveInviteLink`
   - files: lib/features/lobby/domain/usecases/resolve_invite_link.dart, test/features/lobby/domain/resolve_invite_link_test.dart
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: flutter test test/features/lobby/domain/resolve_invite_link_test.dart test/features/room/domain/invite_qr_internet_test.dart && flutter analyze
