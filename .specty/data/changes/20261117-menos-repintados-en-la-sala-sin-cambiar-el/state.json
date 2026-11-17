@@ -6,6 +6,13 @@
   "branch": "feature/menos-repintados-en-la-sala-sin-cambiar-el",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2fa7f11f41f726c845788b83006ac46cc4f8c6fc1d1f193770d8dbb583581602",
+    "at": "2026-11-17T19:26:06.098Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 11,
@@ -41,7 +48,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 2,
+      "baseCommit": "fc8aff21f7f51b9adb24aed7d452f86ccd07a120",
+      "startedAt": "2026-11-17T19:26:07.323Z",
+      "doneAt": "2026-11-17T19:32:39.458Z",
+      "summary": "VoiceState con == y hashCode por contenido (setEquals/mapEquals, hashAllUnordered) y @immutable; pruebas AC3 de igualdad y de no notificación"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -51,12 +68,5 @@
     "AC": 5,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:2fa7f11f41f726c845788b83006ac46cc4f8c6fc1d1f193770d8dbb583581602",
-    "at": "2026-11-17T19:26:06.098Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

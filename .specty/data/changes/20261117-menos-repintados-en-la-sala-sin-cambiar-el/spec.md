@@ -57,7 +57,7 @@ Que la frecu abierta gaste menos CPU y batería repintando: la pantalla de la fr
 
 ## Tareas
 
-- [ ] T1: Igualdad por contenido de `VoiceState`
+- [x] T1: Igualdad por contenido de `VoiceState`
   - files: lib/features/room/presentation/providers/voice_provider.dart, test/features/room/presentation/voice_state_equality_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/presentation/voice_state_equality_test.dart
