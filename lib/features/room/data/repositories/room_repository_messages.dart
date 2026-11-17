@@ -50,8 +50,12 @@ extension _Messages on RoomRepositoryImpl {
     unawaited(_clientSubscription?.cancel());
     _clientSubscription = null;
     await _foregroundService.stopService();
-    await _relay.stop();
-    if (_isHost || _server.isRunning) await _server.stop();
+    // Primero el servidor: su `room_closed` sale por el relé antes de
+    // cerrarlo, y el relé avisa a la nube que la frecu se cerró a propósito.
+    // Si ya se detuvo al pasar la frecu, no la cierra: sigue en otro teléfono.
+    final closesRoom = _server.isRunning;
+    if (_isHost || closesRoom) await _server.stop();
+    await (closesRoom ? _relay.closeRoom() : _relay.stop());
     // Sale a propósito: sin `leave`, el anfitrión le guardaría el lugar.
     if (!_isHost && _client.isConnected) {
       _client.send(const SignalingMessage.leave());

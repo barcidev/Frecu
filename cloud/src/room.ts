@@ -16,6 +16,12 @@ export const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000;
  */
 export const HOST_GRACE_MS = 10 * 1000;
 
+/**
+ * Código con que el anfitrión cierra su socket al cerrar la frecu a propósito:
+ * la sala se cierra sin gracia ni traspaso.
+ */
+export const HOST_CLOSED_CODE = 4001;
+
 /** Aviso a los invitados de que el anfitrión se cayó y empieza la gracia. */
 const HOST_LOST = JSON.stringify({ t: "host_lost" });
 
@@ -36,6 +42,8 @@ const GRACE_KEY = "grace";
 const ROOM_ID_KEY = "roomId";
 const ALIAS_KEY = "alias";
 const INFO_KEY = "info";
+/** La frecu se cerró a propósito: no la retoma nadie. */
+const CLOSED_KEY = "closed";
 
 /** Lo que cualquiera con el alias puede ver de la frecu (sin el código). */
 export interface RoomInfo {
@@ -97,6 +105,9 @@ export class Room extends DurableObject<Env> {
     const params = new URL(request.url).searchParams;
     const claim = parseHostClaim(params.get("secret"), params.get("term"));
     if (claim instanceof Response) return claim;
+    if (await this.ctx.storage.get<boolean>(CLOSED_KEY)) {
+      return new Response("Frecu cerrada", { status: 410 });
+    }
     const refused =
       (await this.checkSecret(claim.secret)) ?? (await this.checkTerm(claim.term));
     if (refused !== undefined) return refused;
@@ -258,7 +269,7 @@ export class Room extends DurableObject<Env> {
     reason: string,
   ): Promise<void> {
     safeClose(ws, code === 1005 || code === 1006 ? 1000 : code, reason);
-    await this.onGone(ws);
+    await this.onGone(ws, code);
   }
 
   override async webSocketError(ws: WebSocket): Promise<void> {
@@ -280,7 +291,7 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.deleteAll();
   }
 
-  private async onGone(ws: WebSocket): Promise<void> {
+  private async onGone(ws: WebSocket, code?: number): Promise<void> {
     const att = attachmentOf(ws);
     if (att === undefined) return;
     if (att.role === "guest") {
@@ -291,6 +302,15 @@ export class Room extends DurableObject<Env> {
     }
     if (att.retired) return;
     ws.serializeAttachment({ ...att, retired: true } satisfies Attachment);
+    if (code === HOST_CLOSED_CODE) {
+      // Cierre a propósito: sin gracia, y nadie la retoma por traspaso.
+      await this.ctx.storage.put(CLOSED_KEY, true);
+      await this.ctx.storage.delete(GRACE_KEY);
+      this.closeAllGuests(1000, "Frecu cerrada");
+      await this.releaseAlias();
+      await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
+      return;
+    }
     if (att.term === undefined) {
       this.closeAllGuests(1001, "El anfitrión se desconectó");
       await this.releaseAlias();

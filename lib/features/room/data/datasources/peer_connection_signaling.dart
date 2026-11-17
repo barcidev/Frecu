@@ -57,8 +57,8 @@ extension _Signaling on PeerConnectionDataSource {
 
   /// Encola [task] tras lo pendiente de [from] si [msg] va dirigido a este
   /// teléfono ([to]). Con [renew] (una `offer`), si el enlace con [from] ya
-  /// estaba negociado, [from] lo rehízo al volver: se cierra el viejo antes
-  /// de encolar, y lo que llegue después va al nuevo.
+  /// estaba negociado, [from] lo rehízo: se cierra el viejo antes de
+  /// encolar, y lo que llegue después va al nuevo.
   void _ifForMe(
     SignalingMessage msg,
     String to,
@@ -67,8 +67,23 @@ extension _Signaling on PeerConnectionDataSource {
     bool renew = false,
   }) {
     if (!_isForMe(msg, to)) return;
-    if (renew && _hasRemoteDescription.contains(from)) _closePeer(from);
+    if (renew && !_acceptsOffer(from)) return;
     unawaited(_enqueue(from, task));
+  }
+
+  /// Si se atiende una offer de [from]. Si choca con una oferta propia aún
+  /// sin respuesta (glare), el líder del par la descarta y espera la
+  /// respuesta a la suya; el otro cierra su oferta y responde a esta. Sobre
+  /// un enlace negociado, cierra el viejo para responder con uno nuevo.
+  bool _acceptsOffer(String from) {
+    final negotiated = _hasRemoteDescription.contains(from);
+    final offering = _offering.contains(from);
+    if (offering && !negotiated && _leads(from)) {
+      AppLogger.d('Offer collision with $from: keeping the local offer');
+      return false;
+    }
+    if (negotiated || offering) _closePeer(from);
+    return true;
   }
 
   /// Si el mensaje va dirigido al id local; sin id aún (antes de la

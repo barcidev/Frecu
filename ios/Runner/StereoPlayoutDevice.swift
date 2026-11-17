@@ -2,19 +2,29 @@ import AVFoundation
 import WebRTC
 import os
 
+/// Registro del audio compartido (Consola: subsistema `app.frecu`, categoría
+/// `share_audio`).
+let shareAudioLog = Logger(subsystem: "app.frecu", category: "share_audio")
+
 /// `RTCAudioDevice` de solo reproducción: pide a WebRTC tramos estéreo en
 /// Int16 intercalado a 48 kHz y los reproduce con un `AVAudioSourceNode` en un
 /// `AVAudioEngine` propio. No graba ni abre el micrófono, y no cambia la
 /// categoría de la sesión ni la activa: sale por la sesión de la voz. En el
 /// render, `eq` aplica la curva de la salida real y el limitador, y después
 /// `PlayoutRenderer` aplica la ganancia suavizada (en iOS `AVAudioSourceNode.volume`
-/// no atenúa la salida).
+/// no atenúa la salida). Al terminar una interrupción (llamada, Siri) o tras
+/// un reinicio de los servicios de medios, vuelve a arrancar (o rehace) el
+/// motor sin tocar la negociación; los fallos quedan en `shareAudioLog`.
 final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
   private static let sampleRate = 48_000.0
   private static let channels = 2
+  private static let maxRestartAttempts = 5
+  private static let restartBaseDelay = 0.25
 
   let eq = ShareAudioEq(sampleRate: StereoPlayoutDevice.sampleRate)
   private var routeObserver: NSObjectProtocol?
+  private var interruptionObserver: NSObjectProtocol?
+  private var resetObserver: NSObjectProtocol?
 
   private let lock = NSLock()
   private var delegate: RTCAudioDeviceDelegate?
@@ -46,10 +56,22 @@ final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
       object: nil,
       queue: nil
     ) { [weak self] _ in self?.eq.setOutput(SharedAudioOutput.current()) }
+    interruptionObserver = NotificationCenter.default.addObserver(
+      forName: AVAudioSession.interruptionNotification,
+      object: nil,
+      queue: nil
+    ) { [weak self] note in self?.interrupted(note) }
+    resetObserver = NotificationCenter.default.addObserver(
+      forName: AVAudioSession.mediaServicesWereResetNotification,
+      object: nil,
+      queue: nil
+    ) { [weak self] _ in self?.mediaServicesReset() }
   }
 
   deinit {
-    if let routeObserver { NotificationCenter.default.removeObserver(routeObserver) }
+    for observer in [routeObserver, interruptionObserver, resetObserver] {
+      if let observer { NotificationCenter.default.removeObserver(observer) }
+    }
   }
 
   var deviceInputSampleRate: Double { Self.sampleRate }
@@ -82,12 +104,21 @@ final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
   func initializePlayout() -> Bool {
     if isPlayoutInitialized { return true }
     guard let delegate = locked({ delegate }) else { return false }
+    return buildEngine(delegate: delegate)
+  }
+
+  /// Crea el motor, el nodo fuente y su renderer (con la EQ y la ganancia
+  /// actuales) y los deja preparados, sin arrancar.
+  private func buildEngine(delegate: RTCAudioDeviceDelegate) -> Bool {
     guard
       let format = AVAudioFormat(
         standardFormatWithSampleRate: Self.sampleRate,
         channels: AVAudioChannelCount(Self.channels)
       )
-    else { return false }
+    else {
+      shareAudioLog.error("No se pudo crear el formato estéreo de 48 kHz")
+      return false
+    }
     let initialGain = locked { gain }
     let renderer = PlayoutRenderer(
       getPlayoutData: delegate.getPlayoutData,
@@ -123,6 +154,9 @@ final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
     do {
       try engine.start()
     } catch {
+      shareAudioLog.error(
+        "No arrancó el motor del audio compartido: \(error.localizedDescription, privacy: .public)"
+      )
       return false
     }
     locked { playing = true }
@@ -142,17 +176,79 @@ final class StereoPlayoutDevice: NSObject, RTCAudioDevice {
   func startRecording() -> Bool { false }
   func stopRecording() -> Bool { true }
 
-  /// Cambio de ruta o de formato: el motor se detuvo solo. Se avisa a WebRTC
-  /// de que la reproducción seguirá en otro hilo y se vuelve a arrancar.
+  /// Cambio de ruta o de formato: el motor se detuvo solo.
   private func configurationChanged() {
+    restartAfterStop("cambio de configuración")
+  }
+
+  /// Fin de una interrupción (llamada, Siri, alarma): el motor quedó detenido
+  /// desde que empezó. Se rearranca con o sin `shouldResume`, porque la voz
+  /// de la frecu sigue.
+  private func interrupted(_ note: Notification) {
+    guard
+      let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+      AVAudioSession.InterruptionType(rawValue: raw) == .ended
+    else { return }
+    restartAfterStop("fin de interrupción")
+  }
+
+  /// Se avisa a WebRTC de que la reproducción seguirá en otro hilo y se
+  /// vuelve a arrancar el motor.
+  private func restartAfterStop(_ reason: String) {
     guard let delegate = locked({ delegate }) else { return }
     delegate.dispatchAsync { [weak self] in
       guard let self else { return }
       delegate.notifyAudioOutputInterrupted()
-      let (engine, playing) = self.locked { (self.engine, self.playing) }
-      guard let engine, playing, !engine.isRunning else { return }
-      engine.prepare()
-      try? engine.start()
+      self.restartEngine(reason)
+    }
+  }
+
+  /// Reinicio de los servicios de medios: el motor y el nodo anteriores ya no
+  /// sirven. Se rehacen con el mismo delegado de WebRTC (la negociación sigue)
+  /// y, si sonaba, se vuelve a arrancar.
+  private func mediaServicesReset() {
+    guard let delegate = locked({ delegate }) else { return }
+    shareAudioLog.notice("Reinicio de los servicios de medios")
+    delegate.dispatchAsync { [weak self] in
+      guard let self, self.isPlayoutInitialized else { return }
+      self.teardown()
+      guard self.buildEngine(delegate: delegate) else {
+        shareAudioLog.error("No se pudo rehacer el motor tras el reinicio de medios")
+        return
+      }
+      delegate.notifyAudioOutputInterrupted()
+      self.restartEngine("reinicio de servicios de medios")
+    }
+  }
+
+  /// Prepara y arranca el motor si debe sonar y no corre. Si falla (por
+  /// ejemplo, la sesión aún no se reactivó tras la llamada), registra el
+  /// error y reintenta con espera creciente mientras el motor sea el mismo.
+  private func restartEngine(_ reason: String, attempt: Int = 0) {
+    let (engine, playing) = locked { (self.engine, self.playing) }
+    guard let engine, playing, !engine.isRunning else { return }
+    engine.prepare()
+    do {
+      try engine.start()
+      if attempt > 0 {
+        shareAudioLog.notice(
+          "Motor rearrancado (\(reason, privacy: .public), intento \(attempt + 1))"
+        )
+      }
+    } catch {
+      shareAudioLog.error(
+        "No rearrancó el motor (\(reason, privacy: .public), intento \(attempt + 1)): \(error.localizedDescription, privacy: .public)"
+      )
+      guard attempt + 1 < Self.maxRestartAttempts else { return }
+      let delay = Self.restartBaseDelay * pow(2, Double(attempt))
+      DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay) {
+        [weak self] in
+        guard let self, let delegate = self.locked({ self.delegate }) else { return }
+        delegate.dispatchAsync { [weak self] in
+          guard let self, self.locked({ self.engine }) === engine else { return }
+          self.restartEngine(reason, attempt: attempt + 1)
+        }
+      }
     }
   }
 
