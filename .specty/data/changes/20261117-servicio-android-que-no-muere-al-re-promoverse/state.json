@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261117-servicio-android-que-no-muere-al-re-promoverse",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/servicio-android-que-no-muere-al-re-promoverse",
+  "baseCommit": "692d7b1452b8ee26975c12671f3018111cff4e9e",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6501c7b1f7de5ebf9c60c399ef8be33ca586801d48dbe57a6e4562258994025c",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:659142f170a200476018774dc5f94f7d48372b733b00358b7bda0a963071abf9",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:313e20d047115b1ab9f755f27d9d97354ea73fcf071fc26799310002ff48bbdd",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7f2134d2b2f1819a78376a61c2dd67a4db7a4f3dbe0d440a5d63d1eef5a1bb6b",
+    "at": "2026-11-17T16:09:51.911Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
