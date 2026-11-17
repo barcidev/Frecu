@@ -51,12 +51,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 2,
       "baseCommit": "fc8aff21f7f51b9adb24aed7d452f86ccd07a120",
+      "attempts": 2,
       "startedAt": "2026-11-17T19:26:07.323Z",
       "doneAt": "2026-11-17T19:32:39.458Z",
-      "summary": "VoiceState con == y hashCode por contenido (setEquals/mapEquals, hashAllUnordered) y @immutable; pruebas AC3 de igualdad y de no notificación"
+      "summary": "VoiceState con == y hashCode por contenido (setEquals/mapEquals, hashAllUnordered) y @immutable; pruebas AC3 de igualdad y de no notificación",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4aadebee2f16048415e1bc10d28a6cd2cfba9ea4",
+      "startedAt": "2026-11-17T19:32:39.854Z",
+      "doneAt": "2026-11-17T19:37:12.205Z",
+      "summary": "FrLoop se detiene con TickerMode apagado (ruta encima) y en segundo plano (AppLifecycleListener) y sigue desde el mismo tiempo; RepaintBoundary alrededor de la cara del núcleo PTT (sombras difuminadas); ptt_core.dart formateado; pruebas AC5 de FrLoop"
     }
   },
   "pending": {

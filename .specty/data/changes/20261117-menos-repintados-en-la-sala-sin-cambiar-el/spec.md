@@ -61,7 +61,7 @@ Que la frecu abierta gaste menos CPU y batería repintando: la pantalla de la fr
   - files: lib/features/room/presentation/providers/voice_provider.dart, test/features/room/presentation/voice_state_equality_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/presentation/voice_state_equality_test.dart
-- [ ] T2: `FrLoop` que se para con `TickerMode` y en segundo plano, y sombras del núcleo aisladas
+- [x] T2: `FrLoop` que se para con `TickerMode` y en segundo plano, y sombras del núcleo aisladas
   - files: lib/core/design/motion/reduced_motion.dart, lib/features/room/presentation/widgets/ptt_core.dart, test/core/design/motion/fr_loop_test.dart
   - ac: AC5
   - verify: flutter test test/core/design/motion test/features/room/presentation/ptt_core_test.dart
