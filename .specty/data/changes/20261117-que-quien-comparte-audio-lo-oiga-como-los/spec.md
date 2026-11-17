@@ -79,7 +79,7 @@ Hoy, quien comparte audio desde Android oye la música directamente de la app de
   - files: lib/features/share_audio/domain/usecases/shared_audio_volume.dart, lib/features/share_audio/data/repositories/shared_audio_playback.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, test/features/share_audio/data/share_audio_monitor_test.dart
   - ac: AC1, AC2, AC3, AC4, AC6
   - verify: flutter test test/features/share_audio
-- [ ] T4: Monitor en Android y docs
+- [x] T4: Monitor en Android y docs
   - files: android/app/src/main/kotlin/com/frecu/frecu/ShareAudioMonitor.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuShareAudio.kt, android/app/src/main/kotlin/com/frecu/frecu/ShareAudioPlayer.kt, docs/audio.md
   - ac: AC7
   - verify: flutter build apk --debug

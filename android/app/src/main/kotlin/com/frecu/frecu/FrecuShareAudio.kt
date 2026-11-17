@@ -56,6 +56,9 @@ import org.webrtc.audio.JavaAudioDeviceModule
  * Recepción ([ShareAudioReceiver]): una fábrica de solo recepción con salida estéreo de música
  * (`USAGE_MEDIA`, `CONTENT_TYPE_MUSIC`) y la ganancia de `setVolume`.
  *
+ * Escucha propia ([ShareAudioMonitor]): con `setMonitor`, quien comparte oye
+ * su captura como los receptores, con el multimedia silenciado.
+ *
  * Los SDP van y vuelven sin ajustar: Dart les aplica `tuneOpusMusic`.
  */
 object FrecuShareAudio {
@@ -103,6 +106,10 @@ object FrecuShareAudio {
     // Recepción ([ShareAudioReceiver]): solo en el hilo principal.
     private var receiver: ShareAudioReceiver? = null
 
+    // Escucha propia: se crea y se maneja en el hilo principal; [ShareAudioMonitor.feed], en el de audio.
+    @Volatile
+    private var monitor: ShareAudioMonitor? = null
+
     // Nivel de la captura: solo en el hilo de audio.
     private var levelSum = 0.0
     private var levelSamples = 0
@@ -115,6 +122,10 @@ object FrecuShareAudio {
         plugin = webrtc
         receiver?.closeAll()
         receiver = ShareAudioReceiver(activity.applicationContext, { plugin }, ::observer)
+        if (monitor == null) {
+            ShareAudioMonitor.restoreMedia(activity.applicationContext)
+            monitor = ShareAudioMonitor(activity.applicationContext)
+        }
         FrecuRoomService.onStopShare = { stopFromSystem() }
         methods = MethodChannel(messenger, METHODS).apply {
             setMethodCallHandler { call, result -> handle(call, result) }
@@ -196,7 +207,7 @@ object FrecuShareAudio {
                 receiver?.setVolume(call.argument<Number>("volume")?.toDouble() ?: 1.0)
                 result.success(null)
             }
-            "setTone" -> setTone(call, result)
+            "setTone" -> setTone(call, result) { b, h -> receiver?.setTone(b, h) }
             "addIce" -> {
                 addIce(peerId, call)
                 result.success(null)
@@ -205,8 +216,26 @@ object FrecuShareAudio {
                 closePeer(peerId)
                 result.success(null)
             }
-            else -> result.notImplemented()
+            else -> if (!handleMonitor(call, result)) result.notImplemented()
         }
+    }
+
+    /** Métodos de la escucha propia ([ShareAudioMonitor]); `false` si no es uno de ellos. */
+    private fun handleMonitor(call: MethodCall, result: MethodChannel.Result): Boolean {
+        when (call.method) {
+            "setMonitor" -> {
+                val enabled = call.argument<Boolean>("enabled") ?: false
+                if (!enabled || capture != null) monitor?.setEnabled(enabled)
+                result.success(null)
+            }
+            "setMonitorVolume" -> {
+                monitor?.setVolume(call.argument<Number>("volume")?.toDouble() ?: 1.0)
+                result.success(null)
+            }
+            "setMonitorTone" -> setTone(call, result) { b, h -> monitor?.setTone(b, h) }
+            else -> return false
+        }
+        return true
     }
 
     // ---- Envío ----
@@ -372,6 +401,7 @@ object FrecuShareAudio {
             return timestamp
         }
         measure(buffer, read)
+        monitor?.feed(buffer, read, timestamp)
         return timestamp
     }
 
@@ -426,8 +456,12 @@ object FrecuShareAudio {
         )
     }
 
-    /** Suelta la captura, los enlaces de envío y el tipo `mediaProjection`. */
+    /**
+     * Suelta la escucha propia (devuelve el multimedia), la captura, los
+     * enlaces de envío y el tipo `mediaProjection`.
+     */
     private fun releaseCapture() {
+        monitor?.release()
         val record = capture
         capture = null
         try {
@@ -479,15 +513,22 @@ object FrecuShareAudio {
         }
     }
 
-    /** Las curvas `{builtIn, headphones}` del audio compartido en quien oye. */
-    private fun setTone(call: MethodCall, result: MethodChannel.Result) {
+    /**
+     * Las curvas `{builtIn, headphones}` del audio compartido (`setTone`, en
+     * quien oye; `setMonitorTone`, en la escucha propia), que pasa a [apply].
+     */
+    private fun setTone(
+        call: MethodCall,
+        result: MethodChannel.Result,
+        apply: (ShareTone, ShareTone) -> Unit,
+    ) {
         val builtIn = ShareTone.parse(call.argument<Any>("builtIn"))
         val headphones = ShareTone.parse(call.argument<Any>("headphones"))
         if (builtIn == null || headphones == null) {
             result.error("tone", "Could not read the shared audio tone", null)
             return
         }
-        receiver?.setTone(builtIn, headphones)
+        apply(builtIn, headphones)
         result.success(null)
     }
 
