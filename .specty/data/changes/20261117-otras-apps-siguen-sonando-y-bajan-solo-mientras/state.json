@@ -46,12 +46,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9f410447087af4febf2e467a58dafc8e30afc1d0",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:52:49.093Z",
       "doneAt": "2026-11-17T15:55:20.578Z",
-      "summary": "Android: audioswitch sin foco, sesión gainTransientMayDuck sin pedir foco y duckOthers(bool). iOS: mixWithOthers en audio_session y WebRTC, y rutas con setAppleAudioConfiguration + overrideOutputAudioPort."
+      "summary": "Android: audioswitch sin foco, sesión gainTransientMayDuck sin pedir foco y duckOthers(bool). iOS: mixWithOthers en audio_session y WebRTC, y rutas con setAppleAudioConfiguration + overrideOutputAudioPort.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6ceefb19369242e59ae2b4c0d528ec7ad22788f7",
+      "startedAt": "2026-11-17T15:55:20.865Z",
+      "doneAt": "2026-11-17T15:59:30.729Z",
+      "summary": "OtherAudioDucker baja a las demás apps una vez con la primera voz de un par y las suelta 1 s tras la última; VoiceRepositoryImpl lo conecta a los pares que hablan y lo suelta enseguida al salir y al liberar."
     }
   },
   "pending": {

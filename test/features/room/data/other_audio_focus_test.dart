@@ -112,37 +112,40 @@ void main() {
       );
     });
 
-    test('AC4: altavoz, auricular y Bluetooth mantienen mixWithOthers y solo '
-        'el altavoz o el Bluetooth preferido llevan defaultToSpeaker', () async {
-      final ios = source(android: false);
+    test(
+      'AC4: altavoz, auricular y Bluetooth mantienen mixWithOthers y solo '
+      'el altavoz o el Bluetooth preferido llevan defaultToSpeaker',
+      () async {
+        final ios = source(android: false);
 
-      await ios.setSpeakerphoneOn(true);
-      await ios.setSpeakerphoneOn(false);
-      await ios.setSpeakerphoneOnButPreferBluetooth();
+        await ios.setSpeakerphoneOn(true);
+        await ios.setSpeakerphoneOn(false);
+        await ios.setSpeakerphoneOnButPreferBluetooth();
 
-      expect(webRtc.apple, hasLength(3));
-      for (final config in webRtc.apple) {
+        expect(webRtc.apple, hasLength(3));
+        for (final config in webRtc.apple) {
+          expect(
+            config.appleAudioCategoryOptions,
+            contains(AppleAudioCategoryOption.mixWithOthers),
+          );
+          expect(config.appleAudioCategory, AppleAudioCategory.playAndRecord);
+        }
         expect(
-          config.appleAudioCategoryOptions,
-          contains(AppleAudioCategoryOption.mixWithOthers),
+          [
+            for (final config in webRtc.apple)
+              config.appleAudioCategoryOptions!.contains(
+                AppleAudioCategoryOption.defaultToSpeaker,
+              ),
+          ],
+          [true, false, true],
         );
-        expect(config.appleAudioCategory, AppleAudioCategory.playAndRecord);
-      }
-      expect(
-        [
-          for (final config in webRtc.apple)
-            config.appleAudioCategoryOptions!.contains(
-              AppleAudioCategoryOption.defaultToSpeaker,
-            ),
-        ],
-        [true, false, true],
-      );
-      expect(webRtc.ports, [
-        AVAudioSessionPortOverride.speaker,
-        AVAudioSessionPortOverride.none,
-        AVAudioSessionPortOverride.none,
-      ]);
-    });
+        expect(webRtc.ports, [
+          AVAudioSessionPortOverride.speaker,
+          AVAudioSessionPortOverride.none,
+          AVAudioSessionPortOverride.none,
+        ]);
+      },
+    );
 
     test('AC4: pedir bajar a las demás apps no cambia nada', () async {
       final ios = source(android: false);

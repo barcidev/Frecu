@@ -61,7 +61,7 @@ Hoy entrar a una frecu pausa la música y la navegación de otras apps (Spotify,
   - files: lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/other_audio_focus_test.dart
   - ac: AC1, AC4
   - verify: flutter analyze && flutter test test/features/room/data/other_audio_focus_test.dart test/features/room/data/audio_session_datasource_test.dart
-- [ ] T2: Bajar otras apps mientras habla alguien de la frecu y soltarlas tras una espera
+- [x] T2: Bajar otras apps mientras habla alguien de la frecu y soltarlas tras una espera
   - files: lib/features/room/data/repositories/other_audio_ducker.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/other_audio_focus_test.dart
   - ac: AC2, AC3
   - verify: flutter analyze && flutter test test/features/room
