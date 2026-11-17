@@ -43,7 +43,7 @@ Que la persona que publica Frecu sepa activar Firebase Crashlytics (C6, C10, C11
   - files: docs/plataforma.md
   - ac: AC1, AC2
   - verify: grep -q 'GoogleService-Info.plist' docs/plataforma.md && grep -q 'google-services.json' docs/plataforma.md && grep -q 'FirebaseCrashlyticsCollectionEnabled' docs/plataforma.md
-- [ ] T2: Declaraciones de datos de diagnóstico en las tiendas
+- [x] T2: Declaraciones de datos de diagnóstico en las tiendas
   - files: docs/tiendas.md
   - ac: AC3
   - verify: grep -q 'Crashlytics' docs/tiendas.md && grep -q 'Datos de fallos' docs/tiendas.md
