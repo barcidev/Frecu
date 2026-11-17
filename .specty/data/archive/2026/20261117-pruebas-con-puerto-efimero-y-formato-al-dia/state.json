@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-pruebas-con-puerto-efimero-y-formato-al-dia",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/pruebas-con-puerto-efimero-y-formato-al-dia",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:a7dfb17323f3318bb9c1bccb76c694dbdff5a16b8aba98a58b101c87f542beef",
@@ -44,12 +44,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bba27faf14aed23c5ca51bc3ee5fb0666043b2d7",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:29:18.138Z",
       "doneAt": "2026-11-17T19:32:39.242Z",
-      "summary": "dart format de app_router, permissions_page, permissions_step, permissions_step_test, room_handover_test y host_silence_test; el grupo del traspaso voluntario pasa a host_silence_handover_test.dart para no superar 600 líneas; 20 pruebas iguales"
+      "summary": "dart format de app_router, permissions_page, permissions_step, permissions_step_test, room_handover_test y host_silence_test; el grupo del traspaso voluntario pasa a host_silence_handover_test.dart para no superar 600 líneas; 20 pruebas iguales",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -60,5 +60,6 @@
     "A": 2,
     "AC": 2,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:32:46.924Z"
 }

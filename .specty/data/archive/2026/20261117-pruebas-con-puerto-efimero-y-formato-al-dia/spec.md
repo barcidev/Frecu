@@ -48,3 +48,23 @@ Que `flutter test` pase aunque el puerto 47800 del Mac esté ocupado (por ejempl
   - files: lib/app/router/app_router.dart, lib/features/permissions/presentation/pages/permissions_page.dart, lib/features/permissions/presentation/widgets/permissions_step.dart, test/features/permissions/presentation/permissions_step_test.dart, test/features/room/data/room_handover_test.dart, test/features/room/presentation/host_silence_test.dart
   - ac: AC2
   - verify: dart format --output=none --set-exit-if-changed lib/app/router/app_router.dart lib/features/permissions/presentation/pages/permissions_page.dart lib/features/permissions/presentation/widgets/permissions_step.dart test/features/permissions/presentation/permissions_step_test.dart test/features/room/data/room_handover_test.dart test/features/room/presentation/host_silence_test.dart
+
+## Cierre
+
+### Resumen
+
+- `room_repository_test.dart` y `seat_hold_test.dart` crean la frecu con `signalingPort: 0`: con el 47800 del Mac ocupado pasan sus 27 pruebas (antes fallaban 19).
+- `dart format` al día en `app_router.dart`, `permissions_page.dart`, `permissions_step.dart`, `permissions_step_test.dart`, `room_handover_test.dart` y `host_silence_test.dart`.
+
+### Desviaciones
+
+- Formateado, `host_silence_test.dart` pasaba de 600 líneas: el grupo «Traspaso voluntario sin espera de anfitrión» (2 pruebas con repositorios reales) se movió sin cambios a `host_silence_handover_test.dart`. Las 10 aserciones que Specty marca como quitadas están allí; siguen siendo 20 pruebas.
+
+### Decisiones
+
+- Las pruebas de traspaso que ya buscan un puerto libre al vuelo no se pasan a 0: el sucesor necesita el mismo puerto que el anfitrión.
+- `room_reconnect_test.dart`, `background_reconnect_test.dart` y `room_session_test.dart` no se tocan: con el 47800 ocupado ya pasaban (clientes o servidores falsos).
+
+### Pendientes
+
+- `ptt_core.dart` sigue sin formatear: lo lleva el cambio de menos repintados en la sala.
