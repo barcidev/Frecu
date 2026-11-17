@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "20261117-que-quien-comparte-audio-lo-oiga-como-los",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/que-quien-comparte-audio-lo-oiga-como-los",
+  "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 14,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b2a54c47786a7ed34fed6672d872175bd2c0e0508490d63133b817fc29e7f2f7",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f20be759dcd99351ca13038b6f9ecf485226627320b7a3fbb639c6731e5a048e",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:4007fac47b2c98e58538c5cf39a0b1d89b2a85c69183d0bc292b554a606fa39d",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:fcc81544a429123067c56b8ca69964e2023e94b7a41ea37dab500f75c9bc89b4",
+      "decision": "confirmed"
+    },
+    "A5": {
+      "hash": "sha256:d5e2edacc7683efa1ecb2a13ad509a0554102cc597c64d6fbd04644bbdb14036",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:c7d08d2ada44e61e11d1e9a663caa505e74d529afc4ff0743f161f656c75d17f",
+      "decision": "implicit"
+    },
+    "A7": {
+      "hash": "sha256:0e72f9f4fe4e78e59027b31c1d41765e2eeb24e74f35a7552ef2e25379bf4ca9",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 7,
+    "AC": 7,
+    "T": 4,
+    "R": 3
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7f58329deb4216a8ebad5e16c57735686ed1b6947464b7c2b0ce2ab423b095c3",
+    "at": "2026-11-17T06:11:23.022Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
