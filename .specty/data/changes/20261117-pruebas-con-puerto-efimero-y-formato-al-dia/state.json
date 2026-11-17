@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261117-pruebas-con-puerto-efimero-y-formato-al-dia",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/pruebas-con-puerto-efimero-y-formato-al-dia",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:82e9ea5f125764fe1126890402c529030b5e84f60e12b2384dab3765d7be69e0",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:bbc5879d9481099de1bdf3f98810395c19e05046f4fcaf548ca64656bbd22e6e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 2,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a7dfb17323f3318bb9c1bccb76c694dbdff5a16b8aba98a58b101c87f542beef",
+    "at": "2026-11-17T19:26:40.727Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
