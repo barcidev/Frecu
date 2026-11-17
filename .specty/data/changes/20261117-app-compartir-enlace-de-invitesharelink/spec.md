@@ -55,7 +55,7 @@ Al tocar «Compartir enlace» en la hoja de invitar de una frecu por internet, l
 
 ## Tareas
 
-- [ ] T1: «Compartir enlace» comparte solo la URL completa con `shareLinkProvider`
+- [x] T1: «Compartir enlace» comparte solo la URL completa con `shareLinkProvider`
   - files: lib/features/room/presentation/providers/share_provider.dart, lib/features/room/presentation/providers/share_provider.g.dart, lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_short_link_test.dart, test/features/room/presentation/internet_room_ui_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/presentation/invite_short_link_test.dart test/features/room/presentation/internet_room_ui_test.dart test/features/room/presentation/room_sheets_test.dart

@@ -46,7 +46,7 @@ void main() {
 
   late _MockRoomRepository rooms;
   late _MockVoiceRepository voice;
-  late List<String> shared;
+  late List<Uri> shared;
 
   final room = Room(
     id: 'room-1',
@@ -102,8 +102,8 @@ void main() {
             voiceRepositoryProvider.overrideWithValue(voice),
             roomNotifierProvider.overrideWith(() => _TestRoomNotifier(active)),
             cloudConfigProvider.overrideWithValue(_cloud),
-            shareTextProvider.overrideWithValue((text) async {
-              shared.add(text);
+            shareLinkProvider.overrideWithValue((link) async {
+              shared.add(link);
             }),
           ],
           child: FrecuApp(appRouter: router),
@@ -164,8 +164,8 @@ void main() {
 
     expect(shared, hasLength(1));
     expect(
-      shared.single,
-      contains('https://frecu.example.workers.dev/j/$_id#c=7788'),
+      shared.single.toString(),
+      'https://frecu.example.workers.dev/j/$_id#c=7788&name=Ruta',
     );
     await leave(tester);
   });
@@ -240,7 +240,10 @@ void main() {
 
     expect(find.byKey(const Key('internet_cut_notice')), findsNothing);
     expect(
-      find.textContaining('La red de Frecu no tiene internet', findRichText: true),
+      find.textContaining(
+        'La red de Frecu no tiene internet',
+        findRichText: true,
+      ),
       findsNothing,
     );
     expect(find.text(t.room.mesh.noAudio.toUpperCase()), findsOneWidget);

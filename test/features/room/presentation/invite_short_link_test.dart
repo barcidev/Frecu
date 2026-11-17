@@ -1,4 +1,6 @@
-// AC5: CUANDO la app comparte o muestra el enlace de una frecu por internet que ya tiene alias ENTONCES usa `https://join.frecu.app/<alias>#<código>`. El texto compartido es «Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>» (y su versión en inglés), y bajo «Compartir enlace» se lee `join.frecu.app/<alias>`. Para eso, el relé del anfitrión guarda el alias que manda el Worker en el estado de la frecu y le publica `room_info` con el nombre y la nota al conectar y al reconectar. Sin alias todavía, la app usa el enlace largo de hoy y no muestra enlace.
+// AC1: CUANDO la frecu por internet tiene alias y se toca «Compartir enlace» en la app ENTONCES la hoja del sistema recibe solo la URL `https://join.frecu.app/7KQ2X9#7788` (sin texto alrededor, en español y en inglés) y bajo el botón se sigue leyendo `join.frecu.app/7KQ2X9`.
+// AC2: CUANDO la frecu por internet aún no tiene alias y se toca «Compartir enlace» en la app ENTONCES la hoja del sistema recibe solo la URL larga `https://join.frecu.app/j/<id>#c=7788&name=Ruta` y no se muestra enlace bajo el botón.
+// AC5: CUANDO la app comparte o muestra el enlace de una frecu por internet que ya tiene alias ENTONCES usa `https://join.frecu.app/<alias>#<código>`, y bajo «Compartir enlace» se lee `join.frecu.app/<alias>`. Para eso, el relé del anfitrión guarda el alias que manda el Worker en el estado de la frecu y le publica `room_info` con el nombre y la nota al conectar y al reconectar. Sin alias todavía, la app usa el enlace largo de hoy y no muestra enlace.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -59,7 +61,7 @@ void main() {
   group('invite sheet', () {
     late _MockRoomRepository rooms;
     late _MockVoiceRepository voice;
-    late List<String> shared;
+    late List<Uri> shared;
 
     setUp(() {
       LocaleSettings.setLocaleSync(AppLocale.es);
@@ -113,8 +115,8 @@ void main() {
                 () => _TestRoomNotifier(active),
               ),
               cloudConfigProvider.overrideWithValue(_cloud),
-              shareTextProvider.overrideWithValue((text) async {
-                shared.add(text);
+              shareLinkProvider.overrideWithValue((link) async {
+                shared.add(link);
               }),
             ],
             child: FrecuApp(appRouter: router),
@@ -135,13 +137,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    testWidgets('AC5: with an alias, the sheet shares and shows the short '
-        'link', (tester) async {
+    testWidgets('AC1: with an alias, the sheet shares only the https short '
+        'link and shows it', (tester) async {
       await shareFrom(tester, room.copyWith(alias: '7KQ2X9'));
 
-      expect(shared, [
-        'Únete a mi frecu «Ruta» en Frecu: join.frecu.app/7KQ2X9#7788',
-      ]);
+      expect(shared, hasLength(1));
+      expect(shared.single.toString(), 'https://join.frecu.app/7KQ2X9#7788');
       expect(
         tester.widget<Text>(find.byKey(const Key('invite_short_link'))).data,
         'join.frecu.app/7KQ2X9',
@@ -149,23 +150,27 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('AC5: the short link is shared in English too', (tester) async {
+    testWidgets('AC1: in English the short link is shared alone too', (
+      tester,
+    ) async {
       await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
 
       await shareFrom(tester, room.copyWith(alias: '7KQ2X9'));
 
-      expect(shared, [
-        'Join my frecu “Ruta” on Frecu: join.frecu.app/7KQ2X9#7788',
-      ]);
+      expect(shared, hasLength(1));
+      expect(shared.single.toString(), 'https://join.frecu.app/7KQ2X9#7788');
       await leave(tester);
     });
 
-    testWidgets('AC5: without an alias, the sheet shares the long link and '
-        'shows none', (tester) async {
+    testWidgets('AC2: without an alias, the sheet shares only the long link '
+        'and shows none', (tester) async {
       await shareFrom(tester, room);
 
       expect(shared, hasLength(1));
-      expect(shared.single, contains('https://join.frecu.app/j/$_id#c=7788'));
+      expect(
+        shared.single.toString(),
+        'https://join.frecu.app/j/$_id#c=7788&name=Ruta',
+      );
       expect(find.byKey(const Key('invite_short_link')), findsNothing);
       expect(find.textContaining('join.frecu.app'), findsNothing);
       await leave(tester);
