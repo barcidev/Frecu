@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-firebase-crashlytics-opcional-y-sin-datos",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/firebase-crashlytics-opcional-y-sin-datos",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:68b2e868e78fc17495928e2cf3c7062f91793d1ace8ab7ad7b39497da1316821",
@@ -49,14 +49,14 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        ".flutter-plugins-dependencies"
-      ],
-      "attempts": 1,
       "baseCommit": "eace085ad71c70ff628e2f3b1761c8f9c6b2592d",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:26:43.697Z",
       "doneAt": "2026-11-17T19:30:16.213Z",
-      "summary": "firebase_core y firebase_crashlytics; connectFirebaseCrashlytics devuelve null sin configuración; bootstrap arranca CrashReporter solo en release e installErrorHandlers informa errores de Flutter y plataforma; apk debug compila sin configuración"
+      "summary": "firebase_core y firebase_crashlytics; connectFirebaseCrashlytics devuelve null sin configuración; bootstrap arranca CrashReporter solo en release e installErrorHandlers informa errores de Flutter y plataforma; apk debug compila sin configuración",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ]
     }
   },
   "pending": {
@@ -69,5 +69,6 @@
     "T": 2,
     "R": 1,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:30:28.402Z"
 }

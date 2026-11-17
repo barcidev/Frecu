@@ -63,3 +63,25 @@ Tener en la app el reportero de fallos con Firebase Crashlytics, sin datos perso
 ## Riesgos
 
 - R1: Una versión de Firebase recién publicada con fallos — se fija con `^` en la versión que resuelva `pub` y se comprueba compilando Android.
+
+## Cierre
+
+### Resumen
+
+`CrashReporter` en `lib/core/logging/` informa como fatales los errores no atrapados de Flutter y de plataforma con su pila y un mensaje sin datos personales (URL, correos, UUID, IP, texto entre comillas, ids hex y números de 4 o más cifras), solo si Firebase arranca con configuración y solo en release. `bootstrap.dart` lo arranca tras `ensureInitialized` y `installErrorHandlers` lo usa. Sin configuración, `flutter build apk --debug` compila (verificado en T2) y la app arranca con Crashlytics desactivado.
+
+### Desviaciones
+
+- El corte original (5 módulos) se estrechó a la parte de Dart por el límite de Specty: Gradle, `AndroidManifest.xml`, Xcode/`Info.plist`/`Podfile.lock`, `.gitignore` y la documentación quedan para cortes nuevos de la épica (pedidos por mensaje a la épica).
+- Se amplió el alcance de T2 con `.flutter-plugins-dependencies` (S1), que regenera `pub get`.
+- La prueba de los manejadores está en `test/bootstrap_crash_test.dart`.
+
+### Decisiones
+
+- `Firebase.initializeApp()` sin opciones: sin configuración Dart recibe una excepción (en iOS el plugin solo llama a `FirebaseApp.configure()` si existe el plist), que deja el reportero desactivado.
+- El informe es un `CrashReport` con el tipo del error y el mensaje limpio, recortado a 500 caracteres; no se adjuntan registros, claves ni identificador de usuario.
+
+### Pendientes
+
+- AC1 en iOS: `flutter build ios --no-codesign` sin configuración no se ejecutó aquí (cambia `Podfile.lock`, que va en el corte de iOS).
+- Cortes nuevos de la épica: configuración opcional de Android (plugins de Gradle condicionados a `google-services.json`, recolección nativa apagada), de iOS (fase que copia el plist si existe, `FirebaseCrashlyticsCollectionEnabled`, `Podfile.lock`) y documentación (`docs/plataforma.md`, `docs/tiendas.md`).
