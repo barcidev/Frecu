@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261117-filtrar-ruido-de-motor-y-viento-con-auriculares",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "bugfix/filtrar-ruido-de-motor-y-viento-con-auriculares",
+  "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b8cd6e4307d68d7e27b88c9251714768e327118181aa1f2b00925b9ce5ec7930",
+    "at": "2026-11-17T05:51:49.923Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
