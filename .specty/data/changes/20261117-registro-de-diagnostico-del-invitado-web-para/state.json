@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-registro-de-diagnostico-del-invitado-web-para",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/registro-de-diagnostico-del-invitado-web-para",
   "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
   "revision": 1,
@@ -34,12 +34,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bd82e3cc8d9765d0b7d15dec6844a71648262ced",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:42:25.448Z",
       "doneAt": "2026-11-17T20:44:53.989Z",
-      "summary": "guest/diag.ts: DiagLog con tope 1,5 MB y cuota, activación por ?diag=1 o frecu.diag, window.frecuDiag, formato clave=valor, resumen de getStats sin direcciones con métricas de audio entrante y bitrate; pruebas en test/diag.test.ts"
+      "summary": "guest/diag.ts: DiagLog con tope 1,5 MB y cuota, activación por ?diag=1 o frecu.diag, window.frecuDiag, formato clave=valor, resumen de getStats sin direcciones con métricas de audio entrante y bitrate; pruebas en test/diag.test.ts",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/call_diag.ts"
+      ],
+      "attempts": 1,
+      "baseCommit": "4f1b638f29ed1b88f9ba5ea5cff8395d985576b8",
+      "startedAt": "2026-11-17T20:44:54.323Z",
+      "doneAt": "2026-11-17T20:47:02.513Z",
+      "summary": "call_diag.ts (nuevo): eventos de sesión, fase, socket y latido, /turn con código, enlaces mesh/share seguidos, muestreo snap+pc cada 10 s (2 s si alguien habla); call.ts lo usa; invitado.ts activa con ?diag=1 y registra errores, red y visibilidad; README documenta activación y lectura"
     }
   },
   "pending": {
@@ -50,6 +61,7 @@
     "A": 2,
     "AC": 6,
     "T": 2,
-    "R": 1
+    "R": 1,
+    "S": 1
   }
 }

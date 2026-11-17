@@ -51,7 +51,7 @@ Para las pruebas en la calle (en moto), el invitado web puede guardar un registr
   - files: cloud/guest/diag.ts, cloud/test/diag.test.ts
   - ac: AC1, AC2, AC3, AC6
   - verify: cd cloud && npm test && npm run typecheck
-- [ ] T2: Conectar el registro a la llamada y documentarlo
+- [x] T2: Conectar el registro a la llamada y documentarlo
   - files: cloud/guest/call.ts, cloud/guest/invitado.ts, cloud/README.md
   - ac: AC4, AC5
   - verify: cd cloud && npm test && npm run typecheck
