@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-worker-e-invitado-web-guestpage-sirve-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/worker-e-invitado-web-guestpage-sirve-la",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
   "revision": 1,
@@ -51,12 +51,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c8b3ca6c7851b60d466123a943fc3d0db3ff7e5f",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:16:22.146Z",
       "doneAt": "2026-11-17T06:24:11.653Z",
-      "summary": "shareContent(invite, page) devuelve solo la URL (por alias la corta con https y el código; si no, la de la página) y shareLink(url) comparte {url} o la copia; se quitan ShareContent y shareText, y call.ts usa la firma nueva."
+      "summary": "shareContent(invite, page) devuelve solo la URL (por alias la corta con https y el código; si no, la de la página) y shareLink(url) comparte {url} o la copia; se quitan ShareContent y shareText, y call.ts usa la firma nueva.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6b5a29835c8f5eda2f0e17861666ff6a1d521206",
+      "startedAt": "2026-11-17T06:24:12.206Z",
+      "doneAt": "2026-11-17T06:24:41.304Z",
+      "summary": "cloud/README.md: /j/<id> con la vista previa «Frecu» y caché pública, las metas og:image:type/width/height en las dos rutas, y «Compartir enlace» del invitado con solo la URL."
     }
   },
   "pending": {

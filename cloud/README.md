@@ -14,8 +14,8 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
 | `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
-| `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
-| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP: lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
+| `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
+| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP y `Cache-Control: public, max-age=300`. Lleva la misma vista previa que el enlace corto con el título fijo «Frecu» (el servidor no ve ni el nombre ni el código, que van en el fragmento), sin el id de sala. Lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
 
 `<id>` son 32 caracteres hexadecimales en minúscula (128 bits); otro formato →
 `400`. `<alias>` son 6 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sin 0,
@@ -75,9 +75,10 @@ framework de UI:
 - Por el enlace corto (`/<alias>#4827` o `#c=4827`, el alias sin importar
   mayúsculas), la página pide `/a/<alias>` y entra con el `room` real, el
   nombre y la nota que da el Worker; con `404` muestra «Esta frecu no está al
-  aire». Su «Compartir enlace» comparte el texto de la app con el enlace corto
-  («Únete a mi frecu «<nombre>» en Frecu: join.frecu.app/<alias>#<código>»);
-  por `/j/<id>`, el enlace largo.
+  aire». Su «Compartir enlace» comparte solo la URL (`navigator.share({url})`,
+  o la copia sin hoja del sistema), sin texto alrededor, para que el chat arme
+  la vista previa: por alias, `https://join.frecu.app/<alias>#<código>`; por
+  `/j/<id>`, el enlace largo de la página.
 
 - `relay=1` (**solo para pruebas de consumo**): obliga a que todos los
   enlaces WebRTC del invitado (voz y audio compartido) usen solo candidatos del

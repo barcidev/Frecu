@@ -59,7 +59,7 @@ El enlace largo `/j/<id>` también trae la tarjeta Open Graph (título «Frecu»
   - files: cloud/guest/invite.ts, cloud/guest/i18n.ts, cloud/guest/call.ts, cloud/test/guest-alias.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T3: Documentarlo en el README del Worker
+- [x] T3: Documentarlo en el README del Worker
   - files: cloud/README.md
   - ac: AC1, AC2, AC3
   - verify: cd cloud && npm run typecheck && npm test && npx wrangler deploy --dry-run
