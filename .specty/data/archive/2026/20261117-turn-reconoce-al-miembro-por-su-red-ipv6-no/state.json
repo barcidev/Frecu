@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-turn-reconoce-al-miembro-por-su-red-ipv6-no",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/turn-reconoce-al-miembro-por-su-red-ipv6-no",
   "baseCommit": "41008b0ba50ea7b25285f06940ec70fae7c132ca",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:4814fc649faf1f2e800a765f4694efb8a65e552d6abf74a7c28ac7e9789259fd",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "59d96030393be25cef80a4cdf048c26974f0f153",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:18:15.442Z",
       "doneAt": "2026-11-17T20:18:29.742Z",
-      "summary": "README del Worker y docs/protocolo.md describen la pertenencia por red (IPv4 exacta, /64 en IPv6, mapeada como IPv4), los hashes k/n/f y el registro del 403 con la familia."
+      "summary": "README del Worker y docs/protocolo.md describen la pertenencia por red (IPv4 exacta, /64 en IPv6, mapeada como IPv4), los hashes k/n/f y el registro del 403 con la familia.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T20:20:26.817Z"
 }

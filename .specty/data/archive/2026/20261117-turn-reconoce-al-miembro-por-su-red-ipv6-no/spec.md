@@ -62,3 +62,23 @@ follows:
 ## Riesgos
 
 - R1: Sockets abiertos antes del despliegue no tienen `n` — se comparan por `k` exacto, como hoy, hasta que reconecten.
+
+## Cierre
+
+### Resumen
+
+`POST /rooms/<id>/turn` reconoce al miembro por su red: la IPv4 exacta o el prefijo /64 en IPv6 (normalizado; IPv4 mapeada cuenta como IPv4). El `Attachment` guarda solo hashes (`k` IP exacta, `n` red) y la familia `f`. El `403` registra la familia de la petición y si la sala tiene sockets de la otra, sin la IP. Verificado: `npm test` (299 pruebas) y `typecheck` de cloud, `flutter analyze` y `flutter test` (1635) en verde.
+
+### Desviaciones
+
+- Las pruebas de `/turn` por red van en `cloud/test/turn_network.test.ts` (añadido con `specty scope add`) en vez de `worker.test.ts`, que pasaba de 600 líneas.
+
+### Decisiones
+
+- `k` (hash de la IP exacta, el del sobre `open`) no cambia; la red va en un campo nuevo `n`, y un socket sin `n` (abierto antes del despliegue) se compara por `k`.
+- `TurnAccess` pasa a ser una unión con `kind`, para llevar la familia y si hay sockets de la otra familia al registro del `403`.
+
+### Pendientes
+
+- Desplegar el Worker y medir en los registros los `403` IPv4↔IPv6 (el despliegue no forma parte de este cambio).
+- Renovar las credenciales al reconectar en frecus de más de 4 h (viene del cambio anterior).
