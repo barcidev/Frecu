@@ -68,3 +68,26 @@ Que una frecu abierta gaste menos batería y CPU: los niveles de voz (`getStats`
 
 - R1: Con la retención de 1100 ms en segundo plano, quien deja de hablar con la pantalla apagada se anuncia callado ~0,7 s más tarde — no se ve y solo alarga un poco la atenuación.
 - R2: Un doble `Fake` de `VoiceRepository` lanzaría al llamar a `setInBackground` — la llamada va en `try`/`catch` con registro, y los `Mock` devuelven nulo en un `void`.
+
+## Cierre
+
+### Resumen
+
+- `VoiceLevelSampler` lee los niveles cada 100 ms en primer plano y cada 500 ms en segundo plano (`setInBackground`), con una lectura inmediata al volver.
+- `LinkQualityMonitor` deja de medir en segundo plano sin olvidar lo medido y, al volver, mide al instante y sigue cada 2 s.
+- `VoiceActivityDetector.hold` se puede cambiar: en segundo plano pasa a `backgroundVoiceHold` (1100 ms) para que la voz no se apague entre lecturas de 500 ms.
+- `VoiceRepository.setInBackground` aplica los tres cambios; `RoomNotifier` lo llama desde un `AppLifecycleListener` (`paused`/`hidden` = segundo plano) y al crear la voz.
+
+### Desviaciones
+
+- El intervalo de primer plano se quedó en 100 ms (el plan inicial era 200 ms): a 200 ms las pausas entre palabras igualaban la retención de 400 ms y fallaban 7 pruebas del detector y de niveles que AC1 exige verdes. Se registró con `specty adjust`; el ahorro va al segundo plano.
+- Se añadió la retención alargada en segundo plano (no estaba en el plan inicial), necesaria para no emitir `talk_state` y atenuación intermitentes a 500 ms.
+
+### Decisiones
+
+- `setInBackground` es síncrono (`void`) para que los dobles `Mock` existentes no fallen; la llamada desde `RoomNotifier` va en `try`/`catch` por los `Fake`.
+- `inactive` cuenta como primer plano; se reutiliza `reconnectsInBackground`.
+
+### Pendientes
+
+- Comprobar en teléfonos reales (C9 de la épica) que con la pantalla apagada en micrófono abierto la voz se detecta sin cortes y la batería baja frente a develop.
