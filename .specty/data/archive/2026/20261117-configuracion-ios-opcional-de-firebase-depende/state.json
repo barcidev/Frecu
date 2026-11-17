@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "20261117-configuracion-ios-opcional-de-firebase-depende",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/configuracion-ios-opcional-de-firebase-depende",
+  "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:736d2c89886cf5f36327607645c948b13aa17130ff8af4d33db19d9f0a4e0f04",
+    "at": "2026-11-17T19:36:54.912Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a9f79da62a65dc521743c751b48939c25ccc44a1ca4a544971d7b1b448e09fb0",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:0afca5a3fea0949afbae0b17f6d15fddbbee7328f27f386594b7f14f83962726",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:9b0c7f269a95370717b8b511f8dbac00274e6f15a58a08b176d1d6f23dc790a7",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:9e7d729ca1b0051e66ae2a721c8498ecb932d5bb4478b5689daefbd4a1b5639c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "443e8eaed9fcac4b798a095dc6580a72e847131c",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:36:56.578Z",
+      "doneAt": "2026-11-17T19:37:18.453Z",
+      "summary": "Fase de Xcode «Copiar GoogleService-Info.plist» tras Resources que copia el plist al paquete solo si existe; FirebaseCrashlyticsCollectionEnabled=false en Info.plist",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "87236f5ba8b49259fa851843b4d4034e014dbf7d",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:37:18.794Z",
+      "doneAt": "2026-11-17T19:42:45.901Z",
+      "summary": "pod install con los pods de Firebase 12.19 en Podfile.lock; flutter build ios --no-codesign compila sin GoogleService-Info.plist y el paquete no lo lleva",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-17T19:43:00.329Z"
+}

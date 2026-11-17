@@ -248,12 +248,14 @@ void main() {
         ),
         clientDataSource: SignalingClientDataSource(),
         networkInterfacesProvider: () async => [],
+        signalingPort: 0,
       );
       guestClient = SignalingClientDataSource();
       guest = RoomRepositoryImpl(
         serverDataSource: SignalingServerDataSource(),
         clientDataSource: guestClient,
         networkInterfacesProvider: () async => [],
+        signalingPort: 0,
       );
       hostSeen.clear();
       hostSub = host.watchParticipants().listen((people) {
