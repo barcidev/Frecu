@@ -21,11 +21,7 @@ import 'package:frecu/i18n/strings.g.dart';
 /// desde sus ajustes) vuelve a leer los estados.
 class PermissionsStep extends ConsumerStatefulWidget {
   /// Crea el paso; [onFinish] termina el recorrido.
-  const PermissionsStep({
-    required this.onFinish,
-    this.onBack,
-    super.key,
-  });
+  const PermissionsStep({required this.onFinish, this.onBack, super.key});
 
   /// Vuelve al paso del nombre; si es nulo no se muestra el botón Atrás.
   final VoidCallback? onBack;
