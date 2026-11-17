@@ -60,3 +60,27 @@ Un invitado de una frecu por internet que se queda sin Wi-Fi ni datos unos segun
 ## Riesgos
 
 - R1: Con la red caída sin fin, el invitado reconecta sin fin — es lo pedido; sale al pulsar «Salir».
+
+## Cierre
+
+### Resumen
+
+- `CloudReach` resuelve por DNS el host del Worker (2 s de límite) y `CloudRelayDataSource.isUnreachable` distingue un fallo de red de un rechazo de la nube.
+- En una frecu por internet, el paso `FailoverTake` solo toma la frecu si la nube se alcanzó al empezar la pasada del plan y se alcanza al tomarla (`_CloudPass`); si faltó, el plan vuelve a empezar (primero con el anfitrión) en lugar de rendirse, y el invitado sigue en «reconectando».
+- Si la toma por internet falla por la red, cierra relé y servidor, deja de ser anfitrión y vuelve a reconectar con el plan de caída.
+- Pruebas: `test/core/network/cloud_reach_test.dart` y `test/features/room/data/internet_guest_offline_test.dart` (AC1–AC3); `flutter analyze` sin avisos y `flutter test` en verde (1593).
+
+### Desviaciones
+
+- Además de comprobar la nube al tomar, se exige que se alcanzara al empezar la pasada: si la red vuelve justo antes del paso de tomar, los reintentos al anfitrión fallaron por la red y no prueban que se cayó (el Worker acepta un turno mayor aunque el anfitrión siga vivo).
+- `_reconnect` y el paso de tomar se separaron en `_reconnectPass` y `_failoverTake`, y el relé por defecto en `_defaultRelay`, por los límites de complejidad y de líneas.
+
+### Decisiones
+
+- Sin red, el invitado de una frecu por internet con traspaso no se rinde nunca; sale al pulsar «Salir».
+- Las frecus locales y la reconexión sin plan de caída quedan como estaban.
+
+### Pendientes
+
+- Probar en teléfonos reales (Samsung, frecu por internet, invitado sin Wi-Fi ni datos ~10 s).
+- Hay 7 archivos de develop sin `dart format` (p. ej. `ptt_core.dart`, `app_router.dart`), ajenos a este cambio.

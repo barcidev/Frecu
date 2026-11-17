@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
   "baseCommit": "066a3909d839260bca46d2d13214bc3ab8c20168",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:0040025e55e01ef05cd3fe9d7d1b3b0b432e8b3ae3f63e5aed693f61ae68714d",
@@ -44,12 +44,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "7db365072895dc876387f50a4154576fbbb02c2a",
+      "attempts": 1,
       "startedAt": "2026-11-17T18:04:51.265Z",
       "doneAt": "2026-11-17T18:12:33.738Z",
-      "summary": "FailoverTake por internet exige red y nube alcanzable en toda la pasada (_CloudPass); sin nube el plan vuelve a empezar en lugar de rendirse; un fallo de red al tomar cierra relé y servidor y vuelve a reconectar; pruebas AC1–AC3"
+      "summary": "FailoverTake por internet exige red y nube alcanzable en toda la pasada (_CloudPass); sin nube el plan vuelve a empezar en lugar de rendirse; un fallo de red al tomar cierra relé y servidor y vuelve a reconectar; pruebas AC1–AC3",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -61,5 +61,6 @@
     "AC": 3,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T18:14:12.677Z"
 }
