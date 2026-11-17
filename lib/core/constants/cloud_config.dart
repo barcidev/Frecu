@@ -63,6 +63,20 @@ class CloudConfig {
   Uri shortInviteLink(String alias, String code) =>
       _base.replace(path: '${_base.path}/$alias', fragment: code);
 
+  /// Datos públicos de la frecu que tiene el [alias] (`GET /a/<alias>`):
+  /// su id, su nombre y su nota, nunca el código.
+  Uri aliasInfo(String alias) => _base.replace(path: '${_base.path}/a/$alias');
+
+  /// Si [link] es un enlace `http(s)` del punto de encuentro: mismo host,
+  /// sin importar mayúsculas. Sin punto de encuentro, nunca.
+  bool isOwnLink(Uri link) {
+    if (!isEnabled) return false;
+    final scheme = link.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') return false;
+    final host = link.host.toLowerCase();
+    return host.isNotEmpty && host == _base.host.toLowerCase();
+  }
+
   /// [link] como se lee en un mensaje: sin `https://`
   /// (`join.frecu.app/7KQ2X9#4827`).
   static String visibleLink(Uri link) =>

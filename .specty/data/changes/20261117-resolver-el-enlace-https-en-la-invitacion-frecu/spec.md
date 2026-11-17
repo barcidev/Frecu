@@ -69,7 +69,7 @@ La app aprende a convertir el enlace https de una frecu (`join.frecu.app/j/<id>#
 
 ## Tareas
 
-- [ ] T1: `CloudConfig.aliasInfo` e `isOwnLink`
+- [x] T1: `CloudConfig.aliasInfo` e `isOwnLink`
   - files: lib/core/constants/cloud_config.dart, test/core/constants/cloud_config_links_test.dart
   - ac: AC6
   - verify: flutter test test/core/constants/cloud_config_links_test.dart test/core/constants/cloud_config_test.dart

@@ -6,6 +6,13 @@
   "branch": "feature/resolver-el-enlace-https-en-la-invitacion-frecu",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:8e4aff05c2444224d7b68fae0eaddd2e636abbdd614f1e2086e80906339811ac",
+    "at": "2026-11-17T06:20:52.565Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 9,
@@ -37,7 +44,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ddf39ea60a45c7da953c286393709994ef84c309",
+      "startedAt": "2026-11-17T06:20:53.296Z",
+      "doneAt": "2026-11-17T06:24:19.337Z",
+      "summary": "CloudConfig.aliasInfo (<base>/a/<alias>) e isOwnLink (http(s) del mismo host, sin mayúsculas; falso sin punto de encuentro); pruebas en cloud_config_links_test.dart"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -47,12 +64,5 @@
     "AC": 6,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:8e4aff05c2444224d7b68fae0eaddd2e636abbdd614f1e2086e80906339811ac",
-    "at": "2026-11-17T06:20:52.565Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
