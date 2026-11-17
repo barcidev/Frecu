@@ -49,7 +49,7 @@ En `PeerConnectionDataSource`:
 
 ## Tareas
 
-- [ ] T1: Negociación sin glare: el líder descarta la offer que choca y el otro cede
+- [x] T1: Negociación sin glare: el líder descarta la offer que choca y el otro cede
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/datasources/peer_connection_signaling.dart, test/features/room/data/link_recovery_test.dart
   - ac: AC2
   - verify: flutter test test/features/room/data/link_recovery_test.dart

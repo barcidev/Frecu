@@ -35,6 +35,9 @@ typedef LinkSample = ({double? rttMs, int? packetsReceived, int? packetsLost});
 ///
 /// Un enlace que no conecta en [linkWaitLimit] (sin ruta de voz, p. ej.)
 /// queda como caído en lugar de seguir «conectando» para siempre.
+///
+/// De cada par, el lado de id menor lidera: si los dos se ofrecen a la vez,
+/// descarta la offer del otro, que cede y responde a la suya (sin glare).
 class PeerConnectionDataSource {
   /// Constructor con inyección de cliente de señalización y fábricas
   /// opcionales.
@@ -110,6 +113,9 @@ class PeerConnectionDataSource {
   final List<SignalingMessage> _early = [];
   final Map<String, PeerConnectionState> _links = {};
   final Map<String, Timer> _linkTimers = {};
+
+  /// Pares a los que este teléfono ofreció y aún no responden.
+  final Set<String> _offering = {};
   final StreamController<Map<String, PeerConnectionState>> _linksController =
       StreamController<Map<String, PeerConnectionState>>.broadcast();
 
@@ -307,6 +313,7 @@ class PeerConnectionDataSource {
 
   /// Inicia conexión hacia un par remoto generando una oferta SDP.
   Future<void> connectToPeer(String remotePeerId) {
+    _offering.add(remotePeerId);
     return _enqueue(remotePeerId, (token) async {
       final pc = await _peerConnectionFor(remotePeerId, token);
       if (pc == null) return;
@@ -474,6 +481,7 @@ class PeerConnectionDataSource {
     if (pc == null) return;
     await pc.setRemoteDescription(RTCSessionDescription(sdp, 'answer'));
     if (!token.isCurrent) return;
+    _offering.remove(from);
     _hasRemoteDescription.add(from);
     await _flushPendingIce(from, pc);
   }
@@ -509,6 +517,7 @@ class PeerConnectionDataSource {
   void _closePeer(String peerId) {
     _peerEpochs[peerId] = (_peerEpochs[peerId] ?? 0) + 1;
     _linkTimers.remove(peerId)?.cancel();
+    _offering.remove(peerId);
     _queues.remove(peerId);
     _pendingIceCandidates.remove(peerId);
     _hasRemoteDescription.remove(peerId);
@@ -524,6 +533,7 @@ class PeerConnectionDataSource {
       timer.cancel();
     }
     _linkTimers.clear();
+    _offering.clear();
     final closing = [
       for (final pc in _peerConnections.values) _closeQuietly(pc),
     ];
@@ -584,6 +594,10 @@ class PeerConnectionDataSource {
     _links[peerId] = PeerConnectionState.disconnected;
     _emitLinks();
   }
+
+  /// Este teléfono lidera el par con [peerId]: el de id menor.
+  bool _leads(String peerId) =>
+      _localPeerId.isNotEmpty && _localPeerId.compareTo(peerId) < 0;
 
   void _emitLinks() {
     if (!_linksController.isClosed) {

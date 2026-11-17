@@ -6,6 +6,13 @@
   "branch": "feature/rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:689ab06a7030a140f76f1abaa61fb9e143b33a0ecc0319b14de0a86bc12c806b",
+    "at": "2026-11-17T15:52:52.765Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 3,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d636884cac5a0186dd5c0fb8df5733cd7a20357e",
+      "startedAt": "2026-11-17T15:52:53.140Z",
+      "doneAt": "2026-11-17T15:55:13.135Z",
+      "summary": "Negociación sin glare: el lado de id menor descarta la offer que choca con su oferta pendiente; el otro cierra la suya y responde con un enlace nuevo (_offering, _leads, _acceptsOffer). Tests AC2 en link_recovery_test."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 2,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:689ab06a7030a140f76f1abaa61fb9e143b33a0ecc0319b14de0a86bc12c806b",
-    "at": "2026-11-17T15:52:52.765Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
