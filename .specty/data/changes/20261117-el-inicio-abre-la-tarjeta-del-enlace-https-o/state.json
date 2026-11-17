@@ -6,6 +6,13 @@
   "branch": "feature/el-inicio-abre-la-tarjeta-del-enlace-https-o",
   "baseCommit": "13feb216d74ba5d21946426d0debe1e4ee9b406f",
   "revision": 3,
+  "approved": {
+    "revision": 3,
+    "hash": "sha256:920e26832dcbfd30190ffe6454e39957d8e061a886c02364a4e2dabf3447c629",
+    "at": "2026-11-17T06:51:33.395Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 11,
@@ -37,7 +44,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "646a4b353a90b933619ef768cf5a1fc8efe7131e",
+      "startedAt": "2026-11-17T06:51:33.752Z",
+      "doneAt": "2026-11-17T06:52:42.247Z",
+      "summary": "InviteLinksDataSource toma config (por defecto CloudConfig.fromEnvironment) y deja pasar frecu://join o config.isOwnLink; inviteLinksProvider pasa a @Riverpod(keepAlive: true) con cloudConfigProvider; pruebas del filtro en invite_links_datasource_test.dart"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -47,12 +64,5 @@
     "AC": 4,
     "T": 4,
     "R": 2
-  },
-  "approved": {
-    "revision": 3,
-    "hash": "sha256:920e26832dcbfd30190ffe6454e39957d8e061a886c02364a4e2dabf3447c629",
-    "at": "2026-11-17T06:51:33.395Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

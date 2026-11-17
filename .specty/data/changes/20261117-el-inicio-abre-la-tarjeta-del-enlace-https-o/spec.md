@@ -76,7 +76,7 @@ Cuando el enlace https de una frecu (`join.frecu.app/j/<id>#c=…` o el corto `j
 
 ## Tareas
 
-- [ ] T1: `InviteLinksDataSource` deja pasar los enlaces del punto de encuentro, y `inviteLinksProvider` le pasa `cloudConfigProvider`
+- [x] T1: `InviteLinksDataSource` deja pasar los enlaces del punto de encuentro, y `inviteLinksProvider` le pasa `cloudConfigProvider`
   - files: lib/features/lobby/data/datasources/invite_links_datasource.dart, lib/features/lobby/presentation/providers/invite_links_provider.dart, lib/features/lobby/presentation/providers/invite_links_provider.g.dart, test/features/lobby/data/invite_links_datasource_test.dart
   - ac: AC4
   - verify: flutter test test/features/lobby/data/invite_links_datasource_test.dart test/features/nfc_invite/presentation/nfc_join_test.dart
