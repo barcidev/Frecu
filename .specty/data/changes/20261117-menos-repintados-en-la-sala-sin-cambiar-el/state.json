@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-menos-repintados-en-la-sala-sin-cambiar-el",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/menos-repintados-en-la-sala-sin-cambiar-el",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
@@ -60,12 +60,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4aadebee2f16048415e1bc10d28a6cd2cfba9ea4",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:32:39.854Z",
       "doneAt": "2026-11-17T19:37:12.205Z",
-      "summary": "FrLoop se detiene con TickerMode apagado (ruta encima) y en segundo plano (AppLifecycleListener) y sigue desde el mismo tiempo; RepaintBoundary alrededor de la cara del núcleo PTT (sombras difuminadas); ptt_core.dart formateado; pruebas AC5 de FrLoop"
+      "summary": "FrLoop se detiene con TickerMode apagado (ruta encima) y en segundo plano (AppLifecycleListener) y sigue desde el mismo tiempo; RepaintBoundary alrededor de la cara del núcleo PTT (sombras difuminadas); ptt_core.dart formateado; pruebas AC5 de FrLoop",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f33e07cdd81b625dc97ae8acebda416b4ce6851e",
+      "startedAt": "2026-11-17T19:37:12.606Z",
+      "doneAt": "2026-11-17T19:43:07.309Z",
+      "summary": "La sala vigila con select la voz que muestra y pasa los niveles a la malla por un ValueNotifier; la malla los aplica sin reconstruirse; pruebas de conteo de build (AC4) y de la cara del núcleo (AC5)"
     }
   },
   "pending": {

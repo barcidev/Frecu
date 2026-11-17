@@ -65,7 +65,7 @@ Que la frecu abierta gaste menos CPU y batería repintando: la pantalla de la fr
   - files: lib/core/design/motion/reduced_motion.dart, lib/features/room/presentation/widgets/ptt_core.dart, test/core/design/motion/fr_loop_test.dart
   - ac: AC5
   - verify: flutter test test/core/design/motion test/features/room/presentation/ptt_core_test.dart
-- [ ] T3: Sala y malla sin reconstruirse con niveles ni calidad igual
+- [x] T3: Sala y malla sin reconstruirse con niveles ni calidad igual
   - files: lib/features/room/presentation/pages/room_page.dart, lib/features/room/presentation/pages/room_state.dart, lib/features/room/presentation/widgets/room_mesh.dart, test/features/room/presentation/room_rebuilds_test.dart
   - ac: AC4, AC5
   - verify: flutter test test/features/room/presentation

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
@@ -151,6 +152,10 @@ class _RoomPageState extends ConsumerState<RoomPage> {
   /// Ids que fueron de la persona propia (cambian al reconectar).
   final Set<String> _ownIds = {};
 
+  /// Nivel de voz de cada persona por id; la malla lo lee sin que la
+  /// pantalla se reconstruya.
+  final ValueNotifier<Map<String, double>> _levels = ValueNotifier(const {});
+
   @override
   void initState() {
     super.initState();
@@ -166,13 +171,31 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     // comparta todavía: así no se pierde el `share_audio` ni la oferta de
     // quien ya comparte.
     ref.read(sharedAudioProvider);
+    _listenForLevels();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_startVoice()),
     );
   }
 
+  /// Lleva los niveles de voz a [_levels] sin reconstruir la pantalla; solo
+  /// avisa a la malla si cambian.
+  void _listenForLevels() {
+    void update(Object? _, Object? _) {
+      final levels = voiceLevelsOf(
+        ref,
+        ref.read(roomRepositoryProvider).localParticipantId,
+      );
+      if (!mapEquals(levels, _levels.value)) _levels.value = levels;
+    }
+
+    ref
+      ..listenManual(peerVoiceLevelsProvider, update, fireImmediately: true)
+      ..listenManual(localVoiceLevelProvider, update, fireImmediately: true);
+  }
+
   @override
   void dispose() {
+    _levels.dispose();
     _eventTimer?.cancel();
     _volume.stop();
     _proximity.stop();
@@ -610,7 +633,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
   Widget _room(BuildContext context) {
     final room = ref.watch(roomNotifierProvider);
     _inRoom = room != null;
-    final voiceState = ref.watch(voiceNotifierProvider);
+    final voiceState = ref.watch(voiceNotifierProvider.select(_shownVoice));
     final localId = ref.watch(roomRepositoryProvider).localParticipantId;
     if (localId != null) _ownIds.add(localId);
     final silence = ref.watch(hostSilenceProvider);
@@ -699,6 +722,20 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       ],
     );
   }
+
+  /// Lo que la pantalla muestra de la voz: todo menos si ya se preparó el
+  /// audio y las rutas disponibles, que no se ven aquí.
+  static VoiceState _shownVoice(VoiceState voice) => VoiceState(
+    isTalking: voice.isTalking,
+    voiceDetected: voice.voiceDetected,
+    talkMode: voice.talkMode,
+    audioRoute: voice.audioRoute,
+    speakingPeers: voice.speakingPeers,
+    mutedPeers: voice.mutedPeers,
+    peerLinks: voice.peerLinks,
+    peerQuality: voice.peerQuality,
+    bluetoothName: voice.bluetoothName,
+  );
 
   /// Lo que la cabecera y los controles necesitan del audio compartido: si
   /// se puede compartir, cómo se ve el botón y si hay franja.
@@ -803,7 +840,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     );
   }
 
-  /// La malla; solo ella se reconstruye con los niveles de voz.
+  /// La malla; los niveles de voz le llegan por [_levels], sin reconstruirla.
   Widget _mesh(
     List<Participant> participants,
     String? localId,
@@ -822,7 +859,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         localParticipantId: localId,
         speakingPeers: voice.speakingPeers,
         localTalking: voice.selfSpeaking,
-        levels: voiceLevelsOf(ref, localId),
+        liveLevels: _levels,
         status: status,
         onInvite: onInvite,
         distances: {

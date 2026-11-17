@@ -27,10 +27,10 @@ import 'package:frecu/features/room/presentation/widgets/host_silence.dart';
 }
 
 /// Nivel de voz de cada persona por id: el de los pares y, con [localId],
-/// el propio.
+/// el propio. Lo lee sin vigilarlo: quien lo usa escucha los cambios.
 Map<String, double> voiceLevelsOf(WidgetRef ref, String? localId) => {
-  ...?ref.watch(peerVoiceLevelsProvider).value,
-  if (localId != null) localId: ref.watch(localVoiceLevelProvider).value ?? 0,
+  ...?ref.read(peerVoiceLevelsProvider).value,
+  if (localId != null) localId: ref.read(localVoiceLevelProvider).value ?? 0,
 };
 
 /// Participantes con lo que sabe la voz: quién se silenció en micrófono
