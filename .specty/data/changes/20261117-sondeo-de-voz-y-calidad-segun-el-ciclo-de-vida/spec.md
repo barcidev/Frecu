@@ -55,7 +55,7 @@ Que una frecu abierta gaste menos batería y CPU: los niveles de voz (`getStats`
 
 ## Tareas
 
-- [ ] T1: Muestreo de niveles y monitor de calidad según primer o segundo plano
+- [x] T1: Muestreo de niveles y monitor de calidad según primer o segundo plano
   - files: lib/features/room/data/repositories/voice_level_sampler.dart, lib/features/room/data/repositories/link_quality_monitor.dart, lib/features/room/data/repositories/voice_activity_detector.dart, test/features/room/data/voice_level_sampler_test.dart, test/features/room/data/link_quality_test.dart, test/features/room/data/voice_noise_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data

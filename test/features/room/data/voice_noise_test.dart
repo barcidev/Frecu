@@ -1,6 +1,7 @@
 // Ruido: CUANDO se captura el micrófono en Android ENTONCES se pide la supresión de ruido por software de WebRTC (`noiseSuppressionMode: software`) en `audio.optional`, con el eco en automático; en iOS no se pide.
 // Ruido: CUANDO hay ruido constante sobre el umbral fijo en micrófono Abierto ENTONCES deja de contar como voz al llenarse la ventana del piso de ruido, y una voz 10 dB sobre ese piso vuelve a contar.
 // Ruido: CUANDO hay silencio, pausas entre palabras o se reinicia el detector ENTONCES el umbral fijo (−36 dBFS) se mantiene, hablar seguido no se corta y la ventana se conserva.
+// AC2 (sondeo según el ciclo de vida): CUANDO la app pasa a segundo plano (`paused` o `hidden`) ENTONCES los niveles se leen como mucho cada 500 ms y la calidad de enlace deja de medirse; CUANDO vuelve a `resumed` ENTONCES ambos vuelven al ritmo de AC1 de inmediato.
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -202,6 +203,19 @@ void main() {
 
       await feed(tester, 10);
       expect(detector.isActive, isFalse);
+      expect(changes, [true, false]);
+    });
+
+    testWidgets('AC2: con la retención de segundo plano, hablar seguido con '
+        'una lectura cada 500 ms no se corta', (tester) async {
+      detector.hold = backgroundVoiceHold;
+      // Voz y pausas alternas, una lectura cada 500 ms (segundo plano).
+      for (var i = 0; i < 20; i++) {
+        detector.add(i.isEven ? _voice : 0.001);
+        await tester.pump(backgroundVoiceLevelInterval);
+      }
+      expect(changes, [true]);
+      await tester.pump(backgroundVoiceHold);
       expect(changes, [true, false]);
     });
   });

@@ -45,11 +45,13 @@
   },
   "tasks": {
     "T1": {
-      "status": "active",
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
       "baseCommit": "80a31dbe25480002ca5a583a3c645ee02b061451",
-      "attempts": 0,
       "startedAt": "2026-11-17T19:24:37.959Z",
-      "scopeExtra": []
+      "doneAt": "2026-11-17T19:53:56.016Z",
+      "summary": "Muestreo de niveles a 100 ms en primer plano y 500 ms en segundo (setInBackground); el monitor de calidad se pausa en segundo plano sin olvidar y mide al volver; la retención del detector se alarga a 1100 ms en segundo plano."
     }
   },
   "pending": {

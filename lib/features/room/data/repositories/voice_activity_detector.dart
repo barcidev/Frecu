@@ -19,6 +19,11 @@ const double openMicVoiceThresholdDb = -36;
 /// no parpadee.
 const Duration openMicVoiceHold = Duration(milliseconds: 400);
 
+/// Retención con la app en segundo plano, donde el nivel se lee cada
+/// `backgroundVoiceLevelInterval` (500 ms): dos lecturas y un margen, para
+/// que la voz no se apague entre una y otra.
+const Duration backgroundVoiceHold = Duration(milliseconds: 1100);
+
 /// Cuánto debe superar la voz al piso de ruido, en dB: el ruido constante
 /// (motor, viento) fluctúa unos pocos dB alrededor de su piso y la voz cerca
 /// del micrófono lo supera con holgura.
@@ -57,8 +62,10 @@ class VoiceActivityDetector {
   /// Umbral fijo en amplitud lineal, de 0 a 1: el mínimo del umbral.
   final double threshold;
 
-  /// Retención tras el último nivel sobre el umbral.
-  final Duration hold;
+  /// Retención tras el último nivel sobre el umbral. Puede cambiarse (p. ej.
+  /// a [backgroundVoiceHold] en segundo plano); cuenta desde el siguiente
+  /// nivel sobre el umbral.
+  Duration hold;
 
   /// Cuántas veces la voz debe superar el piso de ruido, en amplitud lineal.
   final double noiseMargin;

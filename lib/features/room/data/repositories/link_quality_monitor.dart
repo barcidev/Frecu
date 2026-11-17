@@ -105,7 +105,8 @@ class LinkQualityClassifier {
 
 /// Mide la calidad de los enlaces cada [linkQualityInterval] mientras
 /// alguien escucha [watch], con un [LinkQualityClassifier]. Cuando nadie
-/// escucha deja de medir y olvida lo medido.
+/// escucha deja de medir y olvida lo medido. En segundo plano
+/// ([setInBackground]) deja de medir pero conserva lo medido.
 class LinkQualityMonitor {
   /// Crea el monitor con la función que lee las medidas.
   LinkQualityMonitor(this._read, {this.interval = linkQualityInterval});
@@ -125,6 +126,7 @@ class LinkQualityMonitor {
   Timer? _timer;
   bool _reading = false;
   bool _disposed = false;
+  bool _inBackground = false;
   Map<String, LinkQuality> _quality = const {};
 
   /// Calidad de cada enlace por id del par: la actual y después cada cambio.
@@ -133,8 +135,26 @@ class LinkQualityMonitor {
     yield* _controller.stream;
   }
 
+  /// Con [inBackground] deja de medir sin olvidar lo medido (solo lo usa
+  /// la interfaz, que no se ve); al volver mide al instante y sigue al
+  /// ritmo de siempre si alguien escucha.
+  void setInBackground(bool inBackground) {
+    if (inBackground == _inBackground) return;
+    _inBackground = inBackground;
+    if (inBackground) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    if (_controller.hasListener && !_disposed) {
+      _timer = Timer.periodic(interval, (_) => unawaited(_tick()));
+      unawaited(_tick());
+    }
+  }
+
   void _sync() {
     if (_controller.hasListener && !_disposed) {
+      if (_inBackground) return;
       _timer ??= Timer.periodic(interval, (_) => unawaited(_tick()));
       return;
     }
