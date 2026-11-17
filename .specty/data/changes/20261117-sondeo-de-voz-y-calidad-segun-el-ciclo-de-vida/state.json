@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "20261117-sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:e44935c75ede4ee53be87b659eaf3e226e140a5ad89a7b9c22458aca8cf7acf1",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:7f163e528656ed0f7db796036043ba4a2ed04220c85daedbc9d8a44152192ceb",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:27b0c0087ce98c448b2d77845f0a0effb6c9b02145c9e950b08a54d72dc46fe7",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4a74c058d8da652d56a17ddb3f474d5564f72f3fc7d8557c0e844def3fd1b515",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:979b7bce54b26a1df7dd8d009deb0f8ffb837ef4f264b8d8a0ccab6bcf6efc32",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 2,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ae0d21628f5a521e5d0404e72cc6fa614ad9f949b8d3ab40bb39ff23171cf102",
+    "at": "2026-11-17T19:24:34.120Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
