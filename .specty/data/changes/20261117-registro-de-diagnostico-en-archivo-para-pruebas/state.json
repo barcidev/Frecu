@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-registro-de-diagnostico-en-archivo-para-pruebas",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/registro-de-diagnostico-en-archivo-para-pruebas",
   "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
   "revision": 2,
@@ -53,14 +53,25 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/peer_connection_diagnostics.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "9151d0edb7880c6a587d7e7c6e157f7eff7462aa",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:47:21.112Z",
       "doneAt": "2026-11-17T20:54:30.004Z",
-      "summary": "Diagnóstico de cada enlace desde getStats (candidatos, RTT, salida, remote-inbound, entrada con jitter buffer y ocultación, kbps, RMS del micrófono en dBFS) y de la sala (relé, señalización, latido) como interfaces opcionales"
+      "summary": "Diagnóstico de cada enlace desde getStats (candidatos, RTT, salida, remote-inbound, entrada con jitter buffer y ocultación, kbps, RMS del micrófono en dBFS) y de la sala (relé, señalización, latido) como interfaces opcionales",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_diagnostics.dart"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "test/features/room/presentation/diagnostic_sampler_test.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "72130b540bc2e552a7a3bd976808ec36723599f8",
+      "startedAt": "2026-11-17T20:54:30.341Z",
+      "doneAt": "2026-11-17T20:57:55.638Z",
+      "summary": "Muestreador de la frecu (cada 2 s transmitiendo, 10 s el resto) con eventos de estado, PTT, VAD, red, ruta, ciclo de vida y audio compartido, creado por RoomNotifier solo con el registro activo; sección Registro de diagnóstico en docs/plataforma.md"
     }
   },
   "pending": {

@@ -71,7 +71,7 @@ En compilaciones debug y profile la app escribe un registro de diagnóstico en u
   - files: lib/features/room/domain/repositories/room_diagnostics.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/datasources/signaling_client_datasource.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/repositories/room_repository_impl.dart, test/features/room/data/link_diagnostics_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/data/link_diagnostics_test.dart test/features/room/data/peer_connection_datasource_test.dart
-- [ ] T3: Muestreador de la frecu y documentación
+- [x] T3: Muestreador de la frecu y documentación
   - files: lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, lib/features/room/presentation/providers/diagnostic_sampler_provider.g.dart, lib/features/room/presentation/providers/room_provider.dart, docs/plataforma.md
   - ac: AC4, AC5, AC6
   - verify: flutter test test/features/room/presentation/room_flow_test.dart test/core/logging

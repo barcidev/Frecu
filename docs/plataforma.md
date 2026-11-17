@@ -107,3 +107,21 @@ Notas:
 - Las pilas nativas de iOS sin dSYM y las de Android ofuscadas salen sin símbolos: Frecu no sube símbolos todavía.
 - Firebase deja de publicar versiones en CocoaPods tras octubre de 2026: habrá que pasar a Swift Package Manager.
 - Al activarlo, actualiza las declaraciones de las tiendas (`docs/tiendas.md`) y la política de privacidad.
+
+## Registro de diagnóstico
+
+En compilaciones **debug y profile** (nunca en release ni en `flutter test`) la app escribe un registro de texto local para las pruebas en teléfonos reales. No se sube a ningún lado y no lleva datos personales: los mensajes pasan por la misma limpieza que Crashlytics (sin IPs, nombres entre comillas, códigos ni URL), los ids de par van recortados a 4 caracteres y no se escribe el nombre del Bluetooth ni ubicaciones.
+
+- **Archivo:** `frecu-diagnostico.log` en el directorio de soporte de la app (`getApplicationSupportDirectory`). Rota a ~5 MB: el anterior queda como `frecu-diagnostico.log.1`. Se escribe en búfer cada 2 s y al pasar la app a segundo plano.
+- **Android:** `/data/user/0/com.frecu.frecu/files/frecu-diagnostico.log`.
+  - `adb shell run-as com.frecu.frecu cat files/frecu-diagnostico.log > diag.log`
+  - En vivo: `adb shell run-as com.frecu.frecu tail -f files/frecu-diagnostico.log`
+- **iOS simulador:** `"$(xcrun simctl get_app_container booted com.frecu.frecu data)/Library/Application Support/frecu-diagnostico.log"`.
+  - `cat "$(xcrun simctl get_app_container booted com.frecu.frecu data)/Library/Application Support/frecu-diagnostico.log"`
+- **iPhone real:** Xcode › Window › Devices and Simulators › Frecu › Download Container…, y dentro `AppData/Library/Application Support/frecu-diagnostico.log`.
+
+Formato: `2026-11-17 14:03:05.123 <nivel> <texto>`, una línea por entrada. Niveles `D/I/W/E` (mensajes de `AppLogger`: reconexiones e intentos, traspaso y toma de la frecu, rechazos de TURN, relé con el Worker, errores atrapados), `V` (eventos) y `S` (muestras).
+
+- **Eventos** (`event <nombre> k=v`): `room_start` (modo, rol), `mic_constraints` (supresión de ruido, AGC y eco pedidos), `status`, `participants`, `role`, `ptt`, `vad` (abre/cierra el micrófono abierto, con `micDb`), `talk_mode`, `audio_route`, `share_audio`, `network` (de/a), `lifecycle`, `room_end`.
+- **Muestras** (`sample k=v | <par> k=v | …`): cada 2 s mientras transmite (PTT pulsado o micrófono abierto) y cada 10 s el resto. Campos de la frecu: `st`, `mode`, `role`, `n`, `tm`, `ptt`, `vad`, `spk` (pares hablando), `micDb` (RMS del micrófono en dBFS), `floorDb` (piso de ruido: mínimo de ~30 s sin voz), `route`, `life`, `net` (`wifi`/`cel`/`ap`/`none`), `relay`, `sig`, `hbAgoS` (segundos desde el último mensaje del anfitrión). Por enlace: `pc`, `ice`, `lc`/`rc` (tipo/protocolo del candidato local y remoto: `host`, `srflx`, `relay`), `rtt` (ms); salida `txKbps`, `txB`, `txP`, `txRtx`, `txNack`, `txTgtKbps`, `txQl`; lo que reporta el otro lado `rLoss%`, `rRtt`, `rJit`, `rLost`; entrada `rxKbps`, `rxLvl`, `rxJit`, `rxJbMs` (retardo medio del jitter buffer), `rxLost`, `rxConc%` (muestras ocultadas), `rxCev` (cortes audibles), `rxIns`/`rxRem` (muestras insertadas/quitadas).
+- No incluye nivel de batería (sin `battery_plus`) ni tipo de red celular o intensidad de señal (piden código nativo).

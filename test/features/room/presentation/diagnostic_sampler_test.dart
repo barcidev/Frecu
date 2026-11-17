@@ -1,0 +1,40 @@
+// AC4: CUANDO hay una frecu activa ENTONCES la muestra es una línea clave=valor con los campos de la frecu y de cada enlace, y el tipo de red.
+// AC5: CUANDO cambia RoomStatus ENTONCES el evento lleva su nombre corto, sin el motivo de cierre.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frecu/features/room/domain/entities/room_status.dart';
+import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
+
+void main() {
+  test('AC4: el tipo de red sale de los nombres de las interfaces', () {
+    expect(networkKindOf(['lo0', 'en0']), 'wifi');
+    expect(networkKindOf(['wlan0', 'rmnet_data0']), 'cel+wifi');
+    expect(networkKindOf(['pdp_ip0']), 'cel');
+    expect(networkKindOf(['swlan0']), 'ap');
+    expect(networkKindOf(['lo', 'tun0']), 'none');
+  });
+
+  test('AC4: la muestra es una línea con un tramo por enlace', () {
+    final line = formatSampleLine(
+      {'st': 'connected', 'n': 3, 'micDb': -32.04},
+      {
+        'a1b2c3d4-0000': {'pc': 'connected', 'lc': 'relay/udp', 'rtt': 85.0},
+        'ff': {'pc': 'connecting'},
+      },
+    );
+    expect(
+      line,
+      'sample st=connected n=3 micDb=-32.0 | a1b2 pc=connected '
+      'lc=relay/udp rtt=85.0 | ff pc=connecting',
+    );
+    expect(line, isNot(contains('\n')));
+  });
+
+  test('AC5: el estado lleva su nombre corto', () {
+    expect(roomStatusName(const RoomStatus.connected()), 'connected');
+    expect(
+      roomStatusName(const RoomStatus.reconnecting(attempt: 3)),
+      'reconnecting#3',
+    );
+    expect(roomStatusName(const RoomStatus.closed(reason: 'Ana')), 'closed');
+  });
+}

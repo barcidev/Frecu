@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/logging/diagnostic_log.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/network/presentation/providers/local_hotspot_provider.dart';
@@ -26,6 +27,7 @@ import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
 import 'package:frecu/features/room/domain/usecases/assign_room_note.dart';
+import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -170,7 +172,17 @@ class RoomNotifier extends _$RoomNotifier {
   Room? build() {
     ref.onDispose(_stopFollowingAlias);
     _listenLifecycle();
+    _sampleDiagnostics();
     return null;
+  }
+
+  /// En debug y profile escribe el estado de la frecu en el registro de
+  /// diagnóstico ([DiagnosticSampler]); en release y en pruebas, nada.
+  void _sampleDiagnostics() {
+    if (!diagnosticLogActive) return;
+    final sampler = DiagnosticSampler(ref);
+    listenSelf((_, room) => sampler.onRoom(room));
+    ref.onDispose(sampler.dispose);
   }
 
   void _listenLifecycle() {
