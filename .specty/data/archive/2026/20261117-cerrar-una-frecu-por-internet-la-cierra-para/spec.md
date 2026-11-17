@@ -60,3 +60,23 @@ Hoy, al cerrar una frecu por internet, el anfitrión corta el relé antes que su
 
 - R1: Una app anterior al cambio no manda `4001` y sus frecus siguen abriendo la gracia al cerrarse — se corrige al actualizar la app; el Worker sigue aceptando el cierre sin código.
 - R2: Si el Worker no se despliega, `4001` se trata como caída y solo mejora el orden en la app (el `room_closed` ya llega) — pendiente anotado de desplegar.
+
+## Cierre
+
+### Resumen
+
+Al cerrar una frecu por internet, la app detiene primero su servidor (el `room_closed` sale por el relé y cada invitado se cierra) y después cierra el relé con el código `4001`. El Durable Object trata ese código del anfitrión vigente como cierre a propósito: cierra a los invitados que queden (`1000`) sin `host_lost` ni gracia, libera el alias y responde `410` a cualquier anfitrión posterior. Cualquier otro cierre sigue siendo una caída con gracia. Verificado con `flutter analyze`, `flutter test` (1552) y `npm run typecheck && npm test` en `cloud/` (264).
+
+### Desviaciones
+
+- En vez de `stop(closeRoom:)`, el relé gana `closeRoom()`: una prueba existente (`room_succession_test.dart`) sobrescribe `stop()` sin parámetros y cambiar su firma la rompía.
+- `4001` solo se manda si el servidor seguía en marcha al cerrar: tras pasar la frecu («Que siga sin mí») el servidor ya se detuvo sin `room_closed` y el relé se cierra como antes, para no cerrar la frecu que sigue en otro teléfono. Lo cubre una segunda prueba de AC1.
+
+### Decisiones
+
+- La sala cerrada a propósito guarda `closed` y rechaza anfitriones con `410` hasta la limpieza de 24 h; es seguro porque cada frecu por internet tiene un id nuevo.
+
+### Pendientes
+
+- Desplegar el Worker (anotado en la memoria de Specty).
+- Probar en teléfonos reales (C8).

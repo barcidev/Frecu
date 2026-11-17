@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-cerrar-una-frecu-por-internet-la-cierra-para",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/cerrar-una-frecu-por-internet-la-cierra-para",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:42ae85be5c2fc22eee0a5c58e2077496143a3cc89ed13a1d70d8d00602d24128",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "3a75b6f113f61943cfd0c756cfd1c72e006d8f7f",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:51:40.025Z",
       "doneAt": "2026-11-17T15:55:17.330Z",
-      "summary": "Al cerrar, la app detiene el servidor antes que el relé (room_closed sale por el relé) y cierra el relé con 4001 vía CloudRelayDataSource.closeRoom(); tras pasar la frecu no manda 4001. Se usó closeRoom() en vez de stop(closeRoom:) porque una prueba existente sobrescribe stop()"
+      "summary": "Al cerrar, la app detiene el servidor antes que el relé (room_closed sale por el relé) y cierra el relé con 4001 vía CloudRelayDataSource.closeRoom(); tras pasar la frecu no manda 4001. Se usó closeRoom() en vez de stop(closeRoom:) porque una prueba existente sobrescribe stop()",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T15:57:01.598Z"
 }
