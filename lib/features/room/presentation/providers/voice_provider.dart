@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/room/data/datasources/audio_session_datasource.dart';
@@ -17,6 +18,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'voice_provider.g.dart';
 
 /// Estado inmutable de voz y micrófono de la sala.
+@immutable
 class VoiceState {
   /// Constructor con valores por defecto.
   const VoiceState({
@@ -108,6 +110,52 @@ class VoiceState {
           : bluetoothName ?? this.bluetoothName,
     );
   }
+
+  // Igualdad por contenido: asignar un estado igual (p. ej. la misma calidad
+  // en un mapa nuevo) no avisa a quienes lo vigilan.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VoiceState &&
+          listEquals(other._values, _values) &&
+          _sameCollections(other);
+
+  /// Campos simples, comparados con `==`.
+  List<Object?> get _values => [
+    isTalking,
+    voiceDetected,
+    talkMode,
+    audioRoute,
+    isInitialized,
+    bluetoothName,
+  ];
+
+  /// Conjuntos y mapas, comparados por contenido.
+  bool _sameCollections(VoiceState other) =>
+      setEquals(other.availableAudioRoutes, availableAudioRoutes) &&
+      setEquals(other.speakingPeers, speakingPeers) &&
+      setEquals(other.mutedPeers, mutedPeers) &&
+      mapEquals(other.peerLinks, peerLinks) &&
+      mapEquals(other.peerQuality, peerQuality);
+
+  @override
+  int get hashCode => Object.hash(
+    isTalking,
+    voiceDetected,
+    talkMode,
+    audioRoute,
+    Object.hashAllUnordered(availableAudioRoutes),
+    Object.hashAllUnordered(speakingPeers),
+    isInitialized,
+    Object.hashAllUnordered(mutedPeers),
+    _hashMap(peerLinks),
+    _hashMap(peerQuality),
+    bluetoothName,
+  );
+
+  static int _hashMap<V>(Map<String, V> map) => Object.hashAllUnordered(
+    map.entries.map((entry) => Object.hash(entry.key, entry.value)),
+  );
 }
 
 /// Enlaces WebRTC de la voz. Sus `iceServers` (los STUN y TURN de la frecu)

@@ -85,8 +85,7 @@ class _PttCoreState extends State<PttCore> {
 
   bool get _pressed => _pointers.isNotEmpty;
 
-  PttPhase get _shown =>
-      _pressed && widget.phase.isPush && !widget.blocked
+  PttPhase get _shown => _pressed && widget.phase.isPush && !widget.blocked
       ? PttPhase.onAir
       : widget.phase;
 
@@ -153,7 +152,9 @@ class _PttCoreState extends State<PttCore> {
                 value: copy.label,
                 onTap: shown.isToggle ? widget.onToggle : null,
                 excludeSemantics: true,
-                child: _interaction(_face(shown, copy)),
+                // Las sombras difuminadas de la cara no se repintan con
+                // lo que la rodea.
+                child: RepaintBoundary(child: _interaction(_face(shown, copy))),
               ),
             ],
           ),
