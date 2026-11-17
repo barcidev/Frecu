@@ -68,3 +68,25 @@ El enlace largo `/j/<id>` también trae la tarjeta Open Graph (título «Frecu»
 
 - R1: Hasta desplegar el Worker, `/j/<id>` sigue sin tarjeta en producción — se anota con `specty memory add` para la persona.
 - R2: La épica «abrir la app desde el enlace» también toca `cloud/src/index.ts` (`ROUTES`) — aquí solo cambian `withPreview`, `guestPage` y sus constantes, lejos de `ROUTES`.
+
+## Cierre
+
+### Resumen
+
+`GET /j/<id>` sirve ahora la tarjeta Open Graph: `<title>Frecu</title>`, `og:title` «Frecu», la descripción fija, `og:image` y `twitter:card`, sin el id de sala, con su CSP y `Cache-Control: public, max-age=300`. En las dos rutas (`/j/<id>` y `/<alias>`) `og:image` va seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`. El invitado web, al tocar «Compartir enlace», comparte solo `{url}` (por alias `https://<host>/<alias>#<código>` aunque sepa el nombre; por el largo, la URL de la página) o copia esa URL; `shareText` ya no existe en `cloud/guest/i18n.ts`. Verificado con `npm run typecheck`, `npm test` (15 archivos, 254 pruebas; las nuevas vistas en rojo antes del código) y `npx wrangler deploy --dry-run`. El Worker no se desplegó.
+
+### Desviaciones
+
+- Ninguna respecto al plan. Además, `PageLocation` perdió `host` y `invite.ts` dejó de importar `Strings`, que quedaron sin uso.
+
+### Decisiones
+
+- `guestPage` recibe el título del alias (`aliasTitle`); sin él usa «Frecu» y la caché pública. `HEAD` sigue sin cuerpo.
+- El tipo y el tamaño de la imagen son constantes junto a `OG_IMAGE` en `cloud/src/index.ts`; si cambia `https://frecu.app/og.png`, hay que cambiarlas.
+- `ShareLinkDeps.share` recibe `{url: string}`; el enlace corto se arma con `page.origin` (`https://` en producción).
+- Las pruebas del texto compartido de `guest-alias.test.ts` se reemplazaron por las de AC3 y AC4, como decía la spec.
+
+### Pendientes
+
+- Desplegar el Worker y probar la vista previa de `/j/<id>` y del alias en WhatsApp, iMessage y Telegram (P340).
+- C1 de la épica (la app comparte solo la URL).

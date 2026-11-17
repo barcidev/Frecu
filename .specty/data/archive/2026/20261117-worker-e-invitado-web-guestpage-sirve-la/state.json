@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-worker-e-invitado-web-guestpage-sirve-la",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/worker-e-invitado-web-guestpage-sirve-la",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:196c70b965a12929e1b5e92fb03678eb191bbdddf2abbd28842ffabf14d39550",
@@ -60,12 +60,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "6b5a29835c8f5eda2f0e17861666ff6a1d521206",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:24:12.206Z",
       "doneAt": "2026-11-17T06:24:41.304Z",
-      "summary": "cloud/README.md: /j/<id> con la vista previa «Frecu» y caché pública, las metas og:image:type/width/height en las dos rutas, y «Compartir enlace» del invitado con solo la URL."
+      "summary": "cloud/README.md: /j/<id> con la vista previa «Frecu» y caché pública, las metas og:image:type/width/height en las dos rutas, y «Compartir enlace» del invitado con solo la URL.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -77,5 +77,6 @@
     "AC": 4,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T06:25:05.888Z"
 }
