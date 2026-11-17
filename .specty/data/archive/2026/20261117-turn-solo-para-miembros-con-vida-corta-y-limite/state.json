@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "20261117-turn-solo-para-miembros-con-vida-corta-y-limite",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/turn-solo-para-miembros-con-vida-corta-y-limite",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a325f23214884cbc4ba3ef71094335f73f918ed56d3b8fe65a7b2eb96b482364",
+    "at": "2026-11-17T19:23:50.602Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:d59e8e028ade55ea8f881cafaec5ab583001fe54cf5b963daf7596ec26e7fa93",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:cabb880beadb9b006271568195acb7ca5e56e60e762f2bded5d3fbb7c9ce10b6",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:1dd5c4490109cae353e5106f4ca9111d02acbe6a3bf19a2ac67f792a896e7598",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4eec8d88304f0e92d978a19c2c62a28baa0cf46226b7678ba95599172e3bdfdb",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "eeaa2be64c835b6b30d47d96ad30d5c810c8d2b9",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:23:50.996Z",
+      "doneAt": "2026-11-17T19:25:57.178Z",
+      "summary": "POST /turn: límite TURN_LIMITER de 10/min por IP (429) antes de despertar la sala; Room.turnAccess exige que el hash de IP sea de un socket abierto (403 si no); ttl desde TURN_TTL_SECONDS (14400). Prueba existente de ttl pasa a 14400.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "06d38bddc262a6a9632034eb1e30fd58979d1ff5",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:25:57.563Z",
+      "doneAt": "2026-11-17T19:27:22.594Z",
+      "summary": "El invitado web crea LazyIceServers (mesh.ts) y pide POST /turn al recibir el welcome, con un reintento a 1 s ante 403; la malla y el audio compartido esperan la misma promesa.",
+      "scopeExtra": [
+        "cloud/guest/mesh.ts"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "14ec45a7c603e12e51e01199a08ef475f48b2d4f",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:27:22.912Z",
+      "doneAt": "2026-11-17T19:29:20.457Z",
+      "summary": "README del Worker y protocolo: /turn solo para miembros (403), 4 h con TURN_TTL_SECONDS, límite de 10/min por IP (429) y el corte de compatibilidad; tipos regenerados con wrangler types.",
+      "scopeExtra": [
+        "cloud/worker-configuration.d.ts"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 10,
+    "T": 3,
+    "R": 2,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-17T19:29:31.965Z"
+}
