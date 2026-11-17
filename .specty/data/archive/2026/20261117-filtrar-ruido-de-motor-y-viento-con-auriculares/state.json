@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-filtrar-ruido-de-motor-y-viento-con-auriculares",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/filtrar-ruido-de-motor-y-viento-con-auriculares",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
   "revision": 1,
@@ -25,14 +25,14 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/microphone_constraints.dart"
-      ],
-      "attempts": 2,
       "baseCommit": "f91afbbe3c3b91296bc3c1b987192b99c7985b1c",
+      "attempts": 2,
       "startedAt": "2026-11-17T05:51:50.289Z",
       "doneAt": "2026-11-17T05:55:29.363Z",
-      "summary": "Android pide la supresión de ruido por software de WebRTC con el eco automático (microphone_constraints.dart); el detector de Abierto suma un piso de ruido (mínimo de 30 lecturas, +10 dB) sin bajar de −36 dBFS; pruebas en voice_noise_test.dart"
+      "summary": "Android pide la supresión de ruido por software de WebRTC con el eco automático (microphone_constraints.dart); el detector de Abierto suma un piso de ruido (mínimo de 30 lecturas, +10 dB) sin bajar de −36 dBFS; pruebas en voice_noise_test.dart",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/microphone_constraints.dart"
+      ]
     }
   },
   "pending": {

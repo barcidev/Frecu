@@ -30,3 +30,9 @@ Comportamiento esperado:
 - [x] T1: Supresión de ruido por software en Android y detector de voz con piso de ruido
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/repositories/voice_activity_detector.dart, test/features/room/data/voice_noise_test.dart, docs/audio.md
   - verify: flutter test test/features/room/data/voice_noise_test.dart test/features/room/data/open_mic_voice_test.dart test/features/room/data/peer_connection_datasource_test.dart test/features/room/data/voice_mesh_test.dart && flutter analyze
+
+## Cierre
+
+### Resumen
+
+Android pide la supresión de ruido por software de WebRTC con el eco automático (microphone_constraints.dart); el detector de Abierto suma un piso de ruido (mínimo de 30 lecturas, +10 dB) sin bajar de −36 dBFS; pruebas en voice_noise_test.dart
