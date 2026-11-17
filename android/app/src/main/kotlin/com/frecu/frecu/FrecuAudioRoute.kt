@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.RequiresApi
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -20,7 +21,8 @@ import io.flutter.plugin.common.MethodChannel
  * `setCommunicationDevice`: `bluetooth` (el de nombre `name` si está),
  * `earpiece` (audífonos de cable si los hay) o `speaker`. Responde `true`
  * si quedó fijado y `false` si no aplica (Android < 12 o sin ese
- * dispositivo); entonces queda lo que hizo audioswitch.
+ * dispositivo); entonces queda lo que hizo audioswitch. `none` suelta el
+ * dispositivo fijado (`clearCommunicationDevice`) al salir de la frecu.
  */
 object FrecuAudioRoute {
     private const val METHODS = "frecu/audio_route"
@@ -60,6 +62,7 @@ object FrecuAudioRoute {
     private fun setRoute(route: String?, name: String?): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
         val manager = audio ?: return false
+        if (route == "none") return clear(manager)
         val types = when (route) {
             "bluetooth" -> BLUETOOTH
             "earpiece" -> EARPIECE
@@ -77,5 +80,14 @@ object FrecuAudioRoute {
         } catch (e: RuntimeException) {
             false
         }
+    }
+
+    /** Suelta el dispositivo de comunicación fijado (al salir de la frecu). */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun clear(manager: AudioManager): Boolean = try {
+        manager.clearCommunicationDevice()
+        true
+    } catch (e: RuntimeException) {
+        false
     }
 }

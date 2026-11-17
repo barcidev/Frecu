@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e5ce429a2349152bc39fe757e2b75bd08487b8ad",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:09:52.288Z",
       "doneAt": "2026-11-17T16:12:44.203Z",
-      "summary": "promote() recuerda si ya pasó a primer plano; si una re-promoción falla, registra y conserva el servicio; solo el primer arranque fallido hace stopSelf. Documentado en plataforma.md."
+      "summary": "promote() recuerda si ya pasó a primer plano; si una re-promoción falla, registra y conserva el servicio; solo el primer arranque fallido hace stopSelf. Documentado en plataforma.md.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d19b916ca7166688f18a5234d1e14cb03d982874",
+      "startedAt": "2026-11-17T16:12:44.533Z",
+      "doneAt": "2026-11-17T16:13:47.990Z",
+      "summary": "deactivate() de AudioSessionDataSource pide la ruta none en Android; FrecuAudioRoute la atiende con clearCommunicationDevice. Prueba nueva audio_route_release_test.dart y docs/audio.md."
     }
   },
   "pending": {

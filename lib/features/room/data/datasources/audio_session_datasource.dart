@@ -58,7 +58,7 @@ class AudioSessionDataSource {
   static const MethodChannel _routeChannel = MethodChannel('frecu/audio_route');
 
   /// Fija el dispositivo de comunicación de Android 12+ (`speaker`,
-  /// `earpiece` o `bluetooth`); `false` si no aplica.
+  /// `earpiece` o `bluetooth`) o lo suelta (`none`); `false` si no aplica.
   static Future<bool> _setCommunicationRoute(
     String route,
     String? name,
@@ -317,7 +317,10 @@ class AudioSessionDataSource {
     }
   }
 
-  /// Desactiva la sesión de audio liberando el foco de audio del sistema.
+  /// Desactiva la sesión de audio liberando el foco de audio del sistema y,
+  /// en Android, suelta el dispositivo de comunicación fijado por
+  /// `frecu/audio_route` (`none`): sin eso el Bluetooth SCO o el altavoz
+  /// forzado seguían después de salir de la frecu.
   Future<void> deactivate() async {
     try {
       if (_session != null) {
@@ -326,5 +329,6 @@ class AudioSessionDataSource {
     } on Object catch (e) {
       AppLogger.w('Failed to deactivate audio session: $e');
     }
+    await _setCommunicationDevice('none');
   }
 }
