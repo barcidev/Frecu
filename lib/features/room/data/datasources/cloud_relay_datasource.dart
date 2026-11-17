@@ -18,7 +18,9 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 /// local. Si el socket se cae, cierra a todos sus invitados y vuelve a
 /// conectar con espera creciente mientras la frecu siga abierta, salvo si
 /// otro anfitrión tomó la sala: entonces deja de conectar y avisa
-/// [onOutranked].
+/// [onOutranked]. Un latido (ping del protocolo WebSocket cada
+/// [pingInterval], que la nube contesta sola) nota la conexión medio
+/// abierta: si no llega el pong, el socket se cierra y el relé reconecta.
 ///
 /// La nube también le manda el [alias] de la frecu (`{t:'alias',alias}`)
 /// para el enlace corto, y el relé le publica el nombre y la nota de la
@@ -30,8 +32,12 @@ class CloudRelayDataSource {
     this.connectTimeout = const Duration(seconds: 5),
     this.reconnectBaseDelay = const Duration(seconds: 1),
     this.maxReconnectDelay = const Duration(seconds: 15),
+    this.pingInterval = const Duration(seconds: 5),
     NetworkReturnWatcher? networkWatcher,
-  }) : _channelFactory = channelFactory ?? IOWebSocketChannel.connect,
+  }) : _channelFactory =
+           channelFactory ??
+           ((uri) =>
+               IOWebSocketChannel.connect(uri, pingInterval: pingInterval)),
        _networkReturn = networkWatcher ?? NetworkReturnWatcher();
 
   final WebSocketChannel Function(Uri uri) _channelFactory;
@@ -47,6 +53,10 @@ class CloudRelayDataSource {
 
   /// Espera máxima entre reconexiones.
   final Duration maxReconnectDelay;
+
+  /// Cada cuánto el latido manda un ping; sin pong en ese tiempo, el socket
+  /// se da por caído.
+  final Duration pingInterval;
 
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
