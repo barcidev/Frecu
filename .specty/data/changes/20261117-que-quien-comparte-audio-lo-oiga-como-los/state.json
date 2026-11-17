@@ -56,12 +56,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c868e0172e750c9b3060063c2e706d5606eddb7b",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:11:23.418Z",
       "doneAt": "2026-11-17T06:12:51.529Z",
-      "summary": "SharedAudioPlayback (shared_audio_playback.dart) tiene ahora la voz, el volumen y silencio elegidos, la entrada suave, la bajada y la curva, más sharedAudioFadeStep y quietly; el repositorio delega en play/release/setVolume/setMuted sin cambiar su constructor."
+      "summary": "SharedAudioPlayback (shared_audio_playback.dart) tiene ahora la voz, el volumen y silencio elegidos, la entrada suave, la bajada y la curva, más sharedAudioFadeStep y quietly; el repositorio delega en play/release/setVolume/setMuted sin cambiar su constructor.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "aaf830b457ebc5d5a9e5f512eac18a58bbf404aa",
+      "startedAt": "2026-11-17T06:12:51.817Z",
+      "doneAt": "2026-11-17T06:13:37.796Z",
+      "summary": "ShareAudioCaptureDataSource gana setMonitor {enabled}, setMonitorVolume {volume} recortado y setMonitorTone; el mapa de las curvas pasa a toneArguments en share_audio_channel.dart, que usa también setTone."
     }
   },
   "pending": {

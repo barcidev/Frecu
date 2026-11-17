@@ -1,5 +1,6 @@
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/share_audio/data/datasources/share_audio_channel.dart';
+import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
 
 /// Envío del audio compartido por el canal `frecu/share_audio` (solo
 /// Android 10 o más): permiso, captura del audio del teléfono y un enlace de
@@ -54,6 +55,29 @@ class ShareAudioCaptureDataSource {
   /// Habilita o deshabilita la pista: sin ella se envía silencio.
   Future<void> setSending({required bool enabled}) =>
       _channel.invoke<void>('setSending', {'enabled': enabled});
+
+  /// Enciende o apaga la escucha propia (monitor): encendida, lo nativo
+  /// silencia el volumen multimedia (si no lo estaba) y reproduce la captura
+  /// por el flujo de llamada con su volumen y su curva; apagada, devuelve el
+  /// multimedia si lo silenció. [stop] también la apaga.
+  Future<void> setMonitor({required bool enabled}) =>
+      _channel.invoke<void>('setMonitor', {'enabled': enabled});
+
+  /// Volumen (0..1) de la escucha propia; no cambia lo que se envía.
+  Future<void> setMonitorVolume(double volume) => _channel.invoke<void>(
+    'setMonitorVolume',
+    {'volume': volume.clamp(0.0, 1.0)},
+  );
+
+  /// Curvas de la escucha propia, con el contrato de `setTone`
+  /// ([toneArguments]).
+  Future<void> setMonitorTone({
+    required SharedAudioTone builtIn,
+    required SharedAudioTone headphones,
+  }) => _channel.invoke<void>(
+    'setMonitorTone',
+    toneArguments(builtIn: builtIn, headphones: headphones),
+  );
 
   /// Cierra los enlaces de envío, la captura y la proyección; el servicio
   /// deja `mediaProjection`. No emite `stopped`.

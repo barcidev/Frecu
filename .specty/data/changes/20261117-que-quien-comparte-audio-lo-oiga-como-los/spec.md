@@ -71,7 +71,7 @@ Hoy, quien comparte audio desde Android oye la música directamente de la app de
   - files: lib/features/share_audio/data/repositories/shared_audio_playback.dart, lib/features/share_audio/data/repositories/share_audio_repository_impl.dart
   - ac: AC6
   - verify: flutter test test/features/share_audio
-- [ ] T2: Métodos del monitor en el canal (`setMonitor`, `setMonitorVolume`, `setMonitorTone`) y `toneArguments` común
+- [x] T2: Métodos del monitor en el canal (`setMonitor`, `setMonitorVolume`, `setMonitorTone`) y `toneArguments` común
   - files: lib/features/share_audio/data/datasources/share_audio_channel.dart, lib/features/share_audio/data/datasources/shared_audio_receiver_datasource.dart, lib/features/share_audio/data/datasources/share_audio_capture_datasource.dart, test/features/share_audio/data/share_audio_monitor_channel_test.dart
   - ac: AC5
   - verify: flutter test test/features/share_audio/data
