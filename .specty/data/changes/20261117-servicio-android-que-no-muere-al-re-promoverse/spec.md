@@ -60,7 +60,7 @@ Que la frecu en Android no se corte cuando Android rechaza volver a pasar el ser
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuAudioRoute.kt, lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/audio_route_release_test.dart, docs/audio.md
   - ac: AC2
   - verify: flutter analyze && flutter test test/features/room/data/audio_route_release_test.dart test/features/room/data/audio_session_datasource_test.dart test/features/room/data/other_audio_focus_test.dart
-- [ ] T3: Apagar el sensor de proximidad al soltar el motor
+- [x] T3: Apagar el sensor de proximidad al soltar el motor
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuProximity.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC3
   - verify: flutter build apk --debug && flutter test

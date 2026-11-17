@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-servicio-android-que-no-muere-al-re-promoverse",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/servicio-android-que-no-muere-al-re-promoverse",
   "baseCommit": "692d7b1452b8ee26975c12671f3018111cff4e9e",
   "revision": 1,
@@ -48,12 +48,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d19b916ca7166688f18a5234d1e14cb03d982874",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:12:44.533Z",
       "doneAt": "2026-11-17T16:13:47.990Z",
-      "summary": "deactivate() de AudioSessionDataSource pide la ruta none en Android; FrecuAudioRoute la atiende con clearCommunicationDevice. Prueba nueva audio_route_release_test.dart y docs/audio.md."
+      "summary": "deactivate() de AudioSessionDataSource pide la ruta none en Android; FrecuAudioRoute la atiende con clearCommunicationDevice. Prueba nueva audio_route_release_test.dart y docs/audio.md.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "docs/plataforma.md"
+      ],
+      "attempts": 1,
+      "baseCommit": "d75eaf745ab36d15a3784db159e13c2070fa0cc6",
+      "startedAt": "2026-11-17T16:13:49.196Z",
+      "doneAt": "2026-11-17T16:16:29.954Z",
+      "summary": "FrecuProximity.uninstall() apaga el sensor y su bloqueo, llamado en cleanUpFlutterEngine. restoreMedia ya corre en el primer install del proceso (A3). plataforma.md documenta la re-promoción y la limpieza al soltar el motor."
     }
   },
   "pending": {

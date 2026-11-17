@@ -61,6 +61,15 @@ object FrecuProximity {
         })
     }
 
+    /**
+     * Sin motor no hay sala que lo apague: suelta el sensor y el bloqueo de
+     * pantalla por proximidad (en `cleanUpFlutterEngine`).
+     */
+    fun uninstall() {
+        setEnabled(false)
+        sink = null
+    }
+
     /** Activa o desactiva el sensor; devuelve si el teléfono tiene uno. */
     private fun setEnabled(on: Boolean): Boolean {
         val context = appContext ?: return false

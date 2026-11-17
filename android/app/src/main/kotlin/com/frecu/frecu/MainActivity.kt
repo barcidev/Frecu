@@ -39,9 +39,10 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         // Sin motor no hay frecu: el audio compartido, el servicio y su
-        // tarjeta se van con él.
+        // tarjeta se van con él, y el sensor de proximidad se apaga.
         FrecuShareAudio.uninstall()
         FrecuRoomService.uninstall(this)
+        FrecuProximity.uninstall()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
