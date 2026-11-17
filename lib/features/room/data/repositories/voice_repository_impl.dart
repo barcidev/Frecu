@@ -11,6 +11,7 @@ import 'package:frecu/features/room/data/datasources/signaling_client_datasource
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/data/repositories/current_then.dart';
 import 'package:frecu/features/room/data/repositories/link_quality_monitor.dart';
+import 'package:frecu/features/room/data/repositories/other_audio_ducker.dart';
 import 'package:frecu/features/room/data/repositories/voice_activity_detector.dart';
 import 'package:frecu/features/room/data/repositories/voice_handover.dart';
 import 'package:frecu/features/room/data/repositories/voice_level_sampler.dart';
@@ -33,7 +34,8 @@ import 'package:permission_handler/permission_handler.dart';
 /// anfitrión que se fue ([VoiceHandover]).
 class VoiceRepositoryImpl implements VoiceRepository {
   /// Constructor con inyección de datasources y requester de permisos;
-  /// [isAndroid] se inyecta en pruebas.
+  /// [isAndroid] y `duckRelease` (espera antes de devolver el volumen a las
+  /// demás apps) se inyectan en pruebas.
   VoiceRepositoryImpl({
     required AudioSessionDataSource audioSessionDataSource,
     required PeerConnectionDataSource peerConnectionDataSource,
@@ -41,6 +43,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     Future<bool> Function()? permissionRequester,
     Future<bool> Function()? settingsOpener,
     bool? isAndroid,
+    this._duckRelease = otherAudioReleaseDelay,
   }) : _audioSession = audioSessionDataSource,
        _peerConnection = peerConnectionDataSource,
        _signalingClient = signalingClientDataSource,
@@ -77,6 +80,13 @@ class VoiceRepositoryImpl implements VoiceRepository {
   final Future<bool> Function() _permissionRequester;
   final Future<bool> Function() _settingsOpener;
   final bool _isAndroid;
+  final Duration _duckRelease;
+
+  /// Baja a las demás apps solo mientras habla alguien de la frecu.
+  late final OtherAudioDucker _otherAudio = OtherAudioDucker(
+    _audioSession.duckOthers,
+    release: _duckRelease,
+  );
   late final VoiceLevelSampler _levels = VoiceLevelSampler(
     _peerConnection.readVoiceLevels,
   );
@@ -271,6 +281,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     _syncVoiceActivity();
     _setSpeakingPeers(const {});
     _setMutedPeers(const {});
+    await _otherAudio.release();
     await _peerConnection.reset();
     // Si ya empezó otra frecu, su sesión de audio no se toca.
     if (_meshPeerId == null && _audio == null) {
@@ -725,6 +736,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     if (_sameSet(peers, _speakingPeers)) return;
     _speakingPeers = Set.unmodifiable(peers);
     _emit(_speakingPeersController, _speakingPeers);
+    _otherAudio.update(_speakingPeers.isNotEmpty);
   }
 
   void _setMutedPeers(Set<String> peers) {
@@ -765,6 +777,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     unawaited(_localLevelSubscription?.cancel());
     _localLevelSubscription = null;
     await _levels.dispose();
+    await _otherAudio.release();
     await _linkQuality.dispose();
     await _peerConnection.dispose();
     await _audioSession.deactivate();

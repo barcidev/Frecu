@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "20261117-otras-apps-siguen-sonando-y-bajan-solo-mientras",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/otras-apps-siguen-sonando-y-bajan-solo-mientras",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9043141cf18c7eb885db86953cfb077fd3e84da580ae2aaa69463f13e434b696",
+    "at": "2026-11-17T15:52:48.581Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1d61c3d6e4ccbf4e6c5bacd400a5e35195672a92655212ef56a23146f8bbf103",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:a06bd20c2804209dfb64f11bf95ca86da5783abe1b4d71f43995d1b77c8049b5",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:6f5bd8e2f51b3557b8f6a44d388483ef5c46a6920a1bbe1767f4d8d8e220da2e",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:1d014bf43bd1606af1a07cefb2505be53b133b9368c6fb6fa3db3618ad978fa6",
+      "decision": "confirmed"
+    },
+    "A5": {
+      "hash": "sha256:f23e55299d5d9c98add1c24f69117be7adfe77458c5c84f9f8dbad3f2d9e582e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "9f410447087af4febf2e467a58dafc8e30afc1d0",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:52:49.093Z",
+      "doneAt": "2026-11-17T15:55:20.578Z",
+      "summary": "Android: audioswitch sin foco, sesión gainTransientMayDuck sin pedir foco y duckOthers(bool). iOS: mixWithOthers en audio_session y WebRTC, y rutas con setAppleAudioConfiguration + overrideOutputAudioPort.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "6ceefb19369242e59ae2b4c0d528ec7ad22788f7",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:55:20.865Z",
+      "doneAt": "2026-11-17T15:59:30.729Z",
+      "summary": "OtherAudioDucker baja a las demás apps una vez con la primera voz de un par y las suelta 1 s tras la última; VoiceRepositoryImpl lo conecta a los pares que hablan y lo suelta enseguida al salir y al liberar.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "884937ae60606b5bf99b8ae7a990ba090b5fb6d8",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:59:32.135Z",
+      "doneAt": "2026-11-17T16:03:43.986Z",
+      "summary": "docs/audio.md explica el foco de audio: en Android audioswitch sin foco y gainTransientMayDuck solo mientras habla un par (soltado 1 s después); en iOS mixWithOthers y rutas que lo conservan.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 5,
+    "T": 3,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-17T16:03:55.550Z"
+}

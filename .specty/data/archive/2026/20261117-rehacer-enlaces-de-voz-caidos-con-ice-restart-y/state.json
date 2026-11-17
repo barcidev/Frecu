@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "20261117-rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:689ab06a7030a140f76f1abaa61fb9e143b33a0ecc0319b14de0a86bc12c806b",
+    "at": "2026-11-17T15:52:52.765Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:d257a1ea2428463e2ed04e0e9d92fa77ed2eeac48f166827cbfe5544b8978a32",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:bffe925689826eddcb7e842182adeb89301af98ae14026c0fae2d3e42fecef9e",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:31ae047dadcc715b9c9df79f383d30d4c8e45fba9ec01bd0cbd883aa927e59b9",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:77fbe8170f0f3150bf6d6ca15248ba4273228fdbeb9abadc8912fcc87422ea6c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "d636884cac5a0186dd5c0fb8df5733cd7a20357e",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:52:53.140Z",
+      "doneAt": "2026-11-17T15:55:13.135Z",
+      "summary": "Negociación sin glare: el lado de id menor descarta la offer que choca con su oferta pendiente; el otro cierra la suya y responde con un enlace nuevo (_offering, _leads, _acceptsOffer). Tests AC2 en link_recovery_test.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "8c616b57b4805b3be45b6cd5ed83101e4d975740",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:55:13.473Z",
+      "doneAt": "2026-11-17T15:58:37.379Z",
+      "summary": "El lado de id menor rehace el enlace caído (failed o espera agotada, también en «reconectando») con oferta nueva, esperas 1-16 s y tope de 5; conectar reinicia la cuenta. Lógica de enlaces en peer_connection_links.dart.",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_links.dart"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "d1d8a4af62b1556f7eeff1d7451a013ef0dc33fc",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:58:37.709Z",
+      "doneAt": "2026-11-17T16:02:25.842Z",
+      "summary": "protocolo.md: reglas de glare (líder de id menor, sin rollback) y del reintento de enlaces caídos con esperas y tope.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 2,
+    "T": 3,
+    "R": 3,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-17T16:02:38.477Z"
+}

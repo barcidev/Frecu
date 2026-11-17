@@ -11,6 +11,7 @@ import 'package:frecu/features/room/data/datasources/signaling_client_datasource
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 
+part 'peer_connection_links.dart';
 part 'peer_connection_signaling.dart';
 
 /// Niveles de voz leídos de las conexiones, de 0 a 1: el propio (`local`) y
@@ -33,8 +34,14 @@ typedef LinkSample = ({double? rttMs, int? packetsReceived, int? packetsLost});
 /// Las offers y answers esperan a que se decida el micrófono
 /// ([prepareMedia]) para llevar la pista local.
 ///
-/// Un enlace que no conecta en [linkWaitLimit] (sin ruta de voz, p. ej.)
-/// queda como caído en lugar de seguir «conectando» para siempre.
+/// Un enlace que no conecta (o no vuelve de «reconectando») en
+/// [linkWaitLimit] (sin ruta de voz, p. ej.) queda como caído en lugar de
+/// seguir así para siempre.
+///
+/// De cada par, el lado de id menor lidera: rehace con una oferta nueva el
+/// enlace caído (esperas de [relinkDelays], tantas veces como esperas haya) y,
+/// si los dos se ofrecen a la vez, descarta la offer del otro, que cede y
+/// responde a la suya (sin glare).
 class PeerConnectionDataSource {
   /// Constructor con inyección de cliente de señalización y fábricas
   /// opcionales.
@@ -44,6 +51,13 @@ class PeerConnectionDataSource {
     this.userMediaFactory,
     this.mediaWaitLimit = const Duration(seconds: 20),
     this.linkWaitLimit = const Duration(seconds: 15),
+    this.relinkDelays = const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+      Duration(seconds: 8),
+      Duration(seconds: 16),
+    ],
     bool? forceRelay,
     bool? isAndroid,
   }) : forceRelay = forceRelay ?? IceConfig.forceRelay,
@@ -72,6 +86,10 @@ class PeerConnectionDataSource {
   /// Espera máxima a que un enlace conecte; después queda como caído (si
   /// conecta más tarde, vuelve a contar como conectado).
   final Duration linkWaitLimit;
+
+  /// Esperas antes de cada intento de rehacer un enlace caído, en orden; su
+  /// número es el tope de intentos. Conectar reinicia la cuenta.
+  final List<Duration> relinkDelays;
 
   /// Servidores STUN y TURN de los enlaces nuevos: vacío en la red local
   /// (solo direcciones locales), con STUN y TURN en una frecu por internet.
@@ -110,6 +128,11 @@ class PeerConnectionDataSource {
   final List<SignalingMessage> _early = [];
   final Map<String, PeerConnectionState> _links = {};
   final Map<String, Timer> _linkTimers = {};
+
+  /// Pares a los que este teléfono ofreció y aún no responden.
+  final Set<String> _offering = {};
+  final Map<String, Timer> _relinkTimers = {};
+  final Map<String, int> _relinks = {};
   final StreamController<Map<String, PeerConnectionState>> _linksController =
       StreamController<Map<String, PeerConnectionState>>.broadcast();
 
@@ -307,6 +330,7 @@ class PeerConnectionDataSource {
 
   /// Inicia conexión hacia un par remoto generando una oferta SDP.
   Future<void> connectToPeer(String remotePeerId) {
+    _offering.add(remotePeerId);
     return _enqueue(remotePeerId, (token) async {
       final pc = await _peerConnectionFor(remotePeerId, token);
       if (pc == null) return;
@@ -474,6 +498,7 @@ class PeerConnectionDataSource {
     if (pc == null) return;
     await pc.setRemoteDescription(RTCSessionDescription(sdp, 'answer'));
     if (!token.isCurrent) return;
+    _offering.remove(from);
     _hasRemoteDescription.add(from);
     await _flushPendingIce(from, pc);
   }
@@ -509,6 +534,9 @@ class PeerConnectionDataSource {
   void _closePeer(String peerId) {
     _peerEpochs[peerId] = (_peerEpochs[peerId] ?? 0) + 1;
     _linkTimers.remove(peerId)?.cancel();
+    _relinkTimers.remove(peerId)?.cancel();
+    _relinks.remove(peerId);
+    _offering.remove(peerId);
     _queues.remove(peerId);
     _pendingIceCandidates.remove(peerId);
     _hasRemoteDescription.remove(peerId);
@@ -524,6 +552,12 @@ class PeerConnectionDataSource {
       timer.cancel();
     }
     _linkTimers.clear();
+    for (final timer in _relinkTimers.values) {
+      timer.cancel();
+    }
+    _relinkTimers.clear();
+    _relinks.clear();
+    _offering.clear();
     final closing = [
       for (final pc in _peerConnections.values) _closeQuietly(pc),
     ];
@@ -559,35 +593,6 @@ class PeerConnectionDataSource {
       await stream.dispose();
     } on Object catch (e) {
       AppLogger.w('Could not dispose the local stream: $e');
-    }
-  }
-
-  /// Mientras el enlace con [peerId] está conectando corre su espera
-  /// ([linkWaitLimit]); cualquier otro estado la cancela.
-  void _setLink(String peerId, PeerConnectionState state) {
-    if (state == PeerConnectionState.connecting) {
-      _linkTimers[peerId] ??= Timer(linkWaitLimit, () => _linkTimedOut(peerId));
-    } else {
-      _linkTimers.remove(peerId)?.cancel();
-    }
-    if (_links[peerId] == state) return;
-    _links[peerId] = state;
-    _emitLinks();
-  }
-
-  /// El enlace con [peerId] no conectó a tiempo: sin ruta de voz (p. ej. ICE
-  /// sin pares) se quedaría «conectando» para siempre y bloquearía la frecu.
-  void _linkTimedOut(String peerId) {
-    _linkTimers.remove(peerId);
-    if (_links[peerId] != PeerConnectionState.connecting) return;
-    AppLogger.w('Voice link with $peerId did not connect in $linkWaitLimit');
-    _links[peerId] = PeerConnectionState.disconnected;
-    _emitLinks();
-  }
-
-  void _emitLinks() {
-    if (!_linksController.isClosed) {
-      _linksController.add(Map.unmodifiable(_links));
     }
   }
 
