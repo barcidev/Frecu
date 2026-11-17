@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
+  "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:4c7aee94b642a38867bea2b8bfba1ad68c1f6d85393594e6d89913b984e4327d",
+    "at": "2026-11-17T16:09:30.731Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c0bf535df11b92ce8adc1c01d9c30b7e70431c01568dc0a599a156e801f9279d",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e0e54e9872d6413dabfbdc212c58d7a70ee62c64b508a87c62c15ccd2003f80e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:f6073a58277d81e59f81f285bfba8ebd3afb6558a156e39909ab34724d14eed1",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:86ca8ef8c49132bc6842ee65fc19de4ca50fd5d16ae8cc0028e86be2b403868c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "bbb54f14b28ac1dc25d08a43919392a0494cab32",
+      "attempts": 1,
+      "startedAt": "2026-11-17T16:03:47.338Z",
+      "doneAt": "2026-11-17T16:05:19.549Z",
+      "summary": "Latido del relé: ping del protocolo WebSocket cada 5 s (pingInterval en IOWebSocketChannel); sin pong el socket se cierra y el relé reconecta. Prueba con proxy TCP que congela la conexión.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "94041737649151ad4a36ce3cb035cecf2847c31f",
+      "attempts": 1,
+      "startedAt": "2026-11-17T16:05:19.873Z",
+      "doneAt": "2026-11-17T16:07:27.904Z",
+      "summary": "_takeOver comprueba la sesión tras abrir el servidor, tras abrir el relé y en el catch; si quien la tomaba ya salió (y no abrió otra frecu), detiene relé y servidor. Prueba con servidor retenido por compuerta.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "23b1a62bc53bd27988e09ff4ae1c5d5216c4a7cf",
+      "attempts": 1,
+      "startedAt": "2026-11-17T16:09:31.044Z",
+      "doneAt": "2026-11-17T16:09:43.603Z",
+      "summary": "Quitado el await innecesario del catch de la toma (unnecessary_await_in_return).",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 3,
+    "T": 3,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-17T16:09:58.123Z"
+}

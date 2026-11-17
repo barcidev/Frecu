@@ -14,6 +14,7 @@ import 'package:frecu/core/design/widgets/fr_scaffold.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/haptics/haptics.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/location/presentation/location_labels.dart';
 import 'package:frecu/features/location/presentation/providers/location_provider.dart';
 import 'package:frecu/features/location/presentation/widgets/sharing_location_tag.dart';
@@ -723,6 +724,8 @@ class _RoomPageState extends ConsumerState<RoomPage> {
           talk: talk,
           compact: compact,
           onRoute: () => unawaited(AudioRouteSheet.show(context)),
+          micUnavailable: _micUnavailable,
+          onTransmit: _onTransmit,
         ),
       );
 
@@ -870,6 +873,13 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       ),
     ],
   );
+
+  /// Si abrir el micrófono falla, avisa que no está disponible; si vuelve a
+  /// salir bien, quita el aviso.
+  void _onTransmit(Result<void> result) {
+    if (!mounted || result.isFailure == _micUnavailable) return;
+    setState(() => _micUnavailable = result.isFailure);
+  }
 
   /// Aviso de micrófono no disponible, con acceso a los ajustes.
   Widget _micNotice() {

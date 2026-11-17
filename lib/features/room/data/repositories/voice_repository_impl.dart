@@ -136,6 +136,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
   String? _bluetoothName;
   bool _isTalking = false;
 
+  /// La frecu ya decidió el micrófono y no hay pista: no se puede transmitir.
+  bool _microphoneMissing = false;
+
   /// Último valor emitido por [watchVoiceDetected].
   bool _voiceDetected = false;
 
@@ -193,7 +196,9 @@ class VoiceRepositoryImpl implements VoiceRepository {
       // permisos no puede preguntar, `getUserMedia` pregunta por su cuenta.
       capturing = true;
       await _peerConnection.prepareMedia(capture: true);
-      if (_peerConnection.hasMicrophone) return const Result.success(null);
+      if (epoch != _epoch) return const Result.failure(Failure.audio());
+      _microphoneMissing = !_peerConnection.hasMicrophone;
+      if (!_microphoneMissing) return const Result.success(null);
       return granted
           ? const Result.failure(Failure.audio())
           : const Result.failure(
@@ -201,6 +206,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
             );
     } on Object catch (e, st) {
       AppLogger.e('Failed to initialize audio', e, st);
+      if (epoch == _epoch) _microphoneMissing = true;
       return const Result.failure(Failure.audio());
     } finally {
       // Sin micrófono la malla igual se arma para escuchar.
@@ -273,6 +279,7 @@ class VoiceRepositoryImpl implements VoiceRepository {
     _audio = null;
     _resumeOpenMic = false;
     _dropped = false;
+    _microphoneMissing = false;
     _handover.reset();
     if (_isTalking) {
       _isTalking = false;
@@ -336,20 +343,26 @@ class VoiceRepositoryImpl implements VoiceRepository {
 
   @override
   Future<Result<void>> startTalking() async {
+    // Sin pista, abrir el micrófono no haría nada: nadie oiría la voz.
+    if (_microphoneMissing) {
+      return const Result.failure(Failure.audio());
+    }
     try {
-      _isTalking = true;
       if (_talkMode == TalkMode.openMic) {
         // Abierto no es hablar: se anuncia la voz cuando se oiga.
         _peerConnection.setMicrophoneEnabled(enabled: true, announce: false);
+        _isTalking = true;
         _announce();
       } else {
         _peerConnection.setMicrophoneEnabled(enabled: true);
+        _isTalking = true;
       }
       _emit(_isTalkingController, true);
       _syncVoiceActivity();
       return const Result.success(null);
     } on Object catch (e, st) {
       AppLogger.e('Error starting voice transmission', e, st);
+      _isTalking = false;
       return Result.failure(Failure.audio(message: e.toString()));
     }
   }
