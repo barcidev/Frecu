@@ -210,13 +210,12 @@ export class Call {
 
   /**
    * «Compartir enlace»: la hoja del sistema o, sin ella, copiar con un aviso.
-   * Por alias, el texto de la app con el enlace corto; si no, el enlace largo.
+   * Solo la URL, para que el chat arme la vista previa: por alias, el enlace
+   * corto; si no, el largo.
    */
   private async shareLink(): Promise<void> {
     const share = typeof navigator.share === "function" ? (data: ShareData) => navigator.share(data) : undefined;
-    const roomName = this.session.state.roomName ?? this.invite.roomName;
-    const content = shareContent(this.invite, roomName, this.ui.t, location);
-    const result = await shareLink(content, { share, copy: this.ui.copy });
+    const result = await shareLink(shareContent(this.invite, location), { share, copy: this.ui.copy });
     if (this.done) return;
     if (result === "copied") this.screen.toast(this.ui.t.copied, "check");
     else if (result === "failed") this.screen.toast(this.ui.t.linkFailed, "alert");
