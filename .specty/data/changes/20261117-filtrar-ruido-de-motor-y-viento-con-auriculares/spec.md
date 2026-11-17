@@ -27,6 +27,6 @@ Comportamiento esperado:
 
 ## Tareas
 
-- [ ] T1: Supresión de ruido por software en Android y detector de voz con piso de ruido
+- [x] T1: Supresión de ruido por software en Android y detector de voz con piso de ruido
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/repositories/voice_activity_detector.dart, test/features/room/data/voice_noise_test.dart, docs/audio.md
   - verify: flutter test test/features/room/data/voice_noise_test.dart test/features/room/data/open_mic_voice_test.dart test/features/room/data/peer_connection_datasource_test.dart test/features/room/data/voice_mesh_test.dart && flutter analyze
