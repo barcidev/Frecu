@@ -435,3 +435,44 @@ function isIceServer(value: unknown): boolean {
   const urls = (value as { urls?: unknown } | null)?.urls;
   return typeof urls === "string" || (Array.isArray(urls) && urls.every((u) => typeof u === "string"));
 }
+
+/** Espera antes de repetir un `POST /turn` que dio 403. */
+export const TURN_RETRY_MS = 1_000;
+
+type TurnFetch = (
+  url: string,
+  init: { method: string },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+/**
+ * Los servidores ICE del invitado. El Worker solo da TURN a una IP con socket
+ * abierto en la sala, así que se piden al recibir el `welcome` ([start]); la
+ * promesa [servers] existe desde antes para la malla y el audio compartido.
+ * Un 403 (el socket aún no cuenta) se repite una vez tras [TURN_RETRY_MS].
+ */
+export class LazyIceServers {
+  readonly servers: Promise<IceServer[]>;
+  private resolve!: (servers: IceServer[]) => void;
+  private started = false;
+
+  constructor(
+    private readonly roomId: string,
+    private readonly fetchFn: TurnFetch,
+    private readonly clock: Clock = systemClock,
+  ) {
+    this.servers = new Promise((resolve) => (this.resolve = resolve));
+  }
+
+  start(): void {
+    if (this.started) return;
+    this.started = true;
+    void fetchIceServers((url, init) => this.retryForbidden(url, init), this.roomId, this.clock).then(this.resolve);
+  }
+
+  private async retryForbidden(url: string, init: { method: string }) {
+    const first = await this.fetchFn(url, init);
+    if (first.status !== 403) return first;
+    await new Promise<void>((resolve) => this.clock.setTimeout(resolve, TURN_RETRY_MS));
+    return this.fetchFn(url, init);
+  }
+}

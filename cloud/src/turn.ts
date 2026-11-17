@@ -7,7 +7,17 @@
 
 export const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys";
 export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
-const TURN_TTL_SECONDS = 86400;
+/** Vida de las credenciales si `TURN_TTL_SECONDS` falta o no vale: 4 h. */
+export const DEFAULT_TURN_TTL_SECONDS = 4 * 60 * 60;
+const MIN_TURN_TTL_SECONDS = 60;
+const MAX_TURN_TTL_SECONDS = 24 * 60 * 60;
+
+/** La vida de las credenciales: `TURN_TTL_SECONDS`, acotada entre 60 s y 24 h. */
+export function turnTtl(env: Pick<Env, "TURN_TTL_SECONDS">): number {
+  const raw = Number(env.TURN_TTL_SECONDS);
+  if (!Number.isInteger(raw) || raw <= 0) return DEFAULT_TURN_TTL_SECONDS;
+  return Math.min(Math.max(raw, MIN_TURN_TTL_SECONDS), MAX_TURN_TTL_SECONDS);
+}
 
 export async function turnCredentials(env: Env): Promise<Response> {
   if (!env.TURN_KEY_ID || !env.TURN_KEY) {
@@ -23,7 +33,7 @@ export async function turnCredentials(env: Env): Promise<Response> {
           Authorization: `Bearer ${env.TURN_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
+        body: JSON.stringify({ ttl: turnTtl(env) }),
       },
     );
   } catch {

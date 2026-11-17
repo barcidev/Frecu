@@ -44,6 +44,7 @@ Criterio: cada función se apaga o no se ofrece donde la plataforma no la permit
 - **Serialización** de cada mensaje del protocolo (ida y vuelta JSON).
 - **Lógica del servidor de señalización** probada con un transporte falso en memoria, sin sockets reales.
 - **Notifiers** de presentación probados con `ProviderContainer` y overrides.
+- **Integración**: `integration_test/app_test.dart` arranca la app real (`main()`) y comprueba que llega a su primera pantalla (el recorrido de la primera vez o el inicio). Necesita un simulador iOS o un emulador Android encendido (no corre con `flutter test` a secas): `flutter test integration_test -d <id del dispositivo>` (lista los ids con `flutter devices`). Usa un simulador sin una frecu abierta: esa frecu ocupa el puerto 47800 del Mac. En iOS, la primera vez `pod install` añade el pod `integration_test` a `ios/Podfile.lock`.
 
 Matriz de pruebas manuales:
 - 2 Android (uno anfitrión).

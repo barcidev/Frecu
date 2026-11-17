@@ -8,7 +8,7 @@
 import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import { shareContent, shareLink, type Invite, type StorageLike } from "./invite";
-import { Mesh, fetchIceServers, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
+import { LazyIceServers, Mesh, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
 import { Messages } from "./messages";
 import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
@@ -46,7 +46,7 @@ export async function requestMic(): Promise<MediaStream | null> {
 export class Call {
   private readonly session: GuestSession;
   private readonly screen: RoomScreen;
-  private readonly iceServers: Promise<IceServer[]>;
+  private readonly iceServers: LazyIceServers;
   private readonly links = new Map<string, LinkState>();
   private readonly early: (SdpMessage | IceMessage)[] = [];
   private readonly page = browserPage();
@@ -86,7 +86,7 @@ export class Call {
       // Fuera de la pestaña (o recién de vuelta) una caída espera para volver con su id.
       holdDrop: () => this.tab.away,
     });
-    this.iceServers = fetchIceServers((url, init) => fetch(url, init), invite.id);
+    this.iceServers = new LazyIceServers(invite.id, (url, init) => fetch(url, init));
     this.screen = new RoomScreen(app, ui.t, ui.lang, {
       press: () => this.talk?.press(),
       release: () => this.talk?.release(),
@@ -167,7 +167,9 @@ export class Call {
     this.buildExtras();
     this.refresh();
     if (firstTabTip(localStore())) showNotice(this.app, { kind: "tabTip", wakeLock: !!this.page.requestWakeLock }, this.ui.t);
-    void this.iceServers.then((iceServers) => {
+    // Con el socket ya abierto: el Worker solo da TURN a quien está en la sala.
+    this.iceServers.start();
+    void this.iceServers.servers.then((iceServers) => {
       if (this.done) return;
       this.ice = iceServers;
       // Si volvió a su lugar antes de tener malla, ofrece a quienes había al volver.
@@ -190,7 +192,7 @@ export class Call {
     });
     this.share = new SharedAudio({
       localId: peerId,
-      iceServers: this.iceServers,
+      iceServers: this.iceServers.servers,
       createPeer: (config) => new RTCPeerConnection(withRelay(config, this.relayOnly)) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onStream: (stream) => {

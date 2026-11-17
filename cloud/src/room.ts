@@ -4,8 +4,27 @@ import { releaseAlias, reserveAlias } from "./alias";
 /** Tamaño máximo de un mensaje de texto, en bytes. */
 export const MAX_MESSAGE_BYTES = 64 * 1024;
 
-/** Tope de conexiones de invitado simultáneas por sala. */
+/** Tope de invitados con `join` simultáneos por sala. */
 export const MAX_GUESTS = 16;
+
+/** Tope de sockets de invitado que aún no enviaron su `join`. */
+export const MAX_PENDING_GUESTS = 16;
+
+/** Plazo para que un socket de invitado envíe su `join`; si no, se cierra. */
+export const JOIN_TIMEOUT_MS = 10 * 1000;
+
+/** Cierre de un socket de invitado que no empezó con un `join` a tiempo. */
+const NO_JOIN_CODE = 1008;
+
+/** Cierre de un `join` que llega con la sala ya llena. */
+const FULL_CODE = 1013;
+
+/**
+ * Latido corto de los invitados: el Durable Object lo responde solo
+ * ([BEAT_ACK]) sin despertar ni llegar al anfitrión.
+ */
+export const BEAT = '{"type":"beat"}';
+export const BEAT_ACK = '{"type":"beat_ack"}';
 
 /** Tiempo sin anfitrión tras el cual la sala olvida su secreto. */
 export const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000;
@@ -58,9 +77,17 @@ export interface PublicRoomInfo extends RoomInfo {
   alias?: string;
 }
 
+/**
+ * `k`: hash de la IP del socket ([ipKey]), para `POST /turn`. Un invitado
+ * está `pending` desde que llega (`at`) hasta su `join`: no ocupa plaza ni
+ * el anfitrión sabe de él.
+ */
 type Attachment =
-  | { role: "host"; retired?: boolean; term?: number }
-  | { role: "guest"; c: string; closing?: boolean };
+  | { role: "host"; retired?: boolean; term?: number; k?: string }
+  | { role: "guest"; c: string; closing?: boolean; k?: string; pending?: boolean; at?: number };
+
+/** Quién pide `POST /turn`: alguien de la sala, un extraño o una sala sin anfitrión. */
+export type TurnAccess = "member" | "stranger" | "no_host";
 
 /**
  * Una sala: relé en estrella entre un anfitrión y sus invitados.
@@ -80,9 +107,21 @@ type Attachment =
  * anfitrión publica el nombre y la nota con `room_info`, que no se reenvía.
  */
 export class Room extends DurableObject<Env> {
-  /** Si la sala tiene un anfitrión conectado. */
-  async hasHost(): Promise<boolean> {
-    return this.currentHost() !== undefined;
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(BEAT, BEAT_ACK));
+  }
+
+  /**
+   * Si [ip] tiene un socket abierto en la sala: el anfitrión vigente o un
+   * invitado que no se fue. Así solo los miembros reciben credenciales TURN.
+   */
+  async turnAccess(ip: string): Promise<TurnAccess> {
+    const host = this.currentHost();
+    if (host === undefined) return "no_host";
+    const k = await ipKey(ip);
+    const sockets = [host, ...this.openGuests()];
+    return sockets.some((ws) => attachmentOf(ws)?.k === k) ? "member" : "stranger";
   }
 
   /** El id, el alias y los datos públicos de la sala (`undefined` si no tiene id). */
@@ -122,7 +161,11 @@ export class Room extends DurableObject<Env> {
 
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [HOST_TAG]);
-    server.serializeAttachment({ role: "host", term: claim.term } satisfies Attachment);
+    server.serializeAttachment({
+      role: "host",
+      term: claim.term,
+      k: await ipKey(ipOf(request)),
+    } satisfies Attachment);
     await this.ctx.storage.delete(GRACE_KEY);
     await this.ctx.storage.deleteAlarm();
     const alias = await this.ensureAlias(roomIdOf(request));
@@ -202,16 +245,59 @@ export class Room extends DurableObject<Env> {
     if (this.openGuests().length >= MAX_GUESTS) {
       return new Response("Sala llena", { status: 503 });
     }
+    if (this.pendingGuests().length >= MAX_PENDING_GUESTS) {
+      return new Response("Demasiadas conexiones sin join", { status: 503 });
+    }
 
     const c = randomId();
-    const ip = request.headers.get("CF-Connecting-IP") ?? "";
-    const k = (await sha256Hex(ip)).slice(0, 16);
+    const k = await ipKey(ipOf(request));
+    const at = Date.now();
 
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [GUEST_TAG, guestTag(c)]);
-    server.serializeAttachment({ role: "guest", c } satisfies Attachment);
-    host.send(JSON.stringify({ t: "open", c, k }));
+    server.serializeAttachment({ role: "guest", c, k, pending: true, at } satisfies Attachment);
+    await this.scheduleJoinDeadline(at + JOIN_TIMEOUT_MS);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** La alarma suena a [deadline] salvo que ya haya una antes. */
+  private async scheduleJoinDeadline(deadline: number): Promise<void> {
+    const current = await this.ctx.storage.getAlarm();
+    if (current === null || current > deadline) await this.ctx.storage.setAlarm(deadline);
+  }
+
+  /**
+   * El primer mensaje de un invitado pendiente: con un `join` y plaza, el
+   * anfitrión recibe `open` y ese `join`; si no, se cierra sin avisarle.
+   */
+  private admit(ws: WebSocket, att: Extract<Attachment, { role: "guest" }>, message: string): void {
+    if (parseEnvelope(message)?.type !== "join") {
+      this.dropGuest(ws, NO_JOIN_CODE, "Se esperaba join");
+      return;
+    }
+    const host = this.currentHost();
+    if (host === undefined || this.openGuests().length >= MAX_GUESTS) {
+      this.dropGuest(ws, FULL_CODE, "Sala llena");
+      return;
+    }
+    const { c, k } = att;
+    ws.serializeAttachment({ role: "guest", c, k } satisfies Attachment);
+    host.send(JSON.stringify({ t: "open", c, k }));
+    host.send(JSON.stringify({ t: "msg", c, d: message }));
+  }
+
+  /** Cierra a los pendientes sin `join` en plazo y programa al siguiente. */
+  private async expirePending(): Promise<void> {
+    const now = Date.now();
+    let next: number | undefined;
+    for (const ws of this.pendingGuests()) {
+      const att = attachmentOf(ws);
+      if (att?.role !== "guest") continue;
+      const deadline = (att.at ?? 0) + JOIN_TIMEOUT_MS;
+      if (deadline <= now) this.dropGuest(ws, NO_JOIN_CODE, "Sin join a tiempo");
+      else next = Math.min(next ?? deadline, deadline);
+    }
+    if (next !== undefined) await this.ctx.storage.setAlarm(next);
   }
 
   override async webSocketMessage(
@@ -233,6 +319,7 @@ export class Room extends DurableObject<Env> {
 
     if (att.role === "guest") {
       if (att.closing) return;
+      if (att.pending) return this.admit(ws, att, message);
       this.currentHost()?.send(JSON.stringify({ t: "msg", c: att.c, d: message }));
       return;
     }
@@ -278,7 +365,7 @@ export class Room extends DurableObject<Env> {
   }
 
   override async alarm(): Promise<void> {
-    if (this.currentHost() !== undefined) return;
+    if (this.currentHost() !== undefined) return this.expirePending();
     if (await this.ctx.storage.get<boolean>(GRACE_KEY)) {
       // Nadie tomó la sala en la gracia: se cierra como sin traspaso.
       await this.ctx.storage.delete(GRACE_KEY);
@@ -297,7 +384,7 @@ export class Room extends DurableObject<Env> {
     if (att.role === "guest") {
       if (att.closing) return;
       ws.serializeAttachment({ ...att, closing: true } satisfies Attachment);
-      this.currentHost()?.send(JSON.stringify({ t: "close", c: att.c }));
+      if (!att.pending) this.currentHost()?.send(JSON.stringify({ t: "close", c: att.c }));
       return;
     }
     if (att.retired) return;
@@ -337,17 +424,32 @@ export class Room extends DurableObject<Env> {
     });
   }
 
+  /** Los invitados con `join` y el socket abierto: ocupan plaza. */
   private openGuests(): WebSocket[] {
+    return this.liveGuests(false);
+  }
+
+  /** Los sockets de invitado abiertos que aún no enviaron su `join`. */
+  private pendingGuests(): WebSocket[] {
+    return this.liveGuests(true);
+  }
+
+  private liveGuests(pending: boolean): WebSocket[] {
     return this.ctx.getWebSockets(GUEST_TAG).filter((ws) => {
       const att = attachmentOf(ws);
-      return att?.role === "guest" && !att.closing && ws.readyState === WebSocket.OPEN;
+      return (
+        att?.role === "guest" &&
+        !att.closing &&
+        (att.pending ?? false) === pending &&
+        ws.readyState === WebSocket.OPEN
+      );
     });
   }
 
   private guestById(c: string): WebSocket | undefined {
     return this.ctx.getWebSockets(guestTag(c)).find((ws) => {
       const att = attachmentOf(ws);
-      return att?.role === "guest" && !att.closing;
+      return att?.role === "guest" && !att.closing && !att.pending;
     });
   }
 
@@ -366,7 +468,7 @@ export class Room extends DurableObject<Env> {
     if (att?.role !== "guest" || att.closing) return;
     ws.serializeAttachment({ ...att, closing: true } satisfies Attachment);
     safeClose(ws, code, reason);
-    if (notifyHost) {
+    if (notifyHost && !att.pending) {
       this.currentHost()?.send(JSON.stringify({ t: "close", c: att.c }));
     }
   }
@@ -447,6 +549,16 @@ function utf8Length(text: string): number {
   // Atajo: cada unidad UTF-16 ocupa a lo sumo 3 bytes en UTF-8.
   if (text.length * 3 <= MAX_MESSAGE_BYTES) return text.length;
   return new TextEncoder().encode(text).byteLength;
+}
+
+/** La IP de quien llega (`CF-Connecting-IP`), o vacía. */
+export function ipOf(request: Request): string {
+  return request.headers.get("CF-Connecting-IP") ?? "";
+}
+
+/** Hash corto de una IP (16 hex de SHA-256): el `k` de `open` y de `/turn`. */
+export async function ipKey(ip: string): Promise<string> {
+  return (await sha256Hex(ip)).slice(0, 16);
 }
 
 export async function sha256Hex(text: string): Promise<string> {

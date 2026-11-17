@@ -24,10 +24,21 @@ import { FOLLOW_WAITS, REJOIN_WELCOME_MS, failoverWaits, type Succession } from 
 
 /** Espera máxima a que el socket abra (`hostUnreachable` en la app). */
 export const CONNECT_TIMEOUT_MS = 5_000;
-/** Intervalo del `ping`. */
+/** Intervalo del latido: `beat` (o `ping` si el Worker aún no responde `beat_ack`). */
 export const HEARTBEAT_MS = 5_000;
-/** Sin ningún mensaje del anfitrión en este tiempo, cuenta como caída. */
+/** Sin ningún mensaje (tampoco `beat_ack`) en este tiempo, cuenta como caída. */
 export const PEER_TIMEOUT_MS = 15_000;
+/** Con `beat_ack`, el `ping` de aplicación al anfitrión va cada 30 s (el de la app espera 60 s). */
+export const CLOUD_PING_MS = 30_000;
+/** Con `beat_ack`, sin ningún mensaje del anfitrión en este tiempo también cuenta como caída. */
+export const HOST_SILENCE_MS = 45_000;
+
+/**
+ * Latido corto: el Durable Object lo responde solo ([BEAT_ACK]), sin
+ * despertarse ni pasarlo al anfitrión. Cadenas exactas, como en `room.ts`.
+ */
+export const BEAT = '{"type":"beat"}';
+export const BEAT_ACK = '{"type":"beat_ack"}';
 
 /** Reloj y temporizadores (el del sistema o uno falso en las pruebas). */
 export interface Clock {
@@ -151,6 +162,13 @@ export class GuestSession {
   private timers: unknown[] = [];
   private intervals: unknown[] = [];
   private lastReceived = 0;
+  /** Último mensaje del anfitrión (no cuenta `beat_ack`). */
+  private lastFromHost = 0;
+  /** Último `ping` de aplicación enviado. */
+  private lastPing = 0;
+  /** En este socket ya se probó el `beat` / ya respondió `beat_ack`. */
+  private beatSent = false;
+  private beatAcked = false;
   private joinedAt = 0;
   private peak = 0;
   private current: SessionState = { phase: { kind: "connecting" }, peerId: null, participants: [], reconnecting: false };
@@ -194,9 +212,13 @@ export class GuestSession {
   }
 
   private write(message: OutgoingMessage): void {
+    this.writeRaw(encode(message));
+  }
+
+  private writeRaw(data: string): void {
     if (!this.socket || !this.opened || this.ended) return;
     try {
-      this.socket.send(encode(message));
+      this.socket.send(data);
     } catch {
       // El socket se está cerrando: su cierre llega aparte.
     }
@@ -235,18 +257,36 @@ export class GuestSession {
     if (this.ended) return;
     this.opened = true;
     this.lastReceived = this.clock.now();
+    this.lastFromHost = this.lastReceived;
+    this.lastPing = this.lastReceived;
+    this.beatSent = false;
+    this.beatAcked = false;
     const peerId = this.current.peerId;
     const rejoin = this.retry && peerId ? { peerId, term: this.succession?.term } : undefined;
     this.write(joinMessage(this.opts.name, this.opts.code, rejoin));
     this.intervals.push(
-      this.clock.setInterval(() => this.write({ type: "ping", timestamp: this.clock.now() }), HEARTBEAT_MS),
+      this.clock.setInterval(() => this.beat(), HEARTBEAT_MS),
       this.clock.setInterval(() => this.checkPulse(), 1_000),
     );
     if (this.retry) this.timers.push(this.clock.setTimeout(() => this.lost(), REJOIN_WELCOME_MS));
   }
 
+  /**
+   * Con `beat_ack`, `beat` cada [HEARTBEAT_MS] y `ping` cada [CLOUD_PING_MS];
+   * sin él (un Worker anterior), `ping` cada [HEARTBEAT_MS] como siempre.
+   */
+  private beat(): void {
+    const now = this.clock.now();
+    if (this.beatAcked) this.writeRaw(BEAT);
+    if (this.beatAcked && now - this.lastPing < CLOUD_PING_MS) return;
+    this.lastPing = now;
+    this.write({ type: "ping", timestamp: now });
+  }
+
   private checkPulse(): void {
-    if (this.clock.now() - this.lastReceived > PEER_TIMEOUT_MS) this.lost();
+    const now = this.clock.now();
+    if (now - this.lastReceived > PEER_TIMEOUT_MS) this.lost();
+    else if (this.beatAcked && now - this.lastFromHost > HOST_SILENCE_MS) this.lost();
   }
 
   private onClose(): void {
@@ -256,10 +296,23 @@ export class GuestSession {
   private onMessage(data: unknown): void {
     if (this.ended) return;
     this.lastReceived = this.clock.now();
+    if (data === BEAT_ACK) {
+      this.beatAcked = true;
+      return;
+    }
+    this.lastFromHost = this.lastReceived;
     const msg = decode(data);
-    if (!msg) return this.relay(data);
-    if (this.current.phase.kind === "connecting" || this.retry) this.beforeWelcome(msg);
+    if (!msg) this.relay(data);
+    else if (this.current.phase.kind === "connecting" || this.retry) this.beforeWelcome(msg);
     else this.inRoom(msg);
+    this.probeBeat();
+  }
+
+  /** Ya dentro, prueba una vez el latido corto: si el Worker responde `beat_ack`, se usa. */
+  private probeBeat(): void {
+    if (this.beatSent || this.ended || this.retry || this.current.phase.kind !== "joined") return;
+    this.beatSent = true;
+    this.writeRaw(BEAT);
   }
 
   private beforeWelcome(msg: IncomingMessage): void {

@@ -11,8 +11,8 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | Ruta | Qué hace |
 | --- | --- |
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
-| `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados a la vez (`503`). |
-| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime (24 h) como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`. Sin anfitrión → `404`. |
+| `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
+| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (4 h; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para quien está en la frecu: la IP (`CF-Connecting-IP`) debe tener un WebSocket abierto en la sala (anfitrión vigente o invitado conectado); si no → `403`. Más de 10 peticiones por minuto desde la misma IP → `429`. Sin anfitrión → `404`. |
 | `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
 | `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
 | `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
@@ -56,6 +56,40 @@ binarios cierran al invitado (`1009` / `1003`). Una sala sin anfitrión durante
 El código de la frecu viaja en el fragmento de `/j/<id>#c=…` o de
 `/<alias>#<código>`: el navegador no lo manda al servidor, así que no llega a
 los registros del Worker.
+
+## TURN solo para miembros
+
+- **Pertenencia:** al aceptar cada WebSocket (anfitrión e invitado), el Durable
+  Object guarda en su `Attachment` el hash corto de su IP (16 hex de SHA-256, el
+  mismo `k` del sobre `open`). `POST /turn` solo pide credenciales a Cloudflare
+  si la IP de la petición da el hash de un socket abierto: el anfitrión vigente
+  (también quien toma la frecu en un traspaso; el retirado ya no cuenta) o un
+  invitado que no se fue. Cada `403` deja un `console.warn` en los registros del
+  Worker para medir cuántos miembros llegan con otra IP (IPv4/IPv6, NAT de
+  operador); esos se quedan con el STUN de Cloudflare.
+- **Vida corta:** `TURN_TTL_SECONDS` en `[vars]` de `wrangler.toml` (14400 =
+  4 h; `src/turn.ts` la acota entre 60 s y 24 h y usa 4 h si no vale).
+- **Límite por IP:** binding de Rate Limiting `TURN_LIMITER` (`[[ratelimits]]`,
+  10 por 60 s, clave = IP). Se comprueba antes de despertar a la sala; pasado el
+  límite responde `429` con `Retry-After: 60`.
+- **Quién pide y cuándo:** la app instalada pide tras el `welcome` (socket ya
+  abierto) y no cambia. El invitado web también pide al recibir el `welcome`
+  (`LazyIceServers` en `guest/mesh.ts`) y repite una vez a 1 s si recibe `403`.
+
+### Corte de compatibilidad
+
+Al desplegar esta versión:
+
+- Un anfitrión conectado desde antes (su socket hibernado no guardó el hash)
+  recibe `403` en `/turn` hasta que reconecte su relé; un invitado conectado
+  desde antes, igual hasta volver a entrar. Ambos siguen con el STUN de
+  Cloudflare, como cuando TURN no responde.
+- Un invitado web con la página anterior en caché (hasta 5 min) pide TURN en
+  paralelo al abrir el socket: si la petición llega antes que el socket recibe
+  `403` y se queda con STUN. Al recargar usa la página nueva.
+- Las credenciales que ya se entregaron siguen valiendo sus 24 h; las nuevas
+  vencen en 4 h. Una frecu de más de 4 h por TURN puede necesitar reconectar
+  (pendiente: renovarlas al reconectar).
 
 ## Página del invitado web
 
