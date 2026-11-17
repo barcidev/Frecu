@@ -6,6 +6,13 @@
   "branch": "feature/paso-a-paso-de-firebase-en-docs-plataforma-md-y",
   "baseCommit": "c17b1e148b97413768f7a11ef56c2debb1cf054d",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b97e63296ae2c9b3fea5763c9e70f43a10f4e652258e1b69bc95e9e255184db2",
+    "at": "2026-11-17T19:47:14.884Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4af762c48f1000a39219d836c53cab9920160566",
+      "startedAt": "2026-11-17T19:47:18.185Z",
+      "doneAt": "2026-11-17T19:49:19.882Z",
+      "summary": "Sección «Firebase Crashlytics (opcional)» en docs/plataforma.md: paso a paso, cómo se enciende en Android, iOS y Dart, qué se envía y notas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -33,12 +50,5 @@
     "A": 2,
     "AC": 3,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:b97e63296ae2c9b3fea5763c9e70f43a10f4e652258e1b69bc95e9e255184db2",
-    "at": "2026-11-17T19:47:14.884Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -39,7 +39,7 @@ Que la persona que publica Frecu sepa activar Firebase Crashlytics (C6, C10, C11
 
 ## Tareas
 
-- [ ] T1: Paso a paso de Firebase Crashlytics en la documentación de plataforma
+- [x] T1: Paso a paso de Firebase Crashlytics en la documentación de plataforma
   - files: docs/plataforma.md
   - ac: AC1, AC2
   - verify: grep -q 'GoogleService-Info.plist' docs/plataforma.md && grep -q 'google-services.json' docs/plataforma.md && grep -q 'FirebaseCrashlyticsCollectionEnabled' docs/plataforma.md

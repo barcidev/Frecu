@@ -80,3 +80,30 @@ En iOS el anfitrión solo es viable con Personal Hotspot activado manualmente: i
 Capacidad **Hotspot Configuration** (`Runner.entitlements`, `com.apple.developer.networking.HotspotConfiguration`, en Debug, Release y Profile): el invitado iPhone entra a la red de la frecu con `NEHotspotConfiguration` (canal `frecu/wifi` en `AppDelegate.swift`). Hay que activarla en el App ID de la cuenta de Apple (la firma automática de Xcode lo hace al compilar para un teléfono). No funciona en el simulador.
 
 Textos de permisos en español e inglés, explicando para qué se usa cada uno.
+
+## Firebase Crashlytics (opcional)
+
+Frecu informa los fallos no atrapados con Firebase Crashlytics solo si encuentra la configuración de Firebase de quien publica la app. Sin ella compila y arranca igual, con Crashlytics apagado. Los archivos de configuración no van al repositorio: `.gitignore` ignora `google-services.json` y `GoogleService-Info.plist`.
+
+Paso a paso:
+
+1. En la consola de Firebase, crea un proyecto (sin Google Analytics: Frecu no lo usa).
+2. Registra la app de Android con el paquete `com.frecu.frecu` y descarga `google-services.json` en `android/app/google-services.json`.
+3. Registra la app de iOS con el bundle ID `com.frecu.frecu` y descarga `GoogleService-Info.plist` en `ios/Runner/GoogleService-Info.plist`. No hace falta añadirlo al proyecto de Xcode: la fase «Copiar GoogleService-Info.plist» del destino `Runner` lo copia al paquete si existe.
+4. En el proyecto de Firebase, abre Crashlytics y actívalo.
+5. Compila en release (`flutter build appbundle` o `flutter build ipa`) e instala en un teléfono.
+6. Comprueba el primer informe: provoca un fallo en una compilación release de prueba, vuelve a abrir la app (el informe se envía al siguiente arranque) y míralo en Crashlytics a los pocos minutos.
+
+Cómo se enciende:
+
+- **Android:** con `android/app/google-services.json`, `android/app/build.gradle.kts` aplica los plugins `com.google.gms.google-services` y `com.google.firebase.crashlytics` (declarados con `apply false` en `android/settings.gradle.kts`); sin el archivo no se aplican. El manifiesto declara `firebase_crashlytics_collection_enabled` en `false`.
+- **iOS:** `Info.plist` declara `FirebaseCrashlyticsCollectionEnabled` en `false`.
+- **Dart:** `bootstrap.dart` arranca `CrashReporter` (`lib/core/logging/`), que llama a `Firebase.initializeApp()`; si falla por falta de configuración, queda apagado. Si arranca, enciende la recolección solo en release (`!kDebugMode`): en debug no se envía nada.
+- **Qué se envía:** solo los errores no atrapados (`FlutterError.onError` y `PlatformDispatcher.onError`) como fatales, con el tipo del error, el mensaje limpio de datos personales (sin texto entre comillas, URL, IP, correos, UUID, ids hex ni números de 4 o más cifras) y la pila. Sin registros, claves ni identificador de usuario. Crashlytics añade por su cuenta el modelo, el sistema, la versión de la app y un identificador de instalación.
+
+Notas:
+
+- Si quitas el plist tras compilar con él, una compilación incremental de iOS conserva la copia en `Runner.app` hasta borrar `build/` (`flutter clean`).
+- Las pilas nativas de iOS sin dSYM y las de Android ofuscadas salen sin símbolos: Frecu no sube símbolos todavía.
+- Firebase deja de publicar versiones en CocoaPods tras octubre de 2026: habrá que pasar a Swift Package Manager.
+- Al activarlo, actualiza las declaraciones de las tiendas (`docs/tiendas.md`) y la política de privacidad.
