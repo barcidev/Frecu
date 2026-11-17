@@ -86,3 +86,23 @@ La app aprende a convertir el enlace https de una frecu (`join.frecu.app/j/<id>#
 
 - R1: Un enlace corto de un alias recién liberado y reasignado abriría otra frecu. Mitigación: el código del fragmento no le sirve en la otra; el invitado web tiene el mismo límite.
 - R2: Una respuesta de `/a/<alias>` que tarde deja al inicio esperando hasta 5 s. Mitigación: la espera es la de `TurnCredentialsDataSource`, y C4 vuelve a comprobar la frecu activa al terminar.
+
+## Cierre
+
+### Resumen
+
+`CloudConfig` suma `aliasInfo` (`<base>/a/<alias>`) e `isOwnLink`. `InviteAliasDataSource` pide `GET /a/<alias>` sin el código y arma la invitación por internet. `ResolveInviteLink` convierte el enlace largo, el corto o `frecu://` en la invitación `frecu://join?…`, con los fallos que C4 mostrará.
+
+### Desviaciones
+
+- `InviteAliasLookup` suma `bool get isAvailable` (si hay punto de encuentro): con un solo miembro, el analizador pedía `one_member_abstracts` y Specty no admite `// ignore:`.
+
+### Decisiones
+
+- El filtro de `InviteLinksDataSource`, los providers, `LobbyPage._onLink` y los textos quedan para C4, que usará `isOwnLink` y `ResolveInviteLink`.
+- El caso de uso no compara el host: lo filtra `InviteLinksDataSource` (C4). El id del enlace largo se acepta en mayúsculas y se pasa a minúsculas.
+- `InviteAliasDataSource` responde `Failure.network()` sin mensaje, para que C4 lo compare tal cual.
+
+### Pendientes
+
+- Ninguno de este corte; C4 lo conecta al inicio.
