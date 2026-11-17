@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261117-rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:d257a1ea2428463e2ed04e0e9d92fa77ed2eeac48f166827cbfe5544b8978a32",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:bffe925689826eddcb7e842182adeb89301af98ae14026c0fae2d3e42fecef9e",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:31ae047dadcc715b9c9df79f383d30d4c8e45fba9ec01bd0cbd883aa927e59b9",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:77fbe8170f0f3150bf6d6ca15248ba4273228fdbeb9abadc8912fcc87422ea6c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 2,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:689ab06a7030a140f76f1abaa61fb9e143b33a0ecc0319b14de0a86bc12c806b",
+    "at": "2026-11-17T15:52:52.765Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
