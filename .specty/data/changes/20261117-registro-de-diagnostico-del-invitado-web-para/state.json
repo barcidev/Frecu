@@ -6,6 +6,13 @@
   "branch": "feature/registro-de-diagnostico-del-invitado-web-para",
   "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:47ee1adb166da977bae0072c9a222343ca8738f536b7a99de6e225d0ae429f4f",
+    "at": "2026-11-17T20:42:24.672Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bd82e3cc8d9765d0b7d15dec6844a71648262ced",
+      "startedAt": "2026-11-17T20:42:25.448Z",
+      "doneAt": "2026-11-17T20:44:53.989Z",
+      "summary": "guest/diag.ts: DiagLog con tope 1,5 MB y cuota, activación por ?diag=1 o frecu.diag, window.frecuDiag, formato clave=valor, resumen de getStats sin direcciones con métricas de audio entrante y bitrate; pruebas en test/diag.test.ts"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -34,12 +51,5 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:47ee1adb166da977bae0072c9a222343ca8738f536b7a99de6e225d0ae429f4f",
-    "at": "2026-11-17T20:42:24.672Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -47,7 +47,7 @@ Para las pruebas en la calle (en moto), el invitado web puede guardar un registr
 
 ## Tareas
 
-- [ ] T1: Registro de diagnóstico con tope y activación
+- [x] T1: Registro de diagnóstico con tope y activación
   - files: cloud/guest/diag.ts, cloud/test/diag.test.ts
   - ac: AC1, AC2, AC3, AC6
   - verify: cd cloud && npm test && npm run typecheck
