@@ -1,6 +1,7 @@
 import AVFoundation
 import Flutter
 import WebRTC
+import os
 
 /// Recepción del audio que comparte otra persona, por `frecu/share_audio` y
 /// `frecu/share_audio/events`.
@@ -247,7 +248,13 @@ private final class ReceiverLink: NSObject, RTCPeerConnectionDelegate {
       pending.append(candidate)
       return
     }
-    connection.add(candidate) { _ in }
+    let peerId = self.peerId
+    connection.add(candidate) { error in
+      guard let error else { return }
+      shareAudioLog.error(
+        "No se añadió un candidato ICE de \(peerId, privacy: .public): \(error.localizedDescription, privacy: .public)"
+      )
+    }
   }
 
   /// Solo en el hilo principal.

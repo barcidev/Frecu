@@ -6,6 +6,13 @@
   "branch": "feature/ios-el-audio-compartido-vuelve-tras-una",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d94e067b2778b2463c9ffb8806577998f5715dbfed0f680e00badb5eaadba733",
+    "at": "2026-11-17T15:49:23.367Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "00d974251c52567b3602dd54136b853e2b1b5b87",
+      "startedAt": "2026-11-17T15:49:23.745Z",
+      "doneAt": "2026-11-17T15:50:56.075Z",
+      "summary": "StereoPlayoutDevice rearranca el motor al terminar una interrupción (con reintentos) y lo rehace tras el reinicio de servicios de medios; los fallos de arranque y de candidatos ICE se registran con Logger app.frecu/share_audio."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 3,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:d94e067b2778b2463c9ffb8806577998f5715dbfed0f680e00badb5eaadba733",
-    "at": "2026-11-17T15:49:23.367Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -52,7 +52,7 @@ En un iPhone que recibe audio compartido, el `AVAudioEngine` propio de `StereoPl
 
 ## Tareas
 
-- [ ] T1: Recuperar el motor del audio compartido tras interrupción y reinicio de servicios, con errores registrados
+- [x] T1: Recuperar el motor del audio compartido tras interrupción y reinicio de servicios, con errores registrados
   - files: ios/Runner/StereoPlayoutDevice.swift, ios/Runner/ShareAudioReceiver.swift
   - ac: AC1, AC2, AC3
   - verify: flutter build ios --simulator --debug --no-codesign
