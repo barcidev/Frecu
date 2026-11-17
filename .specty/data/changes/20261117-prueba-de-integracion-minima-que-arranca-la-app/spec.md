@@ -42,7 +42,7 @@ Hoy no hay ninguna prueba que arranque la app real (con `bootstrap`, plugins y C
 
 ## Tareas
 
-- [ ] T1: Dependencia y prueba de integración que arranca la app
+- [x] T1: Dependencia y prueba de integración que arranca la app
   - files: pubspec.yaml, pubspec.lock, integration_test/app_test.dart
   - ac: AC1, AC2
   - verify: flutter analyze
