@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "20261117-plazas-solo-tras-el-join-y-latido-de-invitados",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/plazas-solo-tras-el-join-y-latido-de-invitados",
+  "baseCommit": "91bb4e0fcdc120b7078e17139f76bf580cdc1bdb",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 12,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos",
+      "2 módulos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:ae43ff9271ce6d5d60b29c855631f77c9dcfb9a47893b623690bd9ad30529591",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:b8dda60ba8ee5aa926ffa43ff316ac2e025b9286dcea3d315fd08a02f5e2d3e5",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:4e09cf9fd8abeb3d4727518e4d7e69aa4cabd8e730d7db3b1f3cbdd7c8179adb",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:d3313976f90ec5f543e4121af2bb2f8cec72682d8400b84e5884311543149c23",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:4f1e91c1771e54d58ac464887db03582cbd0da8e6d499ec0ddbc7020edf4caf3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 7,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7a6ff705f68d280dad855d96ace6c76a1387e5b83542bcc4e24cc61eb657213d",
+    "at": "2026-11-17T19:36:47.054Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
