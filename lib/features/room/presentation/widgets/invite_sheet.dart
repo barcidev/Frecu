@@ -76,7 +76,7 @@ class InviteSheet extends ConsumerWidget {
           Center(child: InviteQr(data: uri)),
           _InviteFacts(room: room, internet: link != null),
           if (link != null)
-            InviteShareLink(link: link, roomName: room.name, short: short)
+            InviteShareLink(link: link, short: short)
           else ...[
             if (wifi != null) InviteNetwork(wifi: wifi),
             if (nfc) InviteNfc(invite: uri),
@@ -116,27 +116,20 @@ class InviteSheet extends ConsumerWidget {
 }
 
 /// «Compartir enlace» (`.share-box` del prototipo): abre la hoja de
-/// compartir del sistema con el enlace https de la frecu, que sirve desde
-/// cualquier lugar y ya lleva el código.
+/// compartir del sistema solo con el enlace https de la frecu, que sirve
+/// desde cualquier lugar y ya lleva el código, para que los chats armen la
+/// tarjeta con su vista previa.
 ///
-/// El enlace corto (`join.frecu.app/7KQ2X9#4827`) viaja sin `https://` y se
-/// lee bajo el botón sin el código (`.share-link`). El largo no se muestra:
-/// solo viaja al compartir.
+/// El enlace corto (`https://join.frecu.app/7KQ2X9#4827`) se lee bajo el
+/// botón sin `https://` ni el código (`.share-link`). El largo no se
+/// muestra: solo viaja al compartir.
 class InviteShareLink extends ConsumerWidget {
-  /// Crea el recuadro con el [link] de la frecu [roomName]; [short] si es el
-  /// enlace corto del alias.
-  const InviteShareLink({
-    required this.link,
-    required this.roomName,
-    this.short = false,
-    super.key,
-  });
+  /// Crea el recuadro con el [link] de la frecu; [short] si es el enlace
+  /// corto del alias.
+  const InviteShareLink({required this.link, this.short = false, super.key});
 
   /// Enlace https de la invitación.
   final Uri link;
-
-  /// Nombre de la frecu, para el texto que se comparte.
-  final String roomName;
 
   /// Si [link] es el enlace corto del alias.
   final bool short;
@@ -145,7 +138,6 @@ class InviteShareLink extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final fr = context.fr;
     final copy = t.room.sheets.invite.internet;
-    final shared = short ? CloudConfig.visibleLink(link) : link.toString();
     return Column(
       key: const Key('invite_share'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,11 +148,7 @@ class InviteShareLink extends ConsumerWidget {
           label: copy.share,
           icon: FrIcons.share,
           expand: true,
-          onPressed: () => unawaited(
-            ref.read(shareTextProvider)(
-              copy.shareText(name: roomName, link: shared),
-            ),
-          ),
+          onPressed: () => unawaited(ref.read(shareLinkProvider)(link)),
         ),
         if (short)
           Row(

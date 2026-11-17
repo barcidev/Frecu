@@ -1,6 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/share_audio/data/models/share_audio_event.dart';
+import 'package:frecu/features/share_audio/domain/entities/shared_audio_tone.dart';
+
+/// Argumentos de `setTone` y `setMonitorTone`: `{builtIn: {preGainDb, bands:
+/// [{filter, hz, q, db}]}, headphones: …}`, con `filter` en `highPass`,
+/// `lowShelf`, `peaking` o `highShelf`. [builtIn] es la curva del altavoz o
+/// el auricular del teléfono y [headphones] la de audífonos; lo nativo usa la
+/// de su salida real.
+Map<String, Object?> toneArguments({
+  required SharedAudioTone builtIn,
+  required SharedAudioTone headphones,
+}) => {'builtIn': _toneMap(builtIn), 'headphones': _toneMap(headphones)};
+
+Map<String, Object?> _toneMap(SharedAudioTone tone) => {
+  'preGainDb': tone.preGainDb,
+  'bands': [
+    for (final band in tone.bands)
+      {'filter': band.filter.name, 'hz': band.hz, 'q': band.q, 'db': band.db},
+  ],
+};
 
 /// Llamada a un método del canal nativo.
 typedef ShareAudioInvoke = Future<Object?> Function(

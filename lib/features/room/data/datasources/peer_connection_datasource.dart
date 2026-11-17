@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/core/constants/ice_config.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/features/room/data/datasources/microphone_constraints.dart';
 import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
@@ -43,7 +45,9 @@ class PeerConnectionDataSource {
     this.mediaWaitLimit = const Duration(seconds: 20),
     this.linkWaitLimit = const Duration(seconds: 15),
     bool? forceRelay,
-  }) : forceRelay = forceRelay ?? IceConfig.forceRelay {
+    bool? isAndroid,
+  }) : forceRelay = forceRelay ?? IceConfig.forceRelay,
+       _isAndroid = isAndroid ?? Platform.isAndroid {
     AppLogger.i('FRECU_FORCE_RELAY=${this.forceRelay}');
     _signalingSub = signalingClient.messages.listen(
       _handleSignalingMessage,
@@ -77,6 +81,9 @@ class PeerConnectionDataSource {
   /// pruebas de consumo (`FRECU_FORCE_RELAY`).
   final bool forceRelay;
 
+  /// Si el micrófono se pide con las restricciones de Android.
+  final bool _isAndroid;
+
   Map<String, dynamic> get _config => {
     'iceServers': iceServers,
     'sdpSemantics': 'unified-plan',
@@ -89,14 +96,8 @@ class PeerConnectionDataSource {
     return list.any((u) => u is String && RegExp('^turns?:').hasMatch(u));
   });
 
-  static const Map<String, dynamic> _constraints = {
-    'audio': {
-      'echoCancellation': true,
-      'noiseSuppression': true,
-      'autoGainControl': true,
-    },
-    'video': false,
-  };
+  Map<String, dynamic> get _constraints =>
+      microphoneConstraints(android: _isAndroid);
 
   /// Mensajes guardados mientras no hay id local.
   static const int _maxEarlyMessages = 256;
