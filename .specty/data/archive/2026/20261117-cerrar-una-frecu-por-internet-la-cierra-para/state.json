@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "20261117-cerrar-una-frecu-por-internet-la-cierra-para",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/cerrar-una-frecu-por-internet-la-cierra-para",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:42ae85be5c2fc22eee0a5c58e2077496143a3cc89ed13a1d70d8d00602d24128",
+    "at": "2026-11-17T15:50:47.162Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:fff369a378de8fe6050e5bbb87a918da08e77ba1de1e0ea88dbcd3c2aa97a13c",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:c3b879c8f99f32e2559c267d63cdfe12cc0f1d9bc757f8bebf0a3eb33e86a4d4",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:f8f4e15297b80eaea09730dbb37b4f53abedcc4cada787a9d6d77cae91099b3e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "e18229a1da8c773c2a39ddf9f550874e8ff31eab",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:50:47.742Z",
+      "doneAt": "2026-11-17T15:51:39.672Z",
+      "summary": "El Durable Object trata el cierre 4001 del anfitrión vigente como cierre sin gracia: cierra invitados (1000), libera el alias y responde 410 a anfitriones posteriores; protocolo documentado",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "3a75b6f113f61943cfd0c756cfd1c72e006d8f7f",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:51:40.025Z",
+      "doneAt": "2026-11-17T15:55:17.330Z",
+      "summary": "Al cerrar, la app detiene el servidor antes que el relé (room_closed sale por el relé) y cierra el relé con 4001 vía CloudRelayDataSource.closeRoom(); tras pasar la frecu no manda 4001. Se usó closeRoom() en vez de stop(closeRoom:) porque una prueba existente sobrescribe stop()",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 2,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-17T15:57:01.598Z"
+}
