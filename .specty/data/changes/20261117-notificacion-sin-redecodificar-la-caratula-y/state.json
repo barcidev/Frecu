@@ -6,6 +6,13 @@
   "branch": "feature/notificacion-sin-redecodificar-la-caratula-y",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5dc90a6a30b1eebdd6ded11f438f59b55e1b56fae862c2fb3537b86c49411ef1",
+    "at": "2026-11-17T19:23:42.382Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9339c9dc6cfb2a5f8d5555b016fcabfcc09001fd",
+      "startedAt": "2026-11-17T19:23:43.994Z",
+      "doneAt": "2026-11-17T19:25:35.812Z",
+      "summary": "ForegroundServiceDataSource recuerda la última carátula enviada y, si la siguiente es la misma (identical), manda update con keepArt sin bytes; start/stop la olvidan. FrecuRoomService reutiliza el Bitmap del contenido anterior con keepArt. Pruebas AC1/AC2 en room_notification_test.dart."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:5dc90a6a30b1eebdd6ded11f438f59b55e1b56fae862c2fb3537b86c49411ef1",
-    "at": "2026-11-17T19:23:42.382Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

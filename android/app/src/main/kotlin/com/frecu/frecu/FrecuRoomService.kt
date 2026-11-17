@@ -102,7 +102,8 @@ class FrecuRoomService : Service() {
                             result.success(start(app))
                         }
                         "update" -> {
-                            content = RoomContent.from(args)
+                            // `keepArt`: la misma carátula, ya decodificada.
+                            content = RoomContent.from(args, previous = content)
                             instance?.render()
                             result.success(null)
                         }
@@ -410,9 +411,13 @@ private class RoomContent(
             "close" to R.drawable.ic_nt_close,
         )
 
-        fun from(map: Map<*, *>?): RoomContent {
+        /**
+         * Lee el contenido de la app. Con `keepArt` la carátula no viaja y se
+         * reutiliza el [Bitmap] de [previous], sin volver a decodificarlo.
+         */
+        fun from(map: Map<*, *>?, previous: RoomContent? = null): RoomContent {
             if (map == null) return empty
-            val art = (map["art"] as? ByteArray)?.let {
+            val art = if (map["keepArt"] == true) previous?.art else (map["art"] as? ByteArray)?.let {
                 try {
                     BitmapFactory.decodeByteArray(it, 0, it.size)
                 } catch (e: Exception) {

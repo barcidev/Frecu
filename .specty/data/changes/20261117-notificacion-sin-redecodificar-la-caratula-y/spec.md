@@ -49,7 +49,7 @@ Que la tarjeta de la frecu en Android no reenvíe ni vuelva a decodificar la car
 
 ## Tareas
 
-- [ ] T1: La carátula viaja solo cuando cambia y Android reutiliza el Bitmap
+- [x] T1: La carátula viaja solo cuando cambia y Android reutiliza el Bitmap
   - files: lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/pages/room_notification.dart, android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, test/features/room/presentation/room_notification_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/presentation/room_notification_test.dart test/features/room/data/foreground_service_datasource_test.dart
