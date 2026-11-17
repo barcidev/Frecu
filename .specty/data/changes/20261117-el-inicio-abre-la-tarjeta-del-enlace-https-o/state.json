@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "20261117-el-inicio-abre-la-tarjeta-del-enlace-https-o",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/el-inicio-abre-la-tarjeta-del-enlace-https-o",
+  "baseCommit": "13feb216d74ba5d21946426d0debe1e4ee9b406f",
+  "revision": 3,
+  "size": {
+    "level": "L",
+    "score": 11,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a53ce902270ced55d06e5581ae65ab65a94b1bcd28459b35f8a158208f39559b",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:92a8b89a37069399a6d6a1bc6da07c67779da7edb29b29281c8893b59f0e4ef1",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:ec3aefcae21b7001028aa11f1a8d91251bcc412b9eb7b3f516149142d063afd3",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:c2351d16ea29445eaba4e054f6b6b2d708a1443ff704d83ad49e1e395860c410",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:cbdf77579f7623a34e6f2e48ed6908aba3399e6ac0489dac8297f21acc27b249",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 4,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 3,
+    "hash": "sha256:920e26832dcbfd30190ffe6454e39957d8e061a886c02364a4e2dabf3447c629",
+    "at": "2026-11-17T06:51:33.395Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
