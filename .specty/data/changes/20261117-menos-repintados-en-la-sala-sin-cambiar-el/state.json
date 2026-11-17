@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "20261117-menos-repintados-en-la-sala-sin-cambiar-el",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/menos-repintados-en-la-sala-sin-cambiar-el",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 11,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:3a481427ff67f0d2701eac227b210c3bf6d14e3464e5db6abc5a4ecc88ddc850",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f1d066af633d023fe2f93f662c64eba2faed4ec30b031f367bfe5aca4c2376b8",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:cac53fb7e6d7831240be05aceb536bd65ab4589bb2c69ebba00a73dafd9b0e0f",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:fdefcbbc3fe5a3ec90069dd25f032af40f9b1e614b74310a80572cf5c3729447",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:0af6ef9a6ec4f4c0d616a84a5ae9833039efd33716f922544bb84b55eb4cfbf4",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:0aaccee6196352ca54e4dc400ab845961809a695a5254a09438c5763f5334b28",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 5,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2fa7f11f41f726c845788b83006ac46cc4f8c6fc1d1f193770d8dbb583581602",
+    "at": "2026-11-17T19:26:06.098Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
