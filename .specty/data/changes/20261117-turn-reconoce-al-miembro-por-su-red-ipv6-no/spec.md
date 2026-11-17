@@ -54,7 +54,7 @@ follows:
   - files: cloud/src/ip.ts, cloud/src/room.ts, cloud/src/index.ts, cloud/test/ip.test.ts, cloud/test/worker.test.ts
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: cd cloud && npm test && npm run typecheck
-- [ ] T2: Documentar la regla en el README del Worker y en el protocolo
+- [x] T2: Documentar la regla en el README del Worker y en el protocolo
   - files: cloud/README.md, docs/protocolo.md
   - ac: AC2, AC5
   - verify: cd cloud && npm run typecheck

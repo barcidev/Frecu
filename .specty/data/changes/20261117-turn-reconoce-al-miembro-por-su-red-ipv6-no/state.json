@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-turn-reconoce-al-miembro-por-su-red-ipv6-no",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/turn-reconoce-al-miembro-por-su-red-ipv6-no",
   "baseCommit": "41008b0ba50ea7b25285f06940ec70fae7c132ca",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "779650cf9745048a7ac5761e5c37b62acf4105a2",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:16:10.013Z",
       "doneAt": "2026-11-17T20:18:15.166Z",
-      "summary": "ipNetwork (cloud/src/ip.ts) da la red de la IP (/64 en IPv6, IPv4 exacta, mapeada como IPv4); el Attachment guarda hashes k, n (red) y f (familia); turnAccess compara por red y el 403 registra familia y si hay sockets de la otra, sin IP."
+      "summary": "ipNetwork (cloud/src/ip.ts) da la red de la IP (/64 en IPv6, IPv4 exacta, mapeada como IPv4); el Attachment guarda hashes k, n (red) y f (familia); turnAccess compara por red y el 403 registra familia y si hay sockets de la otra, sin IP.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "59d96030393be25cef80a4cdf048c26974f0f153",
+      "startedAt": "2026-11-17T20:18:15.442Z",
+      "doneAt": "2026-11-17T20:18:29.742Z",
+      "summary": "README del Worker y docs/protocolo.md describen la pertenencia por red (IPv4 exacta, /64 en IPv6, mapeada como IPv4), los hashes k/n/f y el registro del 403 con la familia."
     }
   },
   "pending": {

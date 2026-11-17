@@ -12,7 +12,7 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | --- | --- |
 | `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
 | `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
-| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (4 h; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para quien está en la frecu: la IP (`CF-Connecting-IP`) debe tener un WebSocket abierto en la sala (anfitrión vigente o invitado conectado); si no → `403`. Más de 10 peticiones por minuto desde la misma IP → `429`. Sin anfitrión → `404`. |
+| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (4 h; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para quien está en la frecu: la IP (`CF-Connecting-IP`) debe ser de la red de un WebSocket abierto en la sala (anfitrión vigente o invitado conectado): la misma IPv4, o el mismo prefijo /64 en IPv6; si no → `403`. Más de 10 peticiones por minuto desde la misma IP → `429`. Sin anfitrión → `404`. |
 | `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
 | `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
 | `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
@@ -60,13 +60,21 @@ los registros del Worker.
 ## TURN solo para miembros
 
 - **Pertenencia:** al aceptar cada WebSocket (anfitrión e invitado), el Durable
-  Object guarda en su `Attachment` el hash corto de su IP (16 hex de SHA-256, el
-  mismo `k` del sobre `open`). `POST /turn` solo pide credenciales a Cloudflare
-  si la IP de la petición da el hash de un socket abierto: el anfitrión vigente
-  (también quien toma la frecu en un traspaso; el retirado ya no cuenta) o un
-  invitado que no se fue. Cada `403` deja un `console.warn` en los registros del
-  Worker para medir cuántos miembros llegan con otra IP (IPv4/IPv6, NAT de
-  operador); esos se quedan con el STUN de Cloudflare.
+  Object guarda en su `Attachment` solo hashes cortos (16 hex de SHA-256), nunca
+  la IP en claro: `k`, el de la IP exacta (el mismo del sobre `open`); `n`, el
+  de su red; y `f`, su familia (4 o 6). La red (`src/ip.ts`) es la IPv4 exacta
+  o, en IPv6, el prefijo /64, porque un teléfono rota sus direcciones temporales
+  dentro de él; antes de cortarlo se normaliza la forma (`::`, mayúsculas,
+  ceros a la izquierda, zona `%…`) y una IPv4 mapeada (`::ffff:a.b.c.d`) cuenta
+  como IPv4. `POST /turn` solo pide credenciales a Cloudflare si la red de la
+  petición es la de un socket abierto: el anfitrión vigente (también quien toma
+  la frecu en un traspaso; el retirado ya no cuenta) o un invitado que no se
+  fue. Un socket abierto antes de guardar `n` se compara por la IP exacta.
+- **Registro del `403`:** cada uno deja un `console.warn` con la familia de la
+  petición y si la sala tiene sockets de la otra familia, sin la IP (`TURN
+  negado: … (petición IPv4; la sala tiene sockets IPv6: sí)`). Sirve para medir
+  a los miembros que abren el socket por una familia y piden TURN por la otra
+  (IPv4↔IPv6), que la regla no cubre; esos se quedan con el STUN de Cloudflare.
 - **Vida corta:** `TURN_TTL_SECONDS` en `[vars]` de `wrangler.toml` (14400 =
   4 h; `src/turn.ts` la acota entre 60 s y 24 h y usa 4 h si no vale).
 - **Límite por IP:** binding de Rate Limiting `TURN_LIMITER` (`[[ratelimits]]`,
