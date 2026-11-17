@@ -6,6 +6,13 @@
   "branch": "feature/probar-en-telefonos-reales-con-el-worker",
   "baseCommit": "0a5d817bfeef6500f8cff2de6296e0ce2db8e3d2",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:60d988983e31c023333874da68ec01c84bff8cd5a126eb6e3769d1a9fc545b1b",
+    "at": "2026-11-17T07:40:44.670Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b84bb1fd609368e0c607b3e3b347d4671e4bcf6a",
+      "startedAt": "2026-11-17T07:40:45.028Z",
+      "doneAt": "2026-11-17T07:46:58.952Z",
+      "summary": "En el Samsung, join.frecu.app sale verified y los enlaces corto, largo, de frecu cerrada y sin código abren la tarjeta o el aviso correcto, sin cambios de código."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 4,
     "T": 2,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:60d988983e31c023333874da68ec01c84bff8cd5a126eb6e3769d1a9fc545b1b",
-    "at": "2026-11-17T07:40:44.670Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

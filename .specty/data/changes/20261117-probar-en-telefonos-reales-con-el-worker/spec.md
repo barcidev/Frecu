@@ -44,7 +44,7 @@ Comprobar en teléfonos reales, con el Worker ya desplegado en `join.frecu.app`,
 
 ## Tareas
 
-- [ ] T1: Instalar en el Samsung la compilación debug con `join.frecu.app`, verificar los App Links y abrir los enlaces largo, corto y de una frecu inexistente por `adb`
+- [x] T1: Instalar en el Samsung la compilación debug con `join.frecu.app`, verificar los App Links y abrir los enlaces largo, corto y de una frecu inexistente por `adb`
   - files: android/app/src/main/AndroidManifest.xml, lib/features/lobby/presentation/pages/lobby_page.dart
   - ac: AC1, AC2, AC4
   - verify: flutter test test/platform test/features/lobby/presentation/invite_https_link_test.dart test/features/lobby/data/invite_links_datasource_test.dart
