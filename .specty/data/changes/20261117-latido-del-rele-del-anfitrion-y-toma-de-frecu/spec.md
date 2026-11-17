@@ -47,7 +47,7 @@ El anfitrión de una frecu por internet nota en pocos segundos que su conexión 
 
 ## Tareas
 
-- [ ] T1: Latido del relé del anfitrión
+- [x] T1: Latido del relé del anfitrión
   - files: lib/features/room/data/datasources/cloud_relay_datasource.dart, test/features/room/data/cloud_relay_heartbeat_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/cloud_relay_heartbeat_test.dart test/features/room/data/cloud_relay_outranked_test.dart

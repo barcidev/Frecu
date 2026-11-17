@@ -6,6 +6,13 @@
   "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a4824691129b10fbf4483dd977f82e84d4f5ab4a9564a340692c15f6a5f26497",
+    "at": "2026-11-17T16:03:46.939Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bbb54f14b28ac1dc25d08a43919392a0494cab32",
+      "startedAt": "2026-11-17T16:03:47.338Z",
+      "doneAt": "2026-11-17T16:05:19.549Z",
+      "summary": "Latido del relé: ping del protocolo WebSocket cada 5 s (pingInterval en IOWebSocketChannel); sin pong el socket se cierra y el relé reconecta. Prueba con proxy TCP que congela la conexión."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a4824691129b10fbf4483dd977f82e84d4f5ab4a9564a340692c15f6a5f26497",
-    "at": "2026-11-17T16:03:46.939Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
