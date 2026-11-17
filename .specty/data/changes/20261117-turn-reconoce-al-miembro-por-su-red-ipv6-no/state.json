@@ -6,6 +6,13 @@
   "branch": "bugfix/turn-reconoce-al-miembro-por-su-red-ipv6-no",
   "baseCommit": "41008b0ba50ea7b25285f06940ec70fae7c132ca",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:4814fc649faf1f2e800a765f4694efb8a65e552d6abf74a7c28ac7e9789259fd",
+    "at": "2026-11-17T20:16:09.275Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "779650cf9745048a7ac5761e5c37b62acf4105a2",
+      "startedAt": "2026-11-17T20:16:10.013Z",
+      "doneAt": "2026-11-17T20:18:15.166Z",
+      "summary": "ipNetwork (cloud/src/ip.ts) da la red de la IP (/64 en IPv6, IPv4 exacta, mapeada como IPv4); el Attachment guarda hashes k, n (red) y f (familia); turnAccess compara por red y el 403 registra familia y si hay sockets de la otra, sin IP."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:4814fc649faf1f2e800a765f4694efb8a65e552d6abf74a7c28ac7e9789259fd",
-    "at": "2026-11-17T20:16:09.275Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

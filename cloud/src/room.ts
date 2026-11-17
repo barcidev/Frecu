@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { releaseAlias, reserveAlias } from "./alias";
+import { type IpFamily, ipNetwork } from "./ip";
 
 /** Tamaño máximo de un mensaje de texto, en bytes. */
 export const MAX_MESSAGE_BYTES = 64 * 1024;
@@ -78,16 +79,32 @@ export interface PublicRoomInfo extends RoomInfo {
 }
 
 /**
- * `k`: hash de la IP del socket ([ipKey]), para `POST /turn`. Un invitado
+ * `k`: hash de la IP exacta del socket ([ipKey]), el del sobre `open`. `n`:
+ * hash de su red ([ipNetwork]: la IPv4 exacta o el /64 de la IPv6) y `f`: su
+ * familia, para `POST /turn`; nunca se guarda la IP en claro. Un invitado
  * está `pending` desde que llega (`at`) hasta su `join`: no ocupa plaza ni
  * el anfitrión sabe de él.
  */
 type Attachment =
-  | { role: "host"; retired?: boolean; term?: number; k?: string }
-  | { role: "guest"; c: string; closing?: boolean; k?: string; pending?: boolean; at?: number };
+  | ({ role: "host"; retired?: boolean; term?: number } & IpKeys)
+  | ({ role: "guest"; c: string; closing?: boolean; pending?: boolean; at?: number } & IpKeys);
 
-/** Quién pide `POST /turn`: alguien de la sala, un extraño o una sala sin anfitrión. */
-export type TurnAccess = "member" | "stranger" | "no_host";
+/** Los hashes de la IP de un socket ([ipKeys]). */
+interface IpKeys {
+  k?: string;
+  n?: string;
+  f?: IpFamily;
+}
+
+/**
+ * Quién pide `POST /turn`: alguien de la sala, una sala sin anfitrión o un
+ * extraño, con su familia de IP y si la sala tiene sockets de la otra (para
+ * medir a los miembros que llegan por IPv4 con socket IPv6 o al revés).
+ */
+export type TurnAccess =
+  | { kind: "member" }
+  | { kind: "no_host" }
+  | { kind: "stranger"; family?: IpFamily; otherFamilyInRoom: boolean };
 
 /**
  * Una sala: relé en estrella entre un anfitrión y sus invitados.
@@ -113,15 +130,23 @@ export class Room extends DurableObject<Env> {
   }
 
   /**
-   * Si [ip] tiene un socket abierto en la sala: el anfitrión vigente o un
-   * invitado que no se fue. Así solo los miembros reciben credenciales TURN.
+   * Si [ip] es de la red de un socket abierto en la sala (el anfitrión vigente
+   * o un invitado que no se fue): la misma IPv4 o el mismo /64 de IPv6. Así
+   * solo los miembros reciben credenciales TURN. Un socket sin `n` (abierto
+   * antes de guardarlo) se compara por la IP exacta.
    */
   async turnAccess(ip: string): Promise<TurnAccess> {
     const host = this.currentHost();
-    if (host === undefined) return "no_host";
-    const k = await ipKey(ip);
-    const sockets = [host, ...this.openGuests()];
-    return sockets.some((ws) => attachmentOf(ws)?.k === k) ? "member" : "stranger";
+    if (host === undefined) return { kind: "no_host" };
+    const keys = await ipKeys(ip);
+    const sockets = [host, ...this.openGuests()].map(attachmentOf);
+    const member = sockets.some((att) =>
+      att?.n === undefined ? att?.k === keys.k : att.n === keys.n,
+    );
+    if (member) return { kind: "member" };
+    const otherFamilyInRoom =
+      keys.f !== undefined && sockets.some((att) => att?.f !== undefined && att.f !== keys.f);
+    return { kind: "stranger", family: keys.f, otherFamilyInRoom };
   }
 
   /** El id, el alias y los datos públicos de la sala (`undefined` si no tiene id). */
@@ -164,7 +189,7 @@ export class Room extends DurableObject<Env> {
     server.serializeAttachment({
       role: "host",
       term: claim.term,
-      k: await ipKey(ipOf(request)),
+      ...(await ipKeys(ipOf(request))),
     } satisfies Attachment);
     await this.ctx.storage.delete(GRACE_KEY);
     await this.ctx.storage.deleteAlarm();
@@ -250,12 +275,12 @@ export class Room extends DurableObject<Env> {
     }
 
     const c = randomId();
-    const k = await ipKey(ipOf(request));
+    const keys = await ipKeys(ipOf(request));
     const at = Date.now();
 
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [GUEST_TAG, guestTag(c)]);
-    server.serializeAttachment({ role: "guest", c, k, pending: true, at } satisfies Attachment);
+    server.serializeAttachment({ role: "guest", c, ...keys, pending: true, at } satisfies Attachment);
     await this.scheduleJoinDeadline(at + JOIN_TIMEOUT_MS);
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -280,8 +305,8 @@ export class Room extends DurableObject<Env> {
       this.dropGuest(ws, FULL_CODE, "Sala llena");
       return;
     }
-    const { c, k } = att;
-    ws.serializeAttachment({ role: "guest", c, k } satisfies Attachment);
+    const { c, k, n, f } = att;
+    ws.serializeAttachment({ role: "guest", c, k, n, f } satisfies Attachment);
     host.send(JSON.stringify({ t: "open", c, k }));
     host.send(JSON.stringify({ t: "msg", c, d: message }));
   }
@@ -559,6 +584,16 @@ export function ipOf(request: Request): string {
 /** Hash corto de una IP (16 hex de SHA-256): el `k` de `open` y de `/turn`. */
 export async function ipKey(ip: string): Promise<string> {
   return (await sha256Hex(ip)).slice(0, 16);
+}
+
+/** Los hashes de [ip] para el `Attachment`: IP exacta, red y familia. */
+async function ipKeys(ip: string): Promise<IpKeys> {
+  const network = ipNetwork(ip);
+  return {
+    k: await ipKey(ip),
+    n: await ipKey(network.key),
+    ...(network.family === undefined ? {} : { f: network.family }),
+  };
 }
 
 export async function sha256Hex(text: string): Promise<string> {

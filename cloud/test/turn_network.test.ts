@@ -1,0 +1,180 @@
+import { env, exports } from "cloudflare:workers";
+import { runInDurableObject } from "cloudflare:test";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { TURN_API } from "../src/turn";
+
+// `POST /rooms/<id>/turn`: el miembro se reconoce por su red (la IPv4 exacta
+// o el /64 de su IPv6). El resto de `/turn` está en worker.test.ts.
+
+const BASE = "https://frecu.test";
+
+let counter = 0;
+/** Un id de sala nuevo por prueba (32 hex). */
+function newRoomId(): string {
+  counter += 1;
+  return `ee${Date.now().toString(16)}${counter.toString(16)}`.padStart(32, "0").slice(-32);
+}
+
+function worker(): Fetcher {
+  return exports.default as unknown as Fetcher;
+}
+
+function roomStub(id: string) {
+  return env.ROOMS.get(env.ROOMS.idFromName(id));
+}
+
+/** Socket de prueba que guarda lo que recibe. */
+class TestSocket {
+  readonly messages: Record<string, unknown>[] = [];
+
+  constructor(readonly ws: WebSocket) {
+    ws.accept();
+    ws.addEventListener("message", (e) => this.messages.push(JSON.parse(e.data as string)));
+  }
+
+  /** Espera el siguiente mensaje JSON. */
+  async nextJson(): Promise<Record<string, unknown>> {
+    const deadline = Date.now() + 2000;
+    while (this.messages.length === 0) {
+      if (Date.now() > deadline) throw new Error("Se esperaba un mensaje");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return this.messages.shift()!;
+  }
+}
+
+async function upgrade(path: string, ip: string): Promise<TestSocket> {
+  const res = await worker().fetch(`${BASE}${path}`, {
+    headers: { Upgrade: "websocket", "CF-Connecting-IP": ip },
+  });
+  expect(res.status).toBe(101);
+  return new TestSocket(res.webSocket!);
+}
+
+const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 1 });
+
+/** `POST /rooms/<id>/turn` desde [ip]. */
+function postTurn(id: string, ip: string): Promise<Response> {
+  return worker().fetch(`${BASE}/rooms/${id}/turn`, {
+    method: "POST",
+    headers: { "CF-Connecting-IP": ip },
+  });
+}
+
+let ipCounter = 0;
+/** Una IPv4 de documentación distinta por llamada (el límite va por IP). */
+function newIp(): string {
+  ipCounter += 1;
+  return `192.0.${Math.floor(ipCounter / 250)}.${(ipCounter % 250) + 1}`;
+}
+
+/** Intercepta solo las llamadas a la API de TURN de Cloudflare. */
+function mockTurnApi(reply: () => Response) {
+  const realFetch = globalThis.fetch;
+  return vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return url.startsWith(TURN_API) ? reply() : realFetch(input, init);
+    });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("TURN por red", () => {
+  /** Un /64 de documentación distinto por llamada (`2001:db8:<n>:<n>::/64`). */
+  let netCounter = 0;
+  function newNet64(): string {
+    netCounter += 1;
+    return `2001:db8:${(netCounter >> 16).toString(16)}:${(netCounter & 0xffff).toString(16)}`;
+  }
+
+  /** Sala con anfitrión desde [hostIp] y un invitado conectado desde [guestIp]. */
+  async function roomWith(hostIp: string, guestIp: string): Promise<string> {
+    const id = newRoomId();
+    const host = await upgrade(`/rooms/${id}/host?secret=secreto`, hostIp);
+    expect((await host.nextJson()).t).toBe("alias");
+    const guest = await upgrade(`/rooms/${id}/guest`, guestIp);
+    guest.ws.send(JOIN);
+    expect((await host.nextJson()).t).toBe("open");
+    mockTurnApi(() => Response.json({ iceServers: [] }));
+    return id;
+  }
+
+  it("AC1: la misma IPv6 exacta recibe 200, aunque venga escrita en otra forma", async () => {
+    const net = newNet64();
+    const id = await roomWith(newIp(), `${net}:0:0:0:5`);
+    expect((await postTurn(id, `${net}::5`)).status).toBe(200);
+    expect((await postTurn(id, `${net}:0:0:0:5`.toUpperCase())).status).toBe(200);
+  });
+
+  it("AC2: otra IPv6 del mismo /64 recibe 200; otro /64, 403", async () => {
+    const net = newNet64();
+    const id = await roomWith(newIp(), `${net}:1111:2222:3333:4444`);
+    expect((await postTurn(id, `${net}:abcd::9`)).status).toBe(200);
+    expect((await postTurn(id, `${newNet64()}:1111:2222:3333:4444`)).status).toBe(403);
+  });
+
+  it("AC2: el anfitrión también se reconoce por su /64", async () => {
+    const net = newNet64();
+    const id = await roomWith(`${net}::1`, newIp());
+    expect((await postTurn(id, `${net}::2`)).status).toBe(200);
+  });
+
+  it("AC3: la misma IPv4 recibe 200; otra IPv4 de la misma /24, 403", async () => {
+    const guestIp = newIp();
+    const id = await roomWith(newIp(), guestIp);
+    expect((await postTurn(id, guestIp)).status).toBe(200);
+    const [a, b, c, d] = guestIp.split(".");
+    const neighbour = `${a}.${b}.${c}.${d === "1" ? 2 : Number(d) - 1}`;
+    expect((await postTurn(id, neighbour)).status).toBe(403);
+  });
+
+  it("AC4: una IPv4 mapeada en IPv6 cuenta como esa IPv4", async () => {
+    const guestIp = newIp();
+    const id = await roomWith(newIp(), guestIp);
+    expect((await postTurn(id, `::ffff:${guestIp}`)).status).toBe(200);
+    const mappedIp = newIp();
+    const id2 = await roomWith(newIp(), `::ffff:${mappedIp}`);
+    expect((await postTurn(id2, mappedIp)).status).toBe(200);
+    expect((await postTurn(id2, `::ffff:${newIp()}`)).status).toBe(403);
+  });
+
+  it("AC5: el 403 registra la familia y si hay sockets de la otra familia, sin la IP", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const net = newNet64();
+    const id = await roomWith(newIp(), `${net}::1`);
+    const v4 = newIp();
+    expect((await postTurn(id, v4)).status).toBe(403);
+    const v6 = `${newNet64()}::1`;
+    expect((await postTurn(id, v6)).status).toBe(403);
+    const id4 = await roomWith(newIp(), newIp());
+    const v4b = newIp();
+    expect((await postTurn(id4, v4b)).status).toBe(403);
+
+    const lines = warn.mock.calls.map((args) => args.join(" "));
+    expect(lines).toEqual([
+      "TURN negado: la IP no tiene socket en la sala (petición IPv4; la sala tiene sockets IPv6: sí)",
+      "TURN negado: la IP no tiene socket en la sala (petición IPv6; la sala tiene sockets IPv4: sí)",
+      "TURN negado: la IP no tiene socket en la sala (petición IPv4; la sala tiene sockets IPv6: no)",
+    ]);
+    for (const line of lines) {
+      for (const ip of [v4, v6, v4b, net]) expect(line).not.toContain(ip);
+    }
+  });
+
+  it("AC5: la sala guarda solo hashes de la IP y de su red", async () => {
+    const guestIp = `${newNet64()}::7`;
+    const id = await roomWith(newIp(), guestIp);
+    await runInDurableObject(roomStub(id), (_room, state) => {
+      for (const ws of state.getWebSockets()) {
+        const att = JSON.stringify(ws.deserializeAttachment());
+        expect(att).not.toContain(guestIp);
+        expect(att).not.toContain("2001:db8");
+      }
+    });
+  });
+
+});

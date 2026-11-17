@@ -5,6 +5,7 @@ import { normalizeAlias, releaseAlias } from "./alias";
 import { wellKnownRoute } from "./app_links";
 import { ipOf, type Room, type RoomInfo } from "./room";
 import { turnCredentials } from "./turn";
+import type { IpFamily } from "./ip";
 
 /** Id de sala: 32 hex (128 bits). */
 const ROOM_ID = /^[0-9a-f]{32}$/;
@@ -100,15 +101,24 @@ async function turnRoute(
     });
   }
   const access = await room.turnAccess(ip);
-  if (access === "no_host") {
+  if (access.kind === "no_host") {
     return new Response("La sala no tiene anfitrión", { status: 404 });
   }
-  if (access === "stranger") {
-    // Se registra para medir cuántos miembros llegan con otra IP (IPv4/IPv6).
-    console.warn("TURN negado: la IP no tiene socket en la sala");
+  if (access.kind === "stranger") {
+    // Sin la IP: mide cuántos miembros llegan por una familia con su socket
+    // en la otra (IPv4↔IPv6), que la regla del /64 no cubre.
+    console.warn(strangerLog(access.family, access.otherFamilyInRoom));
     return new Response("Solo para quien está en la frecu", { status: 403 });
   }
   return turnCredentials(env);
+}
+
+/** El `console.warn` de un `403` en `/turn`: familia de la petición, nunca la IP. */
+function strangerLog(family: IpFamily | undefined, otherFamilyInRoom: boolean): string {
+  const base = "TURN negado: la IP no tiene socket en la sala";
+  if (family === undefined) return `${base} (petición con IP ilegible)`;
+  const other = family === 4 ? 6 : 4;
+  return `${base} (petición IPv${family}; la sala tiene sockets IPv${other}: ${otherFamilyInRoom ? "sí" : "no"})`;
 }
 
 /** `GET /<alias>`: el enlace corto, con la vista previa de la frecu. */

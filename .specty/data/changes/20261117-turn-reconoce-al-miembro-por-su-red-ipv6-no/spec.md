@@ -50,7 +50,7 @@ follows:
 
 ## Tareas
 
-- [ ] T1: Reconocer al miembro por su /64 en IPv6 y registrar la familia en el 403
+- [x] T1: Reconocer al miembro por su /64 en IPv6 y registrar la familia en el 403
   - files: cloud/src/ip.ts, cloud/src/room.ts, cloud/src/index.ts, cloud/test/ip.test.ts, cloud/test/worker.test.ts
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: cd cloud && npm test && npm run typecheck
