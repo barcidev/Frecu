@@ -48,7 +48,7 @@ Preparar Android para Firebase Crashlytics (C6 ya añadió `firebase_core` y `fi
   - files: android/settings.gradle.kts, android/app/build.gradle.kts, android/app/src/main/AndroidManifest.xml
   - ac: AC1, AC2, AC3
   - verify: flutter build apk --debug
-- [ ] T2: Ignorar los archivos de configuración de Firebase
+- [x] T2: Ignorar los archivos de configuración de Firebase
   - files: .gitignore
   - ac: AC4
   - verify: git check-ignore -q android/app/google-services.json && git check-ignore -q ios/Runner/GoogleService-Info.plist

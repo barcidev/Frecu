@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-configuracion-android-opcional-de-firebase",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/configuracion-android-opcional-de-firebase",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
   "revision": 1,
@@ -36,12 +36,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "3ea9c42d18e22441b745ae4ea6968ed8e312e85b",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:36:35.005Z",
       "doneAt": "2026-11-17T19:39:04.337Z",
-      "summary": "Plugins google-services 4.6.0 y crashlytics 3.0.8 con apply false en settings.gradle.kts, aplicados en app/build.gradle.kts solo si existe google-services.json; meta-data firebase_crashlytics_collection_enabled=false en el manifiesto"
+      "summary": "Plugins google-services 4.6.0 y crashlytics 3.0.8 con apply false en settings.gradle.kts, aplicados en app/build.gradle.kts solo si existe google-services.json; meta-data firebase_crashlytics_collection_enabled=false en el manifiesto",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "38ece6acd043456dffd23d0bb39729618d9f7ab7",
+      "startedAt": "2026-11-17T19:39:04.829Z",
+      "doneAt": "2026-11-17T19:39:13.030Z",
+      "summary": "Ignorados google-services.json y GoogleService-Info.plist en .gitignore"
     }
   },
   "pending": {

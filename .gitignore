@@ -14,3 +14,7 @@ build/
 
 # macOS
 .DS_Store
+
+# Configuración de Firebase (opcional, por desarrollador)
+google-services.json
+GoogleService-Info.plist
