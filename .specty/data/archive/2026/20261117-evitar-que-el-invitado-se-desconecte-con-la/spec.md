@@ -73,3 +73,26 @@ En una frecu local, un invitado Android con la pantalla apagada (un Xiaomi en la
 - R1: Si el anfitrión de verdad desapareció, un invitado con la pantalla apagada sigue intentando cada 15 s hasta que mira el teléfono. Mitigación: es un intento de conexión cada 15 s, con el servicio y el wake lock que la frecu ya lleva; al volver a la vista, la serie normal decide en unos 30 s.
 - R2: El anfitrión tarda 60 s más 30 s en sacar a un invitado cuyo teléfono se apagó sin cerrar el socket. Mitigación: quien sale a propósito envía `leave` y sale al instante, y un cierre del socket sigue notándose enseguida.
 - R3: Sin el Xiaomi no se puede comprobar que la causa sea esta. Mitigación: queda anotado para probarlo en el Xiaomi con la pantalla apagada varios minutos.
+
+## Cierre
+
+### Resumen
+
+El invitado ya no se rinde mientras la app no está a la vista (pantalla apagada o en segundo plano). Al agotar sus 5 intentos sigue cada 15 s y, al volver a la vista, intenta enseguida y repite la serie antes de cerrar la frecu. El anfitrión de la app espera 60 s sin latidos antes de dar por caído a un invitado. El servicio de la frecu en Android toma un WifiLock `WIFI_MODE_FULL_HIGH_PERF`. `flutter analyze` sin avisos, la suite completa en verde y `flutter build apk --debug` compila.
+
+### Desviaciones
+
+- La lógica de las esperas quedó en una clase privada `_RejoinSeries` dentro de `room_reconnection.dart`, para mantener `RejoinLoop.run` dentro del límite de complejidad.
+- Las pruebas de `RejoinLoop` y la de AC4 viven en `background_reconnect_test.dart`; las de AC4 se añadieron en T2, cuando ya existía `guestHeartbeatTimeout`.
+
+### Decisiones
+
+- «Fuera de la vista» es `AppLifecycleState.paused` o `hidden` (`reconnectsInBackground`). Con `inactive` (cortina abierta), `resumed` o sin estado (pruebas), la reconexión se rinde como antes.
+- La reconexión sin rendirse solo aplica sin plan de caída. Las frecus con traspaso siguen sus pasos.
+- No se cambió `NetworkConstants.seatHold` (30 s, fijado por una prueba aprobada). El anfitrión gana margen con el plazo de latidos (60 s + 30 s antes de `peer_left`), y un invitado que vuelve después entra con un id nuevo.
+- El WifiLock es un extra, no la solución: desde Android 14 no actúa con la pantalla apagada.
+
+### Pendientes
+
+- AC5 y el arreglo en conjunto solo se comprueban en teléfonos reales: P345 (Xiaomi con la pantalla bloqueada 10-20 min) y P346 (60 s del anfitrión y batería con el WifiLock).
+- Si el Xiaomi aún se cae, mirar logcat y sus ajustes (Inicio automático, candado en recientes). Guiar esos ajustes de MIUI/HyperOS sería otro cambio.

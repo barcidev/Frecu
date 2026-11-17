@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-evitar-que-el-invitado-se-desconecte-con-la",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/evitar-que-el-invitado-se-desconecte-con-la",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:58562542b04f4872afc3ac6359e5c788b7832dcfd0413bc49ab8cf876d7db6d5",
@@ -61,12 +61,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "993d5d5fb87ca02a24a6fbc5e122e67184c09b63",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:33:09.911Z",
       "doneAt": "2026-11-17T06:39:00.404Z",
-      "summary": "FrecuRoomService toma un WifiLock WIFI_MODE_FULL_HIGH_PERF junto al wake lock y lo suelta al detenerse; sin él la frecu sigue. Documentado su límite en Android 14+ en plataforma.md."
+      "summary": "FrecuRoomService toma un WifiLock WIFI_MODE_FULL_HIGH_PERF junto al wake lock y lo suelta al detenerse; sin él la frecu sigue. Documentado su límite en Android 14+ en plataforma.md.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -78,5 +78,6 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T06:39:45.750Z"
 }
