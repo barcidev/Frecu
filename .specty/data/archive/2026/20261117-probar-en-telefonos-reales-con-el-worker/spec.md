@@ -58,3 +58,33 @@ Comprobar en teléfonos reales, con el Worker ya desplegado en `join.frecu.app`,
 - R1: El enlace corto y el largo necesitan una frecu por internet al aire; sin otro teléfono como anfitrión no hay frecu real. Mitigación: abrir la frecu por internet desde el propio Samsung no sirve (con una frecu activa la app ignora el enlace); se prueba la tarjeta con un id y alias inexistentes (aviso) y el enlace largo, que no consulta la red, y el resto con la persona.
 - R2: iOS lee `apple-app-site-association` por la CDN de Apple, que puede tardar en actualizarse, y el iPhone no está conectado. Mitigación: queda en T2 con la persona y anotado si no se puede.
 - R3: Si la persona eligió antes «Abrir en el navegador» para `join.frecu.app`, Android o iOS lo recuerdan. Mitigación: no se cambian ajustes del sistema; se le indica a la persona cómo comprobarlo.
+
+## Cierre
+
+### Resumen
+
+- T1: se instaló en el Samsung S26 Ultra una compilación debug de `develop` (0a5d817) con `FRECU_CLOUD_URL=https://join.frecu.app`, sin borrar datos. Su firma coincide con la huella de `assetlinks.json` (`C4:B3:CB:95:…:87:64`). `pm get-app-links` da `join.frecu.app: verified`, y el intent `VIEW` `BROWSABLE` abre `MainActivity` sin selector; `/` y `/rooms/…` siguen en Chrome.
+- Con una frecu de prueba abierta desde el Mac en el Worker de producción (alias `EAMZEM`), y por `am start`:
+  - El enlace corto, con la app cerrada y también con el alias en minúsculas y `#c=`, abre «Frecu encontrada · por internet» con el nombre y la nota que da `GET /a/EAMZEM`.
+  - El largo `/j/<id>#c=…&n=…&name=…` abre su tarjeta sin consultar la red.
+  - Un alias libre y la frecu ya cerrada avisan «Esa frecu ya no está al aire.».
+  - Sin código, avisa «Al enlace le falta el código de la frecu.» sin consultar la red.
+- T2: con la frecu de prueba «Prueba WhatsApp» (alias `5JPEZ8`), la persona tocó en WhatsApp el enlace corto y el largo. En el Samsung con Frecu se abrió la app en la tarjeta correcta, no Chrome. En un teléfono sin Frecu se abrió el invitado web. WhatsApp mostró la vista previa de los dos.
+- No hubo que tocar código; las pruebas de la verificación pasan.
+
+### Desviaciones
+
+- No se modificaron `android/app/src/main/AndroidManifest.xml` ni `lib/features/lobby/presentation/pages/lobby_page.dart`: no apareció ningún fallo.
+- El anfitrión de las pruebas fue un script en el Mac que solo abre la sala y publica `room_info`, no otro teléfono. Basta para la tarjeta y el aviso, pero «Unirme» no conecta con él.
+- El iPhone 15 Pro no se probó: sale «unavailable» en `xcrun devicectl`. AC3 queda cumplido solo en Android.
+
+### Decisiones
+
+- Se instaló una compilación debug sobre la release del 2026-11-13: la firma con la misma clave de depuración, así que se actualiza sin borrar datos.
+- Las frecus de prueba se cerraron al terminar, y `GET /a/<alias>` da `404`.
+
+### Pendientes
+
+- P353: probar los Universal Links en el iPhone 15 Pro con `FRECU_CLOUD_URL=https://join.frecu.app`. Requiere Associated Domains en el App ID (P338).
+- P354: ver la vista previa en Mensajes (iMessage) y Telegram, y al compartir con «Compartir enlace» de la app.
+- P336: cambiar la huella de depuración por la de Play App Signing antes de publicar en Play.
