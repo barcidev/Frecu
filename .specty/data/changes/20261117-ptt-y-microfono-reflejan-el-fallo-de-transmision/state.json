@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261117-ptt-y-microfono-reflejan-el-fallo-de-transmision",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/ptt-y-microfono-reflejan-el-fallo-de-transmision",
+  "baseCommit": "17b35afef4b64ec488796fb198d935d79bcb783b",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5380d47b7ab7826d2288637b077d7b88ac0593544bd0a01a2dd5a9a617eb9759",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e2217cbf1d84c256af264957b1b0fc4eb6a1033461145a54eb6974bec471f5c5",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:462485c478db2b78a404ed61ab6f0decc13180c02fabfcfd3d927be0888a3c6e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3dea1100386993fabd862f0ae73cf64b0f321ff0cb97a76243323935c44f2fbc",
+    "at": "2026-11-17T16:08:26.923Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
