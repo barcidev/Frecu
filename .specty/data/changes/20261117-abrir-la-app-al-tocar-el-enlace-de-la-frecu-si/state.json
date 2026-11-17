@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20261117-abrir-la-app-al-tocar-el-enlace-de-la-frecu-si",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/abrir-la-app-al-tocar-el-enlace-de-la-frecu-si",
+  "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:5bd06ef8d1ca140c176d6a258f0fc443f368a5bd28fbbba7e63e57cc0ce7e348",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:87dfa92230b05807fe8df28faa46ad4d6ffb98bd7c60211c6f41cdf5631ab632",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:2a0c67421b0a9d69a962429ab034dd4d63f09932e18f0d034510091c54ec018b",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:70abc9d17566529999823baef7920b8233183b9cb99687faa3edc8ba7a8aa5a7",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:c60763466509238b1cc5b3ec4f537f56fed6c607406d8b1c2cfbbd6439e70f52",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:da1bb69b86289836d37530ed2d7ac80728322338d7c3ea13fb277f4de68ebbf8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 7,
+    "C": 5,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:313b64ca66fb107a46752ae8ccaf2a475e36f6b9be89886e8664ee75e759e6ff",
+    "at": "2026-11-17T06:10:16.639Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
