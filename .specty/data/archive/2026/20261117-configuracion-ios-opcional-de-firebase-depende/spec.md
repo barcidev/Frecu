@@ -57,3 +57,23 @@ Que la app de iOS use Firebase Crashlytics (C6) solo cuando la persona deja su `
 ## Riesgos
 
 - R1: Si la persona agrega el plist también como recurso en Xcode, se copiaría dos veces — la fase sobrescribe el mismo archivo, sin conflicto.
+
+## Cierre
+
+### Resumen
+
+Fase de Xcode «Copiar GoogleService-Info.plist» en `Runner`, tras `Resources`, que copia `ios/Runner/GoogleService-Info.plist` al paquete solo si existe; `FirebaseCrashlyticsCollectionEnabled` en `false` en `Info.plist`; `Podfile.lock` con los pods de Firebase 12.19 tras `pod install`. `flutter build ios --no-codesign` compila sin configuración y `Runner.app` no lleva el plist.
+
+### Desviaciones
+
+- AC2 no se comprobó con un plist de prueba: el archivo queda fuera del alcance de la tarea; queda a mano.
+
+### Decisiones
+
+- La fase no declara entradas ni salidas (`alwaysOutOfDate = 1`), porque el archivo es opcional y el proyecto no usa sandbox de scripts.
+
+### Pendientes
+
+- Comprobar a mano AC2: con un `GoogleService-Info.plist` real, la compilación lo copia a `Runner.app` y Crashlytics arranca en release.
+- Si se quita el plist tras una compilación con él, una compilación incremental conserva la copia vieja en `Runner.app` hasta limpiar `build/`.
+- Firebase deja de publicar versiones en CocoaPods después de octubre de 2026 (aviso de `pod install`): migrar a Swift Package Manager.

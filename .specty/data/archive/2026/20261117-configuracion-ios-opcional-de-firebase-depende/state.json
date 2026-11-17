@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-configuracion-ios-opcional-de-firebase-depende",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/configuracion-ios-opcional-de-firebase-depende",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:736d2c89886cf5f36327607645c948b13aa17130ff8af4d33db19d9f0a4e0f04",
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "87236f5ba8b49259fa851843b4d4034e014dbf7d",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:37:18.794Z",
       "doneAt": "2026-11-17T19:42:45.901Z",
-      "summary": "pod install con los pods de Firebase 12.19 en Podfile.lock; flutter build ios --no-codesign compila sin GoogleService-Info.plist y el paquete no lo lleva"
+      "summary": "pod install con los pods de Firebase 12.19 en Podfile.lock; flutter build ios --no-codesign compila sin GoogleService-Info.plist y el paquete no lo lleva",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -68,5 +68,6 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:43:00.329Z"
 }
