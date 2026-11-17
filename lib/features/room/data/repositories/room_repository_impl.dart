@@ -26,6 +26,7 @@ import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
 import 'package:frecu/features/room/domain/repositories/room_alias_source.dart';
+import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -43,7 +44,7 @@ part 'room_repository_takeover.dart';
 /// actual, así que una pantalla que se abre después del `welcome` no queda
 /// vacía.
 class RoomRepositoryImpl
-    implements RoomRepository, RoomHandover, RoomAliasSource {
+    implements RoomRepository, RoomHandover, RoomAliasSource, RoomDiagnostics {
   /// Constructor con inyección de datasources; los tiempos son
   /// configurables para pruebas.
   RoomRepositoryImpl({
@@ -220,6 +221,18 @@ class RoomRepositoryImpl
 
   @override
   String? get alias => _relay.alias;
+
+  @override
+  Map<String, Object?> get diagnosticFields {
+    final last = _client.lastReceivedAt;
+    return {
+      'relay': _relay.isConnected,
+      'sig': _client.isConnected,
+      'hbAgoS': last == null
+          ? null
+          : DateTime.now().difference(last).inMilliseconds / 1000,
+    };
+  }
 
   @override
   Stream<String?> watchAlias() => currentThen(() => alias, _relay.aliasChanges);

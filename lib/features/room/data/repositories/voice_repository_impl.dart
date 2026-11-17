@@ -20,6 +20,7 @@ import 'package:frecu/features/room/domain/entities/ice_server.dart';
 import 'package:frecu/features/room/domain/entities/link_quality.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
+import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -32,7 +33,7 @@ import 'package:permission_handler/permission_handler.dart';
 /// micrófono abierto si estaba abierto; en una frecu con traspaso, en
 /// cambio, la voz entre los demás sigue y solo se cierra el enlace con el
 /// anfitrión que se fue ([VoiceHandover]).
-class VoiceRepositoryImpl implements VoiceRepository {
+class VoiceRepositoryImpl implements VoiceRepository, LinkDiagnostics {
   /// Constructor con inyección de datasources y requester de permisos;
   /// [isAndroid] y `duckRelease` (espera antes de devolver el volumen a las
   /// demás apps) se inyectan en pruebas.
@@ -76,6 +77,10 @@ class VoiceRepositoryImpl implements VoiceRepository {
 
   final AudioSessionDataSource _audioSession;
   final PeerConnectionDataSource _peerConnection;
+
+  @override
+  Future<LinkDiagnosticsSnapshot> get linkDiagnostics =>
+      _peerConnection.readLinkDiagnostics();
   final SignalingClientDataSource _signalingClient;
   final Future<bool> Function() _permissionRequester;
   final Future<bool> Function() _settingsOpener;

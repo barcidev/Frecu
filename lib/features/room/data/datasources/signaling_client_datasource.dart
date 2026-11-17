@@ -89,6 +89,10 @@ class SignalingClientDataSource {
   /// después de que el WebSocket quedó abierto.
   bool get isConnected => _channel != null;
 
+  /// Cuándo llegó el último mensaje o `pong` del anfitrión (el latido), o
+  /// nulo sin conexión.
+  DateTime? get lastReceivedAt => _lastReceivedTime;
+
   /// Stream reactivo de mensajes recibidos desde el servidor.
   Stream<SignalingMessage> get messages => _messagesController.stream;
 

@@ -44,12 +44,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "af234b752ec69d36a1f2d6a51a4af0f21a9ebf78",
+      "attempts": 1,
       "startedAt": "2026-11-17T20:44:53.782Z",
       "doneAt": "2026-11-17T20:47:20.174Z",
-      "summary": "Sumidero de archivo para AppLogger (diagnostic_log.dart): búfer con vaciado asíncrono cada 2 s, rotación a .1 a 5 MB, líneas con hora local y ms, limpieza con sanitizeCrashMessage; activo solo fuera de release y fuera de flutter test; path_provider directo"
+      "summary": "Sumidero de archivo para AppLogger (diagnostic_log.dart): búfer con vaciado asíncrono cada 2 s, rotación a .1 a 5 MB, líneas con hora local y ms, limpieza con sanitizeCrashMessage; activo solo fuera de release y fuera de flutter test; path_provider directo",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_diagnostics.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "9151d0edb7880c6a587d7e7c6e157f7eff7462aa",
+      "startedAt": "2026-11-17T20:47:21.112Z",
+      "doneAt": "2026-11-17T20:54:30.004Z",
+      "summary": "Diagnóstico de cada enlace desde getStats (candidatos, RTT, salida, remote-inbound, entrada con jitter buffer y ocultación, kbps, RMS del micrófono en dBFS) y de la sala (relé, señalización, latido) como interfaces opcionales"
     }
   },
   "pending": {
@@ -60,6 +71,7 @@
     "A": 4,
     "AC": 6,
     "T": 3,
-    "R": 3
+    "R": 3,
+    "S": 1
   }
 }

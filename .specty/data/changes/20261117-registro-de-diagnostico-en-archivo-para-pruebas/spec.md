@@ -67,7 +67,7 @@ En compilaciones debug y profile la app escribe un registro de diagnóstico en u
   - files: pubspec.yaml, pubspec.lock, lib/core/logging/diagnostic_log.dart, lib/core/logging/app_logger.dart, test/core/logging/diagnostic_log_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/core/logging
-- [ ] T2: Diagnóstico de enlaces y de la sala en los repositorios
+- [x] T2: Diagnóstico de enlaces y de la sala en los repositorios
   - files: lib/features/room/domain/repositories/room_diagnostics.dart, lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/datasources/signaling_client_datasource.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/data/repositories/room_repository_impl.dart, test/features/room/data/link_diagnostics_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/data/link_diagnostics_test.dart test/features/room/data/peer_connection_datasource_test.dart
