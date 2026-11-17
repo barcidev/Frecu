@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261117-probar-en-telefonos-reales-con-el-worker",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/probar-en-telefonos-reales-con-el-worker",
+  "baseCommit": "0a5d817bfeef6500f8cff2de6296e0ce2db8e3d2",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:491053227a0904f71031834682759a17dff9e95422a36bab6137edc119967656",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:5fa2ac1ce92e51328a5cb76e82169946955d6d94667c1ac6887a11a6331c7863",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:c01ce0dea60d702821ecf8318a6f62753eb036cd18ce7b771d20f85d4d29d36e",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:79a3d96d44ff1f17e90a170043e068eba89ac051ce6d147fd618cdbda7881492",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 2,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:60d988983e31c023333874da68ec01c84bff8cd5a126eb6e3769d1a9fc545b1b",
+    "at": "2026-11-17T07:40:44.670Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
