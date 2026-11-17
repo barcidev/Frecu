@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "implementing",
   "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
-  "revision": 1,
+  "revision": 2,
   "approved": {
-    "revision": 1,
-    "hash": "sha256:a4824691129b10fbf4483dd977f82e84d4f5ab4a9564a340692c15f6a5f26497",
-    "at": "2026-11-17T16:03:46.939Z",
+    "revision": 2,
+    "hash": "sha256:4c7aee94b642a38867bea2b8bfba1ad68c1f6d85393594e6d89913b984e4327d",
+    "at": "2026-11-17T16:09:30.731Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "94041737649151ad4a36ce3cb035cecf2847c31f",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:05:19.873Z",
       "doneAt": "2026-11-17T16:07:27.904Z",
-      "summary": "_takeOver comprueba la sesión tras abrir el servidor, tras abrir el relé y en el catch; si quien la tomaba ya salió (y no abrió otra frecu), detiene relé y servidor. Prueba con servidor retenido por compuerta."
+      "summary": "_takeOver comprueba la sesión tras abrir el servidor, tras abrir el relé y en el catch; si quien la tomaba ya salió (y no abrió otra frecu), detiene relé y servidor. Prueba con servidor retenido por compuerta.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -66,7 +66,7 @@
   "maxIds": {
     "A": 4,
     "AC": 3,
-    "T": 2,
+    "T": 3,
     "R": 2
   }
 }
