@@ -6,6 +6,13 @@
   "branch": "feature/pruebas-con-puerto-efimero-y-formato-al-dia",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a7dfb17323f3318bb9c1bccb76c694dbdff5a16b8aba98a58b101c87f542beef",
+    "at": "2026-11-17T19:26:40.727Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 10,
@@ -25,7 +32,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "56d49b08ef076045c78807c4ebb212236e469ec4",
+      "startedAt": "2026-11-17T19:26:41.358Z",
+      "doneAt": "2026-11-17T19:29:17.744Z",
+      "summary": "signalingPort: 0 en los RoomRepositoryImpl de room_repository_test y seat_hold_test; con el 47800 ocupado pasan las 27 pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -34,12 +51,5 @@
     "A": 2,
     "AC": 2,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a7dfb17323f3318bb9c1bccb76c694dbdff5a16b8aba98a58b101c87f542beef",
-    "at": "2026-11-17T19:26:40.727Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

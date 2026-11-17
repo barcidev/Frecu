@@ -40,7 +40,7 @@ Que `flutter test` pase aunque el puerto 47800 del Mac esté ocupado (por ejempl
 
 ## Tareas
 
-- [ ] T1: Puerto efímero en las pruebas que abren el servidor
+- [x] T1: Puerto efímero en las pruebas que abren el servidor
   - files: test/features/room/data/room_repository_test.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/room_repository_test.dart test/features/room/data/seat_hold_test.dart
