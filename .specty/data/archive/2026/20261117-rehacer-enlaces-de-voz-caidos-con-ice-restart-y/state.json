@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/rehacer-enlaces-de-voz-caidos-con-ice-restart-y",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:689ab06a7030a140f76f1abaa61fb9e143b33a0ecc0319b14de0a86bc12c806b",
@@ -62,12 +62,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d1d8a4af62b1556f7eeff1d7451a013ef0dc33fc",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:58:37.709Z",
       "doneAt": "2026-11-17T16:02:25.842Z",
-      "summary": "protocolo.md: reglas de glare (líder de id menor, sin rollback) y del reintento de enlaces caídos con esperas y tope."
+      "summary": "protocolo.md: reglas de glare (líder de id menor, sin rollback) y del reintento de enlaces caídos con esperas y tope.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -80,5 +80,6 @@
     "T": 3,
     "R": 3,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T16:02:38.477Z"
 }

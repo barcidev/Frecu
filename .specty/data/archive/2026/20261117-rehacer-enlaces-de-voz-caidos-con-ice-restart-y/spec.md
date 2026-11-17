@@ -67,3 +67,24 @@ En `PeerConnectionDataSource`:
 - R1: El reintento cierra un enlace que estaba por volver solo de «reconectando». Mitigación: solo tras `linkWaitLimit` (15 s) sin volver.
 - R2: Candidatos ICE de la oferta descartada llegan al líder y se aplican tras la respuesta del enlace nuevo. Mitigación: fallan sin efecto y su error ya se registra sin escapar.
 - R3: Una app anterior que no reintenta ni cede ante el glare. Mitigación: con ella el líder igual reintenta y ella responde a su offer como hoy.
+
+## Cierre
+
+### Resumen
+
+El lado de id menor de cada par rehace el enlace de voz caído (ICE `failed`, o sin conectar ni volver de «reconectando» en 15 s) con una oferta nueva, tras 1, 2, 4, 8 y 16 s y hasta cinco intentos; conectar reinicia la cuenta y `peer_left` o salir la cancelan. Si dos teléfonos se ofrecen a la vez, el de id menor descarta la offer que choca y el otro cede y responde con un enlace nuevo. Pruebas en `link_recovery_test.dart`; `flutter analyze` y `flutter test` en verde.
+
+### Desviaciones
+
+- El estado de los enlaces y el reintento pasaron a `peer_connection_links.dart` (solicitud S1), porque `peer_connection_datasource.dart` superaba las 500 líneas.
+
+### Decisiones
+
+- Oferta nueva en lugar de `restartIce()` (que flutter_webrtc 1.6.3 sí expone en Android e iOS): el otro lado ya trata una offer sobre un enlace negociado como enlace nuevo, y así funciona con apps anteriores.
+- Sin rollback: el lado cortés cierra su enlace y responde con uno nuevo.
+- La espera de 15 s también corre en «reconectando», para que un enlace medio caído llegue a reintentarse.
+
+### Pendientes
+
+- Probar en teléfonos reales que la voz vuelve tras un corte de enlace y que no hay glare al reconectar dos a la vez (C8).
+- Si solo el lado de id mayor ve el enlace caído y el líder lo sigue viendo conectado, no se reintenta.
