@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/design/tokens/fr_colors.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
@@ -412,6 +414,99 @@ void main() {
           'Stop',
         )),
       );
+    });
+  });
+
+  group('carátula en la tarjeta', () {
+    final calls = <(String, Map<String, Object?>)>[];
+    late ForegroundServiceDataSource service;
+
+    RoomNotificationContent card(String subtitle, Uint8List? art) =>
+        RoomNotificationContent(
+          title: 'Ruta 40',
+          subtitle: subtitle,
+          accent: 0xFFC4E05C,
+          art: art,
+          buttons: const [],
+        );
+    Map<String, Object?> last(String method) =>
+        calls.lastWhere((call) => call.$1 == method).$2;
+
+    setUp(() {
+      calls.clear();
+      service = ForegroundServiceDataSource(
+        invoke: (method, args) async {
+          if (args is Map) {
+            calls.add((method, Map<String, Object?>.from(args)));
+          } else {
+            calls.add((method, const {}));
+          }
+          return null;
+        },
+      );
+    });
+
+    test(
+      'AC1: la misma carátula no se reenvía; Android la reutiliza',
+      () async {
+        final art = Uint8List.fromList([1, 2, 3]);
+        await service.startService(
+          roomName: 'Ruta 40',
+          status: ForegroundStatus.connected,
+        );
+        await service.show(card('En línea · 2/6', art));
+        expect(last('update')['art'], [1, 2, 3]);
+        expect(last('update')['keepArt'], isNot(true));
+
+        await service.show(card('Compartes audio · 00:01', art));
+        expect(last('update').containsKey('art'), isFalse);
+        expect(last('update')['keepArt'], isTrue);
+        expect(last('update')['subtitle'], 'Compartes audio · 00:01');
+      },
+    );
+
+    test(
+      'AC1: si la carátula cambia o deja de haber, viaja la nueva',
+      () async {
+        final first = Uint8List.fromList([1, 2, 3]);
+        final second = Uint8List.fromList([4, 5, 6]);
+        await service.startService(
+          roomName: 'Ruta 40',
+          status: ForegroundStatus.connected,
+        );
+        await service.show(card('En línea · 2/6', first));
+        await service.show(card('Beto · hablando', second));
+        expect(last('update')['art'], [4, 5, 6]);
+        expect(last('update')['keepArt'], isNot(true));
+
+        await service.show(card('En línea · 2/6', null));
+        expect(last('update').containsKey('art'), isTrue);
+        expect(last('update')['art'], isNull);
+        expect(last('update')['keepArt'], isNot(true));
+
+        await service.show(card('En línea · 2/6', first));
+        expect(last('update')['art'], [1, 2, 3]);
+      },
+    );
+
+    test('AC2: al arrancar, también tras parar y volver, la carátula va '
+        'completa', () async {
+      final art = Uint8List.fromList([1, 2, 3]);
+      await service.startService(
+        roomName: 'Ruta 40',
+        status: ForegroundStatus.connected,
+      );
+      await service.show(card('En línea · 2/6', art));
+      await service.stopService();
+
+      await service.startService(
+        roomName: 'Ruta 40',
+        status: ForegroundStatus.connected,
+      );
+      expect(last('start'), isNotEmpty);
+      await service.show(card('En línea · 2/6', art));
+      expect(last('update')['art'], [1, 2, 3]);
+      expect(last('update')['keepArt'], isNot(true));
     });
   });
 

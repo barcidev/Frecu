@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "20261117-firebase-crashlytics-opcional-y-sin-datos",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/firebase-crashlytics-opcional-y-sin-datos",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:68b2e868e78fc17495928e2cf3c7062f91793d1ace8ab7ad7b39497da1316821",
+    "at": "2026-11-17T19:25:08.860Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos",
+      "cambia dependencias"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c6943077b55e06a5a5378914aaf65b8c5ed958ed275578bedb414c50d754bb66",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:da256d4bb58d641e6d3e3c09fcbfb371f92862415c0857afe030102ca4acb4d0",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:387215546b85b7f6c0da3f8dda4ded85b6ee5c7910352f58a073c0d5f753311b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "87d88c026d502378fb92f7a670dc22beefc8bd04",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:25:12.996Z",
+      "doneAt": "2026-11-17T19:26:43.394Z",
+      "summary": "CrashReporter con CrashSink, CrashReport y sanitizeCrashMessage (URL, correo, UUID, IP, comillas, hex y números de 4+ cifras, recorte a 500); se desactiva sin conexión o en debug y no lanza al enviar; 9 pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "eace085ad71c70ff628e2f3b1761c8f9c6b2592d",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:26:43.697Z",
+      "doneAt": "2026-11-17T19:30:16.213Z",
+      "summary": "firebase_core y firebase_crashlytics; connectFirebaseCrashlytics devuelve null sin configuración; bootstrap arranca CrashReporter solo en release e installErrorHandlers informa errores de Flutter y plataforma; apk debug compila sin configuración",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2,
+    "R": 1,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-17T19:30:28.402Z"
+}
