@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show WebSocketException;
+import 'dart:io'
+    show HttpException, SocketException, TlsException, WebSocketException;
 
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/logging/app_logger.dart';
@@ -104,6 +105,17 @@ class CloudRelayDataSource {
     final cause = error is WebSocketChannelException ? error.inner : error;
     return cause is WebSocketException &&
         cause.httpStatusCode == outrankedStatus;
+  }
+
+  /// Si [error], de abrir el socket, es un fallo de red (sin DNS, sin
+  /// conexión, conexión cortada o tiempo agotado) y no un rechazo de la
+  /// nube.
+  static bool isUnreachable(Object error) {
+    final cause = error is WebSocketChannelException ? error.inner : error;
+    return cause is SocketException ||
+        cause is HttpException ||
+        cause is TlsException ||
+        cause is TimeoutException;
   }
 
   /// Si el relé está conectado con la nube.

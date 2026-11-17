@@ -48,7 +48,7 @@ Un invitado de una frecu por internet que se queda sin Wi-Fi ni datos unos segun
 
 ## Tareas
 
-- [ ] T1: Comprobar que se alcanza el Worker y clasificar errores de red del relé
+- [x] T1: Comprobar que se alcanza el Worker y clasificar errores de red del relé
   - files: lib/core/network/cloud_reach.dart, lib/features/room/data/datasources/cloud_relay_datasource.dart, test/core/network/cloud_reach_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/core/network/cloud_reach_test.dart
