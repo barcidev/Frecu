@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "20261117-un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
+  "baseCommit": "066a3909d839260bca46d2d13214bc3ab8c20168",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "7 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:966628df8e1c7d427d53cf40c37f9d136098f5caad4cbebcd54225aa497152d5",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:288a82107b8ec12ad02fcc06e1fa01eaf22975ea8e6346409a74e74fe7995e13",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0040025e55e01ef05cd3fe9d7d1b3b0b432e8b3ae3f63e5aed693f61ae68714d",
+    "at": "2026-11-17T18:04:08.186Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
