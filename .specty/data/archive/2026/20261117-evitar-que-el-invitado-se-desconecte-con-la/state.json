@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "20261117-evitar-que-el-invitado-se-desconecte-con-la",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/evitar-que-el-invitado-se-desconecte-con-la",
+  "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:58562542b04f4872afc3ac6359e5c788b7832dcfd0413bc49ab8cf876d7db6d5",
+    "at": "2026-11-17T06:20:36.021Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:03e8c58453f5f9e45c80f61612fab0e7a75163cd65a86efbae8f218b7c311fb6",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:c1f3ecc20fafdf7a6f483aca135a1da07862da321baee84c37c3b900d7a78508",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:309d45d2a29d2a066dd030170eac722153d2da4c13145d7341b3b262e1f7182a",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4db5b1cd53da85d788d309c8c8a2761de2b9a4c7598ca7bd16417dcded3416e3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "8e9b2cc6a2d196fc289e8e6274ffe97d5820244b",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:20:36.894Z",
+      "doneAt": "2026-11-17T06:31:24.413Z",
+      "summary": "El invitado no se rinde mientras la app no está a la vista (keepTrying en RejoinLoop, keepReconnecting en el repositorio, reconnectsInBackground en el provider) y al volver a ella intenta enseguida y repite la serie.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "a6164509097433242f1097300a4c5b583db4cb12",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:31:24.739Z",
+      "doneAt": "2026-11-17T06:33:09.566Z",
+      "summary": "El anfitrión de la app espera 60 s sin mensajes de un invitado (guestHeartbeatTimeout) antes de darlo por caído; en pruebas sigue el latido de 15 s. Documentado en protocolo.md.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "993d5d5fb87ca02a24a6fbc5e122e67184c09b63",
+      "attempts": 1,
+      "startedAt": "2026-11-17T06:33:09.911Z",
+      "doneAt": "2026-11-17T06:39:00.404Z",
+      "summary": "FrecuRoomService toma un WifiLock WIFI_MODE_FULL_HIGH_PERF junto al wake lock y lo suelta al detenerse; sin él la frecu sigue. Documentado su límite en Android 14+ en plataforma.md.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 3,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-17T06:39:45.750Z"
+}
