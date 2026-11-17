@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
   "revision": 1,
@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bbb54f14b28ac1dc25d08a43919392a0494cab32",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:03:47.338Z",
       "doneAt": "2026-11-17T16:05:19.549Z",
-      "summary": "Latido del relé: ping del protocolo WebSocket cada 5 s (pingInterval en IOWebSocketChannel); sin pong el socket se cierra y el relé reconecta. Prueba con proxy TCP que congela la conexión."
+      "summary": "Latido del relé: ping del protocolo WebSocket cada 5 s (pingInterval en IOWebSocketChannel); sin pong el socket se cierra y el relé reconecta. Prueba con proxy TCP que congela la conexión.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "94041737649151ad4a36ce3cb035cecf2847c31f",
+      "startedAt": "2026-11-17T16:05:19.873Z",
+      "doneAt": "2026-11-17T16:07:27.904Z",
+      "summary": "_takeOver comprueba la sesión tras abrir el servidor, tras abrir el relé y en el catch; si quien la tomaba ya salió (y no abrió otra frecu), detiene relé y servidor. Prueba con servidor retenido por compuerta."
     }
   },
   "pending": {

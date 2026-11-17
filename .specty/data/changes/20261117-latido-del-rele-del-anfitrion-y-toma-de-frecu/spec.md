@@ -51,7 +51,7 @@ El anfitrión de una frecu por internet nota en pocos segundos que su conexión 
   - files: lib/features/room/data/datasources/cloud_relay_datasource.dart, test/features/room/data/cloud_relay_heartbeat_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/cloud_relay_heartbeat_test.dart test/features/room/data/cloud_relay_outranked_test.dart
-- [ ] T2: La toma de frecu deshace lo abierto si quien la toma ya salió
+- [x] T2: La toma de frecu deshace lo abierto si quien la toma ya salió
   - files: lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/takeover_leave_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/data/takeover_leave_test.dart test/features/room/data/internet_handover_test.dart test/features/room/data/room_handover_test.dart

@@ -162,6 +162,7 @@ extension _Takeover on RoomRepositoryImpl {
         reason: reason,
         webGuests: _webGuests(me, previousHostId),
       );
+      if (session != _session) return await _abandonTakeover();
       if (state.reach == RoomReach.internet) {
         await InternetHandover.openRelay(
           _relay,
@@ -171,16 +172,27 @@ extension _Takeover on RoomRepositoryImpl {
           onGuest: _server.accept,
         );
       }
-      if (session != _session) return;
+      if (session != _session) return await _abandonTakeover();
       await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
       await _rejoinAsHost(session, me, state, address, target, reason);
     } on Object catch (e, st) {
-      if (session != _session) return;
+      if (session != _session) return await _abandonTakeover();
       if (await _joinAsGuestIfRefused(e, state, me, target)) return;
       AppLogger.e('Could not take over the room', e, st);
       _giveUp();
       unawaited(_server.stop());
     }
+  }
+
+  /// Quien tomaba la frecu ya salió (o cambió de sesión) mientras la
+  /// toma abría el servidor o el relé: cierra lo que alcanzó a abrir, para
+  /// que nada quede escuchando en el puerto ni reintentando contra la nube.
+  /// Si ya abrió otra frecu, el servidor y el relé son de ella: no los toca.
+  Future<void> _abandonTakeover() async {
+    if (_live) return;
+    AppLogger.i('Left during the takeover: closing what it opened');
+    await _relay.stop();
+    await _server.stop();
   }
 
   /// Los invitados desde el navegador de la frecu, menos [me] y el
