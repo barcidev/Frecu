@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261117-el-worker-publica-assetlinks-json-y-apple-app",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/el-worker-publica-assetlinks-json-y-apple-app",
+  "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:56d94dd5466bb87092e803e8eba4952434287c7dae3cea9dcf3729c432ce8660",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:dc0019d7d7e49229e34981436f6c2fdccc1c912a06c4fbf9e750f357982627ca",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:9b38b2556aa2d7ef201f056ec723077e6abd14483e1f3d50cc043784d27b9433",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:3a26088ca7cc027e883c5189c32d0d3a0fe6fd421b9eab7586559275eeec7b81",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 1,
+    "T": 1,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:57da06964b5621427fa284660e6deaaa8594a7d4e2a0e956c355d2060bd39ce7",
+    "at": "2026-11-17T06:14:20.542Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
