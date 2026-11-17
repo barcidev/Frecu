@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-prueba-de-integracion-minima-que-arranca-la-app",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/prueba-de-integracion-minima-que-arranca-la-app",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
   "revision": 1,
@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "fd6da6577250eb29415826a9a1d01e627d09c1d4",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:36:49.913Z",
       "doneAt": "2026-11-17T19:42:37.076Z",
-      "summary": "integration_test (sdk) en dev_dependencies e integration_test/app_test.dart: arranca main(), avanza con pump hasta 20 s y encuentra PermissionsPage o LobbyPage; restaura FlutterError.onError. Pasó en el simulador iPhone 17 Pro"
+      "summary": "integration_test (sdk) en dev_dependencies e integration_test/app_test.dart: arranca main(), avanza con pump hasta 20 s y encuentra PermissionsPage o LobbyPage; restaura FlutterError.onError. Pasó en el simulador iPhone 17 Pro",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8dfb97ae0f68651f09da1ca50880b28a3010b7f2",
+      "startedAt": "2026-11-17T19:42:37.477Z",
+      "doneAt": "2026-11-17T19:42:57.495Z",
+      "summary": "docs/fases.md: cómo correr la prueba de integración (comando, dispositivo, puerto 47800 y Podfile.lock)"
     }
   },
   "pending": {

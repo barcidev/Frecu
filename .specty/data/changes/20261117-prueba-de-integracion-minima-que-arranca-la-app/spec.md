@@ -46,7 +46,7 @@ Hoy no hay ninguna prueba que arranque la app real (con `bootstrap`, plugins y C
   - files: pubspec.yaml, pubspec.lock, integration_test/app_test.dart
   - ac: AC1, AC2
   - verify: flutter analyze
-- [ ] T2: Instrucciones en docs/fases.md
+- [x] T2: Instrucciones en docs/fases.md
   - files: docs/fases.md
   - ac: AC3
   - verify: grep -q "flutter test integration_test" docs/fases.md
