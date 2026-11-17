@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
+  "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c0bf535df11b92ce8adc1c01d9c30b7e70431c01568dc0a599a156e801f9279d",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e0e54e9872d6413dabfbdc212c58d7a70ee62c64b508a87c62c15ccd2003f80e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:f6073a58277d81e59f81f285bfba8ebd3afb6558a156e39909ab34724d14eed1",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:86ca8ef8c49132bc6842ee65fc19de4ca50fd5d16ae8cc0028e86be2b403868c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 3,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a4824691129b10fbf4483dd977f82e84d4f5ab4a9564a340692c15f6a5f26497",
+    "at": "2026-11-17T16:03:46.939Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
