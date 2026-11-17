@@ -117,6 +117,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Crashlytics no recoge nada hasta que Dart lo habilite. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- La frecu activa: voz con la pantalla apagada y tarjeta de reproductor
              (FrecuRoomService.kt). Ubicación y mediaProjection solo mientras
              se comparten la ubicación o el audio del teléfono. -->

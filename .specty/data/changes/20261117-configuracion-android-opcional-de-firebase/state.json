@@ -6,6 +6,13 @@
   "branch": "feature/configuracion-android-opcional-de-firebase",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:1da94a2976b7be79a713980d7a68bac16ccaddf96afd6075e7da97c6cace74b5",
+    "at": "2026-11-17T19:36:32.811Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -26,7 +33,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "3ea9c42d18e22441b745ae4ea6968ed8e312e85b",
+      "startedAt": "2026-11-17T19:36:35.005Z",
+      "doneAt": "2026-11-17T19:39:04.337Z",
+      "summary": "Plugins google-services 4.6.0 y crashlytics 3.0.8 con apply false en settings.gradle.kts, aplicados en app/build.gradle.kts solo si existe google-services.json; meta-data firebase_crashlytics_collection_enabled=false en el manifiesto"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -36,12 +53,5 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:1da94a2976b7be79a713980d7a68bac16ccaddf96afd6075e7da97c6cace74b5",
-    "at": "2026-11-17T19:36:32.811Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

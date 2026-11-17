@@ -44,7 +44,7 @@ Preparar Android para Firebase Crashlytics (C6 ya añadió `firebase_core` y `fi
 
 ## Tareas
 
-- [ ] T1: Plugins de Firebase opcionales en Gradle y recolección apagada en el manifiesto
+- [x] T1: Plugins de Firebase opcionales en Gradle y recolección apagada en el manifiesto
   - files: android/settings.gradle.kts, android/app/build.gradle.kts, android/app/src/main/AndroidManifest.xml
   - ac: AC1, AC2, AC3
   - verify: flutter build apk --debug
