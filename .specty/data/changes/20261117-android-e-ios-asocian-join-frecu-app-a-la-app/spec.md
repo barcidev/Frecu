@@ -47,7 +47,7 @@ Android e iOS reconocen como de Frecu los enlaces `https://join.frecu.app/j/…`
 
 ## Tareas
 
-- [ ] T1: Android e iOS declaran `join.frecu.app` (App Links verificados y Associated Domains)
+- [x] T1: Android e iOS declaran `join.frecu.app` (App Links verificados y Associated Domains)
   - files: android/app/src/main/AndroidManifest.xml, ios/Runner/Runner.entitlements, test/platform/app_links_platform_test.dart, docs/plataforma.md, docs/tiendas.md
   - ac: AC1, AC2
   - verify: flutter test test/platform && plutil -lint ios/Runner/Runner.entitlements && xmllint --noout android/app/src/main/AndroidManifest.xml
