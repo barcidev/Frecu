@@ -62,3 +62,23 @@ Hoy, si el micrófono no se pudo capturar o abrir, el núcleo PTT se ve «al air
 ## Riesgos
 
 - R1: Un `startTalking` que falla tras `initializeAudio` sin micrófono deja de «transmitir en silencio» a la frecu, que ya no ve a esa persona hablando sin voz. Es el comportamiento buscado.
+
+## Cierre
+
+### Resumen
+
+`startTalking` falla con `Failure.audio` cuando `initializeAudio` terminó sin pista de micrófono y solo marca habla tras abrir el micrófono; ante una excepción deja el estado en «sin transmitir». `PttCore` tiene `blocked`: sin micrófono, la presión no se ve al aire. `MicControlSection` entrega a `RoomPage` el resultado de abrir el micrófono (PTT, toque en Abierto y elegir «Abierto»), que muestra `mic_notice` con un fallo y lo quita con un éxito. Verificado con `flutter analyze` sin avisos y `flutter test` completo (1568 pruebas).
+
+### Desviaciones
+
+- `_prepareAudio` también devuelve fallo si la frecu cambió mientras se capturaba el micrófono (antes respondía según la pista de la frecu nueva).
+
+### Decisiones
+
+- El fallo detectable es «la frecu decidió el micrófono y no hay pista», porque `setMicrophoneEnabled` no lanza sin pista; si `startTalking` llega antes de esa decisión, se conserva el comportamiento anterior.
+- `PttCore` conserva sus `VoidCallback` para no romper las pruebas existentes; el resultado se entrega por `MicControlSection.onTransmit`.
+
+### Pendientes
+
+- El botón de los audífonos y la tarjeta de la notificación no muestran el aviso si falla la transmisión (el estado de habla sí queda coherente).
+- Probar en teléfonos reales con el permiso de micrófono negado (C8).

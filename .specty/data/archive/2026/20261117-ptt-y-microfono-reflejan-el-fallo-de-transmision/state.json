@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-ptt-y-microfono-reflejan-el-fallo-de-transmision",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ptt-y-microfono-reflejan-el-fallo-de-transmision",
   "baseCommit": "17b35afef4b64ec488796fb198d935d79bcb783b",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:3dea1100386993fabd862f0ae73cf64b0f321ff0cb97a76243323935c44f2fbc",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f46d38ee203e91ea7fc3d6a302b05e8628673333",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:10:09.721Z",
       "doneAt": "2026-11-17T16:12:40.965Z",
-      "summary": "PttCore con blocked: sin micrófono la presión no se ve al aire; MicControlSection entrega el Result de abrir el micrófono y RoomPage muestra o quita mic_notice; docs/audio.md documentado"
+      "summary": "PttCore con blocked: sin micrófono la presión no se ve al aire; MicControlSection entrega el Result de abrir el micrófono y RoomPage muestra o quita mic_notice; docs/audio.md documentado",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T16:14:34.752Z"
 }
