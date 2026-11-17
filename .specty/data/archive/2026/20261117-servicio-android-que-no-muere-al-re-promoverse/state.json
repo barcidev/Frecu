@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-servicio-android-que-no-muere-al-re-promoverse",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/servicio-android-que-no-muere-al-re-promoverse",
   "baseCommit": "692d7b1452b8ee26975c12671f3018111cff4e9e",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:7f2134d2b2f1819a78376a61c2dd67a4db7a4f3dbe0d440a5d63d1eef5a1bb6b",
@@ -57,14 +57,14 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [
-        "docs/plataforma.md"
-      ],
-      "attempts": 1,
       "baseCommit": "d75eaf745ab36d15a3784db159e13c2070fa0cc6",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:13:49.196Z",
       "doneAt": "2026-11-17T16:16:29.954Z",
-      "summary": "FrecuProximity.uninstall() apaga el sensor y su bloqueo, llamado en cleanUpFlutterEngine. restoreMedia ya corre en el primer install del proceso (A3). plataforma.md documenta la re-promoción y la limpieza al soltar el motor."
+      "summary": "FrecuProximity.uninstall() apaga el sensor y su bloqueo, llamado en cleanUpFlutterEngine. restoreMedia ya corre en el primer install del proceso (A3). plataforma.md documenta la re-promoción y la limpieza al soltar el motor.",
+      "scopeExtra": [
+        "docs/plataforma.md"
+      ]
     }
   },
   "pending": {
@@ -76,5 +76,6 @@
     "AC": 3,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T16:16:40.249Z"
 }

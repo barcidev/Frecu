@@ -69,3 +69,23 @@ Que la frecu en Android no se corte cuando Android rechaza volver a pasar el ser
 
 - R1: Si A1 fuera falso, el servicio quedaría fuera de primer plano sin saberlo. Mitigación: queda registrado (`Log.e`) y se prueba en C8 con la pantalla bloqueada.
 - R2: Soltar el dispositivo de comunicación con otra frecu ya activa. Mitigación: `leaveMesh` solo desactiva la sesión si no empezó otra.
+
+## Cierre
+
+### Resumen
+
+`FrecuRoomService.promote()` recuerda si el servicio ya pasó a primer plano: si una re-promoción falla (al quitar `mediaProjection` o cambiar la ubicación), registra el fallo y conserva el servicio, su wake lock, su WifiLock y la voz; solo el primer arranque fallido hace `stopSelf()`. `AudioSessionDataSource.deactivate()` (que llaman `leaveMesh` y `dispose`) pide en Android la ruta `none`, y `FrecuAudioRoute` la atiende con `clearCommunicationDevice()`. `FrecuProximity.uninstall()` apaga el sensor y su bloqueo de pantalla en `cleanUpFlutterEngine`. Verificado con `flutter analyze`, `flutter test` (prueba nueva `audio_route_release_test.dart`) y `flutter build apk --debug`. AC1 y AC3 quedan para los teléfonos reales (C8).
+
+### Desviaciones
+
+- La nota de `docs/plataforma.md` de T1 no se guardó en su commit; se añadió en T3 con `specty scope add`.
+- No se tocó `restoreMedia`: ya corre en el primer `FrecuShareAudio.install` de cada proceso (A3), es decir, al arrancar la app.
+
+### Decisiones
+
+- Soltar el dispositivo de comunicación en `deactivate()` y no en `leaveMesh`: así cubre también `dispose`, y `voice_repository_impl.dart` (que tocan C3 y C6) no cambia.
+- No llamar a `restoreMedia` en cada `onCreate`: con el proceso vivo y la escucha propia encendida devolvería el multimedia a destiempo.
+
+### Pendientes
+
+- Probar en teléfonos reales (C8): detener compartir con la pantalla bloqueada en Android 14+ sin que se corte la frecu, y que al salir el Bluetooth SCO o el altavoz forzado se suelten.
