@@ -93,3 +93,24 @@ Cuando el enlace https de una frecu (`join.frecu.app/j/<id>#c=…` o el corto `j
 
 - R1: Un alias que tarda deja el inicio sin respuesta hasta 5 s. Mitigación: al terminar se vuelve a comprobar que siga montado y sin frecu activa; si falla, el toast dice que revise el internet.
 - R2: El inicio pasa de 300 líneas. Mitigación: el cambio es corto (un método y la traducción del fallo); si la revisión de tamaño avisa, se anota.
+
+## Cierre
+
+### Resumen
+
+El inicio abre la tarjeta «Frecu encontrada» con el enlace https de una frecu: `InviteLinksDataSource` deja pasar los enlaces del punto de encuentro (`isOwnLink`) y `LobbyPage._onLink` los convierte con `ResolveInviteLink` (el corto, preguntando su alias). Si no puede, avisa con un toast por qué: la frecu ya no está al aire, no hay internet o al enlace le falta el código. Los textos están en español e inglés.
+
+### Desviaciones
+
+- `InviteLinksDataSource` recibe `CloudConfig? config` y usa `CloudConfig.fromEnvironment` si falta, en vez de `CloudConfig config = CloudConfig.fromEnvironment`. Con el valor por defecto en la firma, la prueba de T1 que pasa `CloudConfig.disabled` disparaba `avoid_redundant_argument_values` (en el análisis los dos valen `''`), y esa prueba ya estaba bloqueada. Se pidió el archivo al alcance de T3.
+
+### Decisiones
+
+- `inviteLinksProvider` pasó a `@Riverpod(keepAlive: true)` con el mismo nombre; `nfc_join_test.dart` lo sigue reemplazando sin cambios.
+- `inviteAliasLookup` es `keepAlive` como `turnCredentials`; `resolveInviteLink` es `@riverpod` como `stopPublishingRoom`.
+- El fallo se traduce con `failure.maybeWhen`: `hostUnreachable` → `offAir`, `network` → `unreachable` y lo demás → `missingCode`.
+- `invite_https_link_test.dart` pasa de 400 líneas porque repite el andamiaje de `nfc_join_test.dart` (router de prueba y repositorios simulados); es una sola responsabilidad y no se parte.
+
+### Pendientes
+
+- Ninguno de este corte; probar en teléfonos reales con el Worker desplegado es C5.
