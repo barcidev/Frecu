@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261117-app-compartir-enlace-de-invitesharelink",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/app-compartir-enlace-de-invitesharelink",
+  "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:227bd56c0c1367ecd7be6754238b87216294ee0f17b75718411c425aa81e2292",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f482dd5049823c1bfb1ae7d3b81435b312aace5ff6863951412ad4babd4d5fda",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:06a4d232617f4fcfc9683a7cbcc8dd8d87a9933b6a0b3f475fe7f1f9a47f1437",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 6,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7bddb8b99e955776480541a7e5f4ee7c9a1b10c0cff95e0daa9d9ea605169bb0",
+    "at": "2026-11-17T06:23:04.530Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
