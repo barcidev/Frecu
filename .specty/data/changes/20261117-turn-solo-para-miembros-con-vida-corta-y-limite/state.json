@@ -42,12 +42,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "eeaa2be64c835b6b30d47d96ad30d5c810c8d2b9",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:23:50.996Z",
       "doneAt": "2026-11-17T19:25:57.178Z",
-      "summary": "POST /turn: límite TURN_LIMITER de 10/min por IP (429) antes de despertar la sala; Room.turnAccess exige que el hash de IP sea de un socket abierto (403 si no); ttl desde TURN_TTL_SECONDS (14400). Prueba existente de ttl pasa a 14400."
+      "summary": "POST /turn: límite TURN_LIMITER de 10/min por IP (429) antes de despertar la sala; Room.turnAccess exige que el hash de IP sea de un socket abierto (403 si no); ttl desde TURN_TTL_SECONDS (14400). Prueba existente de ttl pasa a 14400.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "cloud/guest/mesh.ts"
+      ],
+      "attempts": 1,
+      "baseCommit": "06d38bddc262a6a9632034eb1e30fd58979d1ff5",
+      "startedAt": "2026-11-17T19:25:57.563Z",
+      "doneAt": "2026-11-17T19:27:22.594Z",
+      "summary": "El invitado web crea LazyIceServers (mesh.ts) y pide POST /turn al recibir el welcome, con un reintento a 1 s ante 403; la malla y el audio compartido esperan la misma promesa."
     }
   },
   "pending": {
@@ -58,6 +69,7 @@
     "A": 4,
     "AC": 10,
     "T": 3,
-    "R": 2
+    "R": 2,
+    "S": 1
   }
 }

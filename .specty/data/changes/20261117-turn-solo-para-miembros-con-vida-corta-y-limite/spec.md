@@ -58,7 +58,7 @@ Que el Worker solo entregue credenciales TURN a quien está en la frecu (su IP t
   - files: cloud/src/room.ts, cloud/src/index.ts, cloud/src/turn.ts, cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/test/worker.test.ts
   - ac: AC8, AC9
   - verify: npm --prefix cloud run typecheck && npm --prefix cloud test
-- [ ] T2: El invitado web pide TURN tras el `welcome`, con un reintento ante 403
+- [x] T2: El invitado web pide TURN tras el `welcome`, con un reintento ante 403
   - files: cloud/guest/call.ts, cloud/test/call_turn.test.ts
   - ac: AC10
   - verify: npm --prefix cloud run typecheck && npm --prefix cloud test
