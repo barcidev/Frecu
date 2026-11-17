@@ -47,12 +47,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "646a4b353a90b933619ef768cf5a1fc8efe7131e",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:51:33.752Z",
       "doneAt": "2026-11-17T06:52:42.247Z",
-      "summary": "InviteLinksDataSource toma config (por defecto CloudConfig.fromEnvironment) y deja pasar frecu://join o config.isOwnLink; inviteLinksProvider pasa a @Riverpod(keepAlive: true) con cloudConfigProvider; pruebas del filtro en invite_links_datasource_test.dart"
+      "summary": "InviteLinksDataSource toma config (por defecto CloudConfig.fromEnvironment) y deja pasar frecu://join o config.isOwnLink; inviteLinksProvider pasa a @Riverpod(keepAlive: true) con cloudConfigProvider; pruebas del filtro en invite_links_datasource_test.dart",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4922415ee07cb48f65be26166069385f1b198480",
+      "startedAt": "2026-11-17T06:52:42.512Z",
+      "doneAt": "2026-11-17T06:53:19.215Z",
+      "summary": "Textos lobby.join.link.{offAir, unreachable, missingCode} en strings.i18n.json y strings_en.i18n.json, slang regenerado; invite_link_strings_test.dart comprueba los tres en es y en"
     }
   },
   "pending": {

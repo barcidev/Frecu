@@ -80,7 +80,7 @@ Cuando el enlace https de una frecu (`join.frecu.app/j/<id>#c=…` o el corto `j
   - files: lib/features/lobby/data/datasources/invite_links_datasource.dart, lib/features/lobby/presentation/providers/invite_links_provider.dart, lib/features/lobby/presentation/providers/invite_links_provider.g.dart, test/features/lobby/data/invite_links_datasource_test.dart
   - ac: AC4
   - verify: flutter test test/features/lobby/data/invite_links_datasource_test.dart test/features/nfc_invite/presentation/nfc_join_test.dart
-- [ ] T2: Textos `lobby.join.link` en es y en (slang)
+- [x] T2: Textos `lobby.join.link` en es y en (slang)
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart, test/i18n/invite_link_strings_test.dart
   - ac: AC3
   - verify: flutter test test/i18n/invite_link_strings_test.dart

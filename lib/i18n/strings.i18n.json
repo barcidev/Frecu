@@ -25,6 +25,11 @@
         "unreachableHint": "Acércate a su teléfono e intenta otra vez."
       },
       "close": "Cerrar",
+      "link": {
+        "offAir": "Esa frecu ya no está al aire.",
+        "unreachable": "No se pudo abrir el enlace. Revisa que tengas internet.",
+        "missingCode": "Al enlace le falta el código de la frecu."
+      },
       "internet": "Por internet",
       "internetUnreachableHint": "Revisa que tengas internet y que la frecu siga abierta.",
       "noInternet": "No tienes internet",

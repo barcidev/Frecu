@@ -333,6 +333,7 @@ class _Translations$lobby$join$en extends Translations$lobby$join$es {
 	// Translations
 	@override late final _Translations$lobby$join$bluetooth$en bluetooth = _Translations$lobby$join$bluetooth$en._(_root);
 	@override String get close => 'Close';
+	@override late final _Translations$lobby$join$link$en link = _Translations$lobby$join$link$en._(_root);
 	@override String get internet => 'Over the internet';
 	@override String get internetUnreachableHint => 'Check that you have internet and that the frecu is still open.';
 	@override String get noInternet => 'You\'re offline';
@@ -900,6 +901,18 @@ class _Translations$lobby$join$bluetooth$en extends Translations$lobby$join$blue
 	@override String get unreachableHint => 'Move closer to their phone and try again.';
 }
 
+// Path: lobby.join.link
+class _Translations$lobby$join$link$en extends Translations$lobby$join$link$es {
+	_Translations$lobby$join$link$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get offAir => 'That frecu is no longer on the air.';
+	@override String get unreachable => 'Couldn\'t open the link. Check that you have internet.';
+	@override String get missingCode => 'The link is missing the frecu\'s code.';
+}
+
 // Path: lobby.join.wifi
 class _Translations$lobby$join$wifi$en extends Translations$lobby$join$wifi$es {
 	_Translations$lobby$join$wifi$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1418,6 +1431,9 @@ extension on TranslationsEn {
 			'lobby.join.bluetooth.unreachable' => 'The host isn\'t answering over Bluetooth.',
 			'lobby.join.bluetooth.unreachableHint' => 'Move closer to their phone and try again.',
 			'lobby.join.close' => 'Close',
+			'lobby.join.link.offAir' => 'That frecu is no longer on the air.',
+			'lobby.join.link.unreachable' => 'Couldn\'t open the link. Check that you have internet.',
+			'lobby.join.link.missingCode' => 'The link is missing the frecu\'s code.',
 			'lobby.join.internet' => 'Over the internet',
 			'lobby.join.internetUnreachableHint' => 'Check that you have internet and that the frecu is still open.',
 			'lobby.join.noInternet' => 'You\'re offline',
@@ -1909,11 +1925,11 @@ extension on TranslationsEn {
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
 			'messages.sosSent' => 'SOS sent to your group',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
+			_ => null,
+		} ?? switch (path) {
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',
 			'messages.sos.kicker' => 'SOS',
 			'messages.sos.title' => ({required Object name}) => '${name} needs help',
-			_ => null,
-		} ?? switch (path) {
 			'messages.sos.body' => 'Tell the group if you\'re heading there. The alarm continues until you answer.',
 			'messages.sos.onMyWay' => 'On my way',
 			'messages.sos.dismiss' => 'Got it',
