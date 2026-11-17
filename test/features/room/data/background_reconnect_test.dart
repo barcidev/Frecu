@@ -1,10 +1,12 @@
 // AC1: CUANDO un invitado pierde el socket de la frecu y se agotan los intentos de la reconexión mientras la app no está a la vista ENTONCES no se rinde: sigue intentando con la última espera de la serie y la frecu no se cierra.
 // AC2: CUANDO la app vuelve a la vista mientras el invitado sigue intentando ENTONCES corta la espera en curso, intenta enseguida y vuelve a empezar la serie de intentos; solo si esa serie se agota sin volver, la frecu se cierra con `host_unreachable`.
 // AC3: CUANDO la app está a la vista, o el invitado sigue el plan de caída de una frecu con traspaso ENTONCES la reconexión se rinde como hoy, al agotar sus intentos o sus pasos.
+// AC4: CUANDO un invitado deja de enviar latidos ENTONCES el anfitrión de la app lo da por caído a los 60 s sin mensajes suyos y, en las pruebas, el plazo sigue siendo `NetworkConstants.peerTimeout`.
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/network/network_return.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -325,6 +327,27 @@ void main() {
       await _until(() => statuses.last == const RoomStatus.connected());
 
       expect(closed(), isFalse);
+    });
+  });
+
+  group('SignalingServerDataSource', () {
+    test('AC4: el anfitrión de la app espera 60 s los latidos de un '
+        'invitado', () {
+      expect(
+        SignalingServerDataSource.guestHeartbeatTimeout,
+        const Duration(seconds: 60),
+      );
+      expect(
+        SignalingServerDataSource.guestHeartbeatTimeout,
+        greaterThan(NetworkConstants.peerTimeout),
+      );
+    });
+
+    test('AC4: en las pruebas el plazo sigue siendo el del latido', () {
+      expect(
+        SignalingServerDataSource().peerTimeout,
+        NetworkConstants.peerTimeout,
+      );
     });
   });
 }

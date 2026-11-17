@@ -59,7 +59,7 @@ En una frecu local, un invitado Android con la pantalla apagada (un Xiaomi en la
   - files: lib/features/room/data/repositories/room_reconnection.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/background_reconnect_test.dart, test/features/room/presentation/reconnects_in_background_test.dart, docs/protocolo.md
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/background_reconnect_test.dart test/features/room/presentation/reconnects_in_background_test.dart test/features/room/data/room_reconnect_test.dart
-- [ ] T2: El anfitrión espera 60 s los latidos de un invitado
+- [x] T2: El anfitrión espera 60 s los latidos de un invitado
   - files: lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/background_reconnect_test.dart, docs/protocolo.md
   - ac: AC4
   - verify: flutter test test/features/room/data/background_reconnect_test.dart test/features/room/data/seat_hold_test.dart test/features/room/data/signaling_server_test.dart

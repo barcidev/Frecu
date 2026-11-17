@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8e9b2cc6a2d196fc289e8e6274ffe97d5820244b",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:20:36.894Z",
       "doneAt": "2026-11-17T06:31:24.413Z",
-      "summary": "El invitado no se rinde mientras la app no está a la vista (keepTrying en RejoinLoop, keepReconnecting en el repositorio, reconnectsInBackground en el provider) y al volver a ella intenta enseguida y repite la serie."
+      "summary": "El invitado no se rinde mientras la app no está a la vista (keepTrying en RejoinLoop, keepReconnecting en el repositorio, reconnectsInBackground en el provider) y al volver a ella intenta enseguida y repite la serie.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "a6164509097433242f1097300a4c5b583db4cb12",
+      "startedAt": "2026-11-17T06:31:24.739Z",
+      "doneAt": "2026-11-17T06:33:09.566Z",
+      "summary": "El anfitrión de la app espera 60 s sin mensajes de un invitado (guestHeartbeatTimeout) antes de darlo por caído; en pruebas sigue el latido de 15 s. Documentado en protocolo.md."
     }
   },
   "pending": {
