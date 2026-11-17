@@ -63,7 +63,7 @@ En una frecu local, un invitado Android con la pantalla apagada (un Xiaomi en la
   - files: lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/background_reconnect_test.dart, docs/protocolo.md
   - ac: AC4
   - verify: flutter test test/features/room/data/background_reconnect_test.dart test/features/room/data/seat_hold_test.dart test/features/room/data/signaling_server_test.dart
-- [ ] T3: WifiLock en el servicio de la frecu
+- [x] T3: WifiLock en el servicio de la frecu
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, docs/plataforma.md
   - ac: AC5
   - verify: flutter build apk --debug

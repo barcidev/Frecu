@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-evitar-que-el-invitado-se-desconecte-con-la",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/evitar-que-el-invitado-se-desconecte-con-la",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
   "revision": 1,
@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a6164509097433242f1097300a4c5b583db4cb12",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:31:24.739Z",
       "doneAt": "2026-11-17T06:33:09.566Z",
-      "summary": "El anfitrión de la app espera 60 s sin mensajes de un invitado (guestHeartbeatTimeout) antes de darlo por caído; en pruebas sigue el latido de 15 s. Documentado en protocolo.md."
+      "summary": "El anfitrión de la app espera 60 s sin mensajes de un invitado (guestHeartbeatTimeout) antes de darlo por caído; en pruebas sigue el latido de 15 s. Documentado en protocolo.md.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "993d5d5fb87ca02a24a6fbc5e122e67184c09b63",
+      "startedAt": "2026-11-17T06:33:09.911Z",
+      "doneAt": "2026-11-17T06:39:00.404Z",
+      "summary": "FrecuRoomService toma un WifiLock WIFI_MODE_FULL_HIGH_PERF junto al wake lock y lo suelta al detenerse; sin él la frecu sigue. Documentado su límite en Android 14+ en plataforma.md."
     }
   },
   "pending": {
