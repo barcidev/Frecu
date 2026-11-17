@@ -52,7 +52,7 @@ Que la frecu en Android no se corte cuando Android rechaza volver a pasar el ser
 
 ## Tareas
 
-- [ ] T1: El servicio no se detiene si falla una re-promoción
+- [x] T1: El servicio no se detiene si falla una re-promoción
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, docs/plataforma.md
   - ac: AC1
   - verify: flutter build apk --debug

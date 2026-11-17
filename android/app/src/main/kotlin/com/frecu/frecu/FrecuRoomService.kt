@@ -176,6 +176,9 @@ class FrecuRoomService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
+    /** Ya pasó a primer plano alguna vez (las siguientes son re-promociones). */
+    private var foreground = false
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -248,7 +251,9 @@ class FrecuRoomService : Service() {
      * micrófono y, mientras se comparten, ubicación y audio del teléfono
      * (`mediaProjection`). Si Android no deja la ubicación, sigue sin ella;
      * si tampoco deja la proyección, solo con el micrófono. Devuelve si quedó
-     * con el tipo `mediaProjection`.
+     * con el tipo `mediaProjection`. Si ninguno funciona, solo el primer
+     * arranque detiene el servicio; una re-promoción fallida lo deja como
+     * estaba y queda registrada.
      */
     private fun promote(): Boolean {
         val notification = build()
@@ -260,11 +265,19 @@ class FrecuRoomService : Service() {
         for (types in attempts) {
             try {
                 ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types)
+                foreground = true
                 showInPlayer()
                 return hasProjection(types)
             } catch (e: Exception) {
                 Log.w(TAG, "Foreground with types $types refused", e)
             }
+        }
+        if (foreground) {
+            // Re-promoción rechazada (Android 14+ desde segundo plano, por
+            // ejemplo al detener compartir con la pantalla bloqueada): sigue
+            // en primer plano con los tipos de antes, su wake lock y la voz.
+            Log.e(TAG, "Could not promote the room service again; keeping it")
+            return false
         }
         Log.e(TAG, "Could not start the room service in the foreground")
         stopSelf()
