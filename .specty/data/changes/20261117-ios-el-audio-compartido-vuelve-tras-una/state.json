@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-ios-el-audio-compartido-vuelve-tras-una",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ios-el-audio-compartido-vuelve-tras-una",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "00d974251c52567b3602dd54136b853e2b1b5b87",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:49:23.745Z",
       "doneAt": "2026-11-17T15:50:56.075Z",
-      "summary": "StereoPlayoutDevice rearranca el motor al terminar una interrupción (con reintentos) y lo rehace tras el reinicio de servicios de medios; los fallos de arranque y de candidatos ICE se registran con Logger app.frecu/share_audio."
+      "summary": "StereoPlayoutDevice rearranca el motor al terminar una interrupción (con reintentos) y lo rehace tras el reinicio de servicios de medios; los fallos de arranque y de candidatos ICE se registran con Logger app.frecu/share_audio.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5908f73985acf51885d273cba4ce767eda790b0f",
+      "startedAt": "2026-11-17T15:50:56.567Z",
+      "doneAt": "2026-11-17T15:51:12.126Z",
+      "summary": "docs/audio.md documenta el rearranque tras interrupciones, el rehacer del motor tras el reinicio de servicios de medios y el registro share_audio."
     }
   },
   "pending": {

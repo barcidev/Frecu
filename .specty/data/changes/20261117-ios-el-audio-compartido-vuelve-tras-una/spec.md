@@ -56,7 +56,7 @@ En un iPhone que recibe audio compartido, el `AVAudioEngine` propio de `StereoPl
   - files: ios/Runner/StereoPlayoutDevice.swift, ios/Runner/ShareAudioReceiver.swift
   - ac: AC1, AC2, AC3
   - verify: flutter build ios --simulator --debug --no-codesign
-- [ ] T2: Documentar la recuperación en docs/audio.md
+- [x] T2: Documentar la recuperación en docs/audio.md
   - files: docs/audio.md
   - ac: AC1, AC2, AC3
   - verify: flutter analyze
