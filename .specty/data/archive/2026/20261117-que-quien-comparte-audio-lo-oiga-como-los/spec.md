@@ -89,3 +89,27 @@ Hoy, quien comparte audio desde Android oye la música directamente de la app de
 - R1: Si A1 falla en algún teléfono (la captura baja con el multimedia), los receptores oirían silencio. Mitigación: probarlo en el Samsung y el Xiaomi antes de publicar; si falla, apagar el monitor es quitar la llamada a `setMonitor` en el repositorio.
 - R2: Si algún teléfono no crea el `AudioTrack` de voz en coma flotante estéreo, quien comparte oiría silencio con el multimedia apagado. Mitigación: queda en el registro (`Could not create the shared audio output`) y se anota para probarlo en teléfonos.
 - R3: `FrecuShareAudio.kt` y `ShareAudioPlayer.kt` también pueden tocarse en el cambio del micrófono con auriculares. Mitigación: cambios puntuales y la lógica nueva en un archivo aparte.
+
+## Cierre
+
+### Resumen
+
+Quien comparte audio desde Android ahora lo oye como los receptores. Con la primera respuesta a su oferta, el repositorio pide `setMonitor`. `ShareAudioMonitor.kt` silencia el multimedia (si no lo estaba) y reproduce la captura por un `ShareAudioPlayer` de voz, con la curva tipo Bose y el limitador. Dart lleva la entrada suave, la bajada al 25 % cuando alguien habla y las curvas del 100 % con `SharedAudioPlayback`, que también sacó el volumen y la curva del repositorio (P263). Al irse el último oyente, al detener o al reabrir Frecu tras morir compartiendo, el multimedia vuelve.
+
+### Desviaciones
+
+- `FrecuShareAudio.handle` pasaba de 50 líneas: los tres métodos del monitor van en `handleMonitor`, y `setTone` y `setMonitorTone` comparten la lectura de las curvas (`setTone(call, result) { … }`).
+- `docs/dominio.md` gana el término «Escucha propia».
+
+### Decisiones
+
+- El monitor se enciende y se apaga según quienes respondieron (`_listenersChanged` → `_syncMonitor`), sin espera: si se rehacen todos los enlaces, la app de origen suena directo hasta la nueva respuesta.
+- La escucha propia no usa el volumen ni el silencio elegidos para el audio ajeno (`sharedAudioMonitorVolume` = 1), como pidió el usuario.
+- Antes de que Dart fije el volumen, el reproductor del monitor nace en 0, para no sonar fuerte antes de la entrada suave.
+- Si Android no deja silenciar el multimedia (`isStreamMute` sigue falso), no hay monitor: mejor la app de origen sola que oír las dos.
+
+### Pendientes
+
+- P341: confirmar en el Samsung y el Xiaomi que la captura no depende del volumen multimedia (A1).
+- P342: probar en teléfonos la escucha propia (AC7): latencia ~0,1 s, nivel con los botones de llamada, bajada al 25 %, salidas y mono, y que el multimedia vuelva.
+- `share_audio_repository_impl.dart` (429 líneas de código) y `FrecuShareAudio.kt` (479) siguen sobre el aviso de 300 líneas; quedan por debajo del máximo.

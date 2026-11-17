@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-que-quien-comparte-audio-lo-oiga-como-los",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/que-quien-comparte-audio-lo-oiga-como-los",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:7f58329deb4216a8ebad5e16c57735686ed1b6947464b7c2b0ce2ab423b095c3",
@@ -83,12 +83,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "1b2db8307f62eac37fa6d0dcee093b7abffa25fa",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:15:56.329Z",
       "doneAt": "2026-11-17T06:25:33.278Z",
-      "summary": "ShareAudioMonitor.kt silencia el multimedia (si no lo estaba) y reproduce la captura por un ShareAudioPlayer de voz con curva y limitador; lo devuelve al apagarse, al soltar la captura o al volver tras morir. Documentado en docs/audio.md."
+      "summary": "ShareAudioMonitor.kt silencia el multimedia (si no lo estaba) y reproduce la captura por un ShareAudioPlayer de voz con curva y limitador; lo devuelve al apagarse, al soltar la captura o al volver tras morir. Documentado en docs/audio.md.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -100,5 +100,6 @@
     "AC": 7,
     "T": 4,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T06:31:13.354Z"
 }
