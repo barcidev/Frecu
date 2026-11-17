@@ -48,7 +48,7 @@ Comprobar en teléfonos reales, con el Worker ya desplegado en `join.frecu.app`,
   - files: android/app/src/main/AndroidManifest.xml, lib/features/lobby/presentation/pages/lobby_page.dart
   - ac: AC1, AC2, AC4
   - verify: flutter test test/platform test/features/lobby/presentation/invite_https_link_test.dart test/features/lobby/data/invite_links_datasource_test.dart
-- [ ] T2: Tocar el enlace en un chat con y sin la app en Android, y en iPhone, con la persona, y corregir o anotar lo que falle
+- [x] T2: Tocar el enlace en un chat con y sin la app en Android, y en iPhone, con la persona, y corregir o anotar lo que falle
   - files: android/app/src/main/AndroidManifest.xml, lib/features/lobby/presentation/pages/lobby_page.dart
   - ac: AC3, AC4
   - verify: flutter test test/platform test/features/lobby/presentation/invite_https_link_test.dart test/features/lobby/data/invite_links_datasource_test.dart
