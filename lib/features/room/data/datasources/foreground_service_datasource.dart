@@ -143,13 +143,14 @@ class RoomNotificationContent {
   /// Tocar la tarjeta abre la frecu con el QR (anfitrión solo).
   final bool tapInvites;
 
-  /// Forma en que viaja al servicio nativo.
-  Map<String, Object?> toMap() => {
+  /// Forma en que viaja al servicio nativo. Con [keepArt] la carátula no
+  /// viaja: el servicio reutiliza la que ya tiene decodificada.
+  Map<String, Object?> toMap({bool keepArt = false}) => {
     'title': title,
     'subtitle': subtitle,
     'note': note,
     'accent': accent,
-    'art': art,
+    if (keepArt) 'keepArt': true else 'art': art,
     'buttons': [for (final button in buttons) button.toMap()],
     'tapInvites': tapInvites,
   };
@@ -253,6 +254,11 @@ class ForegroundServiceDataSource {
   /// arranque con [_roomName] y [_status].
   RoomNotificationContent? _content;
 
+  /// Última carátula que tiene el servicio nativo ([_artSent]): si la
+  /// siguiente es la misma, no se reenvía ni se vuelve a decodificar.
+  Uint8List? _sentArt;
+  bool _artSent = false;
+
   final StreamController<int> _leaveRequests =
       StreamController<int>.broadcast();
   final StreamController<RoomNotificationAction> _actions =
@@ -327,6 +333,8 @@ class ForegroundServiceDataSource {
       if (_content == null) await _send('update', _baseContent().toMap());
       return;
     }
+    // Tras arrancar, la primera tarjeta lleva su carátula completa.
+    _forgetArt();
     final texts = _texts();
     await _send('start', {
       'channelName': texts.channelName,
@@ -353,7 +361,10 @@ class ForegroundServiceDataSource {
     // Fuera de la frecu no se guarda: la próxima empezaría con este.
     if (!_isRunning) return;
     _content = content;
-    await _send('update', content.toMap());
+    final keepArt = _artSent && identical(content.art, _sentArt);
+    _sentArt = content.art;
+    _artSent = true;
+    await _send('update', content.toMap(keepArt: keepArt));
   }
 
   /// Suma o quita el tipo `location` al servicio. Android solo deja sumarlo
@@ -370,7 +381,13 @@ class ForegroundServiceDataSource {
     _isRunning = false;
     _locationActive = false;
     _content = null;
+    _forgetArt();
     await _send('stop', null);
+  }
+
+  void _forgetArt() {
+    _sentArt = null;
+    _artSent = false;
   }
 
   /// Contenido de arranque: el nombre de la frecu, su estado y «Salir».

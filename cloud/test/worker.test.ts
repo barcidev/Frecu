@@ -82,8 +82,13 @@ async function upgrade(
   });
 }
 
-async function connectHost(id: string, secret = "secreto"): Promise<TestSocket> {
-  const res = await upgrade(`/rooms/${id}/host?secret=${secret}`);
+async function connectHost(
+  id: string,
+  secret = "secreto",
+  headers: Record<string, string> = {},
+  query = "",
+): Promise<TestSocket> {
+  const res = await upgrade(`/rooms/${id}/host?secret=${secret}${query}`, headers);
   expect(res.status).toBe(101);
   const host = new TestSocket(res.webSocket!);
   // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
@@ -110,6 +115,28 @@ async function joinGuest(
   const open = await host.nextJson();
   expect(open.t).toBe("open");
   return { guest, c: open.c as string };
+}
+
+/** `POST /rooms/<id>/turn` desde [ip]. */
+function postTurn(id: string, ip: string): Promise<Response> {
+  return worker().fetch(`${BASE}/rooms/${id}/turn`, {
+    method: "POST",
+    headers: { "CF-Connecting-IP": ip },
+  });
+}
+
+/** Cuántas veces se llamó a la API de TURN de Cloudflare. */
+function turnApiCalls(spy: ReturnType<typeof mockTurnApi>): number {
+  return spy.mock.calls.filter(([input]) =>
+    String(input instanceof Request ? input.url : input).startsWith(TURN_API),
+  ).length;
+}
+
+let ipCounter = 0;
+/** Una IP de documentación distinta por llamada (el límite va por IP). */
+function newIp(): string {
+  ipCounter += 1;
+  return `198.51.${Math.floor(ipCounter / 250)}.${(ipCounter % 250) + 1}`;
 }
 
 /** Intercepta solo las llamadas a la API de TURN de Cloudflare. */
@@ -318,7 +345,7 @@ describe("TURN", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe(
       "Bearer secreto-de-prueba",
     );
-    expect(JSON.parse(init.body as string)).toEqual({ ttl: 86400 });
+    expect(JSON.parse(init.body as string)).toEqual({ ttl: 14400 });
   });
 
   it("no duplica el STUN si Cloudflare ya lo trae", async () => {
@@ -332,6 +359,66 @@ describe("TURN", () => {
       method: "POST",
     });
     expect(await res.json()).toEqual({ iceServers: servers });
+  });
+
+  it("AC8: una IP sin socket en la sala recibe 403 sin pedir a Cloudflare", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
+    await joinGuest(id, host, newIp());
+    const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
+    const res = await postTurn(id, newIp());
+    expect(res.status).toBe(403);
+    expect(turnApiCalls(spy)).toBe(0);
+  });
+
+  it("AC8: el anfitrión y un invitado conectado reciben 200 con ttl de 4 h", async () => {
+    const id = newRoomId();
+    const hostIp = newIp();
+    const guestIp = newIp();
+    const host = await connectHost(id, "secreto", { "CF-Connecting-IP": hostIp });
+    await joinGuest(id, host, guestIp);
+    const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
+    expect((await postTurn(id, hostIp)).status).toBe(200);
+    expect((await postTurn(id, guestIp)).status).toBe(200);
+    expect(turnApiCalls(spy)).toBe(2);
+    for (const [input, init] of spy.mock.calls) {
+      if (!String(input).startsWith(TURN_API)) continue;
+      expect(JSON.parse(init!.body as string)).toEqual({ ttl: 14400 });
+    }
+  });
+
+  it("AC8: un invitado que ya se fue recibe 403", async () => {
+    const id = newRoomId();
+    const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
+    const guestIp = newIp();
+    const { guest } = await joinGuest(id, host, guestIp);
+    guest.ws.close(1000, "adiós");
+    expect((await host.nextJson()).t).toBe("close");
+    mockTurnApi(() => Response.json({ iceServers: [] }));
+    expect((await postTurn(id, guestIp)).status).toBe(403);
+  });
+
+  it("AC8: en un traspaso, el que toma la frecu recibe 200 y el retirado 403", async () => {
+    const id = newRoomId();
+    const oldIp = newIp();
+    const newHostIp = newIp();
+    await connectHost(id, "secreto", { "CF-Connecting-IP": oldIp }, "&term=1");
+    await connectHost(id, "secreto", { "CF-Connecting-IP": newHostIp }, "&term=2");
+    mockTurnApi(() => Response.json({ iceServers: [] }));
+    expect((await postTurn(id, newHostIp)).status).toBe(200);
+    expect((await postTurn(id, oldIp)).status).toBe(403);
+  });
+
+  it("AC9: pasado el límite por minuto, la misma IP recibe 429 sin pedir a Cloudflare", async () => {
+    const id = newRoomId();
+    const ip = newIp();
+    await connectHost(id, "secreto", { "CF-Connecting-IP": ip });
+    const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) statuses.push((await postTurn(id, ip)).status);
+    expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
+    expect(statuses[10]).toBe(429);
+    expect(turnApiCalls(spy)).toBe(10);
   });
 
   it("responde 502 si Cloudflare falla", async () => {

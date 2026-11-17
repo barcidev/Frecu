@@ -1,10 +1,14 @@
 package com.frecu.frecu
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.content.ContextCompat
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -31,15 +35,22 @@ import org.webrtc.NetworkMonitorAutoDetect
  * identificador de su red si la tiene (WebRTC ata los sockets a ella) o, si no,
  * con la red sin especificar (0), con la que WebRTC no los ata y salen directo
  * por la interfaz. Las demás redes siguen igual. La zona Wi-Fi se vuelve a
- * mirar cada pocos segundos, por si se enciende o se apaga con la frecu
- * abierta.
+ * mirar cuando Android avisa que cambió (zona Wi-Fi, anclaje o sus redes), por
+ * si se enciende o se apaga con la frecu abierta, y como respaldo cada
+ * [RESCAN_MS].
  */
 internal class HotspotNetworkDetector(
     private val observer: NetworkChangeDetector.Observer,
     private val context: Context,
 ) : NetworkChangeDetector {
-    private val inner = NetworkMonitorAutoDetect(ForwardingObserver(), context)
+    // Antes de [inner]: sus avisos pueden llegar mientras se construye.
     private val handler = Handler(Looper.getMainLooper())
+
+    /** Miradas tras un aviso: la interfaz tarda un poco en tener su IPv4. */
+    private val soon = Runnable { if (!destroyed) refresh() }
+    private val later = Runnable { if (!destroyed) refresh() }
+
+    private val inner = NetworkMonitorAutoDetect(ForwardingObserver(), context)
 
     @Volatile
     private var hotspot: List<NetworkInformation> = scan()
@@ -55,8 +66,39 @@ internal class HotspotNetworkDetector(
         }
     }
 
+    /** Avisos de Android de la zona Wi-Fi y del anclaje. */
+    private val changes = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = changed()
+    }
+
+    private val listening: Boolean = try {
+        // Exportado: los manda el sistema; uno falso solo hace mirar de nuevo.
+        ContextCompat.registerReceiver(
+            context,
+            changes,
+            IntentFilter().apply {
+                addAction(WIFI_AP_STATE_CHANGED)
+                addAction(TETHER_STATE_CHANGED)
+            },
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        true
+    } catch (error: Exception) {
+        Log.w(TAG, "Could not listen for hotspot changes", error)
+        false
+    }
+
     init {
         handler.postDelayed(rescan, RESCAN_MS)
+    }
+
+    /** Algo cambió en la red: mira la zona Wi-Fi en un momento y otra vez después. */
+    private fun changed() {
+        if (destroyed) return
+        handler.removeCallbacks(soon)
+        handler.removeCallbacks(later)
+        handler.postDelayed(soon, SOON_MS)
+        handler.postDelayed(later, LATER_MS)
     }
 
     override fun getCurrentConnectionType(): ConnectionType {
@@ -79,6 +121,15 @@ internal class HotspotNetworkDetector(
     override fun destroy() {
         destroyed = true
         handler.removeCallbacks(rescan)
+        handler.removeCallbacks(soon)
+        handler.removeCallbacks(later)
+        if (listening) {
+            try {
+                context.unregisterReceiver(changes)
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not stop listening for hotspot changes", error)
+            }
+        }
         inner.destroy()
     }
 
@@ -147,11 +198,15 @@ internal class HotspotNetworkDetector(
         override fun onConnectionTypeChanged(newConnectionType: ConnectionType) =
             observer.onConnectionTypeChanged(newConnectionType)
 
-        override fun onNetworkConnect(networkInfo: NetworkInformation) =
+        override fun onNetworkConnect(networkInfo: NetworkInformation) {
             observer.onNetworkConnect(networkInfo)
+            changed()
+        }
 
-        override fun onNetworkDisconnect(networkHandle: Long) =
+        override fun onNetworkDisconnect(networkHandle: Long) {
             observer.onNetworkDisconnect(networkHandle)
+            changed()
+        }
 
         override fun onNetworkPreference(types: List<ConnectionType>, preference: Int) =
             observer.onNetworkPreference(types, preference)
@@ -165,7 +220,16 @@ internal class HotspotNetworkDetector(
         /** Red sin especificar: WebRTC no ata los sockets de esta interfaz. */
         const val UNSPECIFIED_HANDLE = 0L
 
-        private const val RESCAN_MS = 5_000L
+        /** Repaso de respaldo, por si algún aviso no llega. */
+        private const val RESCAN_MS = 30_000L
+
+        /** Miradas tras un aviso de cambio. */
+        private const val SOON_MS = 500L
+        private const val LATER_MS = 3_000L
+
+        /** Difusiones del sistema (constantes ocultas de `WifiManager` y `ConnectivityManager`). */
+        private const val WIFI_AP_STATE_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
+        private const val TETHER_STATE_CHANGED = "android.net.conn.TETHER_STATE_CHANGED"
 
         /** Nombres de interfaces de zona Wi-Fi y anclaje (como `tetherable*Regexs`). */
         private val HOTSPOT_INTERFACE =
