@@ -54,3 +54,22 @@ Hoy no hay ninguna prueba que arranque la app real (con `bootstrap`, plugins y C
 ## Riesgos
 
 - R1: Un simulador con una frecu abierta ocupa el puerto 47800 del Mac — la prueba no abre frecu, así que no lo usa.
+
+## Cierre
+
+### Resumen
+
+`integration_test` (SDK) en `dev_dependencies` e `integration_test/app_test.dart`, que arranca la app real con `main()` y comprueba que llega a `PermissionsPage` o `LobbyPage` en 20 s como máximo. `docs/fases.md` explica cómo correrla. AC1 comprobado a mano: `flutter test integration_test -d <iPhone 17 Pro>` pasó en el simulador (Crashlytics desactivado sin configuración).
+
+### Desviaciones
+
+- `ios/Podfile.lock` no se incluye: `pod install` le añadió el pod `integration_test` y también los de Firebase de C6, que son de C11. Se dejó fuera para no chocar con ese corte.
+
+### Decisiones
+
+- La prueba avanza con `pump` hasta un límite en vez de `pumpAndSettle` por las animaciones en bucle, y restaura `FlutterError.onError` porque `bootstrap` lo reemplaza.
+
+### Pendientes
+
+- Añadir el pod `integration_test` a `ios/Podfile.lock` junto con o después de C11 (anotado en la memoria de Specty).
+- Correrla también en un emulador Android.

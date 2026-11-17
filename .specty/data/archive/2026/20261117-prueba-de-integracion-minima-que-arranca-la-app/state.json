@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-prueba-de-integracion-minima-que-arranca-la-app",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/prueba-de-integracion-minima-que-arranca-la-app",
   "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:0b525c7fa27ef5d45d90a4f32cd9fd880344d4700914b0c15896578b584f4bc3",
@@ -52,12 +52,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8dfb97ae0f68651f09da1ca50880b28a3010b7f2",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:42:37.477Z",
       "doneAt": "2026-11-17T19:42:57.495Z",
-      "summary": "docs/fases.md: cómo correr la prueba de integración (comando, dispositivo, puerto 47800 y Podfile.lock)"
+      "summary": "docs/fases.md: cómo correr la prueba de integración (comando, dispositivo, puerto 47800 y Podfile.lock)",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -70,5 +70,6 @@
     "T": 2,
     "R": 1,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T19:43:06.165Z"
 }
