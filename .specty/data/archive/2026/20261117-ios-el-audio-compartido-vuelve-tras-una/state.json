@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "20261117-ios-el-audio-compartido-vuelve-tras-una",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/ios-el-audio-compartido-vuelve-tras-una",
+  "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d94e067b2778b2463c9ffb8806577998f5715dbfed0f680e00badb5eaadba733",
+    "at": "2026-11-17T15:49:23.367Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:6a4797a223f07b548fe3a054126dd3744a7a5fe8a2308aaa785909b45ce3024a",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:111629936c94313f41a17940abd9434e776f53beabd2632ca42347ea2fc81b61",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:18948840bf3996fe18ae9dd72cf6d48aa7567647c2f356b588e3508b664b9bd3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "00d974251c52567b3602dd54136b853e2b1b5b87",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:49:23.745Z",
+      "doneAt": "2026-11-17T15:50:56.075Z",
+      "summary": "StereoPlayoutDevice rearranca el motor al terminar una interrupción (con reintentos) y lo rehace tras el reinicio de servicios de medios; los fallos de arranque y de candidatos ICE se registran con Logger app.frecu/share_audio.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "5908f73985acf51885d273cba4ce767eda790b0f",
+      "attempts": 1,
+      "startedAt": "2026-11-17T15:50:56.567Z",
+      "doneAt": "2026-11-17T15:51:12.126Z",
+      "summary": "docs/audio.md documenta el rearranque tras interrupciones, el rehacer del motor tras el reinicio de servicios de medios y el registro share_audio.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-17T15:53:04.191Z"
+}
