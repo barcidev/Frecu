@@ -11,6 +11,7 @@
 
 import { STRINGS, pickLang, type Lang, type Strings } from "./i18n";
 import { AudioOut, Call, requestMic } from "./call";
+import { diag, enableDiag } from "./diag";
 import type { Phase } from "./session";
 import { endedView, offAirView } from "./ui/closed";
 import {
@@ -85,7 +86,25 @@ function storage(): StorageLike | null {
   }
 }
 
+/**
+ * Diagnóstico para pruebas reales: solo con `?diag=1` (o la marca
+ * `frecu.diag` guardada). Registra errores, red y visibilidad; se lee con
+ * `frecuDiag.dump()`.
+ */
+function bootDiag(): void {
+  if (!enableDiag(location.search, storage(), window)) return;
+  addEventListener("error", (e) => diag.event("error", { message: e.message, at: `${e.lineno}:${e.colno}` }));
+  addEventListener("unhandledrejection", (e) => diag.event("rejection", { reason: String(e.reason) }));
+  addEventListener("online", () => diag.event("online"));
+  addEventListener("offline", () => diag.event("offline"));
+  document.addEventListener("visibilitychange", () => diag.event("visibility", { state: document.visibilityState }));
+  addEventListener("pagehide", (e) => diag.event("pagehide", { persisted: e.persisted }));
+  const conn = (navigator as { connection?: EventTarget & { type?: string; effectiveType?: string } }).connection;
+  conn?.addEventListener?.("change", () => diag.event("net", { type: conn.type, eff: conn.effectiveType }));
+}
+
 function boot(): void {
+  bootDiag();
   const lang = pickLang(navigator.languages?.length ? navigator.languages : [navigator.language]);
   const t = STRINGS[lang];
   document.documentElement.lang = lang;

@@ -133,6 +133,36 @@ framework de UI:
   frecus por internet (las locales no dan TURN). La app tiene su equivalente
   con `--dart-define=FRECU_FORCE_RELAY=true`.
 
+- `diag=1` (**solo para pruebas reales**): registro de diagnóstico en el
+  propio navegador (`guest/diag.ts`). Va en la consulta, antes del fragmento:
+  `https://join.frecu.app/<alias>?diag=1#4827` o `/j/<id>?diag=1#c=…`. Queda
+  activo en ese navegador para las próximas cargas (marca `frecu.diag` en
+  `localStorage`); también se activa con `localStorage.setItem('frecu.diag','1')`
+  y se apaga con `frecuDiag.off()`. Apagado no cambia nada ni escribe nada.
+  - Guarda líneas `<hora ISO con ms> <evento> clave=valor …` en `localStorage`
+    bajo `frecu.diag.log`, con tope de 1,5 MB (descarta lo más viejo).
+  - Leerlo desde la consola (en Android, `chrome://inspect`; en iPhone, Safari
+    > Desarrollo): `copy(frecuDiag.dump())` o `frecuDiag.dump()`. Si la página
+    ya no está en la frecu, sirve igual: `localStorage.getItem('frecu.diag.log')`.
+    Borrarlo: `frecuDiag.clear()`.
+  - Eventos: `diag_on`, `ws_open`/`ws_close` (código)/`ws_error`, `phase`
+    (fase y reconexión), `welcome`, `peer_joined`/`peer_left`, `signal`
+    (offer/answer), `suspended`, `rejoined`, `turn` (código HTTP y ms),
+    `pc_new`/`pc_state` (cada enlace de voz `mesh#n` o de audio compartido
+    `share#n`), `end`, `error`/`rejection`, `online`/`offline`, `visibility`,
+    `net`, `pagehide`.
+  - Muestreo cada 10 s (cada 2 s mientras alguien habla): `snap` (fase,
+    personas, quién habla, enlaces, latido: `beats`, `pings`,
+    `beatAckAgoMs`, `pongAgoMs`, `msgAgoMs`, visibilidad, `online`, tipo de
+    red, micrófono) y una línea `pc` por enlace: estados, par de candidatos
+    (`relay/udp->srflx`, sin direcciones), `rttMs` y, del audio entrante,
+    `in.level`, `in.jitterMs`, `in.jbMs` (retardo medio del jitter buffer),
+    `in.lost`, `in.pkts`, `in.concealedPct`, `in.cuts` (cortes audibles),
+    `in.decel`/`in.accel`, `in.bytes` e `in.kbps`; del saliente `out.*` y
+    `remoteIn.*`.
+  - Sin datos personales: ni nombres, ni código, ni IPs, ni ubicación; los ids
+    van recortados a 6 caracteres.
+
 
 ```bash
 npm install
