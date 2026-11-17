@@ -57,7 +57,7 @@ Hoy entrar a una frecu pausa la música y la navegación de otras apps (Spotify,
 
 ## Tareas
 
-- [ ] T1: Sesión de audio que deja sonar a otras apps y baja solo cuando se le pide
+- [x] T1: Sesión de audio que deja sonar a otras apps y baja solo cuando se le pide
   - files: lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/other_audio_focus_test.dart
   - ac: AC1, AC4
   - verify: flutter analyze && flutter test test/features/room/data/other_audio_focus_test.dart test/features/room/data/audio_session_datasource_test.dart

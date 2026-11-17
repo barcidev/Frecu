@@ -10,27 +10,40 @@ import 'package:frecu/core/logging/app_logger.dart';
 class AudioSessionDataSource {
   /// Constructor con inyección opcional de sesión, setters de speaker, del
   /// dispositivo de comunicación de Android, cambios del gestor de audio de
-  /// WebRTC y plataforma.
+  /// WebRTC, configuración de audio de WebRTC, puerto de salida de iOS y
+  /// plataforma.
   AudioSessionDataSource({
     this._session,
-    Future<void> Function(bool enabled)? speakerphoneSetter,
-    Future<void> Function()? speakerphoneWithBluetoothSetter,
+    this._speakerphoneSetter,
+    this._speakerphoneWithBluetoothSetter,
     Future<bool> Function(String route, String? name)? communicationRouteSetter,
     this._webRtcDeviceChanges,
+    Future<void> Function(AndroidAudioConfiguration config)?
+    androidWebRtcConfigurer,
+    Future<void> Function(AppleAudioConfiguration config)?
+    appleWebRtcConfigurer,
+    Future<void> Function(AVAudioSessionPortOverride port)? iosPortOverrider,
     bool? isAndroid,
     bool? isIos,
-  }) : _speakerphoneSetter = speakerphoneSetter ?? _setSpeakerphone,
-       _speakerphoneWithBluetoothSetter =
-           speakerphoneWithBluetoothSetter ??
-           Helper.setSpeakerphoneOnButPreferBluetooth,
-       _communicationRouteSetter =
+  }) : _communicationRouteSetter =
            communicationRouteSetter ?? _setCommunicationRoute,
+       _androidWebRtcConfigurer =
+           androidWebRtcConfigurer ?? Helper.setAndroidAudioConfiguration,
+       _appleWebRtcConfigurer =
+           appleWebRtcConfigurer ?? Helper.setAppleAudioConfiguration,
+       _iosPortOverrider = iosPortOverrider ?? _overrideIosPort,
        _isAndroid = isAndroid ?? Platform.isAndroid,
        _isIos = isIos ?? Platform.isIOS;
 
   AudioSession? _session;
-  final Future<void> Function(bool enabled) _speakerphoneSetter;
-  final Future<void> Function() _speakerphoneWithBluetoothSetter;
+  final Future<void> Function(bool enabled)? _speakerphoneSetter;
+  final Future<void> Function()? _speakerphoneWithBluetoothSetter;
+  final Future<void> Function(AndroidAudioConfiguration config)
+  _androidWebRtcConfigurer;
+  final Future<void> Function(AppleAudioConfiguration config)
+  _appleWebRtcConfigurer;
+  final Future<void> Function(AVAudioSessionPortOverride port)
+  _iosPortOverrider;
   final Future<bool> Function(String route, String? name)
   _communicationRouteSetter;
   final Stream<void>? _webRtcDeviceChanges;
@@ -154,7 +167,14 @@ class AudioSessionDataSource {
   /// Activa o desactiva la salida por altavoz del dispositivo.
   Future<void> setSpeakerphoneOn(bool enable) async {
     try {
-      await _speakerphoneSetter(enable);
+      final setter = _speakerphoneSetter;
+      if (setter != null) {
+        await setter(enable);
+      } else if (_isIos) {
+        await _setIosRoute(speaker: enable, preferBluetooth: false);
+      } else {
+        await _setSpeakerphone(enable);
+      }
       AppLogger.i('Speakerphone set to $enable');
     } on Object catch (e) {
       AppLogger.w('Failed to set speakerphone on: $e');
@@ -165,7 +185,14 @@ class AudioSessionDataSource {
   /// Activa el altavoz prefiriendo dispositivos Bluetooth conectados si existen.
   Future<void> setSpeakerphoneOnButPreferBluetooth() async {
     try {
-      await _speakerphoneWithBluetoothSetter();
+      final setter = _speakerphoneWithBluetoothSetter;
+      if (setter != null) {
+        await setter();
+      } else if (_isIos) {
+        await _setIosRoute(speaker: false, preferBluetooth: true);
+      } else {
+        await Helper.setSpeakerphoneOnButPreferBluetooth();
+      }
       AppLogger.i('Speakerphone set with Bluetooth preference');
     } on Object catch (e) {
       AppLogger.w('Failed to set speakerphone with Bluetooth preference: $e');
@@ -193,31 +220,101 @@ class AudioSessionDataSource {
     }
   }
 
-  /// Inicializa y configura la sesión de audio para comunicación de voz VoIP.
+  /// Fuerza o suelta el altavoz en iOS (`AVAudioSession` solo existe allí).
+  static Future<void> _overrideIosPort(AVAudioSessionPortOverride port) =>
+      AVAudioSession().overrideOutputAudioPort(port);
+
+  /// Opciones de la categoría de iOS para la voz: se mezcla con las demás
+  /// apps (no las pausa) y lleva `defaultToSpeaker` solo con [speaker], como
+  /// las que fija flutter_webrtc para cada ruta.
+  static Set<AppleAudioCategoryOption> iosCategoryOptions({
+    required bool speaker,
+  }) => {
+    AppleAudioCategoryOption.mixWithOthers,
+    AppleAudioCategoryOption.allowBluetooth,
+    AppleAudioCategoryOption.allowBluetoothA2DP,
+    AppleAudioCategoryOption.allowAirPlay,
+    if (speaker) AppleAudioCategoryOption.defaultToSpeaker,
+  };
+
+  /// La categoría de la voz para WebRTC en iOS (y para cuando WebRTC
+  /// reconfigure la sesión), con [iosCategoryOptions].
+  Future<void> _configureIosWebRtc({required bool speaker}) =>
+      _appleWebRtcConfigurer(
+        AppleAudioConfiguration(
+          appleAudioCategory: AppleAudioCategory.playAndRecord,
+          appleAudioCategoryOptions: iosCategoryOptions(speaker: speaker),
+          appleAudioMode: AppleAudioMode.voiceChat,
+        ),
+      );
+
+  /// Ruta de iOS como `Helper.setSpeakerphoneOn` y
+  /// `setSpeakerphoneOnButPreferBluetooth` de flutter_webrtc, que reescriben
+  /// las opciones sin `mixWithOthers` y pausarían a las demás apps.
+  Future<void> _setIosRoute({
+    required bool speaker,
+    required bool preferBluetooth,
+  }) async {
+    await _configureIosWebRtc(speaker: speaker || preferBluetooth);
+    await _iosPortOverrider(
+      speaker
+          ? AVAudioSessionPortOverride.speaker
+          : AVAudioSessionPortOverride.none,
+    );
+  }
+
+  /// Inicializa y configura la sesión de audio para comunicación de voz VoIP
+  /// sin pausar a las demás apps: en Android ni flutter_webrtc ni la sesión
+  /// piden foco al activarla (se pide con [duckOthers] mientras suena una
+  /// voz); en iOS la categoría se mezcla con las demás apps.
   Future<void> activate() async {
     try {
       _session ??= await AudioSession.instance;
+      if (_isAndroid) {
+        await _androidWebRtcConfigurer(
+          AndroidAudioConfiguration(manageAudioFocus: false),
+        );
+      }
       await _session!.configure(
         AudioSessionConfiguration(
           avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
           avAudioSessionCategoryOptions:
               AVAudioSessionCategoryOptions.defaultToSpeaker |
-              AVAudioSessionCategoryOptions.allowBluetooth,
+              AVAudioSessionCategoryOptions.allowBluetooth |
+              AVAudioSessionCategoryOptions.mixWithOthers,
           avAudioSessionMode: AVAudioSessionMode.voiceChat,
           androidAudioAttributes: const AndroidAudioAttributes(
             contentType: AndroidAudioContentType.speech,
             usage: AndroidAudioUsage.voiceCommunication,
           ),
-          androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
+          androidAudioFocusGainType:
+              AndroidAudioFocusGainType.gainTransientMayDuck,
         ),
       );
-      await _session!.setActive(true);
+      if (!_isAndroid) {
+        await _session!.setActive(true);
+        if (_isIos) await _configureIosWebRtc(speaker: true);
+      }
       AppLogger.i('Audio session activated successfully');
     } on Object catch (e, st) {
       AppLogger.w('Failed to activate audio session: $e\n$st');
     }
     // Con la categoría nueva (Bluetooth permitido) la lista cambia.
     _refreshes.add(null);
+  }
+
+  /// En Android pide el foco `gainTransientMayDuck` (el sistema baja a las
+  /// demás apps) con [duck] y lo suelta sin él (vuelven a su volumen). En iOS
+  /// no hace nada: la categoría se mezcla y cambiar `duckOthers` con la voz
+  /// sonando obligaría a reconfigurar la sesión.
+  Future<void> duckOthers(bool duck) async {
+    if (!_isAndroid) return;
+    try {
+      _session ??= await AudioSession.instance;
+      await _session!.setActive(duck);
+    } on Object catch (e) {
+      AppLogger.w('Failed to ${duck ? 'duck' : 'unduck'} other apps: $e');
+    }
   }
 
   /// Desactiva la sesión de audio liberando el foco de audio del sistema.

@@ -6,6 +6,13 @@
   "branch": "feature/otras-apps-siguen-sonando-y-bajan-solo-mientras",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9043141cf18c7eb885db86953cfb077fd3e84da580ae2aaa69463f13e434b696",
+    "at": "2026-11-17T15:52:48.581Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -36,7 +43,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9f410447087af4febf2e467a58dafc8e30afc1d0",
+      "startedAt": "2026-11-17T15:52:49.093Z",
+      "doneAt": "2026-11-17T15:55:20.578Z",
+      "summary": "Android: audioswitch sin foco, sesión gainTransientMayDuck sin pedir foco y duckOthers(bool). iOS: mixWithOthers en audio_session y WebRTC, y rutas con setAppleAudioConfiguration + overrideOutputAudioPort."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -46,12 +63,5 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:9043141cf18c7eb885db86953cfb077fd3e84da580ae2aaa69463f13e434b696",
-    "at": "2026-11-17T15:52:48.581Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
