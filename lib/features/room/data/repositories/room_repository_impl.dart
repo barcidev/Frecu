@@ -5,6 +5,7 @@ import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/network/cloud_reach.dart';
 import 'package:frecu/core/network/lan_address.dart';
 import 'package:frecu/core/network/network_return.dart';
 import 'package:frecu/core/result/result.dart';
@@ -51,6 +52,7 @@ class RoomRepositoryImpl
     ForegroundServiceDataSource? foregroundServiceDataSource,
     CloudRelayDataSource? cloudRelayDataSource,
     this.cloudConfig = CloudConfig.fromEnvironment,
+    Future<bool> Function()? cloudReachable,
     this.signalingPort = NetworkConstants.signalingPort,
     Future<List<NetworkInterface>> Function()? networkInterfacesProvider,
     String? Function()? preferredLanInterface,
@@ -64,15 +66,11 @@ class RoomRepositoryImpl
     this._keepReconnecting,
   }) : _server = serverDataSource,
        _probe = hostProbe ?? HostProbe(),
+       _cloudReachable = cloudReachable ?? CloudReach(cloudConfig).reachable,
        _client = clientDataSource,
        _relay =
            cloudRelayDataSource ??
-           CloudRelayDataSource(
-             networkWatcher: NetworkReturnWatcher(
-               interfaces: networkInterfacesProvider ?? NetworkInterface.list,
-               pollInterval: networkReturnPollInterval,
-             ),
-           ),
+           _defaultRelay(networkInterfacesProvider, networkReturnPollInterval),
        _foregroundService =
            foregroundServiceDataSource ?? ForegroundServiceDataSource(),
        _networkInterfacesProvider =
@@ -96,6 +94,17 @@ class RoomRepositoryImpl
     _wireDataSources();
   }
 
+  /// Relé de la app, que adelanta sus reconexiones si vuelve la red.
+  static CloudRelayDataSource _defaultRelay(
+    Future<List<NetworkInterface>> Function()? interfaces,
+    Duration pollInterval,
+  ) => CloudRelayDataSource(
+    networkWatcher: NetworkReturnWatcher(
+      interfaces: interfaces ?? NetworkInterface.list,
+      pollInterval: pollInterval,
+    ),
+  );
+
   /// Avisos del servidor y del relé, y lo que el anfitrión publica para el
   /// enlace corto: el nombre y la nota de su servidor, también tras tomar la
   /// frecu.
@@ -113,6 +122,10 @@ class RoomRepositoryImpl
 
   /// Punto de encuentro del modo internet.
   final CloudConfig cloudConfig;
+
+  /// Si el teléfono alcanza el punto de encuentro ([CloudReach]): sin él,
+  /// un invitado no toma la frecu por internet ni se rinde.
+  final Future<bool> Function() _cloudReachable;
 
   /// Puerto del servidor local de la frecu (0 en pruebas: uno libre).
   final int signalingPort;

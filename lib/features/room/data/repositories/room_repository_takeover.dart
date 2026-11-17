@@ -178,6 +178,7 @@ extension _Takeover on RoomRepositoryImpl {
     } on Object catch (e, st) {
       if (session != _session) return _abandonTakeover();
       if (await _joinAsGuestIfRefused(e, state, me, target)) return;
+      if (await _resumeIfUnreachable(session, e, state, target)) return;
       AppLogger.e('Could not take over the room', e, st);
       _giveUp();
       unawaited(_server.stop());
@@ -234,6 +235,30 @@ extension _Takeover on RoomRepositoryImpl {
       displayName: target.displayName,
       peerId: me,
     );
+    _handleClientConnectionChange(false);
+    return true;
+  }
+
+  /// Si [error] es un fallo de red al tomar la frecu por internet de
+  /// [state] (sin DNS, sin conexión), no la da por perdida: cierra el relé y
+  /// el servidor que abrió, deja de ser anfitrión y vuelve a reconectar como
+  /// invitado hacia [target] con el plan de caída. `false` si es otro fallo.
+  Future<bool> _resumeIfUnreachable(
+    int session,
+    Object error,
+    RoomSuccession state,
+    _JoinTarget target,
+  ) async {
+    if (state.reach != RoomReach.internet ||
+        !CloudRelayDataSource.isUnreachable(error)) {
+      return false;
+    }
+    AppLogger.w('Takeover failed for the network: reconnecting ($error)');
+    await _relay.stop();
+    await _server.stop();
+    if (session != _session) return true;
+    _isHost = false;
+    _target = target;
     _handleClientConnectionChange(false);
     return true;
   }

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/un-invitado-sin-red-no-toma-la-frecu-ni-sale-de",
   "baseCommit": "066a3909d839260bca46d2d13214bc3ab8c20168",
   "revision": 1,
@@ -35,12 +35,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d51b7b70d6b08c5237a6314ce5ea77e0fe19f383",
+      "attempts": 1,
       "startedAt": "2026-11-17T18:04:08.693Z",
       "doneAt": "2026-11-17T18:04:50.965Z",
-      "summary": "CloudReach resuelve por DNS el host del Worker con límite de 2 s; CloudRelayDataSource.isUnreachable distingue fallos de red de rechazos de la nube; con pruebas"
+      "summary": "CloudReach resuelve por DNS el host del Worker con límite de 2 s; CloudRelayDataSource.isUnreachable distingue fallos de red de rechazos de la nube; con pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7db365072895dc876387f50a4154576fbbb02c2a",
+      "startedAt": "2026-11-17T18:04:51.265Z",
+      "doneAt": "2026-11-17T18:12:33.738Z",
+      "summary": "FailoverTake por internet exige red y nube alcanzable en toda la pasada (_CloudPass); sin nube el plan vuelve a empezar en lugar de rendirse; un fallo de red al tomar cierra relé y servidor y vuelve a reconectar; pruebas AC1–AC3"
     }
   },
   "pending": {

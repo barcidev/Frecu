@@ -18,9 +18,30 @@ extension _Reconnection on RoomRepositoryImpl {
 
   bool _stillReconnecting(int session) => session == _session && _canReconnect;
 
-  Future<void> _reconnect(int session) {
+  Future<void> _reconnect(int session) async {
+    while (true) {
+      final again = await _reconnectPass(session);
+      if (again == null) return;
+      if (!again) break;
+      if (!_stillReconnecting(session)) return;
+      AppLogger.w('Cloud unreachable: the guest keeps reconnecting');
+    }
+    if (_stillReconnecting(session)) _giveUp();
+  }
+
+  /// Una pasada de reintentos (o del plan de caída): nulo si volvió, si
+  /// tomó la frecu o si ya no hay que seguir; `true` si se agotó sin
+  /// alcanzar la nube (el plan vuelve a empezar, primero con el anfitrión,
+  /// hasta que vuelva la red) y `false` si se agotó y hay que rendirse.
+  Future<bool?> _reconnectPass(int session) async {
     final plan = _failoverPlan();
-    return _rejoin.run(
+    // Por internet, la nube debe alcanzarse durante toda la pasada del plan
+    // para tomar la frecu.
+    final reach = plan != null && plan.internet
+        ? _CloudPass(_cloudReachable)
+        : null;
+    var exhausted = false;
+    await _rejoin.run(
       active: () => _stillReconnecting(session),
       onWaiting: _onReconnectWait,
       waits: plan?.waits,
@@ -28,9 +49,11 @@ extension _Reconnection on RoomRepositoryImpl {
       keepTrying: plan == null ? _keepReconnecting : null,
       attempt: (attempt) => plan == null
           ? _attemptRejoin(session, attempt)
-          : _failoverAttempt(session, plan, attempt),
-      onGiveUp: _giveUp,
+          : _failoverAttempt(session, plan, attempt, reach),
+      onGiveUp: () => exhausted = true,
     );
+    if (!exhausted || !_stillReconnecting(session)) return null;
+    return reach != null && await reach.missed();
   }
 
   /// Cuenta la espera de la reconexión en el estado y en la notificación.
@@ -76,6 +99,7 @@ extension _Reconnection on RoomRepositoryImpl {
     int session,
     FailoverPlan plan,
     int attempt,
+    _CloudPass? reach,
   ) async {
     final target = _target;
     if (target == null) return true;
@@ -90,23 +114,39 @@ extension _Reconnection on RoomRepositoryImpl {
         );
         return _attemptRejoin(session, attempt);
       case FailoverTake():
-        final address = plan.internet ? '' : plan.myAddress;
-        if (address == null || !await _rejoin.networkUp()) return false;
-        if (!_stillReconnecting(session)) return true;
-        _takeover.previousHost = plan.lostHostName;
-        unawaited(
-          _takeOver(
-            session,
-            state: plan.state,
-            term: plan.state.term + 1,
-            address: address,
-            previousHostId: plan.lostHost,
-            target: target,
-            reason: HostChangeReason.lost,
-          ),
-        );
-        return true;
+        return _failoverTake(session, plan, target, reach);
     }
+  }
+
+  /// El paso de tomar la frecu: sin red (y, por internet, sin alcanzar la
+  /// nube en toda la pasada) no la toma y sigue reconectando.
+  Future<bool> _failoverTake(
+    int session,
+    FailoverPlan plan,
+    _JoinTarget target,
+    _CloudPass? reach,
+  ) async {
+    final address = plan.internet ? '' : plan.myAddress;
+    if (address == null) return false;
+    if (!await _rejoin.networkUp()) {
+      reach?.miss();
+      return false;
+    }
+    if (reach != null && !await reach.allowsTake()) return false;
+    if (!_stillReconnecting(session)) return true;
+    _takeover.previousHost = plan.lostHostName;
+    unawaited(
+      _takeOver(
+        session,
+        state: plan.state,
+        term: plan.state.term + 1,
+        address: address,
+        previousHostId: plan.lostHost,
+        target: target,
+        reason: HostChangeReason.lost,
+      ),
+    );
+    return true;
   }
 
   /// Un intento de volver a la frecu; `true` si volvió o si ya no hay que
@@ -164,6 +204,31 @@ extension _Reconnection on RoomRepositoryImpl {
     _succession.update(null);
     _setParticipants(const []);
   }
+}
+
+/// Alcance de la nube durante una pasada del plan de caída de una frecu
+/// por internet: se consulta al empezarla y antes de tomar la frecu. Si
+/// faltó en algún momento, los reintentos al anfitrión pudieron fallar por
+/// la red y no prueban que se cayó: no se toma y la pasada se repite.
+class _CloudPass {
+  _CloudPass(this._check) : _atStart = _check();
+
+  final Future<bool> Function() _check;
+  final Future<bool> _atStart;
+  bool _missed = false;
+
+  /// Faltó la red en esta pasada.
+  void miss() => _missed = true;
+
+  /// La nube se alcanzó al empezar la pasada y se alcanza ahora.
+  Future<bool> allowsTake() async {
+    final ok = await _atStart && await _check();
+    if (!ok) _missed = true;
+    return ok;
+  }
+
+  /// En esta pasada no se alcanzó la nube en algún momento.
+  Future<bool> missed() async => _missed || !await _atStart;
 }
 
 /// Frecu a la que volver al reconectar.

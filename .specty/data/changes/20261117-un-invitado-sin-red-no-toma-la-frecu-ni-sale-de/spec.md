@@ -52,7 +52,7 @@ Un invitado de una frecu por internet que se queda sin Wi-Fi ni datos unos segun
   - files: lib/core/network/cloud_reach.dart, lib/features/room/data/datasources/cloud_relay_datasource.dart, test/core/network/cloud_reach_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/core/network/cloud_reach_test.dart
-- [ ] T2: Sin nube no tomar ni rendirse, y volver a reconectar si la toma falla por la red
+- [x] T2: Sin nube no tomar ni rendirse, y volver a reconectar si la toma falla por la red
   - files: lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/internet_guest_offline_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data
