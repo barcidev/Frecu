@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:4c7aee94b642a38867bea2b8bfba1ad68c1f6d85393594e6d89913b984e4327d",
@@ -60,12 +60,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "23b1a62bc53bd27988e09ff4ae1c5d5216c4a7cf",
+      "attempts": 1,
       "startedAt": "2026-11-17T16:09:31.044Z",
       "doneAt": "2026-11-17T16:09:43.603Z",
-      "summary": "Quitado el await innecesario del catch de la toma (unnecessary_await_in_return)."
+      "summary": "Quitado el await innecesario del catch de la toma (unnecessary_await_in_return).",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -77,5 +77,6 @@
     "AC": 3,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T16:09:58.123Z"
 }

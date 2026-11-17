@@ -65,3 +65,27 @@ El anfitrión de una frecu por internet nota en pocos segundos que su conexión 
 
 - R1: Si la nube no contestara los ping (A1 falso), el relé se cortaría cada 5–10 s. Mitigación: probarlo contra el Worker real en C8 antes de publicar; volver a ping de aplicación si falla.
 - R2: Invitados locales que alcanzaron a entrar al servidor de una toma abandonada reciben `room_closed`. Mitigación: la ventana es de milisegundos; queda anotado.
+
+## Cierre
+
+### Resumen
+
+- El relé del anfitrión manda un ping del protocolo WebSocket cada 5 s (`pingInterval` de `IOWebSocketChannel`); sin pong, `dart:io` cierra el socket y el relé reconecta como en cualquier caída. Probado con un proxy TCP que congela la conexión sin cerrarla.
+- `_takeOver` comprueba la sesión tras abrir el servidor, tras abrir el relé y en el `catch`; si quien tomaba la frecu ya salió, `_abandonTakeover` detiene relé y servidor. Probado saliendo mientras el servidor se abre.
+- Verificado: `flutter analyze` sin avisos y `flutter test` completo en verde.
+
+### Desviaciones
+
+- T3 añadida por ajuste: quitar un `await` innecesario en el `catch` que marcó `flutter analyze` (`unnecessary_await_in_return`).
+- `_abandonTakeover` no toca nada si ya hay otra frecu viva (`_live`): el servidor y el relé serían de ella.
+
+### Decisiones
+
+- Latido con ping del protocolo y no de aplicación: no hay que cambiar ni desplegar el Worker.
+- Al abandonar la toma se usa `stop()` del relé (no `closeRoom()` con 4001): quien sale no cierra la frecu para los demás.
+
+### Pendientes
+
+- P367: comprobar en teléfono real contra el Worker desplegado que la nube contesta los ping del relé (A1).
+- P368: el relé sigue reintentando ante 4xx permanentes distintos del 409.
+- P369: invitados locales que alcanzaron a entrar a una toma abandonada reciben `room_closed`.
