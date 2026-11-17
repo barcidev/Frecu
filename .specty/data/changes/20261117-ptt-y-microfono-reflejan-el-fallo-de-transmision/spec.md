@@ -50,7 +50,7 @@ Hoy, si el micrófono no se pudo capturar o abrir, el núcleo PTT se ve «al air
 
 ## Tareas
 
-- [ ] T1: El repositorio solo marca habla si el micrófono se abrió
+- [x] T1: El repositorio solo marca habla si el micrófono se abrió
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/mic_failure_voice_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/mic_failure_voice_test.dart test/features/room/data/open_mic_voice_test.dart

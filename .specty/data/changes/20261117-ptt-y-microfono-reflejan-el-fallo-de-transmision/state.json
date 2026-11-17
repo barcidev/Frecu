@@ -6,6 +6,13 @@
   "branch": "feature/ptt-y-microfono-reflejan-el-fallo-de-transmision",
   "baseCommit": "17b35afef4b64ec488796fb198d935d79bcb783b",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3dea1100386993fabd862f0ae73cf64b0f321ff0cb97a76243323935c44f2fbc",
+    "at": "2026-11-17T16:08:26.923Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "059352ba9b5f4ffd6d0fe62da0d036a069f03779",
+      "startedAt": "2026-11-17T16:08:27.417Z",
+      "doneAt": "2026-11-17T16:10:09.425Z",
+      "summary": "startTalking falla con Failure.audio si initializeAudio terminó sin pista (_microphoneMissing) y solo marca _isTalking tras abrir el micrófono; pruebas en mic_failure_voice_test"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 5,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:3dea1100386993fabd862f0ae73cf64b0f321ff0cb97a76243323935c44f2fbc",
-    "at": "2026-11-17T16:08:26.923Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
