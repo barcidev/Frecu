@@ -93,10 +93,17 @@ class SignalingServerDataSource {
       Platform.environment.containsKey('FLUTTER_TEST') ||
       Zone.current[#test.declarer] != null;
 
-  /// Tiempo máximo de inactividad antes de considerar desconectado a un par.
+  /// Cuánto espera el anfitrión de la app los latidos de un invitado antes
+  /// de darlo por caído: más que los 15 s del latido, porque un teléfono con
+  /// la pantalla apagada puede quedarse sin red un rato y así vuelve a su
+  /// lugar. Un socket cerrado se nota igual al instante.
+  static const Duration guestHeartbeatTimeout = Duration(seconds: 60);
+
+  /// Tiempo máximo de inactividad antes de considerar desconectado a un par
+  /// ([guestHeartbeatTimeout] en la app).
   Duration get peerTimeout =>
       _configuredPeerTimeout ??
-      (_isTest ? NetworkConstants.peerTimeout : NetworkConstants.peerTimeout);
+      (_isTest ? NetworkConstants.peerTimeout : guestHeartbeatTimeout);
 
   /// Cuánto se guarda el lugar de un invitado que perdió el socket, lo que
   /// dura su reconexión; en cero (por defecto en pruebas) sale al instante.

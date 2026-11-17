@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -173,6 +174,7 @@ class FrecuRoomService : Service() {
     }
 
     private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -185,7 +187,27 @@ class FrecuRoomService : Service() {
                 setReferenceCounted(false)
                 acquire()
             }
+        wifiLock = holdWifi()
         FrecuMediaSession.setPlayer(this, true)
+    }
+
+    /**
+     * El Wi-Fi sin ahorro de energía mientras dure la frecu, también con la
+     * pantalla apagada. Desde Android 14, Android lo cambia por baja latencia,
+     * que solo rige con la pantalla encendida y la app al frente. Sin él, la
+     * frecu sigue igual.
+     */
+    @Suppress("DEPRECATION")
+    private fun holdWifi(): WifiManager.WifiLock? = try {
+        (applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
+            ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Frecu:Room")
+            ?.apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not hold the Wi-Fi lock", e)
+        null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -214,6 +236,8 @@ class FrecuRoomService : Service() {
         instance = null
         wakeLock?.run { if (isHeld) release() }
         wakeLock = null
+        wifiLock?.run { if (isHeld) release() }
+        wifiLock = null
         FrecuMediaSession.setPlayer(this, false)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
