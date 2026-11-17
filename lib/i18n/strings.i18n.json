@@ -296,8 +296,7 @@
           "message": "Sirven desde cualquier lugar y ya incluyen el código.",
           "connection": "Conexión",
           "internet": "Internet",
-          "share": "Compartir enlace",
-          "shareText": "Únete a mi frecu «$name» en Frecu: $link"
+          "share": "Compartir enlace"
         },
         "nfcTitle": "También por NFC",
         "nfcMessage": "Acerca otro teléfono al tuyo",

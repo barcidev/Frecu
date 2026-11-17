@@ -7,7 +7,7 @@
  * que el navegador nunca manda al servidor.
  */
 
-import type { Lang, Strings } from "./i18n";
+import type { Lang } from "./i18n";
 
 /** Id de sala: 32 hex (128 bits), como en el Worker. */
 const ROOM_ID = /^[0-9a-f]{32}$/;
@@ -197,58 +197,45 @@ export function esc(text: string): string {
 
 /* ---------- «Compartir enlace» ---------- */
 
-/** Lo que comparte «Compartir enlace»: el texto con el enlace corto, o un enlace. */
-export type ShareContent = { text: string } | { url: string };
-
 /** La página actual: `location`. */
 export interface PageLocation {
   href: string;
   origin: string;
-  host: string;
 }
 
 /**
- * Si entró por el enlace corto, «Únete a mi frecu «<nombre>» en Frecu:
- * <host>/<alias>#<código>» como la app (solo el enlace si aún no hay nombre).
- * Si entró por el largo, la URL de la página, como siempre.
+ * La URL que comparte «Compartir enlace», sola, para que el chat arme la
+ * vista previa: si entró por el enlace corto, `https://<host>/<alias>#<código>`;
+ * si entró por el largo, la URL de la página, como siempre.
  */
-export function shareContent(
-  invite: Invite,
-  roomName: string | undefined,
-  t: Pick<Strings, "shareText">,
-  page: PageLocation,
-): ShareContent {
-  if (!invite.alias) return { url: page.href };
-  const path = `/${invite.alias}#${invite.code}`;
-  const name = roomName?.trim();
-  return name ? { text: t.shareText(name, `${page.host}${path}`) } : { url: `${page.origin}${path}` };
+export function shareContent(invite: Invite, page: PageLocation): string {
+  return invite.alias ? `${page.origin}/${invite.alias}#${invite.code}` : page.href;
 }
 
 /** La hoja para compartir del sistema (`navigator.share`) y la copia al portapapeles. */
 export interface ShareLinkDeps {
-  share?: (data: { url?: string; text?: string }) => Promise<void>;
+  share?: (data: { url: string }) => Promise<void>;
   copy(text: string): Promise<boolean>;
 }
 
 export type ShareLinkResult = "shared" | "cancelled" | "copied" | "failed";
 
 /**
- * Comparte [content] (una URL, como la de la página con su `#c=…`, o el texto
- * del enlace corto) con la hoja del sistema. Si no la hay, o falla por algo
- * que no sea cancelarla (`AbortError`), lo copia al portapapeles.
+ * Comparte [url] (con su fragmento, `#c=…` o `#<código>`) con la hoja del
+ * sistema, sin texto alrededor. Si no la hay, o falla por algo que no sea
+ * cancelarla (`AbortError`), la copia al portapapeles.
  */
-export async function shareLink(content: string | ShareContent, deps: ShareLinkDeps): Promise<ShareLinkResult> {
-  const data = typeof content === "string" ? { url: content } : content;
+export async function shareLink(url: string, deps: ShareLinkDeps): Promise<ShareLinkResult> {
   if (deps.share) {
     try {
-      await deps.share(data);
+      await deps.share({ url });
       return "shared";
     } catch (e) {
       if ((e as { name?: unknown } | null)?.name === "AbortError") return "cancelled";
     }
   }
   try {
-    return (await deps.copy("text" in data ? data.text : data.url)) ? "copied" : "failed";
+    return (await deps.copy(url)) ? "copied" : "failed";
   } catch {
     return "failed";
   }

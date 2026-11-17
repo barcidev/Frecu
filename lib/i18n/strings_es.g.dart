@@ -2498,9 +2498,6 @@ class Translations$room$sheets$invite$internet$es {
 
 	/// es: 'Compartir enlace'
 	String get share => 'Compartir enlace';
-
-	/// es: 'Únete a mi frecu «$name» en Frecu: $link'
-	String shareText({required Object name, required Object link}) => 'Únete a mi frecu «${name}» en Frecu: ${link}';
 }
 
 // Path: room.sheets.invite.nfcSheet
@@ -2803,7 +2800,6 @@ extension on Translations {
 			'room.sheets.invite.internet.connection' => 'Conexión',
 			'room.sheets.invite.internet.internet' => 'Internet',
 			'room.sheets.invite.internet.share' => 'Compartir enlace',
-			'room.sheets.invite.internet.shareText' => ({required Object name, required Object link}) => 'Únete a mi frecu «${name}» en Frecu: ${link}',
 			'room.sheets.invite.nfcTitle' => 'También por NFC',
 			'room.sheets.invite.nfcMessage' => 'Acerca otro teléfono al tuyo',
 			'room.sheets.invite.nfcMessageTag' => 'Grábala en una etiqueta NFC',
@@ -3056,9 +3052,9 @@ extension on Translations {
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
 			'messages.sos.kicker' => 'SOS',
+			'messages.sos.title' => ({required Object name}) => '${name} necesita ayuda',
 			_ => null,
 		} ?? switch (path) {
-			'messages.sos.title' => ({required Object name}) => '${name} necesita ayuda',
 			'messages.sos.body' => 'Avisa al grupo si vas hacia allá. La alarma sigue hasta que la atiendas.',
 			'messages.sos.onMyWay' => 'Voy en camino',
 			'messages.sos.dismiss' => 'Entendido',
