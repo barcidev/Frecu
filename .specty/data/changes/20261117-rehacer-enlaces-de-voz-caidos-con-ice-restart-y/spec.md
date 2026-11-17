@@ -53,7 +53,7 @@ En `PeerConnectionDataSource`:
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/room/data/datasources/peer_connection_signaling.dart, test/features/room/data/link_recovery_test.dart
   - ac: AC2
   - verify: flutter test test/features/room/data/link_recovery_test.dart
-- [ ] T2: Rehacer el enlace caído desde el líder con espera creciente y tope
+- [x] T2: Rehacer el enlace caído desde el líder con espera creciente y tope
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/link_recovery_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/link_recovery_test.dart test/features/room/data/voice_mesh_test.dart test/features/room/data/seat_return_voice_test.dart

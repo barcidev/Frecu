@@ -42,12 +42,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d636884cac5a0186dd5c0fb8df5733cd7a20357e",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:52:53.140Z",
       "doneAt": "2026-11-17T15:55:13.135Z",
-      "summary": "Negociación sin glare: el lado de id menor descarta la offer que choca con su oferta pendiente; el otro cierra la suya y responde con un enlace nuevo (_offering, _leads, _acceptsOffer). Tests AC2 en link_recovery_test."
+      "summary": "Negociación sin glare: el lado de id menor descarta la offer que choca con su oferta pendiente; el otro cierra la suya y responde con un enlace nuevo (_offering, _leads, _acceptsOffer). Tests AC2 en link_recovery_test.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/peer_connection_links.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "8c616b57b4805b3be45b6cd5ed83101e4d975740",
+      "startedAt": "2026-11-17T15:55:13.473Z",
+      "doneAt": "2026-11-17T15:58:37.379Z",
+      "summary": "El lado de id menor rehace el enlace caído (failed o espera agotada, también en «reconectando») con oferta nueva, esperas 1-16 s y tope de 5; conectar reinicia la cuenta. Lógica de enlaces en peer_connection_links.dart."
     }
   },
   "pending": {
@@ -58,6 +69,7 @@
     "A": 4,
     "AC": 2,
     "T": 3,
-    "R": 3
+    "R": 3,
+    "S": 1
   }
 }

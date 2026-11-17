@@ -1,3 +1,4 @@
+// AC1: CUANDO el enlace de voz con otra persona pasa a `failed`, o no conecta (ni vuelve de «reconectando») a tiempo, mientras las dos siguen en la frecu ENTONCES solo el lado de id menor lo rehace con una oferta nueva, tras una espera que crece en cada intento y hasta un tope de intentos; el otro lado no ofrece y responde con un enlace nuevo; al conectar se reinicia la cuenta, y si la persona sale no se reintenta.
 // AC2: CUANDO dos teléfonos se ofrecen enlace a la vez ENTONCES el de id menor descarta la offer que llega y espera su respuesta, el de id mayor cierra su oferta y responde a la del otro, y el enlace queda negociado con una sola conexión por lado.
 import 'dart:async';
 
@@ -6,6 +7,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/features/room/data/datasources/peer_connection_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
+import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockSignaling extends Mock implements SignalingClientDataSource {}
@@ -68,7 +70,14 @@ class _FakePc extends Fake implements RTCPeerConnection {
 
 /// Un teléfono de la malla con su señalización y sus conexiones de mentira.
 class _Phone {
-  _Phone(this.id) {
+  _Phone(
+    this.id, {
+    Duration linkWaitLimit = const Duration(seconds: 15),
+    List<Duration> relinkDelays = const [
+      Duration(milliseconds: 20),
+      Duration(milliseconds: 40),
+    ],
+  }) {
     when(() => signaling.messages).thenAnswer((_) => messages.stream);
     when(() => signaling.send(any())).thenAnswer((invocation) {
       final msg = invocation.positionalArguments.first as SignalingMessage;
@@ -77,6 +86,8 @@ class _Phone {
     });
     mesh = PeerConnectionDataSource(
       signalingClient: signaling,
+      linkWaitLimit: linkWaitLimit,
+      relinkDelays: relinkDelays,
       forceRelay: false,
       isAndroid: false,
       peerConnectionFactory: (_) async {
@@ -116,6 +127,8 @@ class _Phone {
     await messages.close();
   }
 }
+
+Future<void> _wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
 
 void main() {
   setUpAll(
@@ -179,6 +192,118 @@ void main() {
       expect(a.offers, hasLength(1));
       await a.close();
       await b.close();
+    });
+  });
+
+  group('AC1 · rehacer el enlace caído', () {
+    test('AC1: el de id menor rehace el enlace fallido con una oferta nueva, '
+        'con espera creciente y hasta el tope', () async {
+      final phone = _Phone('peer_1');
+      await phone.mesh.connectToPeer('peer_2');
+      await pumpEventQueue();
+      expect(phone.offers, hasLength(1));
+
+      phone.pcs.last.ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      expect(phone.mesh.links, {'peer_2': PeerConnectionState.disconnected});
+      await _wait(5);
+      expect(phone.offers, hasLength(1));
+      await _wait(30);
+      expect(phone.pcs.first.closed, isTrue);
+      expect(phone.pcs, hasLength(2));
+      expect(phone.offers.map((o) => o.to), ['peer_2', 'peer_2']);
+
+      // La segunda espera es mayor que la primera.
+      phone.pcs.last.ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await _wait(25);
+      expect(phone.offers, hasLength(2));
+      await _wait(40);
+      expect(phone.offers, hasLength(3));
+
+      // Tope: dos intentos.
+      phone.pcs.last.ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await _wait(120);
+      expect(phone.offers, hasLength(3));
+      expect(phone.mesh.links, {'peer_2': PeerConnectionState.disconnected});
+      await phone.close();
+    });
+
+    test('AC1: conectar reinicia la cuenta de intentos', () async {
+      final phone = _Phone(
+        'peer_1',
+        relinkDelays: const [
+          Duration(milliseconds: 20),
+          Duration(milliseconds: 300),
+        ],
+      );
+      await phone.mesh.connectToPeer('peer_2');
+      await pumpEventQueue();
+
+      phone.pcs.last.ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await _wait(40);
+      expect(phone.offers, hasLength(2));
+
+      phone.pcs.last
+        ..ice(RTCIceConnectionState.RTCIceConnectionStateConnected)
+        ..ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await _wait(40);
+      expect(phone.offers, hasLength(3));
+      await phone.close();
+    });
+
+    test(
+      'AC1: un enlace que no vuelve de reconectando a tiempo se rehace',
+      () async {
+        final phone = _Phone(
+          'peer_1',
+          linkWaitLimit: const Duration(milliseconds: 30),
+        );
+        await phone.mesh.connectToPeer('peer_2');
+        await pumpEventQueue();
+        phone.pcs.last
+          ..ice(RTCIceConnectionState.RTCIceConnectionStateConnected)
+          ..ice(RTCIceConnectionState.RTCIceConnectionStateDisconnected);
+        expect(phone.mesh.links, {'peer_2': PeerConnectionState.reconnecting});
+
+        await _wait(80);
+        expect(phone.pcs.first.closed, isTrue);
+        expect(phone.offers, hasLength(2));
+        await phone.close();
+      },
+    );
+
+    test('AC1: el de id mayor no ofrece y responde con un enlace nuevo a la '
+        'oferta del otro', () async {
+      final phone = _Phone('peer_2');
+      await phone.receive(
+        const SignalingMessage.offer(from: 'peer_1', to: 'peer_2', sdp: 'o'),
+      );
+      final first = phone.pcs.single
+        ..ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await _wait(100);
+      expect(phone.offers, isEmpty);
+      expect(phone.pcs, hasLength(1));
+
+      await phone.receive(
+        const SignalingMessage.offer(from: 'peer_1', to: 'peer_2', sdp: 'o2'),
+      );
+      expect(first.closed, isTrue);
+      expect(phone.open.single.calls, ['setRemote:offer', 'setLocal:answer']);
+      expect(phone.answers, hasLength(2));
+      await phone.close();
+    });
+
+    test('AC1: si la persona sale no se reintenta', () async {
+      final phone = _Phone('peer_1');
+      await phone.mesh.connectToPeer('peer_2');
+      await pumpEventQueue();
+      phone.pcs.last.ice(RTCIceConnectionState.RTCIceConnectionStateFailed);
+
+      await phone.receive(const SignalingMessage.peerLeft(peerId: 'peer_2'));
+      await _wait(100);
+      expect(phone.offers, hasLength(1));
+      expect(phone.pcs, hasLength(1));
+      expect(phone.mesh.links, isEmpty);
+      await phone.close();
     });
   });
 }
