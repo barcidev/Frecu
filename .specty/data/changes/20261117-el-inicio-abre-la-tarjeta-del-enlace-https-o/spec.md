@@ -84,7 +84,7 @@ Cuando el enlace https de una frecu (`join.frecu.app/j/<id>#c=…` o el corto `j
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/i18n/strings.g.dart, lib/i18n/strings_es.g.dart, lib/i18n/strings_en.g.dart, test/i18n/invite_link_strings_test.dart
   - ac: AC3
   - verify: flutter test test/i18n/invite_link_strings_test.dart
-- [ ] T3: Providers `inviteAliasLookup` y `resolveInviteLink`; el inicio resuelve el enlace https y abre la tarjeta o avisa con un toast
+- [x] T3: Providers `inviteAliasLookup` y `resolveInviteLink`; el inicio resuelve el enlace https y abre la tarjeta o avisa con un toast
   - files: lib/features/lobby/presentation/providers/resolve_invite_link_provider.dart, lib/features/lobby/presentation/providers/resolve_invite_link_provider.g.dart, lib/features/lobby/presentation/pages/lobby_page.dart, test/features/lobby/presentation/invite_https_link_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter test test/features/lobby/presentation/invite_https_link_test.dart test/features/nfc_invite/presentation/nfc_join_test.dart test/features/lobby/presentation/lobby_page_test.dart && flutter analyze

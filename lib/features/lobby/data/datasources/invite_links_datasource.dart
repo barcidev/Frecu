@@ -12,12 +12,10 @@ import 'package:frecu/core/logging/app_logger.dart';
 /// Solo en Android e iOS: en otra plataforma (las pruebas) no llega
 /// ninguno. Las pruebas reemplazan los enlaces.
 class InviteLinksDataSource {
-  /// Crea la fuente con el [config] del modo internet; [links] reemplaza a
-  /// los del sistema en pruebas.
-  InviteLinksDataSource({
-    this.links,
-    this.config = CloudConfig.fromEnvironment,
-  });
+  /// Crea la fuente con el [config] del modo internet (si falta, el de la
+  /// compilación); [links] reemplaza a los del sistema en pruebas.
+  InviteLinksDataSource({this.links, CloudConfig? config})
+    : config = config ?? CloudConfig.fromEnvironment;
 
   /// Enlaces de prueba; si faltan, los del sistema.
   final Stream<Uri>? links;

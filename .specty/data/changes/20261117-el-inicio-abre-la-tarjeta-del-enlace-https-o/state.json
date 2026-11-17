@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-el-inicio-abre-la-tarjeta-del-enlace-https-o",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/el-inicio-abre-la-tarjeta-del-enlace-https-o",
   "baseCommit": "13feb216d74ba5d21946426d0debe1e4ee9b406f",
   "revision": 3,
@@ -56,12 +56,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4922415ee07cb48f65be26166069385f1b198480",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:52:42.512Z",
       "doneAt": "2026-11-17T06:53:19.215Z",
-      "summary": "Textos lobby.join.link.{offAir, unreachable, missingCode} en strings.i18n.json y strings_en.i18n.json, slang regenerado; invite_link_strings_test.dart comprueba los tres en es y en"
+      "summary": "Textos lobby.join.link.{offAir, unreachable, missingCode} en strings.i18n.json y strings_en.i18n.json, slang regenerado; invite_link_strings_test.dart comprueba los tres en es y en",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/lobby/data/datasources/invite_links_datasource.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "9c372d63c3befa2c63c8d2fde80315463e1dd594",
+      "startedAt": "2026-11-17T06:53:19.479Z",
+      "doneAt": "2026-11-17T06:56:37.808Z",
+      "summary": "Providers inviteAliasLookup y resolveInviteLink; LobbyPage._onLink resuelve el enlace, abre ScanQrRoute o avisa con FrToast (offAir/unreachable/missingCode); config de InviteLinksDataSource pasa a CloudConfig? por un lint en la prueba de T1; 12 pruebas AC1–AC4"
     }
   },
   "pending": {
