@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261117-registro-de-diagnostico-del-invitado-web-para",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/registro-de-diagnostico-del-invitado-web-para",
+  "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:f1a8d28e33d234439f7a9fd3f5a18e624b2ae89f33f55b4d5f065dca61831f28",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:f1f5112c3a72d4de8d648657e2424bf6e17521c46de56d629436fa5f3d853c61",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 6,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:47ee1adb166da977bae0072c9a222343ca8738f536b7a99de6e225d0ae429f4f",
+    "at": "2026-11-17T20:42:24.672Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
