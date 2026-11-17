@@ -71,3 +71,26 @@ Que el Worker solo entregue credenciales TURN a quien está en la frecu (su IP t
 
 - R1: La IP del socket y la del `POST` difieren (IPv4/IPv6, NAT de operador) → 403 y solo STUN — se registra cada 403 con `console.warn` para medir la tasa.
 - R2: Un anfitrión conectado antes del despliegue no tiene hash hasta reconectar — documentado en el corte de compatibilidad; cae a STUN.
+
+## Cierre
+
+### Resumen
+
+`POST /rooms/<id>/turn` pasa primero por el límite `TURN_LIMITER` (10 por minuto por IP, `429` con `Retry-After: 60`) y después por `Room.turnAccess(ip)`, que solo da paso si el hash de la IP coincide con el de un socket abierto (anfitrión vigente o invitado que no se fue; `403` con `console.warn` si no, `404` sin anfitrión). Las credenciales se piden con `ttl` = `TURN_TTL_SECONDS` (14400). El invitado web pide TURN al recibir el `welcome`, con un reintento a 1 s ante `403`. Protocolo y README documentan el cambio y el corte de compatibilidad. 273 pruebas del Worker y typecheck en verde.
+
+### Desviaciones
+
+- `LazyIceServers` vive en `cloud/guest/mesh.ts` (S1) y no en `call.ts`: la prueba que importaba `call.ts` arrastraba la UI con DOM al typecheck del Worker. `call.ts` solo la usa.
+- `cloud/worker-configuration.d.ts` se regeneró con `npx wrangler types` en T3 (S2), además de la edición de T1.
+- Se quitó `Room.hasHost`, que solo usaba `/turn`.
+
+### Decisiones
+
+- El límite va antes de consultar la sala para no despertar al Durable Object con peticiones de sobra.
+- El `k` que recibe el anfitrión en `open` y el de `/turn` salen de la misma función (`ipKey`).
+- `TURN_TTL_SECONDS` se acota entre 60 s y 24 h; un valor inválido usa 4 h.
+
+### Pendientes
+
+- Renovar las credenciales al reconectar en frecus de más de 4 h (anotado en la memoria de Specty).
+- Desplegar el Worker y revisar la tasa de `403` por IP distinta (anotado; el despliegue no forma parte de este corte).
