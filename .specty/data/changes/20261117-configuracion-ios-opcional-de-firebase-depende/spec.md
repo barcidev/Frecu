@@ -49,7 +49,7 @@ Que la app de iOS use Firebase Crashlytics (C6) solo cuando la persona deja su `
   - files: ios/Runner.xcodeproj/project.pbxproj, ios/Runner/Info.plist
   - ac: AC2, AC3
   - verify: plutil -lint ios/Runner/Info.plist ios/Runner.xcodeproj/project.pbxproj && test "$(/usr/libexec/PlistBuddy -c 'Print :FirebaseCrashlyticsCollectionEnabled' ios/Runner/Info.plist)" = false
-- [ ] T2: Pods de Firebase y compilación de iOS sin configuración
+- [x] T2: Pods de Firebase y compilación de iOS sin configuración
   - files: ios/Podfile.lock
   - ac: AC1, AC4
   - verify: flutter build ios --no-codesign && test ! -e build/ios/iphoneos/Runner.app/GoogleService-Info.plist
