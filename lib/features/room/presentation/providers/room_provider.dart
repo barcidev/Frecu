@@ -162,10 +162,45 @@ class RoomNotifier extends _$RoomNotifier {
   /// Sigue el alias de la frecu por internet que da el punto de encuentro.
   StreamSubscription<String?>? _alias;
 
+  /// Avisa a la voz de cada cambio de primer a segundo plano, para espaciar
+  /// sus sondeos ([VoiceRepository.setInBackground]).
+  AppLifecycleListener? _lifecycle;
+
   @override
   Room? build() {
     ref.onDispose(_stopFollowingAlias);
+    _listenLifecycle();
     return null;
+  }
+
+  void _listenLifecycle() {
+    try {
+      final listener = AppLifecycleListener(
+        onStateChange: (state) {
+          if (ref.exists(voiceRepositoryProvider)) {
+            _pollVoiceFor(ref.read(voiceRepositoryProvider), state);
+          }
+        },
+      );
+      _lifecycle = listener;
+      ref.onDispose(() {
+        listener.dispose();
+        if (identical(_lifecycle, listener)) _lifecycle = null;
+      });
+    } on Object catch (error, stackTrace) {
+      // Sin `WidgetsBinding` (p. ej. una prueba sin él) la voz sondea al
+      // ritmo de primer plano.
+      AppLogger.w('Could not follow the app lifecycle', error, stackTrace);
+    }
+  }
+
+  /// Ajusta los sondeos de [voice] al estado [state] de la app.
+  void _pollVoiceFor(VoiceRepository voice, AppLifecycleState? state) {
+    try {
+      voice.setInBackground(reconnectsInBackground(state));
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not set the voice polling', error, stackTrace);
+    }
   }
 
   /// Crea una nueva frecu como anfitrión.
@@ -405,7 +440,11 @@ class RoomNotifier extends _$RoomNotifier {
   /// `welcome` y las offers desde el principio.
   VoiceRepository? _voiceListening() {
     try {
-      return ref.read(voiceRepositoryProvider);
+      final voice = ref.read(voiceRepositoryProvider);
+      if (_lifecycle != null) {
+        _pollVoiceFor(voice, WidgetsBinding.instance.lifecycleState);
+      }
+      return voice;
     } on Object catch (error, stackTrace) {
       AppLogger.w('Voice is not available', error, stackTrace);
       return null;

@@ -80,6 +80,11 @@ abstract interface class VoiceRepository {
   /// 1, medido por WebRTC. Se lee solo mientras alguien escucha.
   Stream<Map<String, double>> watchPeerLevels();
 
+  /// Con [inBackground] (la app en segundo plano o con la pantalla apagada)
+  /// lee los niveles de voz más espaciados y deja de medir la calidad de
+  /// enlace; sin él vuelve al ritmo de primer plano al instante.
+  void setInBackground(bool inBackground);
+
   /// Stream reactivo del modo de habla actual.
   Stream<TalkMode> watchTalkMode();
 

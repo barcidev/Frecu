@@ -59,7 +59,7 @@ Que una frecu abierta gaste menos batería y CPU: los niveles de voz (`getStats`
   - files: lib/features/room/data/repositories/voice_level_sampler.dart, lib/features/room/data/repositories/link_quality_monitor.dart, lib/features/room/data/repositories/voice_activity_detector.dart, test/features/room/data/voice_level_sampler_test.dart, test/features/room/data/link_quality_test.dart, test/features/room/data/voice_noise_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data
-- [ ] T2: Contrato del repositorio de voz y llamada desde el ciclo de vida de la frecu
+- [x] T2: Contrato del repositorio de voz y llamada desde el ciclo de vida de la frecu
   - files: lib/features/room/domain/repositories/voice_repository.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/voice_background_test.dart, test/features/room/presentation/voice_polling_lifecycle_test.dart
   - ac: AC2
   - verify: flutter test test/features/room

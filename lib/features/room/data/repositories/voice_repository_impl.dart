@@ -478,6 +478,13 @@ class VoiceRepositoryImpl implements VoiceRepository {
       currentThen(() => _mutedPeers, _mutedPeersController.stream);
 
   @override
+  void setInBackground(bool inBackground) {
+    _levels.setInBackground(inBackground);
+    _linkQuality.setInBackground(inBackground);
+    _voice.hold = inBackground ? backgroundVoiceHold : openMicVoiceHold;
+  }
+
+  @override
   Stream<double> watchLocalLevel() => _levels.watchLocal();
 
   @override

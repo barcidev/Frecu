@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
   "revision": 2,
@@ -46,12 +46,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "80a31dbe25480002ca5a583a3c645ee02b061451",
+      "attempts": 1,
       "startedAt": "2026-11-17T19:24:37.959Z",
       "doneAt": "2026-11-17T19:53:56.016Z",
-      "summary": "Muestreo de niveles a 100 ms en primer plano y 500 ms en segundo (setInBackground); el monitor de calidad se pausa en segundo plano sin olvidar y mide al volver; la retención del detector se alarga a 1100 ms en segundo plano."
+      "summary": "Muestreo de niveles a 100 ms en primer plano y 500 ms en segundo (setInBackground); el monitor de calidad se pausa en segundo plano sin olvidar y mide al volver; la retención del detector se alarga a 1100 ms en segundo plano.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "059fb447583c665893affdd936bd3504840454cc",
+      "startedAt": "2026-11-17T19:53:56.344Z",
+      "doneAt": "2026-11-17T19:56:56.330Z",
+      "summary": "VoiceRepository.setInBackground mueve muestreo, monitor y retención del detector; RoomNotifier lo llama desde un AppLifecycleListener (paused/hidden = segundo plano) y al crear la voz."
     }
   },
   "pending": {
