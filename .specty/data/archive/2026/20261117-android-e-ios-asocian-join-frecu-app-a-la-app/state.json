@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-android-e-ios-asocian-join-frecu-app-a-la-app",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/android-e-ios-asocian-join-frecu-app-a-la-app",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:37430e91128b4749692343574f8d0fb9bc82496639717962e96dde2818dfc640",
@@ -43,12 +43,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "622fae7db18866147443d24f285346e863ce5a93",
+      "attempts": 1,
       "startedAt": "2026-11-17T06:15:27.812Z",
       "doneAt": "2026-11-17T06:24:00.441Z",
-      "summary": "MainActivity suma un intent-filter con autoVerify para https://join.frecu.app (/j/ y alias de 6 caracteres), aparte del de frecu://join, y Runner.entitlements declara Associated Domains con applinks:join.frecu.app."
+      "summary": "MainActivity suma un intent-filter con autoVerify para https://join.frecu.app (/j/ y alias de 6 caracteres), aparte del de frecu://join, y Runner.entitlements declara Associated Domains con applinks:join.frecu.app.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -60,5 +60,6 @@
     "AC": 2,
     "T": 1,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T06:24:10.687Z"
 }

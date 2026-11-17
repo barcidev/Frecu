@@ -56,3 +56,23 @@ Android e iOS reconocen como de Frecu los enlaces `https://join.frecu.app/j/…`
 
 - R1: Compilar para un iPhone con un perfil sin Associated Domains falla al firmar. Mitigación: la firma automática de Xcode la activa en el App ID; si no, activarla a mano en el portal de Apple. Queda anotado.
 - R2: Hay otros cambios en paralelo que pueden tocar `AndroidManifest.xml`. Mitigación: el cambio es un bloque nuevo, sin tocar lo demás.
+
+## Cierre
+
+### Resumen
+
+`MainActivity` suma un `intent-filter` `VIEW` con `android:autoVerify="true"` para `https://join.frecu.app` (`pathPrefix="/j/"` y `pathPattern="/......"`), aparte de los de `frecu://join`, y `Runner.entitlements` declara Associated Domains con `applinks:join.frecu.app`. Prueba en `test/platform/app_links_platform_test.dart`; `docs/plataforma.md` y `docs/tiendas.md` lo cuentan.
+
+### Desviaciones (respecto al plan)
+
+- Ninguna.
+
+### Decisiones
+
+- Sin `?mode=developer` en `applinks:`: iOS lee el archivo por la CDN de Apple, como en producción.
+- No se tocaron `MainActivity.kt`, `AppDelegate.swift` ni `SceneDelegate.swift`: `app_links` ya recibe el `Intent` y `continueUserActivity`.
+
+### Pendientes
+
+- P338: activar Associated Domains en el App ID `6C8T355C66.com.frecu.frecu` si la firma automática no lo hace al compilar para un iPhone.
+- Desplegar el Worker con los archivos de asociación (C1) y probar en teléfonos reales (C5).
