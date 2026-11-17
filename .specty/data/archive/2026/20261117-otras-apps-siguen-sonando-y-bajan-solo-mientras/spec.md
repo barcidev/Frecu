@@ -75,3 +75,25 @@ Hoy entrar a una frecu pausa la música y la navegación de otras apps (Spotify,
 - R1: Voces cortas seguidas harían subir y bajar la música. Mitigación: soltar el foco 1 s después de la última voz.
 - R2: Sin foco propio, otra app que pida foco permanente (una llamada) no avisa a Frecu. Hoy tampoco se escucha esa pérdida; las interrupciones de iOS van en C5.
 - R3: El cambio de setters de altavoz en iOS toca la ruta verificada antes (`1e15d19`). Mitigación: replica la lógica de flutter_webrtc (mismas opciones y `overrideOutputAudioPort`) añadiendo solo `mixWithOthers`; se prueba en C8.
+
+## Cierre
+
+### Resumen
+
+Entrar a una frecu ya no pausa la música ni la navegación de otras apps. En Android, flutter_webrtc (audioswitch) queda sin manejar el foco (`manageAudioFocus: false`) y la sesión se configura con `gainTransientMayDuck` sin pedir foco al activarla; `OtherAudioDucker` lo pide con `AudioSessionDataSource.duckOthers(true)` cuando empieza a hablar el primer par (`talk_state`) y lo suelta 1 s después del último, y enseguida al salir o liberar la voz. En iOS la categoría lleva `mixWithOthers` en `audio_session` y en WebRTC, y altavoz, auricular y Bluetooth preferido se fijan con `setAppleAudioConfiguration` y `overrideOutputAudioPort` para no perderlo. Verificado con `flutter analyze` y `flutter test` (pruebas nuevas en `other_audio_focus_test.dart` y `other_audio_ducker_test.dart`). AC5 no se probó en teléfonos.
+
+### Desviaciones
+
+- Las pruebas de T2 van en `test/features/room/data/other_audio_ducker_test.dart` en vez de en `other_audio_focus_test.dart`, para no mezclar la sesión con el control de la espera.
+
+### Decisiones
+
+- En iOS no se alterna `duckOthers`: el procesado de voz (VPIO) ya baja a las demás apps con la frecu abierta y reconfigurar la categoría con la voz sonando podría cortarla; se mide en C8.
+- Solo la voz de los pares baja a las demás apps; la propia no suena en el propio teléfono.
+- Un fallo al pedir o soltar el foco solo se registra.
+
+### Pendientes
+
+- Probar AC5 en el Samsung, el Xiaomi y un iPhone (C8): música y navegación siguen sonando y, en Android, bajan solo con la voz; en iOS, cuánto las baja el procesado de voz.
+- Ver en C8 si la música compartida baja para quien la oye cuando quien comparte oye una voz.
+- Comprobar en un iPhone que las rutas (altavoz, auricular, Bluetooth) siguen como antes con los nuevos setters.

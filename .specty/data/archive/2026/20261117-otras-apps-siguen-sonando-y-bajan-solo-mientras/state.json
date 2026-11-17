@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-otras-apps-siguen-sonando-y-bajan-solo-mientras",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/otras-apps-siguen-sonando-y-bajan-solo-mientras",
   "baseCommit": "ae3fd6686855464b11f6a34d557a45a655623826",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:9043141cf18c7eb885db86953cfb077fd3e84da580ae2aaa69463f13e434b696",
@@ -64,12 +64,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "884937ae60606b5bf99b8ae7a990ba090b5fb6d8",
+      "attempts": 1,
       "startedAt": "2026-11-17T15:59:32.135Z",
       "doneAt": "2026-11-17T16:03:43.986Z",
-      "summary": "docs/audio.md explica el foco de audio: en Android audioswitch sin foco y gainTransientMayDuck solo mientras habla un par (soltado 1 s después); en iOS mixWithOthers y rutas que lo conservan."
+      "summary": "docs/audio.md explica el foco de audio: en Android audioswitch sin foco y gainTransientMayDuck solo mientras habla un par (soltado 1 s después); en iOS mixWithOthers y rutas que lo conservan.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -81,5 +81,6 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-17T16:03:55.550Z"
 }
