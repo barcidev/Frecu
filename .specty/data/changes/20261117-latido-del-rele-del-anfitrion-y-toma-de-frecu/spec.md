@@ -55,7 +55,7 @@ El anfitrión de una frecu por internet nota en pocos segundos que su conexión 
   - files: lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/takeover_leave_test.dart
   - ac: AC3
   - verify: flutter test test/features/room/data/takeover_leave_test.dart test/features/room/data/internet_handover_test.dart test/features/room/data/room_handover_test.dart
-- [ ] T3: Quitar el await innecesario del catch de la toma
+- [x] T3: Quitar el await innecesario del catch de la toma
   - files: lib/features/room/data/repositories/room_repository_takeover.dart
   - ac: —
   - verify: flutter analyze lib/features/room/data/repositories/room_repository_takeover.dart

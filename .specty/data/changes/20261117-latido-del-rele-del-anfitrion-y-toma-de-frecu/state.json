@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261117-latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/latido-del-rele-del-anfitrion-y-toma-de-frecu",
   "baseCommit": "c01ec24d5dbdea0625316126bd0d43e7cc81e123",
   "revision": 2,
@@ -57,6 +57,15 @@
       "doneAt": "2026-11-17T16:07:27.904Z",
       "summary": "_takeOver comprueba la sesión tras abrir el servidor, tras abrir el relé y en el catch; si quien la tomaba ya salió (y no abrió otra frecu), detiene relé y servidor. Prueba con servidor retenido por compuerta.",
       "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "23b1a62bc53bd27988e09ff4ae1c5d5216c4a7cf",
+      "startedAt": "2026-11-17T16:09:31.044Z",
+      "doneAt": "2026-11-17T16:09:43.603Z",
+      "summary": "Quitado el await innecesario del catch de la toma (unnecessary_await_in_return)."
     }
   },
   "pending": {

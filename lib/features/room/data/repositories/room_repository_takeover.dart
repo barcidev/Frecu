@@ -176,7 +176,7 @@ extension _Takeover on RoomRepositoryImpl {
       await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
       await _rejoinAsHost(session, me, state, address, target, reason);
     } on Object catch (e, st) {
-      if (session != _session) return await _abandonTakeover();
+      if (session != _session) return _abandonTakeover();
       if (await _joinAsGuestIfRefused(e, state, me, target)) return;
       AppLogger.e('Could not take over the room', e, st);
       _giveUp();
