@@ -8,10 +8,14 @@ import { turnCredentials } from "./turn";
 /** Id de sala: 32 hex (128 bits). */
 const ROOM_ID = /^[0-9a-f]{32}$/;
 
-/** Vista previa del enlace corto en los chats (Open Graph). */
+/** Vista previa de los enlaces en los chats (Open Graph). */
 const OG_DESCRIPTION =
   "Te invitaron a una frecu. Entra desde el navegador o con la app Frecu.";
 const OG_IMAGE = "https://frecu.app/og.png";
+/** Tipo y tamaño de [OG_IMAGE], para que el chat no tenga que bajarla para medirla. */
+const OG_IMAGE_TYPE = "image/png";
+const OG_IMAGE_WIDTH = "1200";
+const OG_IMAGE_HEIGHT = "630";
 const OG_FALLBACK_TITLE = "Frecu";
 
 
@@ -159,6 +163,9 @@ function withPreview(page: Response, title: string): Response {
     ["og:title", title],
     ["og:description", OG_DESCRIPTION],
     ["og:image", OG_IMAGE],
+    ["og:image:type", OG_IMAGE_TYPE],
+    ["og:image:width", OG_IMAGE_WIDTH],
+    ["og:image:height", OG_IMAGE_HEIGHT],
   ]
     .map(([property, content]) => `<meta property="${property}" content="${esc(content)}">`)
     .concat('<meta name="twitter:card" content="summary_large_image">')
@@ -172,10 +179,11 @@ function withPreview(page: Response, title: string): Response {
 /**
  * Página del invitado web (`build/public/invitado.html`). La página lee el id
  * (o el alias) de la ruta y el código del fragmento (`#c=…`), que el navegador
- * nunca manda al servidor. Con [preview] (enlace corto) se le ponen el título
- * y las metas Open Graph; si no, no se toca, solo se le ponen sus cabeceras.
+ * nunca manda al servidor. Siempre lleva el título y las metas Open Graph: con
+ * [aliasTitle] (enlace corto), el de la frecu y sin caché; sin él (`/j/<id>`,
+ * donde el servidor no sabe nada de la frecu), «Frecu» y caché pública.
  */
-async function guestPage(request: Request, env: Env, preview?: string): Promise<Response> {
+async function guestPage(request: Request, env: Env, aliasTitle?: string): Promise<Response> {
   const url = new URL(request.url);
   const asset = await env.ASSETS.fetch(new URL("/invitado.html", url), {
     method: request.method,
@@ -185,14 +193,12 @@ async function guestPage(request: Request, env: Env, preview?: string): Promise<
   const body =
     request.method === "HEAD"
       ? null
-      : preview === undefined
-        ? asset.body
-        : withPreview(new Response(asset.body, asset), preview).body;
+      : withPreview(new Response(asset.body, asset), aliasTitle ?? OG_FALLBACK_TITLE).body;
   return new Response(body, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       // Un alias cambia de frecu: su vista previa no se guarda.
-      "Cache-Control": preview === undefined ? "public, max-age=300" : "no-store",
+      "Cache-Control": aliasTitle === undefined ? "public, max-age=300" : "no-store",
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
       "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",

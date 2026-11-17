@@ -51,7 +51,7 @@ El enlace largo `/j/<id>` también trae la tarjeta Open Graph (título «Frecu»
 
 ## Tareas
 
-- [ ] T1: La tarjeta Open Graph también en `/j/<id>` y la imagen con tipo y tamaño
+- [x] T1: La tarjeta Open Graph también en `/j/<id>` y la imagen con tipo y tamaño
   - files: cloud/src/index.ts, cloud/test/preview.test.ts
   - ac: AC1, AC2
   - verify: cd cloud && npm run typecheck && npm test

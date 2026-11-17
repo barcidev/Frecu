@@ -6,6 +6,13 @@
   "branch": "feature/worker-e-invitado-web-guestpage-sirve-la",
   "baseCommit": "f2410d2f90877ea18b0c99b45cc4994dfec82782",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:196c70b965a12929e1b5e92fb03678eb191bbdddf2abbd28842ffabf14d39550",
+    "at": "2026-11-17T06:15:11.427Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f8e717b862ca9641eb345ff9d2cc54b4f92d9d7d",
+      "startedAt": "2026-11-17T06:15:12.315Z",
+      "doneAt": "2026-11-17T06:16:21.762Z",
+      "summary": "guestPage pone siempre la vista previa (en /j/<id> título «Frecu» y caché pública; con alias su título y no-store) y withPreview añade og:image:type, og:image:width y og:image:height. Prueba nueva en cloud/test/preview.test.ts."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 4,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:196c70b965a12929e1b5e92fb03678eb191bbdddf2abbd28842ffabf14d39550",
-    "at": "2026-11-17T06:15:11.427Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
