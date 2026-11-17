@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "20261117-registro-de-diagnostico-en-archivo-para-pruebas",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/registro-de-diagnostico-en-archivo-para-pruebas",
+  "baseCommit": "18415c1ebe0d99dde8938435836dfea65c108dd0",
+  "revision": 2,
+  "size": {
+    "level": "L",
+    "score": 16,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos",
+      "2 módulos",
+      "cambia dependencias"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4b553dcc2588d3db5a9eed4ab84ea1abc9c4003d6560a3f86759178a63eb04d9",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:2c6a560615e5aa40729c8ecec407fc85dce7fe12f1d05ff503c1f3ee384013eb",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:648acd9a0072b1be9abffb2299c023624343932e501d187dc62a5abcd6771b57",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:24e4ea20e1dc9c5d7ba16ad61d702b4b868aa75a768fc64d9e68e2051f621355",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:7e6df2f8eb3bb80faa89bcdd667407652e4dd5849f63ec4699227bd0484a5275",
+    "at": "2026-11-17T20:44:53.365Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
