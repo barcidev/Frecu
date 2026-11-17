@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261117-notificacion-sin-redecodificar-la-caratula-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/notificacion-sin-redecodificar-la-caratula-y",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1cf9be239ad07bd86cb75d48bac8a370accccc80cdd9049ab1fa544b3e25995e",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:5d8d51a1be54aaafeda7175dbe65b4be5ee4bf8fd1fe956557f1e550f7e1b4ae",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:de79144585bb82351cd1cf5749c33a802039765ae3bf14034d25c7b3ce05dc9a",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:e66f23f32bb3e8e19c9149cdd8c927fa522379180168b79501d191b4cab9cf49",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 3,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:5dc90a6a30b1eebdd6ded11f438f59b55e1b56fae862c2fb3537b86c49411ef1",
+    "at": "2026-11-17T19:23:42.382Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
