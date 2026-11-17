@@ -53,3 +53,27 @@ Al tocar «Compartir enlace» (en la app y en el invitado web) se comparte solo 
 - R1: Sin el texto, quien recibe el enlace no lee el nombre de la frecu en el mensaje — la tarjeta del enlace corto ya lo muestra en `og:title` («Ruta del domingo · Mi₅»); el largo solo se usa mientras llega el alias.
 - R2: Hasta desplegar el Worker, `/j/<id>` sigue sin tarjeta en producción — queda anotado con `specty memory add` para la persona.
 - R3: Los chats guardan en caché la vista previa de una URL — la del alias ya va con `no-store`; la de `/j/<id>` es fija y no cambia por frecu.
+
+## Cierre
+
+### Resumen
+
+«Compartir enlace» comparte ahora solo el enlace https de la frecu, sin el texto «Únete a mi frecu…», en la app y en el invitado web, para que los chats armen la tarjeta con la imagen de Frecu. C1 (app): `shareLinkProvider` con `ShareParams(uri:)` comparte el enlace corto (`https://join.frecu.app/<alias>#<código>`) o el largo (`https://join.frecu.app/j/<id>#c=…`), y se quitó `room.sheets.invite.internet.shareText`; verificación completa `flutter analyze && flutter test` en verde. C2 (Worker e invitado web): `GET /j/<id>` sirve la tarjeta Open Graph «Frecu» con caché pública, las dos rutas añaden `og:image:type`, `og:image:width` y `og:image:height`, y el invitado web comparte solo `{url}`; `npm run typecheck`, `npm test` (254 pruebas) y `wrangler deploy --dry-run` en verde. Los dos cortes están fusionados en develop; el Worker no se desplegó.
+
+### Desviaciones
+
+- El plan inicial era un solo cambio con 4 tareas; `propose` lo rechazó por tocar 3 módulos (`lib/features/room`, `lib/i18n`, `cloud`) y se pasó a épica de 2 cortes.
+- C1 regeneró también `room_provider.g.dart`, cuyo hash ya estaba desfasado en develop.
+- C2 quitó `host` de `PageLocation` y el import de `Strings` en `cloud/guest/invite.ts`, que quedaron sin uso.
+
+### Decisiones
+
+- El enlace viaja completo, con `https://`, y solo: así iMessage, WhatsApp y Telegram lo detectan y arman la tarjeta; `CloudConfig.visibleLink` queda solo para el texto bajo el botón.
+- Por `/j/<id>` la tarjeta lleva el título fijo «Frecu», porque el nombre y el código van en el fragmento que el servidor no ve.
+- El tipo y el tamaño de la imagen son constantes junto a `OG_IMAGE`; si cambia `https://frecu.app/og.png`, hay que cambiarlas.
+- El prototipo `docs/diseno/prototipo/enlace-corto.*` quedó fuera: ni se incluyó ni se descartó.
+
+### Pendientes
+
+- Desplegar el Worker para que `/j/<id>` sirva la tarjeta y el invitado web comparta solo la URL (P340).
+- Probar en teléfonos reales la tarjeta en WhatsApp, Mensajes y Telegram con el enlace corto y con el largo (P337, P340).

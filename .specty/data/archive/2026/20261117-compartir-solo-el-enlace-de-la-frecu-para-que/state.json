@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261117-compartir-solo-el-enlace-de-la-frecu-para-que",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "bugfix/compartir-solo-el-enlace-de-la-frecu-para-que",
   "baseCommit": "c06ccc2f45cd3af431890e6f235eee300dcb9afa",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:02f7c346ae7593e3bf3abd032667b069c61c2e74147d2c195cd57f6b1d834ad3",
+    "at": "2026-11-17T06:11:34.122Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -47,11 +54,5 @@
     "C": 2,
     "R": 3
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:02f7c346ae7593e3bf3abd032667b069c61c2e74147d2c195cd57f6b1d834ad3",
-    "at": "2026-11-17T06:11:34.122Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-17T06:44:42.282Z"
 }
