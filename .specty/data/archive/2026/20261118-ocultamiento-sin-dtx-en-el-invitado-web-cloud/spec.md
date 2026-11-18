@@ -36,3 +36,21 @@ El registro de diagnóstico del invitado web mide el ocultamiento sin contar los
   - files: cloud/guest/diag.ts, cloud/test/diag.test.ts, cloud/README.md
   - ac: AC1, AC2
   - verify: cd cloud && npm test && npm run typecheck
+
+## Cierre
+
+### Resumen
+
+El invitado web registra `in.concealedPct` sin los silencios por DTX (`(concealed − silent) / (total − silent)`), `in.concealedAllPct` con ellos e `in.silentConcealed`, como la app.
+
+### Desviaciones
+
+- El cálculo vive en `concealment()` para no pasar de complejidad 10 en `inboundSummary`.
+
+### Decisiones
+
+- Con todo el ocultamiento silencioso `in.concealedPct` es 0; las silenciosas se acotan a las ocultadas.
+
+### Pendientes
+
+- Ninguno propio: el Worker no se despliega en este cambio (sale en el próximo despliegue de join.frecu.app).
