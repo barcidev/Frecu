@@ -32,7 +32,7 @@ El registro de diagnóstico del invitado web mide el ocultamiento sin contar los
 
 ## Tareas
 
-- [ ] T1: Ocultamiento sin silencios por DTX en el invitado web
+- [x] T1: Ocultamiento sin silencios por DTX en el invitado web
   - files: cloud/guest/diag.ts, cloud/test/diag.test.ts, cloud/README.md
   - ac: AC1, AC2
   - verify: cd cloud && npm test && npm run typecheck

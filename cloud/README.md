@@ -157,7 +157,9 @@ framework de UI:
     red, micrófono) y una línea `pc` por enlace: estados, par de candidatos
     (`relay/udp->srflx`, sin direcciones), `rttMs` y, del audio entrante,
     `in.level`, `in.jitterMs`, `in.jbMs` (retardo medio del jitter buffer),
-    `in.lost`, `in.pkts`, `in.concealedPct`, `in.cuts` (cortes audibles),
+    `in.lost`, `in.pkts`, `in.concealedPct` (muestras ocultadas sin contar
+    los silencios por DTX: con PTT suelto da 0), `in.concealedAllPct` (con
+    ellos), `in.silentConcealed`, `in.cuts` (cortes audibles),
     `in.decel`/`in.accel`, `in.bytes` e `in.kbps`; del saliente `out.*` y
     `remoteIn.*`.
   - Sin datos personales: ni nombres, ni código, ni IPs, ni ubicación; los ids

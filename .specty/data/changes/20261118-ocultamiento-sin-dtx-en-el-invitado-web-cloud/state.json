@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261118-ocultamiento-sin-dtx-en-el-invitado-web-cloud",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ocultamiento-sin-dtx-en-el-invitado-web-cloud",
   "baseCommit": "fe997bbac1e6b5ee60ec51856e28e63d18db0fa9",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a82ff6ed9bfb2f6b27755c2718a3e2c367e59c62f0bd4bbb64988859698f83d8",
+    "at": "2026-11-18T16:10:57.718Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "db8acae680c1200a61e286cd1ba03575a405d621",
+      "startedAt": "2026-11-18T16:10:58.577Z",
+      "doneAt": "2026-11-18T16:12:05.991Z",
+      "summary": "in.concealedPct sin silencios por DTX, in.concealedAllPct con ellos e in.silentConcealed (función concealment); prueba y README"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 2,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a82ff6ed9bfb2f6b27755c2718a3e2c367e59c62f0bd4bbb64988859698f83d8",
-    "at": "2026-11-18T16:10:57.718Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
