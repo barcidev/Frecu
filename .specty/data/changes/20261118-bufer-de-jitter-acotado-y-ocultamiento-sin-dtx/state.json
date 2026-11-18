@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261118-bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
+  "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1bc0a4b401426cae27929e772ce8869569fe9e47a7d22227d65933aa691fb90a",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e07de69d5588cc54a40e286fd0e26ec89d65ff6cd27336c23d07380b70d7aa24",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:7dd637d2884e225f71298041737dc1282725b621c165896fb39c1f8c46439364",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a57b864ce802552d539fac4cc651ac74ff69b85df2eb1c9fdc4c7f223cd1701f",
+    "at": "2026-11-18T16:06:47.759Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
