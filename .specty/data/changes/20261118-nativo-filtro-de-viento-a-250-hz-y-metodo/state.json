@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261118-nativo-filtro-de-viento-a-250-hz-y-metodo",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/nativo-filtro-de-viento-a-250-hz-y-metodo",
   "baseCommit": "93f9e2dca60ed60e635145eaaf84bd71b71cc09e",
   "revision": 1,
@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "0d6371ec551162fb7d722eb53513d66aa0b67802",
+      "attempts": 1,
       "startedAt": "2026-11-18T16:15:34.107Z",
       "doneAt": "2026-11-18T16:16:27.911Z",
-      "summary": "Paso alto del viento de 150 a 250 Hz en WindFilter.kt y AppDelegate.swift; docs/audio.md con la justificación"
+      "summary": "Paso alto del viento de 150 a 250 Hz en WindFilter.kt y AppDelegate.swift; docs/audio.md con la justificación",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "76f2a9bb7f59c7bd303a5e30f05e85a0f88f4f72",
+      "startedAt": "2026-11-18T16:16:28.263Z",
+      "doneAt": "2026-11-18T16:17:21.063Z",
+      "summary": "Método devices en frecu/audio_route: Android {in: micrófono de la grabación activa, out: communicationDevice}, iOS {in, out} de currentRoute; tipo o tipo:nombre sin nombre de Bluetooth; docs/audio.md"
     }
   },
   "pending": {

@@ -46,7 +46,7 @@ El filtro de viento corta más grave (paso alto a 250 Hz en vez de 150 Hz) en An
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, ios/Runner/AppDelegate.swift, docs/audio.md
   - ac: AC1, AC3
   - verify: flutter build apk --debug
-- [ ] T2: Dispositivos de audio en uso por `frecu/audio_route`
+- [x] T2: Dispositivos de audio en uso por `frecu/audio_route`
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuAudioRoute.kt, ios/Runner/AppDelegate.swift, docs/audio.md
   - ac: AC2, AC3
   - verify: flutter build apk --debug
