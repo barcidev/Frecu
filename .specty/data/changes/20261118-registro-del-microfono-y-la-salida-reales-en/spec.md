@@ -47,7 +47,7 @@ El registro de diagnóstico dice qué micrófono y qué salida usa de verdad la 
   - files: lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/audio_session_datasource_test.dart, lib/features/room/domain/repositories/room_diagnostics.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/voice_repository_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/audio_session_datasource_test.dart test/features/room/data/voice_repository_test.dart
-- [ ] T2: Dispositivos en las muestras y en el evento `audio_devices`
+- [x] T2: Dispositivos en las muestras y en el evento `audio_devices`
   - files: lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, lib/features/room/data/datasources/wind_filter_datasource.dart, docs/plataforma.md
   - ac: AC3, AC4
   - verify: flutter test test/features/room/presentation/diagnostic_sampler_test.dart test/features/room/presentation/room_flow_test.dart

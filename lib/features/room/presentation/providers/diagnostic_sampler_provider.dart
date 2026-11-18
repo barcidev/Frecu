@@ -21,6 +21,10 @@ const diagnosticTick = Duration(seconds: 2);
 /// Lecturas entre muestras escritas sin transmitir (10 s).
 const diagnosticIdleTicks = 5;
 
+/// Espera tras un cambio de ruta antes de leer los dispositivos: la ruta se
+/// fija en el hilo principal detrás de audioswitch.
+const diagnosticDevicesDelay = Duration(seconds: 1);
+
 /// Lecturas que cubre el piso de ruido (unos 30 s).
 const diagnosticFloorWindow = 15;
 
@@ -89,6 +93,8 @@ class DiagnosticSampler {
   final List<StreamSubscription<Object?>> _subs = [];
   StreamSubscription<Object?>? _shareSub;
   Timer? _timer;
+  Timer? _devicesTimer;
+  Map<String, Object?> _devices = const {};
   Room? _room;
   bool _reading = false;
   int _ticks = 0;
@@ -160,6 +166,11 @@ class DiagnosticSampler {
     _listen(voice.watchAudioRoute(), (Object route) {
       _route = route.toString().split('.').last;
       DiagnosticLog.event('audio_route', {'route': _route});
+      _devicesTimer?.cancel();
+      _devicesTimer = Timer(
+        diagnosticDevicesDelay,
+        () => unawaited(_readDevices()),
+      );
     });
     _listen(voice.watchSpeakingPeers(), (Set<String> peers) {
       _speaking = peers.length;
@@ -203,6 +214,9 @@ class DiagnosticSampler {
     DiagnosticLog.event('room_end');
     _timer?.cancel();
     _timer = null;
+    _devicesTimer?.cancel();
+    _devicesTimer = null;
+    _devices = const {};
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -219,6 +233,7 @@ class DiagnosticSampler {
     try {
       _followShare();
       await _readNetwork();
+      await _readDevices();
       final links = await _readLinks();
       final transmitting = _talking || _mode == TalkMode.openMic;
       if (transmitting || _ticks % diagnosticIdleTicks == 0) {
@@ -238,6 +253,27 @@ class DiagnosticSampler {
     if (net != _net) DiagnosticLog.event('network', {'from': _net, 'to': net});
     _net = net;
   }
+
+  /// Micrófono y salida reales (`micDev`, `outDev`); `audio_devices` si
+  /// cambiaron.
+  Future<void> _readDevices() async {
+    if (_room == null) return;
+    if (_voiceRepository() case final AudioDeviceDiagnostics source) {
+      try {
+        final devices = await source.audioDeviceFields;
+        if (_room == null) return;
+        if (!_sameDevices(devices, _devices)) {
+          DiagnosticLog.event('audio_devices', devices);
+        }
+        _devices = devices;
+      } on Object catch (e) {
+        DiagnosticLog.event('devices_error', {'type': e.runtimeType});
+      }
+    }
+  }
+
+  static bool _sameDevices(Map<String, Object?> a, Map<String, Object?> b) =>
+      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
 
   Future<Map<String, Map<String, Object?>>> _readLinks() async {
     final voice = _voiceRepository();
@@ -274,6 +310,7 @@ class DiagnosticSampler {
       'micDb': _micDb,
       'floorDb': _micWindow.isEmpty ? null : _micWindow.reduce(math.min),
       'route': _route,
+      ..._devices,
       'life': WidgetsBinding.instance.lifecycleState?.name,
       'net': _net,
       if (rooms is RoomDiagnostics)

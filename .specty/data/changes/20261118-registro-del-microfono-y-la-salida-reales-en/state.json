@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261118-registro-del-microfono-y-la-salida-reales-en",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/registro-del-microfono-y-la-salida-reales-en",
   "baseCommit": "4037b79b87dc426e3d434c1f06a4f80bc64b2e50",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "82b5dd06d83fde30f660aae943770d1f4c746a8c",
+      "attempts": 1,
       "startedAt": "2026-11-18T16:27:20.039Z",
       "doneAt": "2026-11-18T16:28:33.401Z",
-      "summary": "readActiveDevices en AudioSessionDataSource (devices de frecu/audio_route → micDev/outDev), interfaz AudioDeviceDiagnostics implementada por VoiceRepositoryImpl; pruebas"
+      "summary": "readActiveDevices en AudioSessionDataSource (devices de frecu/audio_route → micDev/outDev), interfaz AudioDeviceDiagnostics implementada por VoiceRepositoryImpl; pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9e4b76940236cd581d44670e1df5fc8ff32baea9",
+      "startedAt": "2026-11-18T16:28:33.963Z",
+      "doneAt": "2026-11-18T16:29:30.291Z",
+      "summary": "micDev y outDev en cada muestra y evento audio_devices al cambiar (lectura en cada tick y 1 s tras audio_route); comentario del viento a 250 Hz; docs/plataforma.md"
     }
   },
   "pending": {
