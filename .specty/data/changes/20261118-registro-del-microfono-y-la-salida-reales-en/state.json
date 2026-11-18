@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "20261118-registro-del-microfono-y-la-salida-reales-en",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/registro-del-microfono-y-la-salida-reales-en",
+  "baseCommit": "4037b79b87dc426e3d434c1f06a4f80bc64b2e50",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "7 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c89b418a34c3302b07a98b77aecd5d4ee2a03ff6c7617c5407371856c60cf346",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:cc4e3ccc1a7653112648419a31d1895dd03b90961d91c28230e6b3a643a651bf",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:bea3375a656c108d7975f2af93bf5ba703ca167caa7d7588718a06b359427428",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9de43e70c0287dde063745342e4f7532813a3819bc2d78a93d16a8037b5eab6e",
+    "at": "2026-11-18T16:27:19.530Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
