@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261118-registro-del-microfono-y-la-salida-reales-en",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/registro-del-microfono-y-la-salida-reales-en",
   "baseCommit": "4037b79b87dc426e3d434c1f06a4f80bc64b2e50",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:9de43e70c0287dde063745342e4f7532813a3819bc2d78a93d16a8037b5eab6e",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9e4b76940236cd581d44670e1df5fc8ff32baea9",
+      "attempts": 1,
       "startedAt": "2026-11-18T16:28:33.963Z",
       "doneAt": "2026-11-18T16:29:30.291Z",
-      "summary": "micDev y outDev en cada muestra y evento audio_devices al cambiar (lectura en cada tick y 1 s tras audio_route); comentario del viento a 250 Hz; docs/plataforma.md"
+      "summary": "micDev y outDev en cada muestra y evento audio_devices al cambiar (lectura en cada tick y 1 s tras audio_route); comentario del viento a 250 Hz; docs/plataforma.md",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -63,5 +63,6 @@
     "A": 3,
     "AC": 4,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-18T16:29:38.001Z"
 }

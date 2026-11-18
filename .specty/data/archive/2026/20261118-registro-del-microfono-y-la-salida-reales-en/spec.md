@@ -51,3 +51,21 @@ El registro de diagnóstico dice qué micrófono y qué salida usa de verdad la 
   - files: lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, lib/features/room/data/datasources/wind_filter_datasource.dart, docs/plataforma.md
   - ac: AC3, AC4
   - verify: flutter test test/features/room/presentation/diagnostic_sampler_test.dart test/features/room/presentation/room_flow_test.dart
+
+## Cierre
+
+### Resumen
+
+Cada muestra del registro lleva `micDev` y `outDev` (el micrófono y la salida reales, de `devices` de `frecu/audio_route`) y el evento `audio_devices` sale cuando cambian; se leen en cada lectura y 1 s después de cada `audio_route`. `AudioSessionDataSource.readActiveDevices()` y la interfaz de dominio `AudioDeviceDiagnostics` (en `VoiceRepositoryImpl`) los entregan.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Un fallo del canal no corta la muestra: `readActiveDevices` devuelve vacío y el muestreador escribe `devices_error` solo si falla el repositorio.
+
+### Pendientes
+
+- Ninguno
