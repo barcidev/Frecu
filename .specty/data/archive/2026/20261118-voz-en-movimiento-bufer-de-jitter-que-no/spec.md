@@ -63,3 +63,25 @@ Tras la prueba en moto del 2026-11-17: la voz no arrastra medio segundo de retra
 - R1: Un búfer de 1 s podría cortar audio con jitter extremo (más de 1 s) — NetEq ocultaría en vez de retrasar; el registro (`rxJbMs`, `rxConc%`, `rxCev`) lo mostrará en la próxima prueba.
 - R2: 250 Hz adelgaza las voces graves — sigue siendo opcional (Ajustes › Voz) y la caída a 300 Hz es <1 dB; se oirá en la prueba en moto.
 - R3: `AppDelegate.swift` está cerca del límite de líneas — el canal iOS se escribe compacto.
+
+## Cierre
+
+### Resumen
+
+Tras la prueba en moto del 2026-11-17: los enlaces de voz acotan el búfer de jitter a 50 paquetes (1 s) con `fastAccelerate` (C1); el registro mide el ocultamiento sin los silencios por DTX en la app (`rxConc%`, `rxConcAll%`, `rxSil`, C1) y en el invitado web (`in.concealedPct`, `in.concealedAllPct`, `in.silentConcealed`, C2); el filtro de viento corta a 250 Hz en Android e iOS y `frecu/audio_route` responde `devices` (C3); y el registro escribe `micDev`, `outDev` y `audio_devices` (C4). Compilan el APK debug y la app de iOS para simulador.
+
+### Desviaciones
+
+- Se partió en épica de cuatro cortes por tamaño.
+- `voicePeerConfiguration` vive en `voice_peer_configuration.dart` (límite de 500 líneas).
+- El comentario de `wind_filter_datasource.dart` pasó de C3 a C4.
+
+### Decisiones
+
+- 250 Hz y no más: la caída a 300 Hz es menor de 1 dB.
+- De los Bluetooth solo se registra el tipo.
+- El texto del ajuste del viento no cambia.
+
+### Pendientes
+
+- Probar en el Samsung con los audífonos USB-C y en moto: que `micDev` dice el micrófono de los audífonos, que el viento baja con 250 Hz sin dañar voces graves y que `rxJbMs` vuelve pronto tras un corte de LTE.

@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261118-voz-en-movimiento-bufer-de-jitter-que-no",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "bugfix/voz-en-movimiento-bufer-de-jitter-que-no",
   "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3c1eba70224d5fae04a1bc2205e3fec2c48e9dd9666e95229a92c51816f5f054",
+    "at": "2026-11-18T16:06:00.038Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -51,11 +58,5 @@
     "C": 4,
     "R": 3
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:3c1eba70224d5fae04a1bc2205e3fec2c48e9dd9666e95229a92c51816f5f054",
-    "at": "2026-11-18T16:06:00.038Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-18T16:31:41.221Z"
 }
