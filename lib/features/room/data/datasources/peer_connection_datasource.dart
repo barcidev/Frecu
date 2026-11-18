@@ -8,6 +8,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/data/datasources/microphone_constraints.dart';
 import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
+import 'package:frecu/features/room/data/datasources/voice_peer_configuration.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
@@ -104,11 +105,8 @@ class PeerConnectionDataSource {
   /// Si el micrófono se pide con las restricciones de Android.
   final bool _isAndroid;
 
-  Map<String, dynamic> get _config => {
-    'iceServers': iceServers,
-    'sdpSemantics': 'unified-plan',
-    if (forceRelay) 'iceTransportPolicy': 'relay',
-  };
+  Map<String, dynamic> get _config =>
+      voicePeerConfiguration(iceServers: iceServers, forceRelay: forceRelay);
 
   bool get _hasTurn => iceServers.any((server) {
     final urls = server['urls'];

@@ -40,7 +40,7 @@ Los enlaces de voz acotan el búfer de jitter a 1 s y lo vacían rápido, para q
 
 ## Tareas
 
-- [ ] T1: Búfer de jitter acotado en los enlaces de voz
+- [x] T1: Búfer de jitter acotado en los enlaces de voz
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/voice_peer_configuration_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/voice_peer_configuration_test.dart test/features/room/data/peer_connection_datasource_test.dart

@@ -6,6 +6,13 @@
   "branch": "feature/bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
   "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a57b864ce802552d539fac4cc651ac74ff69b85df2eb1c9fdc4c7f223cd1701f",
+    "at": "2026-11-18T16:06:47.759Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 4,
@@ -28,7 +35,19 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/voice_peer_configuration.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "22492e739021d9df0c0374f5abb38a857bab388d",
+      "startedAt": "2026-11-18T16:06:48.437Z",
+      "doneAt": "2026-11-18T16:07:42.721Z",
+      "summary": "voicePeerConfiguration (voice_peer_configuration.dart) con audioJitterBufferMaxPackets 50 (1 s) y audioJitterBufferFastAccelerate true; _config la usa"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -37,13 +56,7 @@
     "A": 3,
     "AC": 3,
     "T": 2,
-    "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a57b864ce802552d539fac4cc651ac74ff69b85df2eb1c9fdc4c7f223cd1701f",
-    "at": "2026-11-18T16:06:47.759Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "R": 1,
+    "S": 1
   }
 }
