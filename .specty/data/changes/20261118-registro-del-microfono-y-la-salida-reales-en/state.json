@@ -6,6 +6,13 @@
   "branch": "feature/registro-del-microfono-y-la-salida-reales-en",
   "baseCommit": "4037b79b87dc426e3d434c1f06a4f80bc64b2e50",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9de43e70c0287dde063745342e4f7532813a3819bc2d78a93d16a8037b5eab6e",
+    "at": "2026-11-18T16:27:19.530Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "82b5dd06d83fde30f660aae943770d1f4c746a8c",
+      "startedAt": "2026-11-18T16:27:20.039Z",
+      "doneAt": "2026-11-18T16:28:33.401Z",
+      "summary": "readActiveDevices en AudioSessionDataSource (devices de frecu/audio_route → micDev/outDev), interfaz AudioDeviceDiagnostics implementada por VoiceRepositoryImpl; pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -37,12 +54,5 @@
     "A": 3,
     "AC": 4,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:9de43e70c0287dde063745342e4f7532813a3819bc2d78a93d16a8037b5eab6e",
-    "at": "2026-11-18T16:27:19.530Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

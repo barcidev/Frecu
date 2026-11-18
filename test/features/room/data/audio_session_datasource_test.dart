@@ -1,3 +1,4 @@
+// AC1: CUANDO se leen los dispositivos activos ENTONCES `AudioSessionDataSource.readActiveDevices()` devuelve `micDev` (de `in`) y `outDev` (de `out`) sin los nulos o vacíos, y un mapa vacío si el canal falla o responde otra cosa.
 // Sonido por Bluetooth al elegirlo: en Android, además de audioswitch, se
 // fija el dispositivo de comunicación por `frecu/audio_route`; en iOS la lista
 // de dispositivos se vuelve a leer con cada aviso de flutter_webrtc y al
@@ -228,5 +229,42 @@ void main() {
         'webrtc:earpiece',
       ]);
     });
+  });
+
+  group('Dispositivos activos', () {
+    AudioSessionDataSource reading(Future<Object?> Function() reader) =>
+        AudioSessionDataSource(
+          session: session,
+          webRtcDeviceChanges: const Stream.empty(),
+          activeDevicesReader: reader,
+          isAndroid: true,
+          isIos: false,
+        );
+
+    test('AC1 (registro): micDev y outDev salen de in y out, sin nulos ni '
+        'vacíos', () async {
+      expect(
+        await reading(
+          () async => {'in': 'usb_headset:USB-C to 3.5mm', 'out': 'bt_sco'},
+        ).readActiveDevices(),
+        {'micDev': 'usb_headset:USB-C to 3.5mm', 'outDev': 'bt_sco'},
+      );
+      expect(
+        await reading(() async => {'in': null, 'out': ''}).readActiveDevices(),
+        isEmpty,
+      );
+    });
+
+    test(
+      'AC1 (registro): si el canal falla o responde otra cosa, vacío',
+      () async {
+        expect(
+          await reading(() async => throw MissingPluginException())
+              .readActiveDevices(),
+          isEmpty,
+        );
+        expect(await reading(() async => 'x').readActiveDevices(), isEmpty);
+      },
+    );
   });
 }

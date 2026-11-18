@@ -43,7 +43,7 @@ El registro de diagnóstico dice qué micrófono y qué salida usa de verdad la 
 
 ## Tareas
 
-- [ ] T1: Lectura de los dispositivos activos en datos y dominio
+- [x] T1: Lectura de los dispositivos activos en datos y dominio
   - files: lib/features/room/data/datasources/audio_session_datasource.dart, test/features/room/data/audio_session_datasource_test.dart, lib/features/room/domain/repositories/room_diagnostics.dart, lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/voice_repository_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/room/data/audio_session_datasource_test.dart test/features/room/data/voice_repository_test.dart

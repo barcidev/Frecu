@@ -1,5 +1,6 @@
 // AC1: CUANDO el usuario conmuta la salida de audio entre altavoz, auricular y Bluetooth ENTONCES la sesión de audio redirige la salida al dispositivo seleccionado y actualiza el icono de ruta de audio en tiempo real.
 // AC2: CUANDO se conecta o desconecta un accesorio de audio (auriculares cableados o Bluetooth) ENTONCES el sistema detecta el cambio de periférico y actualiza la ruta de audio activa.
+// AC2: CUANDO el repositorio de voz es el real ENTONCES implementa `AudioDeviceDiagnostics` y su `audioDeviceFields` son los de `readActiveDevices()`.
 // AC3: CUANDO un participante silencia su micrófono ENTONCES se desactiva la pista local de audio (`track.enabled = false`) sin renegociar la sesión WebRTC y se notifica a la sala el cese de habla.
 import 'dart:async';
 
@@ -13,6 +14,7 @@ import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/data/repositories/voice_repository_impl.dart';
 import 'package:frecu/features/room/domain/entities/audio_route.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
+import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockSignalingClientDataSource extends Mock
@@ -358,6 +360,23 @@ void main() {
         expect(await repository.watchAudioRoute().first, AudioRoute.speaker);
 
         await devicesController.close();
+        await repository.dispose();
+      },
+    );
+
+    test(
+      'AC2: el repositorio da los dispositivos activos para el registro',
+      () async {
+        when(() => mockAudioSession.readActiveDevices()).thenAnswer(
+          (_) async => {'micDev': 'usb_headset:USB-C', 'outDev': 'usb_headset'},
+        );
+        final repository = createRepository(createPeerConnectionDataSource());
+
+        expect(repository, isA<AudioDeviceDiagnostics>());
+        expect(await repository.audioDeviceFields, {
+          'micDev': 'usb_headset:USB-C',
+          'outDev': 'usb_headset',
+        });
         await repository.dispose();
       },
     );

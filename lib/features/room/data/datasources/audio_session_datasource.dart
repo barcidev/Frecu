@@ -10,8 +10,8 @@ import 'package:frecu/core/logging/app_logger.dart';
 class AudioSessionDataSource {
   /// Constructor con inyección opcional de sesión, setters de speaker, del
   /// dispositivo de comunicación de Android, cambios del gestor de audio de
-  /// WebRTC, configuración de audio de WebRTC, puerto de salida de iOS y
-  /// plataforma.
+  /// WebRTC, configuración de audio de WebRTC, puerto de salida de iOS,
+  /// lectura de los dispositivos activos y plataforma.
   AudioSessionDataSource({
     this._session,
     this._speakerphoneSetter,
@@ -23,6 +23,7 @@ class AudioSessionDataSource {
     Future<void> Function(AppleAudioConfiguration config)?
     appleWebRtcConfigurer,
     Future<void> Function(AVAudioSessionPortOverride port)? iosPortOverrider,
+    Future<Object?> Function()? activeDevicesReader,
     bool? isAndroid,
     bool? isIos,
   }) : _communicationRouteSetter =
@@ -32,6 +33,7 @@ class AudioSessionDataSource {
        _appleWebRtcConfigurer =
            appleWebRtcConfigurer ?? Helper.setAppleAudioConfiguration,
        _iosPortOverrider = iosPortOverrider ?? _overrideIosPort,
+       _activeDevicesReader = activeDevicesReader ?? _readNativeDevices,
        _isAndroid = isAndroid ?? Platform.isAndroid,
        _isIos = isIos ?? Platform.isIOS;
 
@@ -47,6 +49,7 @@ class AudioSessionDataSource {
   final Future<bool> Function(String route, String? name)
   _communicationRouteSetter;
   final Stream<void>? _webRtcDeviceChanges;
+  final Future<Object?> Function() _activeDevicesReader;
   final bool _isAndroid;
   final bool _isIos;
 
@@ -68,6 +71,27 @@ class AudioSessionDataSource {
         'name': name,
       }) ??
       false;
+
+  static Future<Object?> _readNativeDevices() =>
+      _routeChannel.invokeMethod<Object?>('devices');
+
+  /// Micrófono (`micDev`) y salida (`outDev`) que se usan de verdad, para el
+  /// registro de diagnóstico, de `devices` de `frecu/audio_route` (`tipo` o
+  /// `tipo:nombre`; ver docs/audio.md). Sin los que no se saben; vacío si
+  /// el canal falla o no existe.
+  Future<Map<String, String>> readActiveDevices() async {
+    try {
+      final devices = await _activeDevicesReader();
+      if (devices is! Map) return const {};
+      return {
+        for (final (key, field) in const [('in', 'micDev'), ('out', 'outDev')])
+          if (devices[key] case final String value when value.isNotEmpty)
+            field: value,
+      };
+    } on Object {
+      return const {};
+    }
+  }
 
   /// Cada vez que el gestor de audio de WebRTC ve otros dispositivos o elige
   /// otra salida (en Android, audioswitch, que puede elegir por su cuenta
