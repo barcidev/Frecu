@@ -1,4 +1,5 @@
 // AC4: CUANDO hay una frecu activa ENTONCES la muestra lleva, por cada enlace, candidatos, RTT, salida, lo que reporta el otro lado y entrada (jitter buffer, ocultación, muestras insertadas/quitadas), y el RMS del micrófono en dBFS.
+// AC2: CUANDO el registro lee la entrada de un enlace ENTONCES `rxConc%` es `(concealed − silentConcealed) / (total − silentConcealed) × 100`, `rxConcAll%` el porcentaje con silencios (el de antes) y `rxSil` el contador de muestras ocultadas silenciosas; con todo el ocultamiento silencioso (PTT suelto) `rxConc%` es 0.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/features/room/data/datasources/peer_connection_datasource.dart';
@@ -115,5 +116,32 @@ void main() {
     expect(rmsDbfs(0.02, 2), closeTo(-20, 0.01));
     expect(rmsDbfs(0, 2), -127);
     expect(rmsDbfs(1, 0), isNull);
+  });
+
+  test('AC2: el ocultamiento no cuenta los silencios por DTX', () {
+    final fields = linkDiagnosticsOf([
+      _r('I1', 'inbound-rtp', {
+        'kind': 'audio',
+        'concealedSamples': 10480,
+        'silentConcealedSamples': 10000,
+        'totalSamplesReceived': 58000,
+      }),
+    ]);
+    expect(fields['rxSil'], 10000);
+    expect(fields['rxConc%'], closeTo(1, 0.01));
+    expect(fields['rxConcAll%'], closeTo(10480 / 58000 * 100, 0.01));
+  });
+
+  test('AC2: con PTT suelto (todo silencio) el ocultamiento real es 0', () {
+    final fields = linkDiagnosticsOf([
+      _r('I1', 'inbound-rtp', {
+        'kind': 'audio',
+        'concealedSamples': 48000,
+        'silentConcealedSamples': 48000,
+        'totalSamplesReceived': 48000,
+      }),
+    ]);
+    expect(fields['rxConc%'], 0);
+    expect(fields['rxConcAll%'], closeTo(100, 0.01));
   });
 }

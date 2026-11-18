@@ -44,7 +44,7 @@ Los enlaces de voz acotan el búfer de jitter a 1 s y lo vacían rápido, para q
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/voice_peer_configuration_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/voice_peer_configuration_test.dart test/features/room/data/peer_connection_datasource_test.dart
-- [ ] T2: Ocultamiento sin silencios por DTX en el registro
+- [x] T2: Ocultamiento sin silencios por DTX en el registro
   - files: lib/features/room/data/datasources/peer_connection_diagnostics.dart, test/features/room/data/link_diagnostics_test.dart, docs/plataforma.md
   - ac: AC2, AC3
   - verify: flutter test test/features/room/data/link_diagnostics_test.dart

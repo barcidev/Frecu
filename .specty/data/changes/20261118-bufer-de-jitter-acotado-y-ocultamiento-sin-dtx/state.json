@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261118-bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
   "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
   "revision": 1,
@@ -38,14 +38,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/voice_peer_configuration.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "22492e739021d9df0c0374f5abb38a857bab388d",
+      "attempts": 1,
       "startedAt": "2026-11-18T16:06:48.437Z",
       "doneAt": "2026-11-18T16:07:42.721Z",
-      "summary": "voicePeerConfiguration (voice_peer_configuration.dart) con audioJitterBufferMaxPackets 50 (1 s) y audioJitterBufferFastAccelerate true; _config la usa"
+      "summary": "voicePeerConfiguration (voice_peer_configuration.dart) con audioJitterBufferMaxPackets 50 (1 s) y audioJitterBufferFastAccelerate true; _config la usa",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/voice_peer_configuration.dart"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "ef71808c5ddd4200db981bd94ae7656a99076704",
+      "startedAt": "2026-11-18T16:07:43.065Z",
+      "doneAt": "2026-11-18T16:08:18.384Z",
+      "summary": "rxConc% sin silencios por DTX ((conc−sil)/(tot−sil)), rxConcAll% con ellos, rxSil; pruebas y docs/plataforma.md"
     }
   },
   "pending": {
