@@ -6,6 +6,13 @@
   "branch": "feature/nativo-filtro-de-viento-a-250-hz-y-metodo",
   "baseCommit": "93f9e2dca60ed60e635145eaaf84bd71b71cc09e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:45cc7bbf5a526d75ddadec5a0a40a29d47d9d79b37dfa62e09f38275a23eae67",
+    "at": "2026-11-18T16:15:33.699Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "0d6371ec551162fb7d722eb53513d66aa0b67802",
+      "startedAt": "2026-11-18T16:15:34.107Z",
+      "doneAt": "2026-11-18T16:16:27.911Z",
+      "summary": "Paso alto del viento de 150 a 250 Hz en WindFilter.kt y AppDelegate.swift; docs/audio.md con la justificación"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:45cc7bbf5a526d75ddadec5a0a40a29d47d9d79b37dfa62e09f38275a23eae67",
-    "at": "2026-11-18T16:15:33.699Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -42,7 +42,7 @@ El filtro de viento corta más grave (paso alto a 250 Hz en vez de 150 Hz) en An
 
 ## Tareas
 
-- [ ] T1: Filtro de viento a 250 Hz en Android e iOS
+- [x] T1: Filtro de viento a 250 Hz en Android e iOS
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, ios/Runner/AppDelegate.swift, docs/audio.md
   - ac: AC1, AC3
   - verify: flutter build apk --debug
