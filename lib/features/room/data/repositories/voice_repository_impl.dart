@@ -33,7 +33,8 @@ import 'package:permission_handler/permission_handler.dart';
 /// micrófono abierto si estaba abierto; en una frecu con traspaso, en
 /// cambio, la voz entre los demás sigue y solo se cierra el enlace con el
 /// anfitrión que se fue ([VoiceHandover]).
-class VoiceRepositoryImpl implements VoiceRepository, LinkDiagnostics {
+class VoiceRepositoryImpl
+    implements VoiceRepository, LinkDiagnostics, AudioDeviceDiagnostics {
   /// Constructor con inyección de datasources y requester de permisos;
   /// [isAndroid] y `duckRelease` (espera antes de devolver el volumen a las
   /// demás apps) se inyectan en pruebas.
@@ -81,6 +82,10 @@ class VoiceRepositoryImpl implements VoiceRepository, LinkDiagnostics {
   @override
   Future<LinkDiagnosticsSnapshot> get linkDiagnostics =>
       _peerConnection.readLinkDiagnostics();
+
+  @override
+  Future<Map<String, Object?>> get audioDeviceFields =>
+      _audioSession.readActiveDevices();
   final SignalingClientDataSource _signalingClient;
   final Future<bool> Function() _permissionRequester;
   final Future<bool> Function() _settingsOpener;

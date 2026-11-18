@@ -203,20 +203,39 @@ function pairSummary(pair: Stat, byId: Map<string, Stat>): Record<string, unknow
   };
 }
 
+/** Porcentaje con un decimal. */
+const pct = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
+
+/**
+ * Muestras ocultadas: `concealedPct` sin los silencios por DTX (con PTT
+ * suelto todo se oculta en silencio), es decir los cortes reales del audio
+ * que llegó, y `concealedAllPct` con ellos. Sin `silentConcealedSamples`, 0.
+ */
+function concealment(s: Stat): Record<string, unknown> {
+  const total = num(s, "totalSamplesReceived");
+  const concealed = num(s, "concealedSamples");
+  const silentConcealed = num(s, "silentConcealedSamples");
+  const base = { concealed, totalSamples: total, silentConcealed };
+  if (!total || concealed === undefined) return base;
+  const silent = Math.min(silentConcealed ?? 0, concealed);
+  const voiced = total - silent;
+  return {
+    ...base,
+    concealedPct: voiced > 0 ? pct(concealed - silent, voiced) : 0,
+    concealedAllPct: pct(concealed, total),
+  };
+}
+
 /** El audio que llega: nivel, jitter y su búfer, pérdidas, cortes audibles y ajustes de ritmo. */
 function inboundSummary(s: Stat): Record<string, unknown> {
   const emitted = num(s, "jitterBufferEmittedCount");
-  const total = num(s, "totalSamplesReceived");
-  const concealed = num(s, "concealedSamples");
   return {
     level: num(s, "audioLevel"),
     jitterMs: ms(s.jitter),
     jbMs: emitted ? Math.round(((num(s, "jitterBufferDelay") ?? 0) / emitted) * 1000) : undefined,
     lost: num(s, "packetsLost"),
     pkts: num(s, "packetsReceived"),
-    concealed,
-    totalSamples: total,
-    concealedPct: total && concealed !== undefined ? Math.round((concealed / total) * 1000) / 10 : undefined,
+    ...concealment(s),
     cuts: num(s, "concealmentEvents"),
     decel: num(s, "insertedSamplesForDeceleration"),
     accel: num(s, "removedSamplesForAcceleration"),

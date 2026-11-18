@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 
 /// Cadena nativa del micrófono por el canal `frecu/wind_filter`, después del
-/// procesado de WebRTC: el filtro de viento (paso alto de 4.º orden a 150 Hz,
+/// procesado de WebRTC: el filtro de viento (paso alto de 4.º orden a 250 Hz,
 /// opcional) y la ecualización con limitador (siempre).
 class WindFilterDataSource {
   /// Crea la fuente; [invoke] reemplaza al canal en pruebas.

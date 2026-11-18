@@ -29,9 +29,36 @@ import flutter_webrtc
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuWifi") {
       FrecuWifi.install(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuAudioRoute") {
+      FrecuAudioRoute.install(messenger: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuShareAudio") {
       ShareAudioReceiver.install(messenger: registrar.messenger())
     }
+  }
+}
+
+/// Dispositivos de audio en uso por `frecu/audio_route` (`devices`), para el
+/// registro de diagnóstico: `{in, out}` de `currentRoute` como `tipo` o
+/// `tipo:nombre` unidos con `+` (de los Bluetooth solo el tipo: su nombre
+/// puede ser personal). `setRoute` es solo de Android.
+enum FrecuAudioRoute {
+  static func install(messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "frecu/audio_route", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "devices" else { return result(FlutterMethodNotImplemented) }
+        let route = AVAudioSession.sharedInstance().currentRoute
+        result(["in": describe(route.inputs), "out": describe(route.outputs)])
+      }
+  }
+
+  private static func describe(_ ports: [AVAudioSessionPortDescription]) -> String? {
+    let bluetooth: Set<AVAudioSession.Port> = [.bluetoothHFP, .bluetoothA2DP, .bluetoothLE]
+    let names = ports.map { port in
+      bluetooth.contains(port.portType)
+        ? port.portType.rawValue : "\(port.portType.rawValue):\(port.portName)"
+    }
+    return names.isEmpty ? nil : names.joined(separator: "+")
   }
 }
 
@@ -221,13 +248,14 @@ final class FrecuProximity: NSObject, FlutterStreamHandler {
 }
 
 /// Cadena del micrófono por `frecu/wind_filter`, después del procesado de
-/// WebRTC: paso alto Butterworth de 4.º orden a 150 Hz contra el viento y el
+/// WebRTC: paso alto Butterworth de 4.º orden a 250 Hz contra el viento y el
 /// motor (solo si está encendido) y luego `VoiceEq`, que ecualiza la voz y la
 /// limita. `setEnabled` engancha la cadena la primera vez y desde ahí solo
 /// enciende o apaga el paso alto; la ecualización queda siempre activa.
 final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private static let shared = WindFilter()
-  private static let cutoff = 150.0
+  /// Como `WindFilter.kt`: <1 dB a 300 Hz, ~18 dB a 150 Hz.
+  private static let cutoff = 250.0
   /// Q de las dos secciones de un Butterworth de 4.º orden.
   private static let qs = [0.5411961, 1.3065630]
 

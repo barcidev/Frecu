@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "20261118-bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
+  "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a57b864ce802552d539fac4cc651ac74ff69b85df2eb1c9fdc4c7f223cd1701f",
+    "at": "2026-11-18T16:06:47.759Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1bc0a4b401426cae27929e772ce8869569fe9e47a7d22227d65933aa691fb90a",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:e07de69d5588cc54a40e286fd0e26ec89d65ff6cd27336c23d07380b70d7aa24",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:7dd637d2884e225f71298041737dc1282725b621c165896fb39c1f8c46439364",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "22492e739021d9df0c0374f5abb38a857bab388d",
+      "attempts": 1,
+      "startedAt": "2026-11-18T16:06:48.437Z",
+      "doneAt": "2026-11-18T16:07:42.721Z",
+      "summary": "voicePeerConfiguration (voice_peer_configuration.dart) con audioJitterBufferMaxPackets 50 (1 s) y audioJitterBufferFastAccelerate true; _config la usa",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/voice_peer_configuration.dart"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "ef71808c5ddd4200db981bd94ae7656a99076704",
+      "attempts": 1,
+      "startedAt": "2026-11-18T16:07:43.065Z",
+      "doneAt": "2026-11-18T16:08:18.384Z",
+      "summary": "rxConc% sin silencios por DTX ((conc−sil)/(tot−sil)), rxConcAll% con ellos, rxSil; pruebas y docs/plataforma.md",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 2,
+    "R": 1,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-18T16:08:24.846Z"
+}

@@ -23,6 +23,11 @@ import io.flutter.plugin.common.MethodChannel
  * si quedó fijado y `false` si no aplica (Android < 12 o sin ese
  * dispositivo); entonces queda lo que hizo audioswitch. `none` suelta el
  * dispositivo fijado (`clearCommunicationDevice`) al salir de la frecu.
+ *
+ * `devices` responde, para el registro de diagnóstico, `{in, out}`: el
+ * micrófono de la grabación activa de la app y el dispositivo de
+ * comunicación, como `tipo` o `tipo:nombre` (sin el nombre de los Bluetooth,
+ * que puede ser personal), o nulo si no hay.
  */
 object FrecuAudioRoute {
     private const val METHODS = "frecu/audio_route"
@@ -54,6 +59,7 @@ object FrecuAudioRoute {
                     // principal, para quedar como la última palabra.
                     main.post { result.success(setRoute(route, name)) }
                 }
+                "devices" -> main.post { result.success(devices()) }
                 else -> result.notImplemented()
             }
         }
@@ -81,6 +87,56 @@ object FrecuAudioRoute {
             false
         }
     }
+
+    private fun devices(): Map<String, String?> {
+        val manager = audio ?: return emptyMap()
+        val input = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) null else try {
+            manager.activeRecordingConfigurations.mapNotNull { it.audioDevice }
+                .distinctBy { it.id }.joinToString("+") { describe(it) }.ifEmpty { null }
+        } catch (e: RuntimeException) {
+            null
+        }
+        val output = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                manager.communicationDevice?.let { describe(it) }
+            } catch (e: RuntimeException) {
+                null
+            }
+        } else {
+            null
+        }
+        return mapOf("in" to input, "out" to output)
+    }
+
+    /** `tipo` o `tipo:nombre`; de los Bluetooth solo el tipo. */
+    private fun describe(device: AudioDeviceInfo): String {
+        val type = TYPE_NAMES[device.type] ?: "t${device.type}"
+        val name = device.productName?.toString()?.trim().orEmpty()
+        return if (type.startsWith("bt_") || type.startsWith("ble_") || type == "hearing_aid" ||
+            name.isEmpty()
+        ) {
+            type
+        } else {
+            "$type:$name"
+        }
+    }
+
+    private val TYPE_NAMES = mapOf(
+        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE to "earpiece",
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER to "speaker",
+        AudioDeviceInfo.TYPE_BUILTIN_MIC to "builtin_mic",
+        AudioDeviceInfo.TYPE_WIRED_HEADSET to "wired_headset",
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES to "wired_headphones",
+        AudioDeviceInfo.TYPE_USB_HEADSET to "usb_headset",
+        AudioDeviceInfo.TYPE_USB_DEVICE to "usb_device",
+        AudioDeviceInfo.TYPE_USB_ACCESSORY to "usb_accessory",
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO to "bt_sco",
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP to "bt_a2dp",
+        AudioDeviceInfo.TYPE_BLE_HEADSET to "ble_headset",
+        AudioDeviceInfo.TYPE_BLE_SPEAKER to "ble_speaker",
+        AudioDeviceInfo.TYPE_HEARING_AID to "hearing_aid",
+        AudioDeviceInfo.TYPE_TELEPHONY to "telephony",
+    )
 
     /** Suelta el dispositivo de comunicación fijado (al salir de la frecu). */
     @RequiresApi(Build.VERSION_CODES.S)

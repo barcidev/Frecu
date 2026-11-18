@@ -104,12 +104,23 @@ Map<String, Object?> linkDiagnosticsOf(List<StatsReport> reports) {
         _inbound(r.values, fields);
     }
   }
+  _concealment(fields);
+  return fields;
+}
+
+/// Porcentajes de ocultamiento: `rxConc%` sin los silencios por DTX (el
+/// ocultamiento silencioso de `rxSil`, que con PTT suelto es todo), es decir
+/// los cortes reales del audio que llegó, y `rxConcAll%` con ellos. Sin
+/// `silentConcealedSamples` se toma 0.
+void _concealment(Map<String, Object?> fields) {
   final concealed = fields['rxConc'];
   final total = fields['rxTot'];
-  if (concealed is num && total is num && total > 0) {
-    fields['rxConc%'] = concealed / total * 100;
-  }
-  return fields;
+  if (concealed is! num || total is! num || total <= 0) return;
+  final silent = fields['rxSil'];
+  final quiet = silent is num ? math.min(silent, concealed) : 0;
+  fields['rxConcAll%'] = concealed / total * 100;
+  final voiced = total - quiet;
+  fields['rxConc%'] = voiced > 0 ? (concealed - quiet) / voiced * 100 : 0;
 }
 
 /// Tipo y protocolo de los candidatos del par elegido (sin direcciones) y
@@ -185,6 +196,7 @@ void _inbound(Map<dynamic, dynamic> v, Map<String, Object?> fields) {
     'rxP': 'packetsReceived',
     'rxLost': 'packetsLost',
     'rxConc': 'concealedSamples',
+    'rxSil': 'silentConcealedSamples',
     'rxTot': 'totalSamplesReceived',
     'rxCev': 'concealmentEvents',
     'rxIns': 'insertedSamplesForDeceleration',

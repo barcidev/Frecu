@@ -16,6 +16,13 @@ abstract interface class LinkDiagnostics {
   Future<LinkDiagnosticsSnapshot> get linkDiagnostics;
 }
 
+/// Fuente opcional del micrófono y la salida que usa de verdad la voz.
+abstract interface class AudioDeviceDiagnostics {
+  /// `micDev` y `outDev` (`tipo` o `tipo:nombre`, sin nombres de Bluetooth);
+  /// sin los que no se saben.
+  Future<Map<String, Object?>> get audioDeviceFields;
+}
+
 /// Fuente opcional del diagnóstico de la sala: relé, señalización y latido.
 abstract interface class RoomDiagnostics {
   /// Campos clave=valor de la sala (sin datos personales).

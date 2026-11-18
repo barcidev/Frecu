@@ -18,7 +18,13 @@ import java.nio.ByteOrder
  */
 object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     private const val CHANNEL = "frecu/wind_filter"
-    private const val CUTOFF_HZ = 150.0
+    /**
+     * 250 Hz: quita ~18 dB a 150 Hz y ~32 dB a 100 Hz, donde está casi todo
+     * el viento y el motor, y menos de 1 dB a 300 Hz, donde empieza la banda
+     * telefónica que hace inteligible la voz (a 150 Hz el viento saturaba el
+     * micrófono en la moto).
+     */
+    private const val CUTOFF_HZ = 250.0
 
     /** Q de las dos secciones de un Butterworth de 4.º orden. */
     private val qs = doubleArrayOf(0.5411961, 1.3065630)

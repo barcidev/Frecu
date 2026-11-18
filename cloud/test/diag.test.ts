@@ -146,6 +146,24 @@ describe("diagnóstico del invitado web", () => {
     diag.log = null;
   });
 
+  it("AC1 (P422): el ocultamiento no cuenta los silencios por DTX", () => {
+    const inbound = (concealed: number, silent: number, total: number) =>
+      summarizeStats([
+        {
+          id: "I", type: "inbound-rtp", kind: "audio",
+          concealedSamples: concealed, silentConcealedSamples: silent, totalSamplesReceived: total,
+        },
+      ]).in as Record<string, unknown>;
+    const some = inbound(10_480, 10_000, 58_000);
+    expect(some.concealedPct).toBe(1);
+    expect(some.concealedAllPct).toBe(18.1);
+    expect(some.silentConcealed).toBe(10_000);
+    // PTT suelto: todo el ocultamiento es silencio.
+    const quiet = inbound(48_000, 48_000, 48_000);
+    expect(quiet.concealedPct).toBe(0);
+    expect(quiet.concealedAllPct).toBe(100);
+  });
+
   it("clave=valor omite vacíos y cita textos con espacios", () => {
     expect(formatKv({ a: 1, b: undefined, c: "x y", d: { e: 0.12345 } })).toBe('a=1 c="x y" d.e=0.123');
   });
