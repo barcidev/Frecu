@@ -55,3 +55,23 @@ El filtro de viento corta más grave (paso alto a 250 Hz en vez de 150 Hz) en An
 
 - R1: 250 Hz adelgaza las voces graves — sigue siendo opcional (Ajustes › Voz) y a 300 Hz cae menos de 1 dB; se oirá en la prueba en moto.
 - R2: `AppDelegate.swift` está cerca del límite de 500 líneas — el canal iOS se escribe compacto.
+
+## Cierre
+
+### Resumen
+
+El paso alto del viento sube de 150 a 250 Hz en Android e iOS (<1 dB a 300 Hz, ~18 dB a 150 Hz, ~32 dB a 100 Hz). `frecu/audio_route` responde `devices` con `{in, out}`: en Android el micrófono de la grabación activa y el dispositivo de comunicación; en iOS las entradas y salidas de `currentRoute`. Compilan el APK debug y la app de iOS para simulador (`flutter build ios --simulator --debug`, sin ejecutarla).
+
+### Desviaciones
+
+- El comentario de `wind_filter_datasource.dart` (150 Hz) pasa al corte C4, para que este corte quede en dos módulos.
+
+### Decisiones
+
+- Tipos con nombres cortos (`usb_headset`, `earpiece`, `bt_sco`, `ble_headset`, …; `t<n>` si no se conoce). De los Bluetooth y audífonos para sordera solo el tipo.
+- En iOS el canal `frecu/audio_route` solo responde `devices`; `setRoute` sigue «no implementado», como antes sin canal.
+- El texto del ajuste del viento no cambia.
+
+### Pendientes
+
+- Oír en moto el filtro a 250 Hz (viento y voz grave) y comprobar con el registro que `devices` da el micrófono USB-C de los audífonos en el Samsung.
