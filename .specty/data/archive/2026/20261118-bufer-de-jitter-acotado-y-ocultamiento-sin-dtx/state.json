@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261118-bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/bufer-de-jitter-acotado-y-ocultamiento-sin-dtx",
   "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:a57b864ce802552d539fac4cc651ac74ff69b85df2eb1c9fdc4c7f223cd1701f",
@@ -49,12 +49,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "ef71808c5ddd4200db981bd94ae7656a99076704",
+      "attempts": 1,
       "startedAt": "2026-11-18T16:07:43.065Z",
       "doneAt": "2026-11-18T16:08:18.384Z",
-      "summary": "rxConc% sin silencios por DTX ((conc−sil)/(tot−sil)), rxConcAll% con ellos, rxSil; pruebas y docs/plataforma.md"
+      "summary": "rxConc% sin silencios por DTX ((conc−sil)/(tot−sil)), rxConcAll% con ellos, rxSil; pruebas y docs/plataforma.md",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -67,5 +67,6 @@
     "T": 2,
     "R": 1,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-18T16:08:24.846Z"
 }

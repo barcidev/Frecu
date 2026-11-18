@@ -52,3 +52,21 @@ Los enlaces de voz acotan el búfer de jitter a 1 s y lo vacían rápido, para q
 ## Riesgos
 
 - R1: Con jitter de más de 1 s NetEq ocultaría en vez de retrasar — se verá en `rxJbMs`, `rxConc%` y `rxCev` en la próxima prueba.
+
+## Cierre
+
+### Resumen
+
+Los enlaces de voz se crean con `audioJitterBufferMaxPackets: 50` (1 s con tramas de 20 ms; el por defecto son 200) y `audioJitterBufferFastAccelerate: true`, desde `voicePeerConfiguration`. El registro da `rxConc%` sin los silencios por DTX, `rxConcAll%` con ellos y `rxSil`.
+
+### Desviaciones
+
+- `voicePeerConfiguration` vive en un archivo nuevo, `voice_peer_configuration.dart` (S1), para no pasar de 500 líneas en `peer_connection_datasource.dart`.
+
+### Decisiones
+
+- Con todo el ocultamiento silencioso (`rxTot − rxSil` = 0) `rxConc%` es 0; `rxSil` se acota a `rxConc`.
+
+### Pendientes
+
+- Probar en moto con cortes de LTE que `rxJbMs` vuelve pronto a ~70–100 ms y que `rxConc%`/`rxCev` no suben.
