@@ -58,7 +58,7 @@ Si Android no deja arrancar el servicio en primer plano de la frecu (Android 14+
   - files: lib/features/room/data/datasources/foreground_service_datasource.dart, test/features/room/data/foreground_service_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: flutter test test/features/room/data/foreground_service_datasource_test.dart
-- [ ] T2: Aviso nativo, reintento al volver al frente y documentación
+- [x] T2: Aviso nativo, reintento al volver al frente y documentación
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, lib/features/room/presentation/providers/room_provider.dart, docs/plataforma.md
   - ac: AC2, AC3, AC6, AC7
   - verify: flutter test test/features/room

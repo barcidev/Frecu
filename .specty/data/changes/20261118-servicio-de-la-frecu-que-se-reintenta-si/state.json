@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261118-servicio-de-la-frecu-que-se-reintenta-si",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/servicio-de-la-frecu-que-se-reintenta-si",
   "baseCommit": "3264ab3327ec0c7e6a273240a237a9a9e6a9fbda",
   "revision": 1,
@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e935b2c0538d5540ada85dc88a7f379fb8a9f7d2",
+      "attempts": 1,
       "startedAt": "2026-11-19T04:08:42.580Z",
       "doneAt": "2026-11-19T04:10:23.209Z",
-      "summary": "El datasource separa frecu activa de servicio en primer plano: start que devuelve false o aviso stopped lo dejan sin correr, onResumed reintenta una vez, eventos fg_service en el registro; 7 pruebas nuevas"
+      "summary": "El datasource separa frecu activa de servicio en primer plano: start que devuelve false o aviso stopped lo dejan sin correr, onResumed reintenta una vez, eventos fg_service en el registro; 7 pruebas nuevas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7ce95bb79db05974d8568cee0a621f5b8c5cc4ff",
+      "startedAt": "2026-11-19T04:10:23.570Z",
+      "doneAt": "2026-11-19T04:12:54.440Z",
+      "summary": "FrecuRoomService avisa stopped (promote/destroyed) si se detiene sin que la app lo pida, por instancia; el proveedor reintenta con AppLifecycleListener.onResume; docs/plataforma.md describe el aviso, el reintento y los eventos fg_service"
     }
   },
   "pending": {

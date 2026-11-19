@@ -58,6 +58,18 @@ ForegroundServiceDataSource foregroundServiceDataSource(Ref ref) {
   final dataSource = ForegroundServiceDataSource(texts: roomNotificationTexts);
   unawaited(dataSource.init());
   ref.onDispose(dataSource.dispose);
+  if (dataSource.isAvailable) {
+    // Android 14+ no deja arrancarlo desde segundo plano: al volver al
+    // frente se reintenta si hay frecu y no está en primer plano.
+    try {
+      final lifecycle = AppLifecycleListener(
+        onResume: () => unawaited(dataSource.onResumed()),
+      );
+      ref.onDispose(lifecycle.dispose);
+    } on Object {
+      // Sin `WidgetsBinding`: sin reintento al volver al frente.
+    }
+  }
   return dataSource;
 }
 

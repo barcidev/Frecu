@@ -35,7 +35,10 @@ import io.flutter.plugin.common.MethodChannel
  *
  * La app manda todo ya traducido y dibujado: `start` con el nombre del canal
  * de notificaciones y el contenido, `update` con el contenido nuevo,
- * `setLocation` y `stop`.
+ * `setLocation` y `stop`. Si el servicio se detiene sin que la app lo pida
+ * (Android no lo deja pasar a primer plano en su primer arranque, o lo
+ * destruye), avisa `stopped` con el motivo (`promote` o `destroyed`): la app
+ * lo vuelve a intentar al volver al frente.
  *
  * Mientras se comparte el audio del teléfono ([FrecuShareAudio]), el servicio
  * lleva también el tipo `mediaProjection` ([setMediaProjection]), y el botón
@@ -150,6 +153,8 @@ class FrecuRoomService : Service() {
         }
 
         private fun stop(context: Context) {
+            // Lo pidió la app: al destruirse no avisa `stopped`.
+            instance?.stoppedByApp = true
             // Sin frecu no se comparte: la captura se va con el servicio.
             if (mediaProjection) onStopShare?.invoke()
             content = null
@@ -179,6 +184,12 @@ class FrecuRoomService : Service() {
 
     /** Ya pasó a primer plano alguna vez (las siguientes son re-promociones). */
     private var foreground = false
+
+    /** La app pidió detenerlo (`stop`): no hace falta avisarle. */
+    private var stoppedByApp = false
+
+    /** Por qué se detiene solo, para el aviso `stopped` a la app. */
+    private var stopReason = "destroyed"
 
     override fun onCreate() {
         super.onCreate()
@@ -220,6 +231,7 @@ class FrecuRoomService : Service() {
         }
         if (content == null) {
             // Un botón de una notificación vieja, sin frecu: nada que mostrar.
+            stoppedByApp = true
             stopSelf()
             return START_NOT_STICKY
         }
@@ -237,7 +249,8 @@ class FrecuRoomService : Service() {
     }
 
     override fun onDestroy() {
-        instance = null
+        if (instance === this) instance = null
+        if (!stoppedByApp) notifyStopped(stopReason)
         wakeLock?.run { if (isHeld) release() }
         wakeLock = null
         wifiLock?.run { if (isHeld) release() }
@@ -281,8 +294,15 @@ class FrecuRoomService : Service() {
             return false
         }
         Log.e(TAG, "Could not start the room service in the foreground")
+        stopReason = "promote"
         stopSelf()
         return false
+    }
+
+    /** Avisa a la app que el servicio se detuvo sin que lo pidiera. */
+    private fun notifyStopped(reason: String) {
+        val channel = methods ?: return
+        main.post { channel.invokeMethod("stopped", reason) }
     }
 
     private fun types(withLocation: Boolean, withProjection: Boolean): Int {
