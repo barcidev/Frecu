@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261118-servicio-de-la-frecu-que-se-reintenta-si",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/servicio-de-la-frecu-que-se-reintenta-si",
+  "baseCommit": "3264ab3327ec0c7e6a273240a237a9a9e6a9fbda",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:77ef38163ea4a6c25983ccdb01368976857e430fa85219cad235ac56c0881c9c",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:423dcbf8f00b748a798479d61051b54a962fcf11849a694c1081be56a2010862",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:5e0085b57d35962a2592cc324600adaa0f55760740fd2146c4042e9c5c16c658",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:697e7b60009ce4405acf21b92b894827ac638fd182e44724d96e08e8f9c9a1bb",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b1c27148ee5205252d4c8763afd8178f3902034828349b360c03cfed6c50caf3",
+    "at": "2026-11-19T04:08:41.908Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
