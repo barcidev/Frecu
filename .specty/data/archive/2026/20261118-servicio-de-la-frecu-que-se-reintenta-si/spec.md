@@ -66,3 +66,23 @@ Si Android no deja arrancar el servicio en primer plano de la frecu (Android 14+
 ## Riesgos
 
 - R1: un reintento al volver al frente que Android también rechaza (p. ej. sin permiso de micrófono) — un solo intento por vuelta al frente y queda en el registro.
+
+## Cierre
+
+### Resumen
+
+`ForegroundServiceDataSource` ya no da el servicio por activo antes de tiempo: separa «hay frecu» de «el servicio está en primer plano», trata un `start` en `false` (o con error) y el aviso nativo `stopped` como rechazo, reintenta una vez cada vez que la app vuelve al frente y escribe `event fg_service state=started|refused|retry reason=…` en `frecu-diagnostico.log`. `FrecuRoomService.kt` avisa `stopped` (`promote` o `destroyed`) cuando se detiene sin que la app lo pida. El proveedor reintenta con un `AppLifecycleListener`. Verificado: `flutter analyze` sin avisos, `flutter test` completo (1662 pruebas) y `flutter build apk --debug`.
+
+### Desviaciones
+
+- Lo que cambia mientras un `start` espera respuesta (contenido de la app, ubicación o estado de arranque) se manda en cuanto el servicio arranca (`_catchUp`).
+
+### Decisiones
+
+- Un `start` que responde `null` (canal de prueba) cuenta como arrancado, como antes; en iOS no hay eventos.
+- El aviso `stopped` es por instancia (`stoppedByApp`): el `onDestroy` de un servicio viejo, parado por la app al cambiar de frecu, no marca como caído al nuevo.
+- El pendiente «el servicio no arranca tras cambiar de frecu» se trata como la misma causa (arranque rechazado con la app `inactive`, sin reintento); queda cubierto por el reintento al volver al frente.
+
+### Pendientes
+
+- Probar en el Samsung (Android 16) unirse con la app inactiva y ver `fg_service state=refused` y luego `started reason=resumed` en el registro (AC6/AC7 manuales).
