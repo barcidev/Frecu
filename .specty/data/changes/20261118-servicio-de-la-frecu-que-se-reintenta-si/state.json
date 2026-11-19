@@ -6,6 +6,13 @@
   "branch": "bugfix/servicio-de-la-frecu-que-se-reintenta-si",
   "baseCommit": "3264ab3327ec0c7e6a273240a237a9a9e6a9fbda",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b1c27148ee5205252d4c8763afd8178f3902034828349b360c03cfed6c50caf3",
+    "at": "2026-11-19T04:08:41.908Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -33,7 +40,17 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e935b2c0538d5540ada85dc88a7f379fb8a9f7d2",
+      "startedAt": "2026-11-19T04:08:42.580Z",
+      "doneAt": "2026-11-19T04:10:23.209Z",
+      "summary": "El datasource separa frecu activa de servicio en primer plano: start que devuelve false o aviso stopped lo dejan sin correr, onResumed reintenta una vez, eventos fg_service en el registro; 7 pruebas nuevas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 7,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:b1c27148ee5205252d4c8763afd8178f3902034828349b360c03cfed6c50caf3",
-    "at": "2026-11-19T04:08:41.908Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

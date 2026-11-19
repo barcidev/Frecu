@@ -54,7 +54,7 @@ Si Android no deja arrancar el servicio en primer plano de la frecu (Android 14+
 
 ## Tareas
 
-- [ ] T1: Estado real del servicio y reintento en el datasource
+- [x] T1: Estado real del servicio y reintento en el datasource
   - files: lib/features/room/data/datasources/foreground_service_datasource.dart, test/features/room/data/foreground_service_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: flutter test test/features/room/data/foreground_service_datasource_test.dart
