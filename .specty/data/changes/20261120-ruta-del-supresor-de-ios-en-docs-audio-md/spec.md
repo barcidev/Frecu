@@ -27,7 +27,7 @@ kind: standard
 
 ## Tareas
 
-- [ ] T1: Corregir la ruta del supresor de iOS
+- [x] T1: Corregir la ruta del supresor de iOS
   - files: docs/audio.md
   - ac: AC1
   - verify: grep -q "ios/Runner/WindSuppressor.swift" docs/audio.md

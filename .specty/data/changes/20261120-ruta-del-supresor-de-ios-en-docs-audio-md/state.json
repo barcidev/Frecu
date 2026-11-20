@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261120-ruta-del-supresor-de-ios-en-docs-audio-md",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/ruta-del-supresor-de-ios-en-docs-audio-md",
   "baseCommit": "3286802adbe842d1075d2949a8668c134fae402f",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:25e4483910bf0a06ba9e4d55434140e1c416d202258f448551e396535393e545",
+    "at": "2026-11-20T22:34:17.177Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e579264a02a4448b589e58886ada761085d65d80",
+      "startedAt": "2026-11-20T22:34:17.538Z",
+      "doneAt": "2026-11-20T22:34:18.140Z",
+      "summary": "docs/audio.md nombra ios/Runner/WindSuppressor.swift"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 1,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:25e4483910bf0a06ba9e4d55434140e1c416d202258f448551e396535393e545",
-    "at": "2026-11-20T22:34:17.177Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
