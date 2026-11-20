@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
   "revision": 2,
@@ -53,6 +53,15 @@
       "doneAt": "2026-11-20T22:16:48.112Z",
       "summary": "WindSuppressor.kt con las constantes de la réplica, enganchado en WindFilter (arreglo reutilizado, luego VoiceEq) con el método stats; paso bajo en Biquad; prueba de constantes y de silencio; el APK de depuración compila",
       "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f00e3278030ac29a3d750daa8243aba03b8390d3",
+      "startedAt": "2026-11-20T22:17:06.501Z",
+      "doneAt": "2026-11-20T22:17:13.359Z",
+      "summary": "analyze deja la energía en campos en vez de devolver un Pair"
     }
   },
   "pending": {

@@ -54,7 +54,7 @@ El de la épica: `WindSuppressor(sampleRate)` procesa en el sitio un `FloatArray
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, test/features/room/data/wind_suppressor_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
-- [ ] T3: Sin asignar memoria por tramo en `process` (campos en lugar de un `Pair`)
+- [x] T3: Sin asignar memoria por tramo en `process` (campos en lugar de un `Pair`)
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt
   - ac: —
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart

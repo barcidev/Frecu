@@ -55,6 +55,8 @@ internal class WindSuppressor(private val sampleRate: Double) {
     private var wind = 0.0
     private var gain = 1.0
     private var pitch = 0.0
+    private var frameTotal = 0.0
+    private var frameHigh = 0.0
 
     /** Tramos procesados y con viento, y energía de entrada y salida en estos. */
     var frames = 0L
@@ -77,7 +79,9 @@ internal class WindSuppressor(private val sampleRate: Double) {
 
     /** Procesa en el sitio las [count] primeras muestras de [x]. */
     fun process(x: FloatArray, count: Int) {
-        val (total, high) = analyze(x, count)
+        analyze(x, count)
+        val total = frameTotal
+        val high = frameHigh
         val voice = updateVoice()
         val level = if (count > 0) db(total / count) else -200.0
         val lowRatio = if (total > 0) 1 - high / total else 0.0
@@ -93,10 +97,11 @@ internal class WindSuppressor(private val sampleRate: Double) {
 
     /**
      * Primera pasada: paso alto base en el sitio, banda del tono diezmada al
-     * historial y fuerza del tono. Devuelve la energía total y la que queda
-     * tras el paso alto base.
+     * historial y fuerza del tono. Deja en [frameTotal] la energía total y
+     * en [frameHigh] la que queda tras el paso alto base (campos y no un par,
+     * para no asignar memoria por tramo).
      */
-    private fun analyze(x: FloatArray, count: Int): Pair<Double, Double> {
+    private fun analyze(x: FloatArray, count: Int) {
         if (pending.size < count / decimation + 1) pending = DoubleArray(count / decimation + 1)
         var total = 0.0
         var high = 0.0
@@ -119,7 +124,8 @@ internal class WindSuppressor(private val sampleRate: Double) {
             System.arraycopy(pending, 0, history, keep, fresh)
             pitch = pitchStrength()
         }
-        return Pair(total, high)
+        frameTotal = total
+        frameHigh = high
     }
 
     /** Hay voz si hubo tono en este tramo o en los últimos [VOICE_HOLD_S]. */
