@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-captura-de-audio-del-microfono-y-rasgos-del",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/captura-de-audio-del-microfono-y-rasgos-del",
   "baseCommit": "9beacd4e535da7883cf40423716fd2f55dbcb04b",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:a5997633cb79a40ecde3e12cf5a9e61bc163cfc62b1614f0d5d470c0879b980a",
@@ -56,12 +56,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "2b8d2301947c5c576d9b35acd01b8ab850dab99c",
+      "attempts": 1,
       "startedAt": "2026-11-20T23:32:18.894Z",
       "doneAt": "2026-11-20T23:34:08.446Z",
-      "summary": "WindCapture.kt: con la app debuggable y files/wind-capture-request, al entrar a una frecu graba 60 s (entrada tras WebRTC y salida final) en búferes preasignados y escribe wind-capture.wav y wind-capture-out.wav en un hilo aparte; captureEvent y eventos wind_capture en el registro; docs/audio.md"
+      "summary": "WindCapture.kt: con la app debuggable y files/wind-capture-request, al entrar a una frecu graba 60 s (entrada tras WebRTC y salida final) en búferes preasignados y escribe wind-capture.wav y wind-capture-out.wav en un hilo aparte; captureEvent y eventos wind_capture en el registro; docs/audio.md",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -73,5 +73,6 @@
     "AC": 5,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T23:35:37.352Z"
 }

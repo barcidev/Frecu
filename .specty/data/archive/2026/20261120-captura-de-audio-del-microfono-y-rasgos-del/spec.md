@@ -71,3 +71,26 @@ En Android, el supresor de viento casi no detecta el soplido directo al micrófo
 
 - R1: 11,5 MB de búfer en debug — solo se reserva al pedir la captura, y se suelta al escribir.
 - R2: si se sale de la frecu antes de 60 s, la captura queda a medias y sigue en la próxima frecu; el evento `done` se registra solo con una frecu abierta — se documenta en docs/audio.md.
+
+## Cierre
+
+### Resumen
+
+- Android mide rasgos del micrófono para calibrar el supresor de viento (`WindFeatures.kt`) y cada muestra de `frecu-diagnostico.log` lleva `lowMed`, `lowP90`, `pitchMed`, `pitchP90`, `voiced`, `inDbMed`, `inDbMax`, `hfMed`, `hfP90`, `zcrMed` y `zcrP90` (con el filtro de viento encendido).
+- Captura de depuración (`WindCapture.kt`): con la app debuggable y `files/wind-capture-request`, al entrar a una frecu graba 60 s en `files/wind-capture.wav` (tras WebRTC, antes del supresor) y `files/wind-capture-out.wav` (salida final), PCM 16 bits mono; eventos `wind_capture state=start|done|failed rate=… frames=…`.
+- Verificado: `flutter analyze`, `flutter test` completo (1708) y `flutter build apk --debug`.
+
+### Desviaciones
+
+- `process` de `WindFilter` se partió en `keepRaw` y `suppress` por el límite de complejidad.
+
+### Decisiones
+
+- Gating doble: petición por archivo y `FLAG_DEBUGGABLE`; sin `BuildConfig` ni interfaz.
+- Rasgos sin FFT: energía sobre 2 kHz y cruces por cero en vez de planitud espectral. Ratios y correlación en porcentaje entero, porque el registro da los decimales con una cifra.
+- Los histogramas viajan por el canal y la mediana/p90 se calcula en Dart, donde se prueba.
+
+### Pendientes
+
+- Probar la captura y los rasgos en el Samsung SM-S948B con soplido y voz, y calibrar el supresor con esos datos.
+- iOS no tiene captura ni rasgos.
