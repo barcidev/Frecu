@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
+  "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:3cdabf4f67ba05fad21edc51413ffd523bc4b8776a80bcb5b23740c40e598eef",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:177898abdbc5886f74959711a756bd69d32b699a25c891376f0b75d511f86f56",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d37f5ead35dd467854b19677db249e4cf5cc3ad9e1bd8d91e2f32f8737271251",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d49af1011bda984cad76d3c3674867dc0d8b464d49e01d5e57b23e3faf1267d2",
+    "at": "2026-11-20T22:09:33.528Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
