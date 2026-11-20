@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "implementing",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
-  "revision": 1,
+  "revision": 2,
   "approved": {
-    "revision": 1,
-    "hash": "sha256:d49af1011bda984cad76d3c3674867dc0d8b464d49e01d5e57b23e3faf1267d2",
-    "at": "2026-11-20T22:09:33.528Z",
+    "revision": 2,
+    "hash": "sha256:db7e895ad831db7a14d34ded3772b7dfdc5af152b4fdec833b1da2da6a61e4cd",
+    "at": "2026-11-20T22:17:06.180Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "41ff37378c253af3071e43dbdd2037e1f42c4a66",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:10:46.144Z",
       "doneAt": "2026-11-20T22:16:48.112Z",
-      "summary": "WindSuppressor.kt con las constantes de la réplica, enganchado en WindFilter (arreglo reutilizado, luego VoiceEq) con el método stats; paso bajo en Biquad; prueba de constantes y de silencio; el APK de depuración compila"
+      "summary": "WindSuppressor.kt con las constantes de la réplica, enganchado en WindFilter (arreglo reutilizado, luego VoiceEq) con el método stats; paso bajo en Biquad; prueba de constantes y de silencio; el APK de depuración compila",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -62,7 +62,7 @@
   "maxIds": {
     "A": 3,
     "AC": 4,
-    "T": 2,
+    "T": 3,
     "R": 1
   }
 }
