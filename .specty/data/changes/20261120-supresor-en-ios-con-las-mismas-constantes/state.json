@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261120-supresor-en-ios-con-las-mismas-constantes",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/supresor-en-ios-con-las-mismas-constantes",
+  "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:8227a602cc90c77450ad315273bbd741ecb49a0596a3b04cae587206b2944fe9",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:b826a07a6e14f43413f91faaafb148447449ad2c39aca1a70af49da138d07e6f",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:bbd23cd98857d6530f1e35a04ce6436010a04e263c41e10a74d242f2e48ccccf",
+    "at": "2026-11-20T22:22:20.907Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
