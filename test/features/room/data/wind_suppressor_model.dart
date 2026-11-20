@@ -24,7 +24,10 @@ const Map<String, double> windSuppressorConstants = {
   'pitchWindowS': pitchWindowS,
   'pitchMinDb': pitchMinDb,
   'voicedCorr': voicedCorr,
+  'voiceWindowFrames': voiceWindowFrames,
+  'voiceMinFrames': voiceMinFrames,
   'voiceHoldS': voiceHoldS,
+  'gateLevelDb': gateLevelDb,
   'maxAttDb': maxAttDb,
   'windAttackS': windAttackS,
   'windReleaseS': windReleaseS,
@@ -51,12 +54,15 @@ const double pitchMaxHz = 400;
 const double pitchWindowS = 0.040;
 const double pitchMinDb = -70;
 const double voicedCorr = 0.55;
-const double voiceHoldS = 0.150;
+const double voiceWindowFrames = 5;
+const double voiceMinFrames = 3;
+const double voiceHoldS = 0.250;
+const double gateLevelDb = -45;
 const double maxAttDb = 20;
 const double windAttackS = 0.020;
 const double windReleaseS = 0.300;
 const double gainDownS = 0.010;
-const double gainUpVoiceS = 0.030;
+const double gainUpVoiceS = 0.010;
 const double gainUpS = 0.300;
 const double windOnAmount = 0.5;
 const double frameS = 0.010;
@@ -168,8 +174,15 @@ class WindSuppressorModel {
   int _phase = 0;
   int _hold = 0;
 
-  /// Cantidad de viento suavizada, de 0 a 1.
+  /// Últimos [voiceWindowFrames] tramos con tono (bits, el más nuevo abajo).
+  int _voicedBits = 0;
+
+  /// Cantidad de grave (por `lowRatio`) suavizada, de 0 a 1: mueve el paso
+  /// alto móvil.
   double wind = 0;
+
+  /// Cantidad de compuerta suavizada, de 0 a 1: sonido fuerte sin voz.
+  double gate = 0;
 
   /// Ganancia general actual (lineal).
   double gain = 1;
@@ -218,12 +231,7 @@ class WindSuppressorModel {
       h.setRange(keep, h.length, _pending);
       pitch = _pitchStrength();
     }
-    if (pitch >= voicedCorr) {
-      _hold = _holdFrames;
-    } else if (_hold > 0) {
-      _hold--;
-    }
-    voice = _hold > 0;
+    voice = updateVoice(pitch);
     final level = n > 0 ? _db(total / n) : -200.0;
     final lowRatio = total > 0 ? 1 - high / total : 0.0;
     final start = voice ? voiceLowStart : lowRatioStart;
@@ -235,7 +243,10 @@ class WindSuppressorModel {
     wind = coef * wind + (1 - coef) * target;
     cutoff = windMinHz * math.pow(windMaxHz / windMinHz, wind);
     _moving.tuneHighPass(cutoff, rate, _q2);
-    final goal = voice ? 1.0 : math.pow(10, -maxAttDb * wind / 20).toDouble();
+    final gateTarget = !voice && level >= gateLevelDb ? 1.0 : 0.0;
+    final gateCoef = gateTarget > gate ? _windAttack : _windRelease;
+    gate = gateCoef * gate + (1 - gateCoef) * gateTarget;
+    final goal = voice ? 1.0 : math.pow(10, -maxAttDb * gate / 20).toDouble();
     final up = voice ? _gainUpVoice : _gainUp;
     var out = 0.0;
     for (var i = 0; i < n; i++) {
@@ -246,11 +257,30 @@ class WindSuppressorModel {
       x[i] = y;
     }
     frames++;
-    if (wind >= windOnAmount) {
+    if (gate >= windOnAmount) {
       windFrames++;
       inEnergy += total;
       outEnergy += out;
     }
+  }
+
+  /// Hay voz si al menos [voiceMinFrames] de los últimos [voiceWindowFrames]
+  /// tramos tuvieron tono ≥ [voicedCorr], o si eso pasó en los últimos
+  /// [voiceHoldS]. Las ventanas con tono sueltas (el soplido las tiene) no
+  /// cuentan.
+  bool updateVoice(double pitch) {
+    final mask = (1 << voiceWindowFrames.toInt()) - 1;
+    _voicedBits = ((_voicedBits << 1) | (pitch >= voicedCorr ? 1 : 0)) & mask;
+    var voiced = 0;
+    for (var b = _voicedBits; b != 0; b >>= 1) {
+      voiced += b & 1;
+    }
+    if (voiced >= voiceMinFrames) {
+      _hold = _holdFrames;
+    } else if (_hold > 0) {
+      _hold--;
+    }
+    return _hold > 0;
   }
 
   /// Mayor máximo local de la autocorrelación normalizada entre los retardos

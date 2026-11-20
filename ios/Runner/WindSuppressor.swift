@@ -4,10 +4,11 @@ import Foundation
 /// constantes y mismo orden; réplica en Dart en
 /// `test/features/room/data/wind_suppressor_model.dart`). Procesa en el sitio
 /// tramos de 10 ms a escala de 16 bits e incluye el paso alto base a 250 Hz.
-/// Reconoce el viento porque casi toda su energía es grave y no tiene tono
-/// (autocorrelación sin pico entre 80 y 400 Hz en la banda de 500–1500 Hz);
-/// con viento sube un paso alto móvil hasta 500 Hz y, sin voz, baja la
-/// ganancia hasta 20 dB. Clase y no estructura: sus arreglos se modifican en
+/// Hay voz si al menos 3 de los últimos 5 tramos tienen tono (autocorrelación
+/// con pico ≥ 0,55 entre 80 y 400 Hz en la banda de 500–1500 Hz), y dura
+/// 250 ms. Sin voz y sobre −45 dBFS la compuerta baja la ganancia hasta
+/// 20 dB; la parte grave (`lowRatio`) solo sube un paso alto móvil hasta
+/// 500 Hz. Clase y no estructura: sus arreglos se modifican en
 /// el sitio, sin copias por tramo en el hilo de audio.
 final class WindSuppressor {
   static let baseHz = 250.0
@@ -26,12 +27,15 @@ final class WindSuppressor {
   static let pitchWindowS = 0.040
   static let pitchMinDb = -70.0
   static let voicedCorr = 0.55
-  static let voiceHoldS = 0.150
+  static let voiceWindowFrames = 5
+  static let voiceMinFrames = 3
+  static let voiceHoldS = 0.250
+  static let gateLevelDb = -45.0
   static let maxAttDb = 20.0
   static let windAttackS = 0.020
   static let windReleaseS = 0.300
   static let gainDownS = 0.010
-  static let gainUpVoiceS = 0.030
+  static let gainUpVoiceS = 0.010
   static let gainUpS = 0.300
   static let windOnAmount = 0.5
   static let frameS = 0.010
@@ -65,7 +69,12 @@ final class WindSuppressor {
 
   private var phase = 0
   private var hold = 0
+  /// Últimos `voiceWindowFrames` tramos con tono (bits, el más nuevo abajo).
+  private var voicedBits = 0
+  /// Cantidad de grave por `lowRatio`, de 0 a 1: mueve el paso alto móvil.
   private(set) var wind = 0.0
+  /// Cantidad de compuerta, de 0 a 1: sonido fuerte sin voz.
+  private(set) var gate = 0.0
   private(set) var gain = 1.0
   private(set) var cutoff = WindSuppressor.windMinHz
   private(set) var voice = false
@@ -73,7 +82,7 @@ final class WindSuppressor {
   private var frameTotal = 0.0
   private var frameHigh = 0.0
 
-  /// Tramos procesados y con viento, y energía de entrada y salida en estos.
+  /// Tramos procesados y con la compuerta cerrada, y energía de entrada y salida en estos.
   private(set) var frames = 0
   private(set) var windFrames = 0
   private(set) var inEnergy = 0.0
@@ -113,9 +122,10 @@ final class WindSuppressor {
     let level = count > 0 ? Self.db(total / Double(count)) : -200
     let lowRatio = total > 0 ? 1 - high / total : 0
     updateWind(level: level, lowRatio: lowRatio)
+    updateGate(level: level)
     let out = apply(x, count: count)
     frames += 1
-    if wind >= Self.windOnAmount {
+    if gate >= Self.windOnAmount {
       windFrames += 1
       inEnergy += total
       outEnergy += out
@@ -156,9 +166,12 @@ final class WindSuppressor {
     frameHigh = high
   }
 
-  /// Hay voz si hubo tono en este tramo o en los últimos 150 ms.
+  /// Hay voz si al menos 3 de los últimos 5 tramos tuvieron tono, o si eso
+  /// pasó en los últimos 250 ms; las ventanas con tono sueltas no cuentan.
   private func updateVoice() {
-    if pitch >= Self.voicedCorr {
+    let mask = (1 << Self.voiceWindowFrames) - 1
+    voicedBits = ((voicedBits << 1) | (pitch >= Self.voicedCorr ? 1 : 0)) & mask
+    if voicedBits.nonzeroBitCount >= Self.voiceMinFrames {
       hold = holdFrames
     } else if hold > 0 {
       hold -= 1
@@ -177,10 +190,18 @@ final class WindSuppressor {
     moving.retune(to: Biquad.highPass(cutoff: cutoff, sampleRate: sampleRate, q: Self.q2))
   }
 
+  /// Cierra la compuerta sin voz y sobre `gateLevelDb`; la abre con voz o en
+  /// silencio.
+  private func updateGate(level: Double) {
+    let target = !voice && level >= Self.gateLevelDb ? 1.0 : 0.0
+    let coef = target > gate ? windAttack : windRelease
+    gate = coef * gate + (1 - coef) * target
+  }
+
   /// Segunda pasada: paso alto móvil y ganancia suavizada; da la energía de
   /// salida.
   private func apply(_ x: UnsafeMutablePointer<Float>, count: Int) -> Double {
-    let goal = voice ? 1 : pow(10, -Self.maxAttDb * wind / 20)
+    let goal = voice ? 1 : pow(10, -Self.maxAttDb * gate / 20)
     let up = voice ? gainUpVoice : gainUp
     var out = 0.0
     for i in 0..<count {

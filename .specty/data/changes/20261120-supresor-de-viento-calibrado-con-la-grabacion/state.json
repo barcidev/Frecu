@@ -6,6 +6,13 @@
   "branch": "bugfix/supresor-de-viento-calibrado-con-la-grabacion",
   "baseCommit": "108dd7f6bef6c67b7e503040d7b96bbf76c86a48",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b181b5753e09d2ee3957c982669f1742c83daeb9c415398f5e087d76d2d7bd32",
+    "at": "2026-11-20T23:45:57.776Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -29,7 +36,20 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        "android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt",
+        "ios/Runner/WindSuppressor.swift"
+      ],
+      "attempts": 2,
+      "baseCommit": "a0763190396c00a0c87e94d48671d727e6121468",
+      "startedAt": "2026-11-20T23:45:58.135Z",
+      "doneAt": "2026-11-20T23:47:52.038Z",
+      "summary": "Réplica en Dart, Kotlin y Swift con la regla de 3 de 5, espera de 250 ms, compuerta a −45 dBFS y vuelta de 10 ms; pruebas de la regla y del soplido y la voz sintéticos"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +59,5 @@
     "AC": 6,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:b181b5753e09d2ee3957c982669f1742c83daeb9c415398f5e087d76d2d7bd32",
-    "at": "2026-11-20T23:45:57.776Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

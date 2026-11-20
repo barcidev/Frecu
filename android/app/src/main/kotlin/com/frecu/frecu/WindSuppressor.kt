@@ -14,13 +14,14 @@ import kotlin.math.sqrt
  * 16 bits, después del procesado de WebRTC. Incluye el paso alto base
  * (Butterworth de 4.º orden a [BASE_HZ]).
  *
- * Reconoce el viento y el soplido por dos rasgos que la voz no tiene: casi
- * toda la energía es grave (la que quita el paso alto base) y no hay tono
- * (autocorrelación normalizada sin pico entre [PITCH_MIN_HZ] y
- * [PITCH_MAX_HZ], medida en la banda de [PITCH_LOW_HZ] a [PITCH_HIGH_HZ],
- * donde los armónicos de la voz repiten su periodo y el viento ya no domina).
- * Con viento sube un paso alto móvil hasta [WIND_MAX_HZ] y, sin voz, baja la
- * ganancia hasta [MAX_ATT_DB]; con voz solo recorta lo grave.
+ * Hay voz si al menos [VOICE_MIN_FRAMES] de los últimos [VOICE_WINDOW_FRAMES]
+ * tramos tienen tono (autocorrelación normalizada con pico ≥ [VOICED_CORR]
+ * entre [PITCH_MIN_HZ] y [PITCH_MAX_HZ], medida en la banda de
+ * [PITCH_LOW_HZ] a [PITCH_HIGH_HZ], donde los armónicos de la voz repiten su
+ * periodo y el viento ya no domina), y dura [VOICE_HOLD_S]. Sin voz y sobre
+ * [GATE_LEVEL_DB] la compuerta baja la ganancia hasta [MAX_ATT_DB]: después
+ * de WebRTC el soplido casi no tiene graves, pero tampoco tono sostenido.
+ * La parte grave (`lowRatio`) solo sube un paso alto móvil hasta [WIND_MAX_HZ].
  *
  * Tiene su réplica en Dart (`test/features/room/data/wind_suppressor_model.dart`)
  * con las mismas constantes y el mismo orden: un cambio aquí va también allí
@@ -52,13 +53,18 @@ internal class WindSuppressor(private val sampleRate: Double) {
 
     private var phase = 0
     private var hold = 0
+    /** Últimos [VOICE_WINDOW_FRAMES] tramos con tono (bits, el más nuevo abajo). */
+    private var voicedBits = 0
+    /** Cantidad de grave por `lowRatio`, de 0 a 1: mueve el paso alto móvil. */
     private var wind = 0.0
+    /** Cantidad de compuerta, de 0 a 1: sonido fuerte sin voz. */
+    private var gate = 0.0
     private var gain = 1.0
     private var pitch = 0.0
     private var frameTotal = 0.0
     private var frameHigh = 0.0
 
-    /** Tramos procesados y con viento, y energía de entrada y salida en estos. */
+    /** Tramos procesados y con la compuerta cerrada, y energía de entrada y salida en estos. */
     var frames = 0L
         private set
     var windFrames = 0L
@@ -91,16 +97,17 @@ internal class WindSuppressor(private val sampleRate: Double) {
         analyze(x, count)
         val total = frameTotal
         val high = frameHigh
-        val voice = updateVoice()
+        val voice = updateVoice(pitch)
         val level = if (count > 0) db(total / count) else -200.0
         val lowRatio = if (total > 0) 1 - high / total else 0.0
         lastLowRatio = lowRatio
         lastLevelDb = level
         lastVoice = voice
         updateWind(level, lowRatio, voice)
+        updateGate(level, voice)
         val out = apply(x, count, voice)
         frames++
-        if (wind >= WIND_ON_AMOUNT) {
+        if (gate >= WIND_ON_AMOUNT) {
             windFrames++
             inEnergy += total
             outEnergy += out
@@ -140,9 +147,16 @@ internal class WindSuppressor(private val sampleRate: Double) {
         frameHigh = high
     }
 
-    /** Hay voz si hubo tono en este tramo o en los últimos [VOICE_HOLD_S]. */
-    private fun updateVoice(): Boolean {
-        if (pitch >= VOICED_CORR) {
+    /**
+     * Hay voz si al menos [VOICE_MIN_FRAMES] de los últimos
+     * [VOICE_WINDOW_FRAMES] tramos tuvieron tono, o si eso pasó en los últimos
+     * [VOICE_HOLD_S]. Las ventanas con tono sueltas (el soplido las tiene) no
+     * cuentan.
+     */
+    private fun updateVoice(pitch: Double): Boolean {
+        val mask = (1 shl VOICE_WINDOW_FRAMES) - 1
+        voicedBits = ((voicedBits shl 1) or (if (pitch >= VOICED_CORR) 1 else 0)) and mask
+        if (Integer.bitCount(voicedBits) >= VOICE_MIN_FRAMES) {
             hold = holdFrames
         } else if (hold > 0) {
             hold--
@@ -161,9 +175,16 @@ internal class WindSuppressor(private val sampleRate: Double) {
         moving.tune(BiquadFilter.HIGH_PASS, cutoff, sampleRate, Q2, 0.0)
     }
 
+    /** Cierra la compuerta sin voz y sobre [GATE_LEVEL_DB]; la abre con voz o en silencio. */
+    private fun updateGate(level: Double, voice: Boolean) {
+        val target = if (!voice && level >= GATE_LEVEL_DB) 1.0 else 0.0
+        val coef = if (target > gate) windAttack else windRelease
+        gate = coef * gate + (1 - coef) * target
+    }
+
     /** Segunda pasada: paso alto móvil y ganancia suavizada; da la energía de salida. */
     private fun apply(x: FloatArray, count: Int, voice: Boolean): Double {
-        val goal = if (voice) 1.0 else 10.0.pow(-MAX_ATT_DB * wind / 20)
+        val goal = if (voice) 1.0 else 10.0.pow(-MAX_ATT_DB * gate / 20)
         val up = if (voice) gainUpVoice else gainUp
         var out = 0.0
         for (i in 0 until count) {
@@ -239,17 +260,24 @@ internal class WindSuppressor(private val sampleRate: Double) {
         const val PITCH_MAX_HZ = 400.0
         const val PITCH_WINDOW_S = 0.040
         const val PITCH_MIN_DB = -70.0
-        /** Fuerza del tono desde la que hay voz, y cuánto dura después. */
+        /**
+         * Fuerza del tono desde la que un tramo tiene tono; cuántos de los
+         * últimos tramos tienen que tenerlo para que haya voz, y cuánto dura.
+         */
         const val VOICED_CORR = 0.55
-        const val VOICE_HOLD_S = 0.150
-        /** Atenuación general con viento pleno y sin voz. */
+        const val VOICE_WINDOW_FRAMES = 5
+        const val VOICE_MIN_FRAMES = 3
+        const val VOICE_HOLD_S = 0.250
+        /** Nivel (dBFS) desde el que la compuerta se cierra sin voz. */
+        const val GATE_LEVEL_DB = -45.0
+        /** Atenuación general con la compuerta cerrada. */
         const val MAX_ATT_DB = 20.0
         const val WIND_ATTACK_S = 0.020
         const val WIND_RELEASE_S = 0.300
         const val GAIN_DOWN_S = 0.010
-        const val GAIN_UP_VOICE_S = 0.030
+        const val GAIN_UP_VOICE_S = 0.010
         const val GAIN_UP_S = 0.300
-        /** Desde aquí el tramo cuenta como viento en la estadística. */
+        /** Desde aquí el tramo cuenta como atenuado (compuerta) en la estadística. */
         const val WIND_ON_AMOUNT = 0.5
         const val FRAME_S = 0.010
         private const val Q4_A = 0.5411961

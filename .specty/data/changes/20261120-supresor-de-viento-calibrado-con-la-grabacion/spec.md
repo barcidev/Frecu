@@ -54,7 +54,7 @@ El supresor de viento casi no actuaba con el soplido real (la salida bajaba 0,5�
 
 ## Tareas
 
-- [ ] T1: Réplica en Dart y sus pruebas con la nueva regla
+- [x] T1: Réplica en Dart y sus pruebas con la nueva regla
   - files: test/features/room/data/wind_suppressor_model.dart, test/features/room/data/wind_suppressor_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart

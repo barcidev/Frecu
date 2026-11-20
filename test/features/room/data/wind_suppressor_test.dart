@@ -10,6 +10,17 @@
 // réplica; y CUANDO entra silencio ENTONCES sale silencio sin `NaN`.
 // AC1 (iOS): CUANDO se lee `WindSuppressor.swift` ENTONCES `WindSuppressor` tiene
 // las mismas constantes que la réplica.
+//
+// Calibración con la grabación real (cambio 20261120-supresor-de-viento-
+// calibrado-con-la-grabacion):
+// AC1: CUANDO al menos 3 de las últimas 5 ventanas tienen tono ENTONCES hay
+// voz, se mantiene 250 ms y la ganancia vuelve rápido; las ventanas sueltas
+// (1 o 2 de 5) no cuentan.
+// AC2: CUANDO no hay voz y el tramo supera −45 dBFS ENTONCES baja la ganancia;
+// `lowRatio` solo mueve el paso alto.
+// AC3: CUANDO entra soplido sintético (ruido de 500–2000 Hz sin tono)
+// ENTONCES baja ≥ 75 % de los tramos y ≥ 12 dB; CUANDO entra voz armónica de
+// 150 Hz ENTONCES baja ≤ 3 % de los tramos y < 1 dB.
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -66,6 +77,40 @@ List<double> _rumble(
   }
   return _scale(out, levelDb);
 }
+
+/// Ruido blanco en la banda de 500 a 2000 Hz (Butterworth de 4.º orden a
+/// cada lado), sin tono: imita el soplido medido después de WebRTC.
+List<double> _blow(double rate, double seconds, double levelDb) {
+  final random = math.Random(11);
+  final n = (rate * seconds).round();
+  final h1 = ModelBiquad.highPass(500, rate, 0.5411961);
+  final h2 = ModelBiquad.highPass(500, rate, 1.3065630);
+  final l1 = ModelBiquad.lowPass(2000, rate, 0.5411961);
+  final l2 = ModelBiquad.lowPass(2000, rate, 1.3065630);
+  final out = [
+    for (var i = 0; i < n; i++)
+      l2.next(l1.next(h2.next(h1.next(random.nextDouble() * 2 - 1)))),
+  ];
+  return _scale(out, levelDb);
+}
+
+/// Pasa [x] por [suppressor] en tramos de 10 ms y devuelve la ganancia (dB)
+/// al final de cada tramo.
+List<double> _gains(WindSuppressorModel suppressor, List<double> x) {
+  final frame = (suppressor.rate / 100).round();
+  final gains = <double>[];
+  for (var s = 0; s + frame <= x.length; s += frame) {
+    final chunk = x.sublist(s, s + frame);
+    suppressor.process(chunk);
+    x.setRange(s, s + frame, chunk);
+    gains.add(20 * math.log(suppressor.gain) / math.ln10);
+  }
+  return gains;
+}
+
+/// Parte de los tramos con la ganancia bajada más de 3 dB.
+double _loweredShare(List<double> gains) =>
+    gains.where((g) => g < -3).length / gains.length;
 
 List<double> _scale(List<double> x, double levelDb) {
   final rms = math.sqrt(_energy(x, 0) / x.length);
@@ -193,6 +238,97 @@ void main() {
         expect(suppressor.cutoff, greaterThan(300));
       });
     }
+  }
+
+  group('regla de voz de 3 de 5', () {
+    /// Pasa la secuencia de tono por la regla y devuelve si hubo voz.
+    List<bool> run(List<double> pitches) {
+      final suppressor = WindSuppressorModel(48000);
+      return [for (final p in pitches) suppressor.updateVoice(p)];
+    }
+
+    test('AC1: una ventana suelta de cada 5 no es voz', () {
+      final voiced = run([
+        for (var i = 0; i < 100; i++) i % 5 == 0 ? 0.9 : 0.2,
+      ]);
+      expect(voiced, everyElement(isFalse));
+    });
+
+    test('AC1: dos ventanas de cada 5 no son voz', () {
+      for (final pattern in [
+        [0.9, 0.9, 0.2, 0.2, 0.2],
+        [0.9, 0.2, 0.9, 0.2, 0.2],
+        [0.9, 0.2, 0.2, 0.2, 0.9],
+      ]) {
+        final voiced = run([for (var i = 0; i < 20; i++) ...pattern]);
+        expect(voiced, everyElement(isFalse), reason: '$pattern');
+      }
+    });
+
+    test('AC1: tres de 5 son voz y se mantiene 250 ms', () {
+      final voiced = run([
+        0.9, 0.2, 0.9, 0.2, 0.9, //
+        for (var i = 0; i < 40; i++) 0.2,
+      ]);
+      expect(voiced.sublist(0, 4), everyElement(isFalse));
+      expect(voiced[4], isTrue);
+      // La espera es de 25 tramos contando el que cumplió la regla.
+      expect(voiced.sublist(4, 4 + 25), everyElement(isTrue));
+      expect(voiced[4 + 25], isFalse);
+    });
+
+    test('AC1: las constantes de la regla', () {
+      expect(voiceWindowFrames, 5);
+      expect(voiceMinFrames, 3);
+      expect(voiceHoldS, 0.250);
+      expect(gainUpVoiceS, 0.010);
+      expect(gateLevelDb, -45);
+    });
+  });
+
+  for (final rate in rates) {
+    final khz = rate ~/ 1000;
+
+    test('AC1: tras el soplido la voz recupera la ganancia en 100 ms a '
+        '$khz kHz', () {
+      final suppressor = WindSuppressorModel(rate);
+      final blow = _gains(suppressor, _blow(rate, 1, -20));
+      expect(blow.last, lessThan(-15));
+      final voice = _gains(suppressor, _voice(rate, 1, 150, -25));
+      final back = voice.indexWhere((g) => g > -1);
+      expect(back, inInclusiveRange(0, 10));
+    });
+
+    test('AC2: el ruido grave a −55 dBFS no baja la ganancia pero sube '
+        'el paso alto a $khz kHz', () {
+      final suppressor = WindSuppressorModel(rate);
+      final gains = _gains(suppressor, _rumble(rate, 2, 100, 2, -55));
+      expect(gains.skip(50), everyElement(greaterThan(-1)));
+      expect(suppressor.cutoff, greaterThan(300));
+      expect(suppressor.windFrames, 0);
+    });
+
+    test('AC3: el soplido sin tono baja 75 % de los tramos y 12 dB a '
+        '$khz kHz', () {
+      final blow = _blow(rate, 3, -20);
+      final suppressor = WindSuppressorModel(rate);
+      final out = List<double>.of(blow);
+      final gains = _gains(suppressor, out);
+      expect(_loweredShare(gains), greaterThanOrEqualTo(0.75));
+      expect(_db(_energy(blow, 0) / _energy(out, 0)), greaterThanOrEqualTo(12));
+      expect(suppressor.windFrames, greaterThan(suppressor.frames * 3 ~/ 4));
+    });
+
+    test('AC3: la voz de 150 Hz baja como mucho 3 % de los tramos y menos '
+        'de 1 dB a $khz kHz', () {
+      final voice = _voice(rate, 3, 150, -25);
+      final suppressor = WindSuppressorModel(rate);
+      final out = List<double>.of(voice);
+      final gains = _gains(suppressor, out);
+      final base = _run(BaseHighPassModel(rate).process, voice, rate);
+      expect(_loweredShare(gains), lessThanOrEqualTo(0.03));
+      expect(_db(_energy(base, 0) / _energy(out, 0)), lessThan(1));
+    });
   }
 
   test('AC4: Kotlin usa las mismas constantes que la réplica', () {
