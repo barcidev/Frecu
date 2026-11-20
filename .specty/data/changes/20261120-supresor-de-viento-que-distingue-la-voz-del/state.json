@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261120-supresor-de-viento-que-distingue-la-voz-del",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "feature/supresor-de-viento-que-distingue-la-voz-del",
+  "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4cd3086bda2682d637f3af04ed0c2981f5aa9f3bcb90ae55871e6bd13b86f890",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:7b9173ac663f983664b4d4e326eef3b7090d3a0cda451e873de960d8aa401f75",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:7d33153c3ec81731bf8d5488f194f625a98551f4b7df9dbfa36da6ccd58bf3ce",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:df6a45a36b114b57ecd3ac95870fca78681dcc692d882936d3721451fc8249df",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "C": 3,
+    "R": 4
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2379505c6372df57fb7b1e7d6789dad300688b81b78657b4de04055bf9894cfa",
+    "at": "2026-11-20T22:08:53.090Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
