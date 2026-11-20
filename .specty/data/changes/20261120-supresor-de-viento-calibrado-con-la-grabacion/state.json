@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-supresor-de-viento-calibrado-con-la-grabacion",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/supresor-de-viento-calibrado-con-la-grabacion",
   "baseCommit": "108dd7f6bef6c67b7e503040d7b96bbf76c86a48",
   "revision": 1,
@@ -51,16 +51,27 @@
     },
     "T2": {
       "status": "done",
+      "baseCommit": "4c16aa2aacc8df5470f05e38f514db2e24399108",
+      "attempts": 1,
+      "startedAt": "2026-11-20T23:47:52.328Z",
+      "doneAt": "2026-11-20T23:53:34.536Z",
+      "summary": "Kotlin y Swift con la regla de 3 de 5, espera de 250 ms y compuerta a −45 dBFS que no se cierra en tramos con tono y se abre de golpe con voz (igual en la réplica); XCTest del soplido sin tono (5 pruebas pasan); estadística por la compuerta",
       "scopeExtra": [
         "test/features/room/data/wind_suppressor_model.dart",
         "test/features/room/data/wind_suppressor_test.dart",
         "ios/Podfile.lock"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [
+        "test/features/room/data/wind_suppressor_test.dart"
       ],
-      "attempts": 1,
-      "baseCommit": "4c16aa2aacc8df5470f05e38f514db2e24399108",
-      "startedAt": "2026-11-20T23:47:52.328Z",
-      "doneAt": "2026-11-20T23:53:34.536Z",
-      "summary": "Kotlin y Swift con la regla de 3 de 5, espera de 250 ms y compuerta a −45 dBFS que no se cierra en tramos con tono y se abre de golpe con voz (igual en la réplica); XCTest del soplido sin tono (5 pruebas pasan); estadística por la compuerta"
+      "attempts": 2,
+      "baseCommit": "48a54d31a8bfb0c702f26da30e0539db5e19913a",
+      "startedAt": "2026-11-20T23:53:34.871Z",
+      "doneAt": "2026-11-20T23:54:31.962Z",
+      "summary": "docs/audio.md: regla de 3 de 5, compuerta, lowRatio solo para el paso alto, cifras contra la grabación del Samsung y significado de wind/voiced; aviso del analizador corregido"
     }
   },
   "pending": {

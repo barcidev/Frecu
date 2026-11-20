@@ -62,7 +62,7 @@ El supresor de viento casi no actuaba con el soplido real (la salida bajaba 0,5�
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, ios/Runner/WindSuppressor.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC4, AC6
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
-- [ ] T3: Documentar la regla y las cifras contra la grabación
+- [x] T3: Documentar la regla y las cifras contra la grabación
   - files: docs/audio.md
   - ac: AC5, AC6
   - verify: flutter analyze

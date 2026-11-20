@@ -249,7 +249,8 @@ void main() {
 
     test('AC1: una ventana suelta de cada 5 no es voz', () {
       final voiced = run([
-        for (var i = 0; i < 100; i++) i % 5 == 0 ? 0.9 : 0.2,
+        for (var i = 0; i < 100; i++)
+          if (i % 5 == 0) 0.9 else 0.2,
       ]);
       expect(voiced, everyElement(isFalse));
     });
