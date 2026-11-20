@@ -71,3 +71,26 @@ El supresor de viento casi no actuaba con el soplido real (la salida bajaba 0,5�
 
 - R1: La compuerta puede cortar el inicio de palabras sin tono (fricativas como «s», «f») o voces muy roncas — mitigación: vuelta a ganancia plena en 10 ms, espera de 250 ms y pérdida medida de 0,18 dB de media en los primeros 100 ms; falta oírlo en teléfonos.
 - R2: Ruidos con tono (sirenas, motores con armónicos) cuentan como voz y no se atenúan — mitigación: fuera de alcance; el paso alto móvil sigue para el viento grave.
+
+## Cierre
+
+### Resumen
+
+El supresor de viento (Kotlin, Swift y la réplica en Dart, mismas constantes) baja la ganancia con una compuerta de voz: hay voz si al menos 3 de las últimas 5 ventanas tienen tono ≥ 0,55, y dura 250 ms; sin voz, en un tramo sin tono y sobre −45 dBFS, la compuerta se cierra (ataque 20 ms, liberación 300 ms) y la ganancia baja hasta −20 dB; con voz se abre de golpe y la ganancia vuelve con 10 ms. `lowRatio` solo mueve el paso alto móvil. Contra la grabación del Samsung (réplica en Dart): soplido bajado el 92,4 % del tiempo y 13,1 dB más bajo; voz bajada el 0,4 % y 0,87 dB más baja (0,84 dB son del paso alto base); voz con soplido bajada el 32,7 % y 3,1 dB. Verificado: `flutter analyze`, `flutter test` (1720), APK debug, iOS simulador y las 5 pruebas XCTest del supresor.
+
+### Desviaciones
+
+- La espera de voz es de 250 ms y no de 150 ms: con 150 ms la voz quedaba bajada el 5,2 % (meta ≤ 3 %).
+- La compuerta no se cierra en un tramo con tono y se abre de golpe con voz (no estaba en el plan): baja la pérdida media en el inicio de palabra de 0,18 a 0,08 dB, deja la voz bajada en 0,4 % (antes 1,1 %) y evita que la estadística cuente como atenuados los primeros tramos de voz. Cuesta 0,5 dB de atenuación en el soplido (13,6 → 13,1 dB).
+- Kotlin y Swift cambiaron en T1 (ampliación de alcance), porque la prueba de constantes de T1 los compara con la réplica.
+
+### Decisiones
+
+- La compuerta usa el ataque y la liberación del viento de antes (`WIND_ATTACK_S`, `WIND_RELEASE_S`) y `WIND_ON_AMOUNT` para la estadística; no hay constantes nuevas para eso.
+- `lowRatio` se conserva para el paso alto móvil, para el viento grave que WebRTC no quite.
+- El umbral de −45 dBFS se queda: entre −40 y −55 los resultados casi no cambian.
+- `wind=` del registro pasa a ser el porcentaje de tramos con la compuerta cerrada; `voiced`, el de tramos con voz según la regla de 3 de 5.
+
+### Pendientes
+
+- Probar en teléfonos reales: palabras que empiezan sin tono (fricativas) dentro del viento pierden ~140 ms; soplido a DTX en Abierto; voz con viento en moto; comprobar iOS (VPIO) con una captura.

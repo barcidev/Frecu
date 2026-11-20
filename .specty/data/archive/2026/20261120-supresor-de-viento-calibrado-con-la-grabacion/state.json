@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-supresor-de-viento-calibrado-con-la-grabacion",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/supresor-de-viento-calibrado-con-la-grabacion",
   "baseCommit": "108dd7f6bef6c67b7e503040d7b96bbf76c86a48",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:b181b5753e09d2ee3957c982669f1742c83daeb9c415398f5e087d76d2d7bd32",
@@ -64,14 +64,14 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [
-        "test/features/room/data/wind_suppressor_test.dart"
-      ],
-      "attempts": 2,
       "baseCommit": "48a54d31a8bfb0c702f26da30e0539db5e19913a",
+      "attempts": 2,
       "startedAt": "2026-11-20T23:53:34.871Z",
       "doneAt": "2026-11-20T23:54:31.962Z",
-      "summary": "docs/audio.md: regla de 3 de 5, compuerta, lowRatio solo para el paso alto, cifras contra la grabación del Samsung y significado de wind/voiced; aviso del analizador corregido"
+      "summary": "docs/audio.md: regla de 3 de 5, compuerta, lowRatio solo para el paso alto, cifras contra la grabación del Samsung y significado de wind/voiced; aviso del analizador corregido",
+      "scopeExtra": [
+        "test/features/room/data/wind_suppressor_test.dart"
+      ]
     }
   },
   "pending": {
@@ -84,5 +84,6 @@
     "T": 3,
     "R": 2,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T23:56:49.007Z"
 }
