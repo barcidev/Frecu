@@ -31,3 +31,21 @@ kind: standard
   - files: docs/audio.md
   - ac: AC1
   - verify: grep -q "ios/Runner/WindSuppressor.swift" docs/audio.md
+
+## Cierre
+
+### Resumen
+
+`docs/audio.md` nombra `ios/Runner/WindSuppressor.swift` como el supresor de viento de iOS.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Ninguna.
+
+### Pendientes
+
+- Ninguno.

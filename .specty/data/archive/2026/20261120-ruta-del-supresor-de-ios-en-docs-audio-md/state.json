@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-ruta-del-supresor-de-ios-en-docs-audio-md",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ruta-del-supresor-de-ios-en-docs-audio-md",
   "baseCommit": "3286802adbe842d1075d2949a8668c134fae402f",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:25e4483910bf0a06ba9e4d55434140e1c416d202258f448551e396535393e545",
@@ -30,12 +30,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e579264a02a4448b589e58886ada761085d65d80",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:34:17.538Z",
       "doneAt": "2026-11-20T22:34:18.140Z",
-      "summary": "docs/audio.md nombra ios/Runner/WindSuppressor.swift"
+      "summary": "docs/audio.md nombra ios/Runner/WindSuppressor.swift",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -46,5 +46,6 @@
     "A": 1,
     "AC": 1,
     "T": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T22:34:24.916Z"
 }
