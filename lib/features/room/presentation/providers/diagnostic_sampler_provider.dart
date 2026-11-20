@@ -10,6 +10,7 @@ import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
+import 'package:frecu/features/room/presentation/pages/room_wind_filter.dart';
 import 'package:frecu/features/room/presentation/providers/room_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
 import 'package:frecu/features/share_audio/presentation/providers/share_audio_repository_provider.dart';
@@ -95,6 +96,7 @@ class DiagnosticSampler {
   Timer? _timer;
   Timer? _devicesTimer;
   Map<String, Object?> _devices = const {};
+  Map<String, Object?> _wind = const {};
   Room? _room;
   bool _reading = false;
   int _ticks = 0;
@@ -217,6 +219,7 @@ class DiagnosticSampler {
     _devicesTimer?.cancel();
     _devicesTimer = null;
     _devices = const {};
+    _wind = const {};
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -234,6 +237,7 @@ class DiagnosticSampler {
       _followShare();
       await _readNetwork();
       await _readDevices();
+      await _readWind();
       final links = await _readLinks();
       final transmitting = _talking || _mode == TalkMode.openMic;
       if (transmitting || _ticks % diagnosticIdleTicks == 0) {
@@ -270,6 +274,13 @@ class DiagnosticSampler {
         DiagnosticLog.event('devices_error', {'type': e.runtimeType});
       }
     }
+  }
+
+  /// Viento desde la lectura anterior (`wind`, `windAttDb`), del supresor
+  /// nativo; nada con el filtro apagado.
+  Future<void> _readWind() async {
+    final wind = await _ref.read(windFilterProvider).stats();
+    if (_room != null) _wind = wind;
   }
 
   static bool _sameDevices(Map<String, Object?> a, Map<String, Object?> b) =>
@@ -311,6 +322,7 @@ class DiagnosticSampler {
       'floorDb': _micWindow.isEmpty ? null : _micWindow.reduce(math.min),
       'route': _route,
       ..._devices,
+      ..._wind,
       'life': WidgetsBinding.instance.lifecycleState?.name,
       'net': _net,
       if (rooms is RoomDiagnostics)

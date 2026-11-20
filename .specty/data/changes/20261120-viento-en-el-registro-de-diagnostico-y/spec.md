@@ -39,7 +39,7 @@ Que el registro `frecu-diagnostico.log` diga cuánto tiempo hubo viento y cuánt
   - files: lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/data/wind_filter_datasource_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/wind_filter_datasource_test.dart
-- [ ] T2: Campos del viento en la muestra del diagnóstico y documentación
+- [x] T2: Campos del viento en la muestra del diagnóstico y documentación
   - files: lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, docs/audio.md
   - ac: AC2, AC3
   - verify: flutter test test/features/room/presentation/diagnostic_sampler_test.dart

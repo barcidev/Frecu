@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-viento-en-el-registro-de-diagnostico-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/viento-en-el-registro-de-diagnostico-y",
   "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
   "revision": 1,
@@ -30,12 +30,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "06878cfcaf9083d093608c395c1913e0e15ccc6a",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:19:57.697Z",
       "doneAt": "2026-11-20T22:20:23.948Z",
-      "summary": "WindFilterDataSource.stats() convierte frames/windFrames/energías del canal en wind (%) y windAttDb; vacío sin tramos, con error o sin parte nativa"
+      "summary": "WindFilterDataSource.stats() convierte frames/windFrames/energías del canal en wind (%) y windAttDb; vacío sin tramos, con error o sin parte nativa",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "test/features/room/presentation/diagnostic_sampler_test.dart"
+      ],
+      "attempts": 1,
+      "baseCommit": "27da39655eb047daddef99dfd1c0bebe86c9dbd0",
+      "startedAt": "2026-11-20T22:20:24.238Z",
+      "doneAt": "2026-11-20T22:21:02.637Z",
+      "summary": "DiagnosticSampler lee stats() en cada lectura y añade wind y windAttDb a la muestra; docs/audio.md explica el supresor, sus umbrales y los campos"
     }
   },
   "pending": {
