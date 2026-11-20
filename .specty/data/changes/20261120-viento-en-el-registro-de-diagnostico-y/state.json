@@ -6,6 +6,13 @@
   "branch": "feature/viento-en-el-registro-de-diagnostico-y",
   "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0af3a840a0e7bda6790a28e64c6a7889cbdf162adfd88a76bf5243849be7d764",
+    "at": "2026-11-20T22:19:57.304Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 3,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "06878cfcaf9083d093608c395c1913e0e15ccc6a",
+      "startedAt": "2026-11-20T22:19:57.697Z",
+      "doneAt": "2026-11-20T22:20:23.948Z",
+      "summary": "WindFilterDataSource.stats() convierte frames/windFrames/energías del canal en wind (%) y windAttDb; vacío sin tramos, con error o sin parte nativa"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 3,
     "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:0af3a840a0e7bda6790a28e64c6a7889cbdf162adfd88a76bf5243849be7d764",
-    "at": "2026-11-20T22:19:57.304Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

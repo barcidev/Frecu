@@ -35,7 +35,7 @@ Que el registro `frecu-diagnostico.log` diga cuánto tiempo hubo viento y cuánt
 
 ## Tareas
 
-- [ ] T1: `stats()` en la fuente del filtro de viento
+- [x] T1: `stats()` en la fuente del filtro de viento
   - files: lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/data/wind_filter_datasource_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/wind_filter_datasource_test.dart
