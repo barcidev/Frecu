@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
         // La salida elegida también como dispositivo de comunicación (Android 12+).
         FrecuAudioRoute.install(this, messenger)
         WindFilter.install(
+            this,
             messenger,
             flutterEngine.plugins.get(FlutterWebRTCPlugin::class.java) as? FlutterWebRTCPlugin,
         )

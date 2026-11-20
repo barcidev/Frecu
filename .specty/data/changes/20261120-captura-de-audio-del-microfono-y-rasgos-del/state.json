@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-captura-de-audio-del-microfono-y-rasgos-del",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/captura-de-audio-del-microfono-y-rasgos-del",
   "baseCommit": "9beacd4e535da7883cf40423716fd2f55dbcb04b",
   "revision": 1,
@@ -47,12 +47,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "fb4cca7dbe962ae3a84406ddb8e380f489b8e11f",
+      "attempts": 1,
       "startedAt": "2026-11-20T23:29:54.244Z",
       "doneAt": "2026-11-20T23:32:18.567Z",
-      "summary": "WindFeatures.kt mide energía sobre 2 kHz y cruces por cero y acumula histogramas (parte grave, tono, voz, nivel); stats los entrega y el datasource saca mediana/p90 (lowMed, lowP90, pitchMed, pitchP90, voiced, inDbMed, inDbMax, hfMed, hfP90, zcrMed, zcrP90); réplica Dart y pruebas"
+      "summary": "WindFeatures.kt mide energía sobre 2 kHz y cruces por cero y acumula histogramas (parte grave, tono, voz, nivel); stats los entrega y el datasource saca mediana/p90 (lowMed, lowP90, pitchMed, pitchP90, voiced, inDbMed, inDbMax, hfMed, hfP90, zcrMed, zcrP90); réplica Dart y pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "2b8d2301947c5c576d9b35acd01b8ab850dab99c",
+      "startedAt": "2026-11-20T23:32:18.894Z",
+      "doneAt": "2026-11-20T23:34:08.446Z",
+      "summary": "WindCapture.kt: con la app debuggable y files/wind-capture-request, al entrar a una frecu graba 60 s (entrada tras WebRTC y salida final) en búferes preasignados y escribe wind-capture.wav y wind-capture-out.wav en un hilo aparte; captureEvent y eventos wind_capture en el registro; docs/audio.md"
     }
   },
   "pending": {

@@ -65,6 +65,24 @@ class WindFilterDataSource {
     }
   }
 
+  /// Siguiente evento de la captura de depuración (`state` `start`, `done`
+  /// o `failed`, `rate` y `frames`), o `null` si no hay, con error o sin la
+  /// parte nativa (iOS no la tiene).
+  Future<Map<String, Object?>?> captureEvent() async {
+    try {
+      final raw = await _invoke('captureEvent', null);
+      if (raw is! Map || raw['state'] is! String) return null;
+      return {
+        'state': raw['state'],
+        'rate': (raw['rate'] as num?)?.toInt(),
+        'frames': (raw['frames'] as num?)?.toInt(),
+      };
+    } on Object catch (e) {
+      AppLogger.d('Wind capture event unavailable: $e');
+      return null;
+    }
+  }
+
   /// Mediana, p90 y máximos de los histogramas de rasgos de [raw]; vacío
   /// sin ellos.
   static Map<String, Object?> featureFields(Map<Object?, Object?> raw) {

@@ -1,5 +1,6 @@
 package com.frecu.frecu
 
+import android.content.Context
 import com.cloudwebrtc.webrtc.FlutterWebRTCPlugin
 import com.cloudwebrtc.webrtc.audio.AudioProcessingAdapter
 import io.flutter.plugin.common.BinaryMessenger
@@ -16,7 +17,9 @@ import java.nio.ByteOrder
  * (ecualización y limitador, siempre). `stats` devuelve y pone a cero
  * cuántos tramos hubo, cuántos con viento y la energía de entrada y salida
  * en estos, para el registro de diagnóstico, y los histogramas de
- * [WindFeatures] (rasgos para calibrar el supresor).
+ * [WindFeatures] (rasgos para calibrar el supresor). En debug, si se pidió,
+ * [WindCapture] graba la entrada y la salida de la cadena (`captureEvent`
+ * entrega sus eventos al registro).
  */
 object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     private const val CHANNEL = "frecu/wind_filter"
@@ -24,6 +27,8 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     private var wind: WindSuppressor? = null
     private var features: WindFeatures? = null
     private var frame = FloatArray(0)
+    private var raw = FloatArray(0)
+    private var processed = FloatArray(0)
     private var eq: VoiceEq? = null
     private var sampleRate = 0
     private var windOn = false
@@ -38,12 +43,14 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
      */
     private var plugin: FlutterWebRTCPlugin? = null
 
-    fun install(messenger: BinaryMessenger, webrtc: FlutterWebRTCPlugin?) {
+    fun install(context: Context, messenger: BinaryMessenger, webrtc: FlutterWebRTCPlugin?) {
         plugin = webrtc
+        WindCapture.install(context)
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "setEnabled" -> result.success(setEnabled(call.arguments as? Boolean ?: false))
                 "stats" -> result.success(stats())
+                "captureEvent" -> result.success(captureEvent())
                 else -> result.notImplemented()
             }
         }
@@ -57,6 +64,7 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     @Synchronized
     private fun setEnabled(on: Boolean): Boolean {
         val capture = plugin?.audioProcessingController?.capturePostProcessing ?: return false
+        WindCapture.arm()
         if (hookedTo.get() !== capture) {
             capture.addProcessor(this)
             hookedTo = WeakReference(capture)
@@ -66,6 +74,9 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         windOn = on
         return true
     }
+
+    @Synchronized
+    private fun captureEvent(): Map<String, Any>? = WindCapture.takeEvent()
 
     /** Tramos, tramos con viento y energía en estos desde la última lectura. */
     @Synchronized
@@ -120,13 +131,32 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         val count = minOf(numFrames, samples.capacity())
         if (frame.size < count) frame = FloatArray(count)
         for (i in 0 until count) frame[i] = samples.get(i)
-        if (windOn) {
-            val w = wind
-            val f = features
-            f?.measure(frame, count)
-            w?.process(frame, count)
-            if (w != null && f != null) f.record(w.lastLowRatio, w.lastPitch, w.lastVoice, w.lastLevelDb)
+        val capturing = WindCapture.active
+        if (capturing) keepRaw(count)
+        if (windOn) suppress(count)
+        for (i in 0 until count) {
+            val y = eq.next(frame[i].toDouble()).toFloat()
+            samples.put(i, y)
+            if (capturing) processed[i] = y
         }
-        for (i in 0 until count) samples.put(i, eq.next(frame[i].toDouble()).toFloat())
+        if (capturing) WindCapture.write(raw, processed, count, rate)
+    }
+
+    /** Copia el tramo antes del supresor para la captura. */
+    private fun keepRaw(count: Int) {
+        if (raw.size < count) {
+            raw = FloatArray(count)
+            processed = FloatArray(count)
+        }
+        System.arraycopy(frame, 0, raw, 0, count)
+    }
+
+    /** Mide los rasgos y pasa el supresor de viento por el tramo. */
+    private fun suppress(count: Int) {
+        val w = wind ?: return
+        val f = features ?: return
+        f.measure(frame, count)
+        w.process(frame, count)
+        f.record(w.lastLowRatio, w.lastPitch, w.lastVoice, w.lastLevelDb)
     }
 }

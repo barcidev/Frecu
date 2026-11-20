@@ -276,11 +276,17 @@ class DiagnosticSampler {
     }
   }
 
-  /// Viento desde la lectura anterior (`wind`, `windAttDb`), del supresor
-  /// nativo; nada con el filtro apagado.
+  /// Viento desde la lectura anterior (`wind`, `windAttDb` y los rasgos),
+  /// del supresor nativo; nada con el filtro apagado. También los eventos
+  /// `wind_capture` de la captura de depuración.
   Future<void> _readWind() async {
-    final wind = await _ref.read(windFilterProvider).stats();
+    final filter = _ref.read(windFilterProvider);
+    final wind = await filter.stats();
     if (_room != null) _wind = wind;
+    for (var e = await filter.captureEvent(); e != null;) {
+      DiagnosticLog.event('wind_capture', e);
+      e = await filter.captureEvent();
+    }
   }
 
   static bool _sameDevices(Map<String, Object?> a, Map<String, Object?> b) =>

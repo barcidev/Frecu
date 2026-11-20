@@ -62,7 +62,7 @@ En Android, el supresor de viento casi no detecta el soplido directo al micrófo
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindFeatures.kt, android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/data/wind_filter_datasource_test.dart, test/features/room/presentation/diagnostic_sampler_test.dart, test/features/room/data/wind_features_model.dart, test/features/room/data/wind_features_test.dart
   - ac: AC3, AC4
   - verify: flutter test test/features/room
-- [ ] T2: Captura WAV por petición y eventos en el registro
+- [x] T2: Captura WAV por petición y eventos en el registro
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindCapture.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt, lib/features/room/data/datasources/wind_filter_datasource.dart, lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, test/features/room/data/wind_filter_datasource_test.dart, docs/audio.md
   - ac: AC1, AC2, AC5
   - verify: flutter test test/features/room

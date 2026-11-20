@@ -5,6 +5,8 @@
 // hubo viento, `windAttDb`; sin tramos, con error o sin parte nativa, nada.
 // AC3 (rasgos): CUANDO `stats` trae histogramas de rasgos ENTONCES da
 // mediana y p90 de cada uno, `voiced` y el nivel; sin tramos, nada.
+// AC2 (captura): CUANDO la parte nativa da un evento de captura ENTONCES
+// sale con `state`, `rate` y `frames`; sin evento o sin parte nativa, null.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/data/datasources/wind_filter_datasource.dart';
 
@@ -129,5 +131,38 @@ void main() {
   test('AC3: sin tramos de rasgos no da sus campos', () {
     expect(WindFilterDataSource.featureFields({'featureFrames': 0}), isEmpty);
     expect(WindFilterDataSource.featureFields(const {}), isEmpty);
+  });
+
+  test(
+    'AC2: los eventos de la captura salen con estado, frecuencia y largo',
+    () async {
+      final events = [
+        {'state': 'start', 'rate': 48000, 'frames': 2880000},
+        {'state': 'done', 'rate': 48000, 'frames': 2880000},
+      ];
+      final filter = WindFilterDataSource(
+        invoke: (method, _) async =>
+            method == 'captureEvent' && events.isNotEmpty
+            ? events.removeAt(0)
+            : null,
+      );
+
+      expect(await filter.captureEvent(), {
+        'state': 'start',
+        'rate': 48000,
+        'frames': 2880000,
+      });
+      expect((await filter.captureEvent())?['state'], 'done');
+      expect(await filter.captureEvent(), isNull);
+    },
+  );
+
+  test('AC2: sin parte nativa o con error no hay evento de captura', () async {
+    final failing = WindFilterDataSource(
+      invoke: (_, _) async => throw Exception('canal'),
+    );
+
+    expect(await failing.captureEvent(), isNull);
+    expect(await WindFilterDataSource().captureEvent(), isNull);
   });
 }
