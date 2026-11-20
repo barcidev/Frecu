@@ -68,3 +68,24 @@ El de la épica: `WindSuppressor(sampleRate)` procesa en el sitio un `FloatArray
 ## Riesgos
 
 - R1: La réplica y Kotlin pueden divergir en algo que no sea una constante — mismo orden de operaciones y revisión lado a lado; la prueba en teléfono (C3 da los campos) lo confirma.
+
+## Cierre
+
+### Resumen
+
+`WindSuppressor.kt` reemplaza el paso alto fijo dentro de `WindFilter`: paso alto base a 250 Hz, detección de viento por la parte grave del tramo y la falta de tono (500–1500 Hz, autocorrelación en 40 ms), paso alto móvil hasta 500 Hz y −20 dB sin voz. `WindFilter` responde a `stats`. La réplica en Dart pasa las pruebas con voz armónica (≤1 dB), ruido grave (≥15 dB más bajo) y voz con viento (banda alta a ≤1,5 dB), y la prueba de constantes compara con Kotlin. El APK de depuración compila.
+
+### Desviaciones
+
+- `process` se dividió en `analyze`, `updateVoice`, `updateWind` y `apply` por los límites de largo y complejidad; la energía del tramo queda en campos para no asignar memoria (T3), y la réplica declara una variable por línea por el lint (T4).
+- `WindFilter` copia el tramo con `get(i)`/`put(i, …)` por muestra: la copia en bloque con índice de `FloatBuffer` solo existe desde Android 15.
+
+### Decisiones
+
+- Banda del tono a 500–1500 Hz y ventana de 40 ms: con 300–1000 Hz y 20 ms el ruido grave filtrado fingía tono en ~70 % de los tramos.
+- Umbral de la parte grave distinto con voz (0,75–0,90) y sin ella (0,45–0,65): la voz grave sola tiene mucha energía bajo 250 Hz.
+
+### Pendientes
+
+- Versión iOS (C2) y campos del registro (C3).
+- Oírlo en el teléfono: soplido en Abierto hacia DTX, voz con viento fuerte (con viento ~17 dB sobre la voz el tono se pierde a ratos).

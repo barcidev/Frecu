@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
-  "revision": 4,
+  "revision": 5,
   "approved": {
     "revision": 4,
     "hash": "sha256:312b57e44c87fa11b72ec2d885e2fc37bd8f695bfd1f6e6d05c34626a7051c55",
@@ -66,12 +66,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8e17b0f7e46f904610f7e1e81d310e3a394f7d52",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:18:11.871Z",
       "doneAt": "2026-11-20T22:18:20.095Z",
-      "summary": "Una variable por línea en ModelBiquad"
+      "summary": "Una variable por línea en ModelBiquad",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -83,5 +83,6 @@
     "AC": 4,
     "T": 4,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T22:18:26.018Z"
 }
