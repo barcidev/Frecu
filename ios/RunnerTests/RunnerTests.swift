@@ -200,6 +200,56 @@ class WindSuppressorTests: XCTestCase {
     }
   }
 
+  /// AC4 (calibrado con la grabación): el soplido sin tono (ruido de
+  /// 500–2000 Hz, casi sin graves) cierra la compuerta en ≥ 75 % de los
+  /// tramos y sale al menos 12 dB más bajo.
+  func testAC4_blowWithoutPitchIsGated() {
+    var generator = SplitMix(seed: 11)
+    for rate in [48_000.0, 16_000.0] {
+      var h1 = Biquad.highPass(cutoff: 500, sampleRate: rate, q: 0.5411961)
+      var h2 = Biquad.highPass(cutoff: 500, sampleRate: rate, q: 1.3065630)
+      var l1 = Biquad.lowPass(cutoff: 2000, sampleRate: rate, q: 0.5411961)
+      var l2 = Biquad.lowPass(cutoff: 2000, sampleRate: rate, q: 1.3065630)
+      var blow = [Float](repeating: 0, count: Int(rate * 3))
+      for i in 0..<blow.count {
+        blow[i] = Float(l2.next(l1.next(h2.next(h1.next(generator.nextSigned())))) * 10_000)
+      }
+      let input = blow.reduce(0.0) { $0 + Double($1) * Double($1) }
+      let suppressor = WindSuppressor(sampleRate: rate)
+      run(suppressor, &blow, rate: rate)
+      let output = blow.reduce(0.0) { $0 + Double($1) * Double($1) }
+      XCTAssertFalse(suppressor.voice)
+      XCTAssertLessThan(suppressor.wind, 0.5)
+      XCTAssertGreaterThanOrEqual(suppressor.windFrames * 4, suppressor.frames * 3)
+      XCTAssertGreaterThanOrEqual(10 * log10(input / output), 12)
+    }
+  }
+
+  /// AC4 (calibrado con la grabación): en el soplido sin tono aparecen
+  /// ventanas con tono sueltas, pero ningún tramo cuenta como voz.
+  func testAC4_blowNeverCountsAsVoice() {
+    var generator = SplitMix(seed: 13)
+    let rate = 48_000.0
+    let frame = Int(rate / 100)
+    var samples = [Float](repeating: 0, count: Int(rate * 3))
+    var h1 = Biquad.highPass(cutoff: 500, sampleRate: rate, q: 0.5411961)
+    var l1 = Biquad.lowPass(cutoff: 2000, sampleRate: rate, q: 0.5411961)
+    for i in 0..<samples.count {
+      samples[i] = Float(l1.next(h1.next(generator.nextSigned())) * 10_000)
+    }
+    let suppressor = WindSuppressor(sampleRate: rate)
+    var voiced = 0
+    samples.withUnsafeMutableBufferPointer { buffer in
+      var start = 0
+      while start + frame <= buffer.count {
+        suppressor.process(buffer.baseAddress! + start, count: frame)
+        if suppressor.voice { voiced += 1 }
+        start += frame
+      }
+    }
+    XCTAssertEqual(voiced, 0)
+  }
+
   /// El silencio sale como silencio.
   func testSilenceStaysSilent() {
     var silence = [Float](repeating: 0, count: 48_000)

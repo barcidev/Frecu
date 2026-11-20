@@ -39,15 +39,28 @@
   "tasks": {
     "T1": {
       "status": "done",
+      "baseCommit": "a0763190396c00a0c87e94d48671d727e6121468",
+      "attempts": 2,
+      "startedAt": "2026-11-20T23:45:58.135Z",
+      "doneAt": "2026-11-20T23:47:52.038Z",
+      "summary": "Réplica en Dart, Kotlin y Swift con la regla de 3 de 5, espera de 250 ms, compuerta a −45 dBFS y vuelta de 10 ms; pruebas de la regla y del soplido y la voz sintéticos",
       "scopeExtra": [
         "android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt",
         "ios/Runner/WindSuppressor.swift"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "test/features/room/data/wind_suppressor_model.dart",
+        "test/features/room/data/wind_suppressor_test.dart",
+        "ios/Podfile.lock"
       ],
-      "attempts": 2,
-      "baseCommit": "a0763190396c00a0c87e94d48671d727e6121468",
-      "startedAt": "2026-11-20T23:45:58.135Z",
-      "doneAt": "2026-11-20T23:47:52.038Z",
-      "summary": "Réplica en Dart, Kotlin y Swift con la regla de 3 de 5, espera de 250 ms, compuerta a −45 dBFS y vuelta de 10 ms; pruebas de la regla y del soplido y la voz sintéticos"
+      "attempts": 1,
+      "baseCommit": "4c16aa2aacc8df5470f05e38f514db2e24399108",
+      "startedAt": "2026-11-20T23:47:52.328Z",
+      "doneAt": "2026-11-20T23:53:34.536Z",
+      "summary": "Kotlin y Swift con la regla de 3 de 5, espera de 250 ms y compuerta a −45 dBFS que no se cierra en tramos con tono y se abre de golpe con voz (igual en la réplica); XCTest del soplido sin tono (5 pruebas pasan); estadística por la compuerta"
     }
   },
   "pending": {
@@ -58,6 +71,7 @@
     "A": 3,
     "AC": 6,
     "T": 3,
-    "R": 2
+    "R": 2,
+    "S": 1
   }
 }

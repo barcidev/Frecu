@@ -190,12 +190,12 @@ final class WindSuppressor {
     moving.retune(to: Biquad.highPass(cutoff: cutoff, sampleRate: sampleRate, q: Self.q2))
   }
 
-  /// Cierra la compuerta sin voz y sobre `gateLevelDb`; la abre con voz o en
-  /// silencio.
+  /// Cierra la compuerta sin voz, en un tramo sin tono y sobre `gateLevelDb`;
+  /// con voz la abre de golpe y en silencio, poco a poco.
   private func updateGate(level: Double) {
-    let target = !voice && level >= Self.gateLevelDb ? 1.0 : 0.0
+    let target = !voice && pitch < Self.voicedCorr && level >= Self.gateLevelDb ? 1.0 : 0.0
     let coef = target > gate ? windAttack : windRelease
-    gate = coef * gate + (1 - coef) * target
+    gate = voice ? 0 : coef * gate + (1 - coef) * target
   }
 
   /// Segunda pasada: paso alto móvil y ganancia suavizada; da la energía de

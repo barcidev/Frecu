@@ -243,9 +243,13 @@ class WindSuppressorModel {
     wind = coef * wind + (1 - coef) * target;
     cutoff = windMinHz * math.pow(windMaxHz / windMinHz, wind);
     _moving.tuneHighPass(cutoff, rate, _q2);
-    final gateTarget = !voice && level >= gateLevelDb ? 1.0 : 0.0;
+    // La compuerta solo se cierra sin voz, en un tramo sin tono y sobre
+    // [gateLevelDb]; con voz se abre de golpe.
+    final gateTarget = !voice && pitch < voicedCorr && level >= gateLevelDb
+        ? 1.0
+        : 0.0;
     final gateCoef = gateTarget > gate ? _windAttack : _windRelease;
-    gate = gateCoef * gate + (1 - gateCoef) * gateTarget;
+    gate = voice ? 0 : gateCoef * gate + (1 - gateCoef) * gateTarget;
     final goal = voice ? 1.0 : math.pow(10, -maxAttDb * gate / 20).toDouble();
     final up = voice ? _gainUpVoice : _gainUp;
     var out = 0.0;

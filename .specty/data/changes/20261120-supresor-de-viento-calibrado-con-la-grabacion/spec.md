@@ -58,7 +58,7 @@ El supresor de viento casi no actuaba con el soplido real (la salida bajaba 0,5â
   - files: test/features/room/data/wind_suppressor_model.dart, test/features/room/data/wind_suppressor_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
-- [ ] T2: Supresor nativo en Kotlin y Swift con las mismas constantes, y XCTest
+- [x] T2: Supresor nativo en Kotlin y Swift con las mismas constantes, y XCTest
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, ios/Runner/WindSuppressor.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC4, AC6
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart

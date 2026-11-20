@@ -175,11 +175,14 @@ internal class WindSuppressor(private val sampleRate: Double) {
         moving.tune(BiquadFilter.HIGH_PASS, cutoff, sampleRate, Q2, 0.0)
     }
 
-    /** Cierra la compuerta sin voz y sobre [GATE_LEVEL_DB]; la abre con voz o en silencio. */
+    /**
+     * Cierra la compuerta sin voz, en un tramo sin tono y sobre
+     * [GATE_LEVEL_DB]; con voz la abre de golpe y en silencio, poco a poco.
+     */
     private fun updateGate(level: Double, voice: Boolean) {
-        val target = if (!voice && level >= GATE_LEVEL_DB) 1.0 else 0.0
+        val target = if (!voice && pitch < VOICED_CORR && level >= GATE_LEVEL_DB) 1.0 else 0.0
         val coef = if (target > gate) windAttack else windRelease
-        gate = coef * gate + (1 - coef) * target
+        gate = if (voice) 0.0 else coef * gate + (1 - coef) * target
     }
 
     /** Segunda pasada: paso alto móvil y ganancia suavizada; da la energía de salida. */
