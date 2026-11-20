@@ -151,3 +151,89 @@ class RunnerTests: XCTestCase {
     return (left, right)
   }
 }
+
+/// Supresor de viento (épica 20261120, corte C2): la versión Swift con señales
+/// sintéticas, como la réplica en Dart.
+class WindSuppressorTests: XCTestCase {
+  /// AC2: una voz armónica de 150 Hz sin viento no se atenúa.
+  func testAC2_harmonicVoiceIsNotAttenuated() {
+    for rate in [48_000.0, 16_000.0] {
+      var voice = [Float](repeating: 0, count: Int(rate * 3))
+      var phase = 0.0
+      for i in 0..<voice.count {
+        phase += 2 * Double.pi * 150 / rate
+        var s = 0.0
+        var k = 1
+        while Double(k) * 150 < 3500 {
+          s += sin(Double(k) * phase) / Double(k)
+          k += 1
+        }
+        voice[i] = Float(s * 1000)
+      }
+      let suppressor = WindSuppressor(sampleRate: rate)
+      run(suppressor, &voice, rate: rate)
+      XCTAssertTrue(suppressor.voice)
+      XCTAssertEqual(suppressor.gain, 1, accuracy: 1e-6)
+      XCTAssertLessThan(suppressor.wind, 0.5)
+      XCTAssertEqual(suppressor.windFrames, 0)
+    }
+  }
+
+  /// AC2: el ruido grave aleatorio baja 15 dB o más en los tramos con viento.
+  func testAC2_lowRumbleIsAttenuated() {
+    var generator = SplitMix(seed: 7)
+    for rate in [48_000.0, 16_000.0] {
+      var noise = [Float](repeating: 0, count: Int(rate * 3))
+      let a = exp(-2 * Double.pi * 100 / rate)
+      var first = 0.0
+      var second = 0.0
+      for i in 0..<noise.count {
+        first = a * first + (1 - a) * generator.nextSigned()
+        second = a * second + (1 - a) * first
+        noise[i] = Float(second * 300_000)
+      }
+      let suppressor = WindSuppressor(sampleRate: rate)
+      run(suppressor, &noise, rate: rate)
+      XCTAssertFalse(suppressor.voice)
+      XCTAssertGreaterThan(suppressor.windFrames, suppressor.frames / 2)
+      XCTAssertGreaterThanOrEqual(10 * log10(suppressor.inEnergy / suppressor.outEnergy), 15)
+    }
+  }
+
+  /// El silencio sale como silencio.
+  func testSilenceStaysSilent() {
+    var silence = [Float](repeating: 0, count: 48_000)
+    let suppressor = WindSuppressor(sampleRate: 48_000)
+    run(suppressor, &silence, rate: 48_000)
+    XCTAssertTrue(silence.allSatisfy { $0 == 0 })
+    XCTAssertFalse(suppressor.gain.isNaN)
+  }
+
+  private func run(_ suppressor: WindSuppressor, _ samples: inout [Float], rate: Double) {
+    let frame = Int(rate / 100)
+    samples.withUnsafeMutableBufferPointer { buffer in
+      var start = 0
+      while start + frame <= buffer.count {
+        suppressor.process(buffer.baseAddress! + start, count: frame)
+        start += frame
+      }
+    }
+  }
+}
+
+/// Generador determinista para las pruebas.
+private struct SplitMix {
+  private var state: UInt64
+
+  init(seed: UInt64) { state = seed }
+
+  /// Número uniforme entre −1 y 1.
+  mutating func nextSigned() -> Double {
+    state &+= 0x9E37_79B9_7F4A_7C15
+    var z = state
+    z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+    z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+    z ^= z >> 31
+    return Double(z >> 11) / Double(1 << 53) * 2 - 1
+  }
+}
