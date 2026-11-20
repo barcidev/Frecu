@@ -24,7 +24,7 @@ import kotlin.math.sqrt
  *
  * Tiene su réplica en Dart (`test/features/room/data/wind_suppressor_model.dart`)
  * con las mismas constantes y el mismo orden: un cambio aquí va también allí
- * y en `WindSuppressor` de `ios/Runner/AppDelegate.swift`. Sin asignar memoria
+ * y en `ios/Runner/WindSuppressor.swift`. Sin asignar memoria
  * por tramo salvo que llegue uno más largo que los anteriores.
  */
 internal class WindSuppressor(private val sampleRate: Double) {

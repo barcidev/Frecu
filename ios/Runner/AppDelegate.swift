@@ -248,19 +248,16 @@ final class FrecuProximity: NSObject, FlutterStreamHandler {
 }
 
 /// Cadena del micrófono por `frecu/wind_filter`, después del procesado de
-/// WebRTC: paso alto Butterworth de 4.º orden a 250 Hz contra el viento y el
-/// motor (solo si está encendido) y luego `VoiceEq`, que ecualiza la voz y la
-/// limita. `setEnabled` engancha la cadena la primera vez y desde ahí solo
-/// enciende o apaga el paso alto; la ecualización queda siempre activa.
+/// WebRTC: `WindSuppressor` contra el viento y el soplido (solo si está
+/// encendido) y luego `VoiceEq`, que ecualiza la voz y la limita.
+/// `setEnabled` engancha la cadena la primera vez y desde ahí solo enciende
+/// o apaga el supresor; la ecualización queda siempre activa. `stats`
+/// devuelve y pone a cero la estadística del supresor para el diagnóstico.
 final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private static let shared = WindFilter()
-  /// Como `WindFilter.kt`: <1 dB a 300 Hz, ~18 dB a 150 Hz.
-  private static let cutoff = 250.0
-  /// Q de las dos secciones de un Butterworth de 4.º orden.
-  private static let qs = [0.5411961, 1.3065630]
 
   private let lock = NSLock()
-  private var sections: [Biquad] = []
+  private var suppressor: WindSuppressor?
   private var eq: VoiceEq?
   private var sampleRate = 0.0
   private var enabled = false
@@ -269,11 +266,11 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   static func install(messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(name: "frecu/wind_filter", binaryMessenger: messenger)
       .setMethodCallHandler { call, result in
-        guard call.method == "setEnabled" else {
-          result(FlutterMethodNotImplemented)
-          return
+        switch call.method {
+        case "setEnabled": result(shared.setEnabled(call.arguments as? Bool ?? false))
+        case "stats": result(shared.stats())
+        default: result(FlutterMethodNotImplemented)
         }
-        result(shared.setEnabled(call.arguments as? Bool ?? false))
       }
   }
 
@@ -281,8 +278,8 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
     lock.lock()
     if on != enabled {
       enabled = on
-      // Al volver a encender, el paso alto arranca sin memoria vieja.
-      if on, sampleRate > 0 { sections = Self.highPasses(sampleRate) }
+      // Al volver a encender, el supresor arranca sin memoria vieja.
+      if on, sampleRate > 0 { suppressor = WindSuppressor(sampleRate: sampleRate) }
     }
     let attach = !attached
     attached = true
@@ -291,6 +288,21 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
       AudioManager.sharedInstance().capturePostProcessingAdapter.addProcessing(self)
     }
     return true
+  }
+
+  /// Tramos, tramos con viento y energía en estos desde la última lectura.
+  private func stats() -> [String: Any] {
+    lock.lock()
+    defer { lock.unlock() }
+    let w = suppressor
+    let result: [String: Any] = [
+      "frames": enabled ? (w?.frames ?? 0) : 0,
+      "windFrames": w?.windFrames ?? 0,
+      "inEnergy": w?.inEnergy ?? 0.0,
+      "outEnergy": w?.outEnergy ?? 0.0,
+    ]
+    w?.resetStats()
+    return result
   }
 
   func audioProcessingInitialize(withSampleRate sampleRateHz: Int, channels: Int) {
@@ -305,12 +317,9 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
     if rate != sampleRate { configureLocked(rate) }
     guard var voice = eq, audioBuffer.channels > 0 else { return }
     let samples = audioBuffer.rawBuffer(forChannel: 0)
+    if enabled { suppressor?.process(samples, count: audioBuffer.frames) }
     for i in 0..<audioBuffer.frames {
-      var x = Double(samples[i])
-      if enabled {
-        for s in 0..<sections.count { x = sections[s].next(x) }
-      }
-      samples[i] = Float(voice.next(x))
+      samples[i] = Float(voice.next(Double(samples[i])))
     }
     eq = voice
   }
@@ -326,12 +335,8 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private func configureLocked(_ rate: Double) {
     guard rate > 0 else { return }
     sampleRate = rate
-    sections = Self.highPasses(rate)
+    suppressor = WindSuppressor(sampleRate: rate)
     eq = VoiceEq(sampleRate: rate)
-  }
-
-  private static func highPasses(_ rate: Double) -> [Biquad] {
-    qs.map { Biquad.highPass(cutoff: cutoff, sampleRate: rate, q: $0) }
   }
 }
 
@@ -450,6 +455,16 @@ struct Biquad {
     let a0 = 1 + alpha
     return Biquad(
       b0: (1 + c) / 2 / a0, b1: -(1 + c) / a0, b2: (1 + c) / 2 / a0,
+      a1: -2 * c / a0, a2: (1 - alpha) / a0)
+  }
+
+  static func lowPass(cutoff: Double, sampleRate: Double, q: Double) -> Biquad {
+    let w0 = 2 * Double.pi * cutoff / sampleRate
+    let alpha = sin(w0) / (2 * q)
+    let c = cos(w0)
+    let a0 = 1 + alpha
+    return Biquad(
+      b0: (1 - c) / 2 / a0, b1: (1 - c) / a0, b2: (1 - c) / 2 / a0,
       a1: -2 * c / a0, a2: (1 - alpha) / a0)
   }
 

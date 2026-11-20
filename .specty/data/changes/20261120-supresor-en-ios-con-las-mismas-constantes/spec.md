@@ -36,7 +36,7 @@ En iPhone, el filtro de viento pasa a ser el mismo supresor que en Android: reco
 
 ## Tareas
 
-- [ ] T1: Prueba de constantes de Swift
+- [x] T1: Prueba de constantes de Swift
   - files: test/features/room/data/wind_suppressor_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart

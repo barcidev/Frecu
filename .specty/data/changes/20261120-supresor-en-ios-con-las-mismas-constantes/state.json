@@ -6,6 +6,13 @@
   "branch": "feature/supresor-en-ios-con-las-mismas-constantes",
   "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:bbd23cd98857d6530f1e35a04ce6436010a04e263c41e10a74d242f2e48ccccf",
+    "at": "2026-11-20T22:22:20.907Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 3,
@@ -24,7 +31,22 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        "ios/Runner/AppDelegate.swift",
+        "ios/Runner/WindSuppressor.swift",
+        "ios/Runner.xcodeproj/project.pbxproj",
+        "android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt"
+      ],
+      "attempts": 1,
+      "baseCommit": "c11df97aa8b689605b741cbba27ed73f8213fe62",
+      "startedAt": "2026-11-20T22:22:21.403Z",
+      "doneAt": "2026-11-20T22:24:46.489Z",
+      "summary": "Prueba de constantes de Swift contra la réplica; WindSuppressor en ios/Runner/WindSuppressor.swift (clase final, mismas constantes y orden que Kotlin, registrado en el proyecto de Xcode), enganchado en WindFilter con stats, y paso bajo en Biquad"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -32,13 +54,7 @@
   "maxIds": {
     "A": 2,
     "AC": 3,
-    "T": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:bbd23cd98857d6530f1e35a04ce6436010a04e263c41e10a74d242f2e48ccccf",
-    "at": "2026-11-20T22:22:20.907Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "T": 2,
+    "S": 3
   }
 }

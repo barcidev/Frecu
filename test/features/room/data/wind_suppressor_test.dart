@@ -8,6 +8,8 @@
 // general no baja, el paso alto sube y la banda alta de la voz se conserva.
 // AC4: CUANDO se lee `WindSuppressor.kt` ENTONCES sus constantes son las de la
 // réplica; y CUANDO entra silencio ENTONCES sale silencio sin `NaN`.
+// AC1 (iOS): CUANDO se lee `WindSuppressor.swift` ENTONCES `WindSuppressor` tiene
+// las mismas constantes que la réplica.
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -118,6 +120,20 @@ Map<String, double> _kotlinConstants(String kotlin) => {
     m[1]!: double.parse(m[2]!),
 };
 
+/// Constantes `static let nombre = número` de la clase `WindSuppressor` en
+/// [swift].
+Map<String, double> _swiftConstants(String swift) {
+  final start = swift.indexOf('final class WindSuppressor');
+  if (start < 0) return const {};
+  final body = swift.substring(start);
+  return {
+    for (final m in RegExp(
+      r'static let (\w+) = (-?[\d.]+)',
+    ).allMatches(body.substring(0, body.indexOf('\n  init('))))
+      m[1]!: double.parse(m[2]!),
+  };
+}
+
 void main() {
   const rates = [48000.0, 16000.0];
 
@@ -200,6 +216,15 @@ void main() {
       expect(out.every((v) => v == 0), isTrue);
       expect(suppressor.gain.isNaN, isFalse);
       expect(suppressor.windFrames, 0);
+    }
+  });
+
+  test('AC1: Swift usa las mismas constantes que la réplica', () {
+    final swift = _swiftConstants(
+      File('ios/Runner/WindSuppressor.swift').readAsStringSync(),
+    );
+    for (final MapEntry(:key, :value) in windSuppressorConstants.entries) {
+      expect(swift[key], value, reason: key);
     }
   });
 }
