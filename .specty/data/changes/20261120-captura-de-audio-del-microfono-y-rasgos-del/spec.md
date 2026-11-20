@@ -58,7 +58,7 @@ En Android, el supresor de viento casi no detecta el soplido directo al micrófo
 
 ## Tareas
 
-- [ ] T1: Rasgos nativos y en el registro
+- [x] T1: Rasgos nativos y en el registro
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindFeatures.kt, android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, lib/features/room/data/datasources/wind_filter_datasource.dart, test/features/room/data/wind_filter_datasource_test.dart, test/features/room/presentation/diagnostic_sampler_test.dart, test/features/room/data/wind_features_model.dart, test/features/room/data/wind_features_test.dart
   - ac: AC3, AC4
   - verify: flutter test test/features/room

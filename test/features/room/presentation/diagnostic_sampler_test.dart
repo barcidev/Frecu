@@ -1,5 +1,6 @@
 // AC4: CUANDO hay una frecu activa ENTONCES la muestra es una línea clave=valor con los campos de la frecu y de cada enlace, y el tipo de red.
 // AC2 (viento): CUANDO el supresor da `stats` ENTONCES la muestra lleva `wind` y `windAttDb`.
+// AC3 (rasgos): CUANDO `stats` trae rasgos ENTONCES la muestra los lleva junto al viento.
 // AC5: CUANDO cambia RoomStatus ENTONCES el evento lleva su nombre corto, sin el motivo de cierre.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
@@ -47,5 +48,28 @@ void main() {
     }, const {});
 
     expect(line, 'sample micDb=-12.0 wind=25 windAttDb=20.0');
+  });
+
+  test('AC3: la muestra lleva los rasgos junto al viento', () {
+    final line = formatSampleLine({
+      'wind': 0,
+      'lowMed': 40,
+      'lowP90': 80,
+      'pitchMed': 10,
+      'pitchP90': 70,
+      'voiced': 25,
+      'inDbMed': -60,
+      'inDbMax': -18.3,
+      'hfMed': 5,
+      'hfP90': 60,
+      'zcrMed': 2,
+      'zcrP90': 30,
+    }, const {});
+
+    expect(
+      line,
+      'sample wind=0 lowMed=40 lowP90=80 pitchMed=10 pitchP90=70 voiced=25 '
+      'inDbMed=-60 inDbMax=-18.3 hfMed=5 hfP90=60 zcrMed=2 zcrP90=30',
+    );
   });
 }

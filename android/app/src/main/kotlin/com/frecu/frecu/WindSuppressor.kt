@@ -68,6 +68,15 @@ internal class WindSuppressor(private val sampleRate: Double) {
     var outEnergy = 0.0
         private set
 
+    /** Rasgos del último tramo, para [WindFeatures]: parte grave, nivel, tono y voz. */
+    var lastLowRatio = 0.0
+        private set
+    var lastLevelDb = -200.0
+        private set
+    val lastPitch get() = pitch
+    var lastVoice = false
+        private set
+
     init {
         val decRate = sampleRate / decimation
         minLag = floor(decRate / PITCH_MAX_HZ).toInt()
@@ -85,6 +94,9 @@ internal class WindSuppressor(private val sampleRate: Double) {
         val voice = updateVoice()
         val level = if (count > 0) db(total / count) else -200.0
         val lowRatio = if (total > 0) 1 - high / total else 0.0
+        lastLowRatio = lowRatio
+        lastLevelDb = level
+        lastVoice = voice
         updateWind(level, lowRatio, voice)
         val out = apply(x, count, voice)
         frames++

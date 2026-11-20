@@ -15,12 +15,14 @@ import java.nio.ByteOrder
  * sube con viento y baja el soplido sin voz) y después [VoiceEq]
  * (ecualización y limitador, siempre). `stats` devuelve y pone a cero
  * cuántos tramos hubo, cuántos con viento y la energía de entrada y salida
- * en estos, para el registro de diagnóstico.
+ * en estos, para el registro de diagnóstico, y los histogramas de
+ * [WindFeatures] (rasgos para calibrar el supresor).
  */
 object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     private const val CHANNEL = "frecu/wind_filter"
 
     private var wind: WindSuppressor? = null
+    private var features: WindFeatures? = null
     private var frame = FloatArray(0)
     private var eq: VoiceEq? = null
     private var sampleRate = 0
@@ -69,13 +71,26 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     @Synchronized
     private fun stats(): Map<String, Any> {
         val w = wind
-        val out = mapOf(
+        val f = features
+        val out = mutableMapOf<String, Any>(
             "frames" to if (windOn && w != null) w.frames else 0L,
             "windFrames" to (w?.windFrames ?: 0L),
             "inEnergy" to (w?.inEnergy ?: 0.0),
             "outEnergy" to (w?.outEnergy ?: 0.0),
         )
+        if (windOn && f != null && f.frames > 0) {
+            out["featureFrames"] = f.frames
+            out["voicedFrames"] = f.voicedFrames
+            out["lowHist"] = f.lowHist.copyOf()
+            out["pitchHist"] = f.pitchHist.copyOf()
+            out["highHist"] = f.highHist.copyOf()
+            out["zcrHist"] = f.zcrHist.copyOf()
+            out["levelHist"] = f.levelHist.copyOf()
+            out["levelMinDb"] = WindFeatures.LEVEL_MIN_DB
+            out["levelMax"] = f.levelMax
+        }
         w?.resetStats()
+        f?.reset()
         return out
     }
 
@@ -89,6 +104,7 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         sampleRate = sampleRateHz
         val rate = sampleRateHz.toDouble()
         wind = WindSuppressor(rate)
+        features = WindFeatures(rate)
         eq = VoiceEq(rate)
     }
 
@@ -104,7 +120,13 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         val count = minOf(numFrames, samples.capacity())
         if (frame.size < count) frame = FloatArray(count)
         for (i in 0 until count) frame[i] = samples.get(i)
-        if (windOn) wind?.process(frame, count)
+        if (windOn) {
+            val w = wind
+            val f = features
+            f?.measure(frame, count)
+            w?.process(frame, count)
+            if (w != null && f != null) f.record(w.lastLowRatio, w.lastPitch, w.lastVoice, w.lastLevelDb)
+        }
         for (i in 0 until count) samples.put(i, eq.next(frame[i].toDouble()).toFloat())
     }
 }

@@ -3,6 +3,8 @@
 // mientras WebRTC no ha arrancado o sin la parte nativa).
 // AC1: CUANDO `stats` devuelve tramos ENTONCES da `wind` (porcentaje) y, si
 // hubo viento, `windAttDb`; sin tramos, con error o sin parte nativa, nada.
+// AC3 (rasgos): CUANDO `stats` trae histogramas de rasgos ENTONCES da
+// mediana y p90 de cada uno, `voiced` y el nivel; sin tramos, nada.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/data/datasources/wind_filter_datasource.dart';
 
@@ -77,5 +79,55 @@ void main() {
     expect(await off.stats(), isEmpty);
     expect(await failing.stats(), isEmpty);
     expect(await WindFilterDataSource().stats(), isEmpty);
+  });
+
+  test('AC3: la mediana y el p90 salen del histograma', () {
+    expect(histogramPercentile([0, 5, 0, 5], 0.5), 1);
+    expect(histogramPercentile([0, 5, 0, 5], 0.9), 3);
+    expect(histogramPercentile([0, 0, 1], 0.5), 2);
+    expect(histogramPercentile([0, 0, 0], 0.5), isNull);
+  });
+
+  test('AC3: stats da los rasgos de los tramos de la ventana', () async {
+    List<int> hist(Map<int, int> counts, [int size = 101]) => [
+      for (var i = 0; i < size; i++) counts[i] ?? 0,
+    ];
+    final filter = WindFilterDataSource(
+      invoke: (_, _) async => {
+        'frames': 100,
+        'windFrames': 0,
+        'inEnergy': 0.0,
+        'outEnergy': 0.0,
+        'featureFrames': 100,
+        'voicedFrames': 25,
+        'lowHist': hist({40: 60, 80: 40}),
+        'pitchHist': hist({10: 50, 70: 50}),
+        'highHist': hist({5: 80, 60: 20}),
+        'zcrHist': hist({2: 80, 30: 20}),
+        'levelHist': hist({60: 70, 100: 30}, 121),
+        'levelMinDb': -120.0,
+        'levelMax': -18.26,
+      },
+    );
+
+    expect(await filter.stats(), {
+      'wind': 0,
+      'lowMed': 40,
+      'lowP90': 80,
+      'pitchMed': 10,
+      'pitchP90': 70,
+      'voiced': 25,
+      'inDbMed': -60,
+      'inDbMax': -18.3,
+      'hfMed': 5,
+      'hfP90': 60,
+      'zcrMed': 2,
+      'zcrP90': 30,
+    });
+  });
+
+  test('AC3: sin tramos de rasgos no da sus campos', () {
+    expect(WindFilterDataSource.featureFields({'featureFrames': 0}), isEmpty);
+    expect(WindFilterDataSource.featureFields(const {}), isEmpty);
   });
 }

@@ -6,6 +6,13 @@
   "branch": "feature/captura-de-audio-del-microfono-y-rasgos-del",
   "baseCommit": "9beacd4e535da7883cf40423716fd2f55dbcb04b",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a5997633cb79a40ecde3e12cf5a9e61bc163cfc62b1614f0d5d470c0879b980a",
+    "at": "2026-11-20T23:29:53.863Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 13,
@@ -37,7 +44,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "fb4cca7dbe962ae3a84406ddb8e380f489b8e11f",
+      "startedAt": "2026-11-20T23:29:54.244Z",
+      "doneAt": "2026-11-20T23:32:18.567Z",
+      "summary": "WindFeatures.kt mide energía sobre 2 kHz y cruces por cero y acumula histogramas (parte grave, tono, voz, nivel); stats los entrega y el datasource saca mediana/p90 (lowMed, lowP90, pitchMed, pitchP90, voiced, inDbMed, inDbMax, hfMed, hfP90, zcrMed, zcrP90); réplica Dart y pruebas"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -47,12 +64,5 @@
     "AC": 5,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:a5997633cb79a40ecde3e12cf5a9e61bc163cfc62b1614f0d5d470c0879b980a",
-    "at": "2026-11-20T23:29:53.863Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
