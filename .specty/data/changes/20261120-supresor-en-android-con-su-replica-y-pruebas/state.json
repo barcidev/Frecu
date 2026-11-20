@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
   "revision": 4,
@@ -63,6 +63,15 @@
       "doneAt": "2026-11-20T22:17:13.359Z",
       "summary": "analyze deja la energía en campos en vez de devolver un Pair",
       "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8e17b0f7e46f904610f7e1e81d310e3a394f7d52",
+      "startedAt": "2026-11-20T22:18:11.871Z",
+      "doneAt": "2026-11-20T22:18:20.095Z",
+      "summary": "Una variable por línea en ModelBiquad"
     }
   },
   "pending": {

@@ -82,8 +82,15 @@ class ModelBiquad {
     _set((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha);
   }
 
-  double _b0 = 1, _b1 = 0, _b2 = 0, _a1 = 0, _a2 = 0;
-  double _x1 = 0, _x2 = 0, _y1 = 0, _y2 = 0;
+  double _b0 = 1;
+  double _b1 = 0;
+  double _b2 = 0;
+  double _a1 = 0;
+  double _a2 = 0;
+  double _x1 = 0;
+  double _x2 = 0;
+  double _y1 = 0;
+  double _y2 = 0;
 
   /// Recalcula el paso alto conservando el estado.
   void tuneHighPass(double freq, double rate, double q) {

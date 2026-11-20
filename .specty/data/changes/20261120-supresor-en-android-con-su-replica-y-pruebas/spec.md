@@ -59,7 +59,7 @@ El de la épica: `WindSuppressor(sampleRate)` procesa en el sitio un `FloatArray
   - ac: —
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
   - type: refactor
-- [ ] T4: Una variable por línea en la réplica (lint)
+- [x] T4: Una variable por línea en la réplica (lint)
   - files: test/features/room/data/wind_suppressor_model.dart
   - ac: —
   - verify: flutter analyze
