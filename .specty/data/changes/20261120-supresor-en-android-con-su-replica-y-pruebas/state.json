@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "7ca55ce345650364dc056e404eff394e846ab2e4",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:09:33.903Z",
       "doneAt": "2026-11-20T22:10:45.848Z",
-      "summary": "Réplica en Dart del supresor (análisis grave/tono, paso alto móvil y ganancia) y pruebas con voz armónica, ruido grave y mezcla a 48 y 16 kHz"
+      "summary": "Réplica en Dart del supresor (análisis grave/tono, paso alto móvil y ganancia) y pruebas con voz armónica, ruido grave y mezcla a 48 y 16 kHz",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "41ff37378c253af3071e43dbdd2037e1f42c4a66",
+      "startedAt": "2026-11-20T22:10:46.144Z",
+      "doneAt": "2026-11-20T22:16:48.112Z",
+      "summary": "WindSuppressor.kt con las constantes de la réplica, enganchado en WindFilter (arreglo reutilizado, luego VoiceEq) con el método stats; paso bajo en Biquad; prueba de constantes y de silencio; el APK de depuración compila"
     }
   },
   "pending": {

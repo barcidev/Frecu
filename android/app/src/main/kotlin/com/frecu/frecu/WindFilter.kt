@@ -11,25 +11,17 @@ import java.nio.ByteOrder
 /**
  * Cadena del micrófono por `frecu/wind_filter`, después del procesado de
  * WebRTC (eco, ruido, ganancia), en un solo procesador para fijar el orden:
- * el filtro de viento (paso alto Butterworth de 4.º orden a [CUTOFF_HZ],
- * opcional) y después [VoiceEq] (ecualización y limitador, siempre). El
- * viento quita el retumbo grave del viento y del motor sin tocar la voz,
- * cuya inteligibilidad está por encima de 300 Hz.
+ * el filtro de viento ([WindSuppressor], opcional: paso alto a 250 Hz que
+ * sube con viento y baja el soplido sin voz) y después [VoiceEq]
+ * (ecualización y limitador, siempre). `stats` devuelve y pone a cero
+ * cuántos tramos hubo, cuántos con viento y la energía de entrada y salida
+ * en estos, para el registro de diagnóstico.
  */
 object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     private const val CHANNEL = "frecu/wind_filter"
-    /**
-     * 250 Hz: quita ~18 dB a 150 Hz y ~32 dB a 100 Hz, donde está casi todo
-     * el viento y el motor, y menos de 1 dB a 300 Hz, donde empieza la banda
-     * telefónica que hace inteligible la voz (a 150 Hz el viento saturaba el
-     * micrófono en la moto).
-     */
-    private const val CUTOFF_HZ = 250.0
 
-    /** Q de las dos secciones de un Butterworth de 4.º orden. */
-    private val qs = doubleArrayOf(0.5411961, 1.3065630)
-
-    private var wind = emptyArray<Biquad>()
+    private var wind: WindSuppressor? = null
+    private var frame = FloatArray(0)
     private var eq: VoiceEq? = null
     private var sampleRate = 0
     private var windOn = false
@@ -47,11 +39,11 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
     fun install(messenger: BinaryMessenger, webrtc: FlutterWebRTCPlugin?) {
         plugin = webrtc
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method != "setEnabled") {
-                result.notImplemented()
-                return@setMethodCallHandler
+            when (call.method) {
+                "setEnabled" -> result.success(setEnabled(call.arguments as? Boolean ?: false))
+                "stats" -> result.success(stats())
+                else -> result.notImplemented()
             }
-            result.success(setEnabled(call.arguments as? Boolean ?: false))
         }
     }
 
@@ -67,10 +59,24 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
             capture.addProcessor(this)
             hookedTo = WeakReference(capture)
         }
-        // Al volver a encender, el paso alto empieza sin estado viejo.
+        // Al volver a encender, el supresor empieza sin estado viejo.
         if (on && !windOn && sampleRate > 0) configure(sampleRate)
         windOn = on
         return true
+    }
+
+    /** Tramos, tramos con viento y energía en estos desde la última lectura. */
+    @Synchronized
+    private fun stats(): Map<String, Any> {
+        val w = wind
+        val out = mapOf(
+            "frames" to if (windOn && w != null) w.frames else 0L,
+            "windFrames" to (w?.windFrames ?: 0L),
+            "inEnergy" to (w?.inEnergy ?: 0.0),
+            "outEnergy" to (w?.outEnergy ?: 0.0),
+        )
+        w?.resetStats()
+        return out
     }
 
     override fun initialize(sampleRateHz: Int, numChannels: Int) = configure(sampleRateHz)
@@ -82,7 +88,7 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         if (sampleRateHz <= 0) return
         sampleRate = sampleRateHz
         val rate = sampleRateHz.toDouble()
-        wind = Array(qs.size) { Biquad.highPass(CUTOFF_HZ, rate, qs[it]) }
+        wind = WindSuppressor(rate)
         eq = VoiceEq(rate)
     }
 
@@ -96,10 +102,9 @@ object WindFilter : AudioProcessingAdapter.ExternalAudioFrameProcessing {
         val eq = eq ?: return
         val samples = buffer.order(ByteOrder.nativeOrder()).asFloatBuffer()
         val count = minOf(numFrames, samples.capacity())
-        for (i in 0 until count) {
-            var x = samples.get(i).toDouble()
-            if (windOn) for (section in wind) x = section.next(x)
-            samples.put(i, eq.next(x).toFloat())
-        }
+        if (frame.size < count) frame = FloatArray(count)
+        for (i in 0 until count) frame[i] = samples.get(i)
+        if (windOn) wind?.process(frame, count)
+        for (i in 0 until count) samples.put(i, eq.next(frame[i].toDouble()).toFloat())
     }
 }

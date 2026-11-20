@@ -6,6 +6,9 @@
 // menos 15 dB por debajo del paso alto fijo y cuenta como viento.
 // AC3: CUANDO hay voz con viento 10 dB más fuerte ENTONCES la ganancia
 // general no baja, el paso alto sube y la banda alta de la voz se conserva.
+// AC4: CUANDO se lee `WindSuppressor.kt` ENTONCES sus constantes son las de la
+// réplica; y CUANDO entra silencio ENTONCES sale silencio sin `NaN`.
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +108,16 @@ List<double> _above1k(List<double> x, double rate) {
 
 double _db(double ratio) => 10 * math.log(ratio) / math.ln10;
 
+/// `windMaxHz` → `WIND_MAX_HZ`.
+String _screaming(String camel) =>
+    camel.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]}').toUpperCase();
+
+/// Constantes `const val NOMBRE = número` de [kotlin].
+Map<String, double> _kotlinConstants(String kotlin) => {
+  for (final m in RegExp(r'const val (\w+) = (-?[\d.]+)').allMatches(kotlin))
+    m[1]!: double.parse(m[2]!),
+};
+
 void main() {
   const rates = [48000.0, 16000.0];
 
@@ -165,4 +178,28 @@ void main() {
       });
     }
   }
+
+  test('AC4: Kotlin usa las mismas constantes que la réplica', () {
+    final kotlin = _kotlinConstants(
+      File('android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt')
+          .readAsStringSync(),
+    );
+    for (final MapEntry(:key, :value) in windSuppressorConstants.entries) {
+      expect(kotlin[_screaming(key)], value, reason: key);
+    }
+  });
+
+  test('AC4: el silencio sale como silencio, sin NaN', () {
+    for (final rate in [48000.0, 16000.0]) {
+      final suppressor = WindSuppressorModel(rate);
+      final out = _run(
+        suppressor.process,
+        List<double>.filled(rate.round(), 0),
+        rate,
+      );
+      expect(out.every((v) => v == 0), isTrue);
+      expect(suppressor.gain.isNaN, isFalse);
+      expect(suppressor.windFrames, 0);
+    }
+  });
 }

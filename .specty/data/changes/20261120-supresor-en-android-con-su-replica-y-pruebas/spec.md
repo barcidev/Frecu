@@ -50,7 +50,7 @@ El de la épica: `WindSuppressor(sampleRate)` procesa en el sitio un `FloatArray
   - files: test/features/room/data/wind_suppressor_model.dart, test/features/room/data/wind_suppressor_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
-- [ ] T2: Supresor en Kotlin enganchado a la cadena, con `stats` y constantes comprobadas
+- [x] T2: Supresor en Kotlin enganchado a la cadena, con `stats` y constantes comprobadas
   - files: android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt, android/app/src/main/kotlin/com/frecu/frecu/WindFilter.kt, android/app/src/main/kotlin/com/frecu/frecu/VoiceEq.kt, test/features/room/data/wind_suppressor_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
