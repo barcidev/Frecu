@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-supresor-en-ios-con-las-mismas-constantes",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/supresor-en-ios-con-las-mismas-constantes",
   "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:bbd23cd98857d6530f1e35a04ce6436010a04e263c41e10a74d242f2e48ccccf",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "18e109111e3810f73253d3d05469c9d719e91537",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:24:46.800Z",
       "doneAt": "2026-11-20T22:31:36.268Z",
-      "summary": "XCTest WindSuppressorTests: voz armónica sin atenuar, ruido grave ≥15 dB más bajo y silencio; pasan con xcodebuild test en el simulador iPhone 17 Pro; flutter build ios --simulator compila"
+      "summary": "XCTest WindSuppressorTests: voz armónica sin atenuar, ruido grave ≥15 dB más bajo y silencio; pasan con xcodebuild test en el simulador iPhone 17 Pro; flutter build ios --simulator compila",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 3,
     "T": 2,
     "S": 3
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T22:31:43.947Z"
 }

@@ -44,3 +44,23 @@ En iPhone, el filtro de viento pasa a ser el mismo supresor que en Android: reco
   - files: ios/Runner/AppDelegate.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart
+
+## Cierre
+
+### Resumen
+
+`WindSuppressor` en Swift (clase `final`, mismas constantes y mismo orden que Kotlin) reemplaza el paso alto fijo en `WindFilter` de iOS, que además responde a `stats`. La prueba de Dart compara sus constantes con la réplica, y `WindSuppressorTests` (XCTest) pasa en el simulador: voz armónica sin atenuar, ruido grave ≥15 dB más bajo y silencio. `flutter build ios --simulator` compila.
+
+### Desviaciones
+
+- El supresor va en su propio archivo, `ios/Runner/WindSuppressor.swift`, registrado en `project.pbxproj`: en `AppDelegate.swift` pasaba de 500 líneas de código. Se corrigió la referencia en el comentario de `WindSuppressor.kt`.
+- La prueba de constantes de Swift se hizo junto con el código (T1), porque sin él no pasa.
+
+### Decisiones
+
+- Clase y no estructura, para modificar los arreglos en el sitio sin copias en el hilo de audio.
+
+### Pendientes
+
+- `docs/audio.md` (de C3) dice que el supresor de iOS está en `AppDelegate.swift`; ahora está en `ios/Runner/WindSuppressor.swift`.
+- Oírlo en un iPhone real.
