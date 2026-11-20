@@ -73,3 +73,25 @@ Pruebas: réplica en Dart (`test/features/room/data/wind_suppressor_model.dart`)
 - R2: Un soplido de banda muy ancha (poco grave) apenas se detecta (`lowRatio` < 0,45) — queda medido en el registro; no se convierte en una puerta de voz general para no comerse consonantes sordas.
 - R3: Las consonantes sordas al empezar a hablar con viento salen atenuadas hasta que aparece el tono (~10–40 ms) — sin anticipación posible sin añadir latencia.
 - R4: Tres implementaciones del mismo algoritmo pueden divergir — la prueba de constantes y la réplica con el mismo orden de operaciones; XCTest para Swift.
+
+## Cierre
+
+### Resumen
+
+El filtro de viento es ahora un supresor de un solo micrófono, igual en Android (`WindSuppressor.kt`) e iOS (`ios/Runner/WindSuppressor.swift`): detecta el viento por la parte grave del tramo y la falta de tono en 500–1500 Hz, sube un paso alto móvil de 30 a 500 Hz y, sin voz, baja la ganancia hasta −20 dB. El registro de diagnóstico lleva `wind` y `windAttDb`. La réplica en Dart y XCTest lo prueban con señales sintéticas; `flutter analyze`, `flutter test` y las compilaciones de Android e iOS pasan.
+
+### Desviaciones
+
+- El supresor de iOS va en `ios/Runner/WindSuppressor.swift` (registrado en Xcode) y no en `AppDelegate.swift`, por el límite de 500 líneas.
+- Se partió en épica de tres cortes por tocar tres módulos.
+
+### Decisiones
+
+- Tono en 500–1500 Hz con ventana de 40 ms y umbral 0,55: con 300–1000 Hz y 20 ms el ruido grave fingía tono.
+- Umbral de la parte grave distinto con voz (0,75–0,90) y sin ella (0,45–0,65).
+- La conversión de la estadística vive en Dart; lo nativo solo cuenta.
+
+### Pendientes
+
+- Probar en teléfonos: soplido sin voz hacia DTX en Abierto, voz con viento fuerte, moto, y un iPhone real.
+- `docs/audio.md` dice que el supresor de iOS está en `AppDelegate.swift`.

@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261120-supresor-de-viento-que-distingue-la-voz-del",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/supresor-de-viento-que-distingue-la-voz-del",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2379505c6372df57fb7b1e7d6789dad300688b81b78657b4de04055bf9894cfa",
+    "at": "2026-11-20T22:08:53.090Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -43,11 +50,5 @@
     "C": 3,
     "R": 4
   },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:2379505c6372df57fb7b1e7d6789dad300688b81b78657b4de04055bf9894cfa",
-    "at": "2026-11-20T22:08:53.090Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
-  }
+  "closingSubmittedAt": "2026-11-20T22:33:32.064Z"
 }
