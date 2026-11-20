@@ -46,7 +46,7 @@ El de la épica: `WindSuppressor(sampleRate)` procesa en el sitio un `FloatArray
 
 ## Tareas
 
-- [ ] T1: Réplica en Dart y sus pruebas con señales sintéticas
+- [x] T1: Réplica en Dart y sus pruebas con señales sintéticas
   - files: test/features/room/data/wind_suppressor_model.dart, test/features/room/data/wind_suppressor_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/wind_suppressor_test.dart

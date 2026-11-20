@@ -1,0 +1,168 @@
+// Supresor de viento (épica 20261120): la réplica en Dart del algoritmo
+// nativo, probada con señales sintéticas.
+// AC1: CUANDO entra voz armónica sin viento ENTONCES no se atenúa más de 1 dB
+// respecto al paso alto fijo de 250 Hz.
+// AC2: CUANDO entra ruido grave sin estructura y sin voz ENTONCES sale al
+// menos 15 dB por debajo del paso alto fijo y cuenta como viento.
+// AC3: CUANDO hay voz con viento 10 dB más fuerte ENTONCES la ganancia
+// general no baja, el paso alto sube y la banda alta de la voz se conserva.
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'wind_suppressor_model.dart';
+
+const _fullScale = 32768.0;
+
+/// Tono armónico de [f0] Hz (armónicos hasta 3,5 kHz que caen 6 dB por
+/// octava, con un vibrato del 3 %) a [levelDb] dBFS RMS.
+List<double> _voice(double rate, double seconds, double f0, double levelDb) {
+  final n = (rate * seconds).round();
+  final out = List<double>.filled(n, 0);
+  var phase = 0.0;
+  for (var i = 0; i < n; i++) {
+    final f = f0 * (1 + 0.03 * math.sin(2 * math.pi * 5 * i / rate));
+    phase += 2 * math.pi * f / rate;
+    var s = 0.0;
+    for (var k = 1; k * f0 < 3500; k++) {
+      s += math.sin(k * phase) / k;
+    }
+    out[i] = s;
+  }
+  return _scale(out, levelDb);
+}
+
+/// Ruido blanco filtrado por [poles] polos de paso bajo a [cutoff] Hz, con
+/// ráfagas si [gusts], a [levelDb] dBFS RMS.
+List<double> _rumble(
+  double rate,
+  double seconds,
+  double cutoff,
+  int poles,
+  double levelDb, {
+  bool gusts = false,
+}) {
+  final random = math.Random(7);
+  final n = (rate * seconds).round();
+  final out = List<double>.filled(n, 0);
+  final a = math.exp(-2 * math.pi * cutoff / rate);
+  final state = List<double>.filled(poles, 0);
+  for (var i = 0; i < n; i++) {
+    var x = random.nextDouble() * 2 - 1;
+    for (var p = 0; p < poles; p++) {
+      state[p] = a * state[p] + (1 - a) * x;
+      x = state[p];
+    }
+    final t = i / rate;
+    final gust = gusts
+        ? 0.4 + 0.3 * (1 + math.sin(2 * math.pi * 1.3 * t + math.sin(2.3 * t)))
+        : 1.0;
+    out[i] = x * gust;
+  }
+  return _scale(out, levelDb);
+}
+
+List<double> _scale(List<double> x, double levelDb) {
+  final rms = math.sqrt(_energy(x, 0) / x.length);
+  final factor = _fullScale * math.pow(10, levelDb / 20) / rms;
+  return [for (final v in x) v * factor];
+}
+
+List<double> _mix(List<double> a, List<double> b) => [
+  for (var i = 0; i < a.length; i++) a[i] + b[i],
+];
+
+/// Pasa [x] por [process] en tramos de 10 ms.
+List<double> _run(
+  void Function(List<double>) process,
+  List<double> x,
+  double rate,
+) {
+  final frame = (rate / 100).round();
+  final y = List<double>.of(x);
+  for (var s = 0; s + frame <= y.length; s += frame) {
+    final chunk = y.sublist(s, s + frame);
+    process(chunk);
+    y.setRange(s, s + frame, chunk);
+  }
+  return y;
+}
+
+double _energy(List<double> x, int from) {
+  var e = 0.0;
+  for (var i = from; i < x.length; i++) {
+    e += x[i] * x[i];
+  }
+  return e;
+}
+
+/// Lo que queda por encima de 1 kHz (Butterworth de 4.º orden).
+List<double> _above1k(List<double> x, double rate) {
+  final a = ModelBiquad.highPass(1000, rate, 0.5411961);
+  final b = ModelBiquad.highPass(1000, rate, 1.3065630);
+  return [for (final v in x) b.next(a.next(v))];
+}
+
+double _db(double ratio) => 10 * math.log(ratio) / math.ln10;
+
+void main() {
+  const rates = [48000.0, 16000.0];
+
+  for (final rate in rates) {
+    for (final f0 in [100.0, 150.0, 220.0, 300.0]) {
+      test('AC1: la voz de $f0 Hz a ${rate ~/ 1000} kHz no se atenúa', () {
+        final voice = _voice(rate, 3, f0, -25);
+        final from = (rate * 1.5).round();
+        final suppressor = WindSuppressorModel(rate);
+        final out = _run(suppressor.process, voice, rate);
+        final base = _run(BaseHighPassModel(rate).process, voice, rate);
+
+        final extra = _db(_energy(base, from) / _energy(out, from));
+        expect(extra, lessThanOrEqualTo(1));
+        expect(suppressor.voice, isTrue);
+      });
+    }
+
+    for (final (cutoff, poles) in [(100.0, 2), (60.0, 1), (200.0, 2)]) {
+      for (final gusts in [false, true]) {
+        test('AC2: el ruido grave a $cutoff Hz (ráfagas: $gusts) a '
+            '${rate ~/ 1000} kHz baja 15 dB o más', () {
+          final noise = _rumble(rate, 3, cutoff, poles, -8, gusts: gusts);
+          final from = (rate * 1.5).round();
+          final suppressor = WindSuppressorModel(rate);
+          final out = _run(suppressor.process, noise, rate);
+          final base = _run(BaseHighPassModel(rate).process, noise, rate);
+
+          final extra = _db(_energy(base, from) / _energy(out, from));
+          expect(extra, greaterThanOrEqualTo(15));
+          expect(suppressor.voice, isFalse);
+          expect(suppressor.windFrames, greaterThan(suppressor.frames ~/ 2));
+          expect(
+            _db(suppressor.inEnergy / suppressor.outEnergy),
+            greaterThanOrEqualTo(15),
+          );
+        });
+      }
+    }
+
+    for (final f0 in [110.0, 150.0, 220.0]) {
+      test('AC3: la voz de $f0 Hz con viento 10 dB más fuerte a '
+          '${rate ~/ 1000} kHz conserva su banda alta', () {
+        final voice = _voice(rate, 3, f0, -25);
+        final wind = _rumble(rate, 3, 100, 2, -15, gusts: true);
+        final from = (rate * 1.5).round();
+        final suppressor = WindSuppressorModel(rate);
+        final out = _run(suppressor.process, _mix(voice, wind), rate);
+        final clean = _run(BaseHighPassModel(rate).process, voice, rate);
+
+        final diff = _db(
+          _energy(_above1k(out, rate), from) /
+              _energy(_above1k(clean, rate), from),
+        );
+        expect(diff.abs(), lessThanOrEqualTo(1.5));
+        expect(_db(suppressor.gain * suppressor.gain), greaterThan(-1));
+        expect(suppressor.cutoff, greaterThan(300));
+      });
+    }
+  }
+}

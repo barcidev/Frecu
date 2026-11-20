@@ -6,6 +6,13 @@
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:d49af1011bda984cad76d3c3674867dc0d8b464d49e01d5e57b23e3faf1267d2",
+    "at": "2026-11-20T22:09:33.528Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7ca55ce345650364dc056e404eff394e846ab2e4",
+      "startedAt": "2026-11-20T22:09:33.903Z",
+      "doneAt": "2026-11-20T22:10:45.848Z",
+      "summary": "Réplica en Dart del supresor (análisis grave/tono, paso alto móvil y ganancia) y pruebas con voz armónica, ruido grave y mezcla a 48 y 16 kHz"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:d49af1011bda984cad76d3c3674867dc0d8b464d49e01d5e57b23e3faf1267d2",
-    "at": "2026-11-20T22:09:33.528Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
