@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261120-viento-en-el-registro-de-diagnostico-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/viento-en-el-registro-de-diagnostico-y",
   "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:0af3a840a0e7bda6790a28e64c6a7889cbdf162adfd88a76bf5243849be7d764",
@@ -39,14 +39,14 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "test/features/room/presentation/diagnostic_sampler_test.dart"
-      ],
-      "attempts": 1,
       "baseCommit": "27da39655eb047daddef99dfd1c0bebe86c9dbd0",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:20:24.238Z",
       "doneAt": "2026-11-20T22:21:02.637Z",
-      "summary": "DiagnosticSampler lee stats() en cada lectura y añade wind y windAttDb a la muestra; docs/audio.md explica el supresor, sus umbrales y los campos"
+      "summary": "DiagnosticSampler lee stats() en cada lectura y añade wind y windAttDb a la muestra; docs/audio.md explica el supresor, sus umbrales y los campos",
+      "scopeExtra": [
+        "test/features/room/presentation/diagnostic_sampler_test.dart"
+      ]
     }
   },
   "pending": {
@@ -57,5 +57,6 @@
     "A": 1,
     "AC": 3,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-11-20T22:21:09.028Z"
 }

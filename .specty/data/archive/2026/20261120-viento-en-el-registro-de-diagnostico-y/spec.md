@@ -43,3 +43,21 @@ Que el registro `frecu-diagnostico.log` diga cuánto tiempo hubo viento y cuánt
   - files: lib/features/room/presentation/providers/diagnostic_sampler_provider.dart, docs/audio.md
   - ac: AC2, AC3
   - verify: flutter test test/features/room/presentation/diagnostic_sampler_test.dart
+
+## Cierre
+
+### Resumen
+
+`WindFilterDataSource.stats()` convierte la estadística nativa en `wind` (porcentaje de tramos con viento) y `windAttDb`; `DiagnosticSampler` la lee en cada lectura y la añade a la muestra. `docs/audio.md` explica el supresor, sus umbrales, atenuaciones y los campos.
+
+### Desviaciones
+
+- Se añadió al alcance `diagnostic_sampler_test.dart` para la prueba de AC2.
+
+### Decisiones
+
+- La conversión vive en Dart (probable) y lo nativo solo cuenta; la lectura pone a cero los contadores, así que cada muestra cubre el intervalo desde la anterior (2 o 10 s).
+
+### Pendientes
+
+- iOS responde a `stats` cuando cierre C2; hasta entonces en iPhone no aparecen los campos.
