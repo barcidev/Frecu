@@ -2,23 +2,24 @@
   "schema": 1,
   "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "implementing",
   "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
   "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
-  "revision": 2,
+  "revision": 4,
   "approved": {
-    "revision": 2,
-    "hash": "sha256:db7e895ad831db7a14d34ded3772b7dfdc5af152b4fdec833b1da2da6a61e4cd",
-    "at": "2026-11-20T22:17:06.180Z",
+    "revision": 4,
+    "hash": "sha256:312b57e44c87fa11b72ec2d885e2fc37bd8f695bfd1f6e6d05c34626a7051c55",
+    "at": "2026-11-20T22:18:11.528Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
   "size": {
     "level": "M",
-    "score": 5,
+    "score": 6,
     "adjust": 0,
     "reasons": [
-      "5 archivos"
+      "5 archivos",
+      "4 tareas"
     ]
   },
   "items": {
@@ -56,12 +57,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f00e3278030ac29a3d750daa8243aba03b8390d3",
+      "attempts": 1,
       "startedAt": "2026-11-20T22:17:06.501Z",
       "doneAt": "2026-11-20T22:17:13.359Z",
-      "summary": "analyze deja la energía en campos en vez de devolver un Pair"
+      "summary": "analyze deja la energía en campos en vez de devolver un Pair",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -71,7 +72,7 @@
   "maxIds": {
     "A": 3,
     "AC": 4,
-    "T": 3,
+    "T": 4,
     "R": 1
   }
 }
