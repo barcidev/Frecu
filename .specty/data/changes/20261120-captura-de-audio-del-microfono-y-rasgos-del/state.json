@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "20261120-captura-de-audio-del-microfono-y-rasgos-del",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/captura-de-audio-del-microfono-y-rasgos-del",
+  "baseCommit": "9beacd4e535da7883cf40423716fd2f55dbcb04b",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:2308e43e079e914e724daf7309f4192e80f61087f4af832c1870f5df00c25ce9",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f28b26bf1fade86eadbe463a5f7537406ee1257a1ad3ad3b97be496e8b61042e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:703502d395f9891368451f9c3fa9df6199692da2556a79e06ff886ead68b261a",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6cb73ea18bd19baa15e8768b6aa007f6b0b97d86a40a56ae6305c220fbf9b33e",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:f063bbcee6d1b951bff331f280b2d5fd79e5ab1799c5075d6855489e437fb8b4",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 5,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a5997633cb79a40ecde3e12cf5a9e61bc163cfc62b1614f0d5d470c0879b980a",
+    "at": "2026-11-20T23:29:53.863Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
