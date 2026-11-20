@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "20261120-viento-en-el-registro-de-diagnostico-y",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/viento-en-el-registro-de-diagnostico-y",
+  "baseCommit": "f904fe42aee0e870837fd95a8ef86864211df740",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0af3a840a0e7bda6790a28e64c6a7889cbdf162adfd88a76bf5243849be7d764",
+    "at": "2026-11-20T22:19:57.304Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 3,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:d70350e48b0d5b4d50ae637395883723674e52a6c0ea5edc70d8944bac7bdee3",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "06878cfcaf9083d093608c395c1913e0e15ccc6a",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:19:57.697Z",
+      "doneAt": "2026-11-20T22:20:23.948Z",
+      "summary": "WindFilterDataSource.stats() convierte frames/windFrames/energías del canal en wind (%) y windAttDb; vacío sin tramos, con error o sin parte nativa",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "27da39655eb047daddef99dfd1c0bebe86c9dbd0",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:20:24.238Z",
+      "doneAt": "2026-11-20T22:21:02.637Z",
+      "summary": "DiagnosticSampler lee stats() en cada lectura y añade wind y windAttDb a la muestra; docs/audio.md explica el supresor, sus umbrales y los campos",
+      "scopeExtra": [
+        "test/features/room/presentation/diagnostic_sampler_test.dart"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 3,
+    "T": 2
+  },
+  "closingSubmittedAt": "2026-11-20T22:21:09.028Z"
+}

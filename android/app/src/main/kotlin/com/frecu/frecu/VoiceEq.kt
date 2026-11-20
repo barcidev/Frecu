@@ -87,7 +87,7 @@ internal class SoftLimiter(
 }
 
 /** Tipos de filtro del recetario de RBJ. */
-internal enum class BiquadFilter { HIGH_PASS, LOW_SHELF, PEAKING, HIGH_SHELF }
+internal enum class BiquadFilter { HIGH_PASS, LOW_PASS, LOW_SHELF, PEAKING, HIGH_SHELF }
 
 /**
  * Sección de segundo orden (forma directa I) del recetario de RBJ. [tune]
@@ -120,7 +120,7 @@ internal class Biquad private constructor() {
 
     /**
      * Recalcula los coeficientes para [filter] en [freq] con [q] y [gainDb]
-     * (el paso alto no usa la ganancia), sin tocar el estado.
+     * (los pasos alto y bajo no usan la ganancia), sin tocar el estado.
      */
     fun tune(filter: BiquadFilter, freq: Double, sampleRate: Double, q: Double, gainDb: Double) {
         if (freq <= 0 || freq >= sampleRate / 2 || q <= 0) {
@@ -135,6 +135,10 @@ internal class Biquad private constructor() {
         when (filter) {
             BiquadFilter.HIGH_PASS -> set(
                 (1 + c) / 2, -(1 + c), (1 + c) / 2,
+                1 + alpha, -2 * c, 1 - alpha,
+            )
+            BiquadFilter.LOW_PASS -> set(
+                (1 - c) / 2, 1 - c, (1 - c) / 2,
                 1 + alpha, -2 * c, 1 - alpha,
             )
             BiquadFilter.PEAKING -> set(
@@ -176,6 +180,9 @@ internal class Biquad private constructor() {
 
         fun highPass(cutoff: Double, sampleRate: Double, q: Double) =
             of(BiquadFilter.HIGH_PASS, cutoff, sampleRate, q, 0.0)
+
+        fun lowPass(cutoff: Double, sampleRate: Double, q: Double) =
+            of(BiquadFilter.LOW_PASS, cutoff, sampleRate, q, 0.0)
 
         /** Campana de [gainDb] centrada en [freq]. */
         fun peaking(freq: Double, sampleRate: Double, q: Double, gainDb: Double) =

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "20261120-supresor-en-android-con-su-replica-y-pruebas",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/supresor-en-android-con-su-replica-y-pruebas",
+  "baseCommit": "055c046852fbe5b2d49fbc7557a6ae2ead08f4bc",
+  "revision": 5,
+  "approved": {
+    "revision": 4,
+    "hash": "sha256:312b57e44c87fa11b72ec2d885e2fc37bd8f695bfd1f6e6d05c34626a7051c55",
+    "at": "2026-11-20T22:18:11.528Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:3cdabf4f67ba05fad21edc51413ffd523bc4b8776a80bcb5b23740c40e598eef",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:177898abdbc5886f74959711a756bd69d32b699a25c891376f0b75d511f86f56",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d37f5ead35dd467854b19677db249e4cf5cc3ad9e1bd8d91e2f32f8737271251",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "7ca55ce345650364dc056e404eff394e846ab2e4",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:09:33.903Z",
+      "doneAt": "2026-11-20T22:10:45.848Z",
+      "summary": "Réplica en Dart del supresor (análisis grave/tono, paso alto móvil y ganancia) y pruebas con voz armónica, ruido grave y mezcla a 48 y 16 kHz",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "41ff37378c253af3071e43dbdd2037e1f42c4a66",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:10:46.144Z",
+      "doneAt": "2026-11-20T22:16:48.112Z",
+      "summary": "WindSuppressor.kt con las constantes de la réplica, enganchado en WindFilter (arreglo reutilizado, luego VoiceEq) con el método stats; paso bajo en Biquad; prueba de constantes y de silencio; el APK de depuración compila",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "f00e3278030ac29a3d750daa8243aba03b8390d3",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:17:06.501Z",
+      "doneAt": "2026-11-20T22:17:13.359Z",
+      "summary": "analyze deja la energía en campos en vez de devolver un Pair",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "8e17b0f7e46f904610f7e1e81d310e3a394f7d52",
+      "attempts": 1,
+      "startedAt": "2026-11-20T22:18:11.871Z",
+      "doneAt": "2026-11-20T22:18:20.095Z",
+      "summary": "Una variable por línea en ModelBiquad",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 4,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-20T22:18:26.018Z"
+}

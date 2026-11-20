@@ -1,4 +1,5 @@
 // AC4: CUANDO hay una frecu activa ENTONCES la muestra es una línea clave=valor con los campos de la frecu y de cada enlace, y el tipo de red.
+// AC2 (viento): CUANDO el supresor da `stats` ENTONCES la muestra lleva `wind` y `windAttDb`.
 // AC5: CUANDO cambia RoomStatus ENTONCES el evento lleva su nombre corto, sin el motivo de cierre.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
@@ -36,5 +37,15 @@ void main() {
       'reconnecting#3',
     );
     expect(roomStatusName(const RoomStatus.closed(reason: 'Ana')), 'closed');
+  });
+
+  test('AC2: la muestra lleva el viento del supresor', () {
+    final line = formatSampleLine({
+      'micDb': -12.0,
+      'wind': 25,
+      'windAttDb': 20.0,
+    }, const {});
+
+    expect(line, 'sample micDb=-12.0 wind=25 windAttDb=20.0');
   });
 }
