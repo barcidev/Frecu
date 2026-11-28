@@ -5,7 +5,14 @@
   "phase": "implementing",
   "branch": "feature/json-ld-id-de-palyris-en-publisher",
   "baseCommit": "7196d710f467f5c34d9c01095846e6200de5bab9",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:e561e9a89babf995e60f1772415a0af7fbf3c40bd8e1f98744469cd6a6c2865f",
+    "at": "2026-11-28T20:29:52.185Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -15,19 +22,20 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "active",
+      "baseCommit": "8aca82a419c29b4859095c2f3df03c1db97787df",
+      "attempts": 1,
+      "startedAt": "2026-11-28T20:29:18.248Z",
+      "scopeExtra": []
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f14eba355bdec7b7b161bb1140b34e46a79b14aa0cad55ba517ce1849c0d091b",
-    "at": "2026-11-28T20:29:17.707Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
