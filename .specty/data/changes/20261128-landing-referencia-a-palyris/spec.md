@@ -60,7 +60,7 @@ El sitio de frecu.app dice que Frecu es un producto de Palyris (https://palyris.
   - files: web/public/index.html, web/public/unirse.html, web/public/404.html, web/public/landing.css, web/verificar.sh
   - ac: AC1, AC4, AC5
   - verify: bash web/verificar.sh
-- [ ] T3: Palyris como publisher en el JSON-LD
+- [x] T3: Palyris como publisher en el JSON-LD
   - files: web/public/index.html, web/public/sitemap.xml, web/verificar.sh
   - ac: AC3, AC4
   - verify: bash web/verificar.sh

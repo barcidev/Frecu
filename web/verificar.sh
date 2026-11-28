@@ -127,6 +127,22 @@ sys.exit(0 if len(pies) == 1 and linea in pies[0] else 1)
 PY3
   then ok "$f: el pie enlaza Palyris"; else mal "$f: el pie no dice «Un producto de Palyris» con enlace a https://palyris.com/"; fi
 done
+# En el JSON-LD, Palyris publica la app y el sitio; el autor sigue siendo la persona.
+if editor=$(python3 - "$PUB/index.html" 2>&1 <<'PY4'
+import json, re, sys
+bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(sys.argv[1], encoding='utf-8').read(), re.S)
+grafo = [d for b in bloques for d in json.loads(b).get('@graph', [])]
+palyris = {'@type': 'Organization', 'name': 'Palyris', 'url': 'https://palyris.com/'}
+for tipo in ('MobileApplication', 'WebSite'):
+    d = next((d for d in grafo if d.get('@type') == tipo), None)
+    if d is None or d.get('publisher') != palyris:
+        sys.exit(f'{tipo} sin publisher Palyris (Organization, https://palyris.com/)')
+app = next(d for d in grafo if d.get('@type') == 'MobileApplication')
+if app.get('author', {}).get('@type') != 'Person':
+    sys.exit('el author de MobileApplication debe seguir siendo una Person')
+print('MobileApplication y WebSite publicados por Palyris')
+PY4
+); then ok "JSON-LD: $editor"; else mal "JSON-LD: $(echo "$editor" | tail -1)"; fi
 
 echo "Unirse"
 # /unirse: canonical, en el sitemap, enlazada desde la landing y su validación probada con node --test.
