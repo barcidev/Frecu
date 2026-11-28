@@ -68,3 +68,23 @@ El sitio de frecu.app dice que Frecu es un producto de Palyris (https://palyris.
 ## Riesgos
 
 - R1: el subrayado de 2 px pesa demasiado sobre el texto de 9,5 px de `.t-label-s` — se ajusta grosor y separación y se revisa a ojo en los dos temas.
+
+## Cierre
+
+### Resumen
+
+El pie de las cuatro páginas de frecu.app (`index.html`, `unirse.html`, `404.html` y `privacidad.html`, esta desde `generar_privacidad.py`) dice «Hecho en Colombia · Un producto de Palyris · © 2026 Frecu», con «Palyris» enlazado a `https://palyris.com/`. En `landing.css`, el enlace va en `--tx-1` con subrayado lima de 1,5 px; al pasar el puntero el subrayado toma el color del texto y el foco usa el `:focus-visible` global. El JSON-LD de `index.html` declara a Palyris (`Organization`) como `publisher` de `MobileApplication` y `WebSite`, con `author` intacto, y `sitemap.xml` pasa a `lastmod` 2026-11-28. `verificar.sh` comprueba en «Marca» el pie de las cuatro páginas y el `publisher` (las dos comprobaciones se vieron fallar antes del cambio); `bash web/verificar.sh` pasa, con `node --test` en 32 de 32. Revisado en el navegador en tema claro y oscuro, a 800 y a 375 px: la línea no desborda (ancho del documento 375), el hover y el anillo de foco se ven, y el cuerpo de la política no cambió.
+
+### Desviaciones
+
+- La línea usa espacios duros (`Colombia&nbsp;·`, `Palyris</a>&nbsp;·`, `©&nbsp;2026&nbsp;Frecu`): mide 406 px y a 375 px partía entre «©» y «2026». Ahora parte después de «Palyris ·». Por eso T2 sumó a su alcance `generar_privacidad.py` y `privacidad.html`.
+- El enlace va en `--tx-1` (no en `--tx-2` como decía el Diseño), como pide AC5; el hover cambia el color del subrayado en lugar del color del texto.
+
+### Decisiones
+
+- Las comprobaciones van en `web/verificar.sh`, como en los demás cambios de `web/`, y no en un test de `web/test/`; por eso Specty marca AC1–AC4 sin test con su id.
+- El pie queda solo en español: la landing no tiene i18n propio y el inglés de la política vive en su cuerpo.
+
+### Pendientes
+
+- Desplegar `web/` con wrangler para que el cambio llegue a frecu.app (no se desplegó).
