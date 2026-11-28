@@ -56,7 +56,7 @@ El sitio de frecu.app dice que Frecu es un producto de Palyris (https://palyris.
   - files: web/generar_privacidad.py, web/public/privacidad.html
   - ac: AC1, AC2
   - verify: python3 web/generar_privacidad.py --comprobar
-- [ ] T2: Pie con enlace a Palyris en la landing, /unirse y la 404, con su estilo y su comprobación
+- [x] T2: Pie con enlace a Palyris en la landing, /unirse y la 404, con su estilo y su comprobación
   - files: web/public/index.html, web/public/unirse.html, web/public/404.html, web/public/landing.css, web/verificar.sh
   - ac: AC1, AC4, AC5
   - verify: bash web/verificar.sh

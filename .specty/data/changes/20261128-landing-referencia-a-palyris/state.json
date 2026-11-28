@@ -38,12 +38,24 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9794cb30542576e4a42e844d0526cab51824c8a0",
+      "attempts": 1,
       "startedAt": "2026-11-28T20:02:07.350Z",
       "doneAt": "2026-11-28T20:02:17.696Z",
-      "summary": "El pie de la plantilla de generar_privacidad.py nombra a Palyris con enlace a https://palyris.com/; privacidad.html regenerada: solo cambia la línea del pie, el cuerpo de la política queda igual y --comprobar pasa."
+      "summary": "El pie de la plantilla de generar_privacidad.py nombra a Palyris con enlace a https://palyris.com/; privacidad.html regenerada: solo cambia la línea del pie, el cuerpo de la política queda igual y --comprobar pasa.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [
+        "web/generar_privacidad.py",
+        "web/public/privacidad.html"
+      ],
+      "attempts": 1,
+      "baseCommit": "4157016433272ca2c2d69ca9629a8e0661bce7f1",
+      "startedAt": "2026-11-28T20:02:18.044Z",
+      "doneAt": "2026-11-28T20:04:30.696Z",
+      "summary": "Pie de index, unirse y 404 (y del generador) con «Un producto de Palyris» enlazado y espacios duros para partir bien a 375 px; estilo del enlace en landing.css y comprobación de las cuatro páginas en verificar.sh. Revisado en claro y oscuro, a 800 y 375 px."
     }
   },
   "pending": {
