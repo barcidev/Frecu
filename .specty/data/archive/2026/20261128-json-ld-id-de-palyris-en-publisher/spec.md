@@ -18,3 +18,9 @@ En el JSON-LD de la landing (web/public/index.html), los dos `publisher` (de `Mo
 - [x] T1: @id de Palyris en los dos publisher del JSON-LD y en su comprobación
   - files: web/public/index.html, web/verificar.sh
   - verify: bash web/verificar.sh && node --test web/test/escaner.test.mjs web/test/unirse.test.mjs
+
+## Cierre
+
+### Resumen
+
+Añadido "@id": "https://palyris.com/#empresa" (primero) en los dos publisher del JSON-LD de web/public/index.html (MobileApplication y WebSite); web/verificar.sh exige ese @id en el publisher esperado (se vio fallar antes del cambio en index.html).
