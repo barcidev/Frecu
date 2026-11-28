@@ -15,6 +15,6 @@ En el JSON-LD de la landing (web/public/index.html), los dos `publisher` (de `Mo
 
 ## Tareas
 
-- [ ] T1: @id de Palyris en los dos publisher del JSON-LD y en su comprobación
+- [x] T1: @id de Palyris en los dos publisher del JSON-LD y en su comprobación
   - files: web/public/index.html, web/verificar.sh
   - verify: bash web/verificar.sh && node --test web/test/escaner.test.mjs web/test/unirse.test.mjs

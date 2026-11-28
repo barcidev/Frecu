@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261128-json-ld-id-de-palyris-en-publisher",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/json-ld-id-de-palyris-en-publisher",
   "baseCommit": "7196d710f467f5c34d9c01095846e6200de5bab9",
   "revision": 2,
@@ -24,11 +24,13 @@
   "items": {},
   "tasks": {
     "T1": {
-      "status": "active",
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 2,
       "baseCommit": "8aca82a419c29b4859095c2f3df03c1db97787df",
-      "attempts": 1,
       "startedAt": "2026-11-28T20:29:18.248Z",
-      "scopeExtra": []
+      "doneAt": "2026-11-28T20:29:56.795Z",
+      "summary": "Añadido \"@id\": \"https://palyris.com/#empresa\" (primero) en los dos publisher del JSON-LD de web/public/index.html (MobileApplication y WebSite); web/verificar.sh exige ese @id en el publisher esperado (se vio fallar antes del cambio en index.html)."
     }
   },
   "pending": {

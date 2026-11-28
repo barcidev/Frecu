@@ -132,7 +132,7 @@ if editor=$(python3 - "$PUB/index.html" 2>&1 <<'PY4'
 import json, re, sys
 bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(sys.argv[1], encoding='utf-8').read(), re.S)
 grafo = [d for b in bloques for d in json.loads(b).get('@graph', [])]
-palyris = {'@type': 'Organization', 'name': 'Palyris', 'url': 'https://palyris.com/'}
+palyris = {'@id': 'https://palyris.com/#empresa', '@type': 'Organization', 'name': 'Palyris', 'url': 'https://palyris.com/'}
 for tipo in ('MobileApplication', 'WebSite'):
     d = next((d for d in grafo if d.get('@type') == tipo), None)
     if d is None or d.get('publisher') != palyris:
