@@ -112,7 +112,7 @@ def generar() -> str:
 <span class="kicker t-label"><i></i>Legal</span>
 {cuerpo}
 </main>
-<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><span class="t-label-s c3">Hecho en Colombia · © 2026 Frecu</span></div></footer>
+<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><span class="t-label-s c3">Hecho en Colombia · Un producto de <a href="https://palyris.com/">Palyris</a> · © 2026 Frecu</span></div></footer>
 </body>
 </html>
 '''

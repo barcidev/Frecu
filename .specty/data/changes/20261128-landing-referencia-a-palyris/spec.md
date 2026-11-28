@@ -52,7 +52,7 @@ El sitio de frecu.app dice que Frecu es un producto de Palyris (https://palyris.
 
 ## Tareas
 
-- [ ] T1: Pie con Palyris en la política, desde su generador
+- [x] T1: Pie con Palyris en la política, desde su generador
   - files: web/generar_privacidad.py, web/public/privacidad.html
   - ac: AC1, AC2
   - verify: python3 web/generar_privacidad.py --comprobar

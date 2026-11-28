@@ -6,6 +6,13 @@
   "branch": "feature/landing-referencia-a-palyris",
   "baseCommit": "ba5699b058a255251bc0e01a3895a60dbd7e2b33",
   "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3e0e468098b621574f14d0632b639dd8f56c388cfc23a146aab8c5165ab36ff2",
+    "at": "2026-11-28T20:02:06.669Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9794cb30542576e4a42e844d0526cab51824c8a0",
+      "startedAt": "2026-11-28T20:02:07.350Z",
+      "doneAt": "2026-11-28T20:02:17.696Z",
+      "summary": "El pie de la plantilla de generar_privacidad.py nombra a Palyris con enlace a https://palyris.com/; privacidad.html regenerada: solo cambia la línea del pie, el cuerpo de la política queda igual y --comprobar pasa."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 5,
     "T": 3,
     "R": 1
-  },
-  "approved": {
-    "revision": 2,
-    "hash": "sha256:3e0e468098b621574f14d0632b639dd8f56c388cfc23a146aab8c5165ab36ff2",
-    "at": "2026-11-28T20:02:06.669Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
