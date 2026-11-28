@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261128-landing-referencia-a-palyris",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/landing-referencia-a-palyris",
+  "baseCommit": "ba5699b058a255251bc0e01a3895a60dbd7e2b33",
+  "revision": 2,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a80c1920bd77aa42b40a1e01b413cb1bedb53852ee7597896aec6f91311a938b",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:42357336166f8b3dd8cc21ee4213f8348cf4c5452685337af0622bcb444f1759",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:6c7949184aa9d4c857323e406d430a2159c933f4ee2accdf440749370a2b695e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 3,
+    "R": 1
+  },
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3e0e468098b621574f14d0632b639dd8f56c388cfc23a146aab8c5165ab36ff2",
+    "at": "2026-11-28T20:02:06.669Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
