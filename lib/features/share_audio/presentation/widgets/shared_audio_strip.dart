@@ -18,7 +18,10 @@ import 'package:frecu/i18n/strings.g.dart';
 /// Franja del audio compartido entre la malla y los controles: la propia si
 /// este teléfono comparte, la ajena si comparte otra persona y nada si nadie
 /// comparte.
-class SharedAudioStrip extends ConsumerWidget {
+///
+/// Vigila solo lo que pinta cada franja; el nivel, que llega 10 veces por
+/// segundo, lo escucha solo el medidor de la propia, sin reconstruirla.
+class SharedAudioStrip extends ConsumerStatefulWidget {
   /// Crea la franja; [nameOf] y [colorOf] dan el nombre y el color de la
   /// firma de quien comparte, como en la malla.
   const SharedAudioStrip({
@@ -42,27 +45,55 @@ class SharedAudioStrip extends ConsumerWidget {
   final DateTime Function()? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sharedAudioProvider);
-    final share = state.share;
+  ConsumerState<SharedAudioStrip> createState() => _SharedAudioStripState();
+}
+
+class _SharedAudioStripState extends ConsumerState<SharedAudioStrip> {
+  /// Nivel de la captura propia; solo lo escucha el medidor.
+  final ValueNotifier<double> _level = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<double>(
+      sharedAudioProvider.select((s) => s.level),
+      (_, level) => _level.value = level,
+      fireImmediately: true,
+    );
+  }
+
+  @override
+  void dispose() {
+    _level.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final share = ref.watch(sharedAudioProvider.select((s) => s.share));
     if (share == null) return const SizedBox.shrink();
+    final notifier = ref.read(sharedAudioProvider.notifier);
     if (share.mine) {
       return OwnSharedAudioStrip(
-        level: state.level,
+        levels: _level,
         startedAt: share.startedAt,
-        listeners: state.listeners,
-        ducked: ducked,
-        now: now,
-        onStop: () => unawaited(ref.read(sharedAudioProvider.notifier).stop()),
+        listeners: ref.watch(sharedAudioProvider.select((s) => s.listeners)),
+        ducked: widget.ducked,
+        now: widget.now,
+        onStop: () => unawaited(notifier.stop()),
       );
     }
-    final notifier = ref.read(sharedAudioProvider.notifier);
+    final (:volume, :muted) = ref.watch(
+      sharedAudioProvider.select(
+        (s) => (volume: s.shownVolume, muted: s.muted),
+      ),
+    );
     return PeerSharedAudioStrip(
-      name: nameOf(share.sharerId),
-      color: colorOf(share.sharerId),
-      volume: state.shownVolume,
-      muted: state.muted,
-      ducked: ducked,
+      name: widget.nameOf(share.sharerId),
+      color: widget.colorOf(share.sharerId),
+      volume: volume,
+      muted: muted,
+      ducked: widget.ducked,
       onVolume: (volume) => unawaited(notifier.setVolume(volume)),
       onToggleMute: () => unawaited(notifier.toggleMuted()),
     );
@@ -152,7 +183,7 @@ class _StripText extends StatelessWidget {
 class OwnSharedAudioStrip extends StatelessWidget {
   /// Crea la franja propia.
   const OwnSharedAudioStrip({
-    required this.level,
+    required this.levels,
     required this.startedAt,
     required this.listeners,
     required this.onStop,
@@ -161,8 +192,12 @@ class OwnSharedAudioStrip extends StatelessWidget {
     super.key,
   });
 
-  /// Nivel de la captura (0..1).
-  final double level;
+  /// Nivel de la captura (0..1): lo escucha solo el medidor, que se repinta
+  /// sin reconstruir la franja.
+  final ValueListenable<double> levels;
+
+  /// Nivel actual de la captura (0..1).
+  double get level => levels.value;
 
   /// Cuándo empezó a compartir.
   final DateTime startedAt;
@@ -189,7 +224,7 @@ class OwnSharedAudioStrip extends StatelessWidget {
       children: [
         _LevelBars(
           key: const Key('shared_audio_level'),
-          level: level,
+          level: levels,
           ducked: ducked,
         ),
         _StripText(
@@ -345,10 +380,12 @@ class _VolumeSlider extends StatelessWidget {
 
 /// Barras del nivel de quien comparte (`.sa-eq`): 18 barras en 46 × 28 px
 /// en la señal, que suben con [level]; con [ducked] quedan bajas y al 50 %.
+///
+/// Un nivel nuevo solo las repinta, detrás de su `RepaintBoundary`.
 class _LevelBars extends StatelessWidget {
   const _LevelBars({required this.level, required this.ducked, super.key});
 
-  final double level;
+  final ValueListenable<double> level;
   final bool ducked;
 
   @override
@@ -379,13 +416,13 @@ class _LevelBarsPainter extends CustomPainter {
     required this.level,
     required this.ducked,
     required this.color,
-  }) : super(repaint: seconds);
+  }) : super(repaint: Listenable.merge([seconds, level]));
 
   static const int _bars = 18;
   static const double _gap = 2;
 
   final ValueListenable<double> seconds;
-  final double level;
+  final ValueListenable<double> level;
   final bool ducked;
   final Color color;
 
@@ -395,7 +432,7 @@ class _LevelBarsPainter extends CustomPainter {
     final paint = Paint()..color = color;
     final t = seconds.value;
     final (low, high) = ducked ? (0.08, 0.35) : (0.15, 1.0);
-    final energy = level.clamp(0.0, 1.0);
+    final energy = level.value.clamp(0.0, 1.0);
     for (var i = 0; i < _bars; i++) {
       // Cada barra oscila con su propio desfase (`--d` del prototipo).
       final phase = ((i * 97) % 700) / 700 * 2 * math.pi;

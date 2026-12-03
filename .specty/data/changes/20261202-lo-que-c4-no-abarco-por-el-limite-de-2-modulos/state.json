@@ -6,6 +6,13 @@
   "branch": "feature/lo-que-c4-no-abarco-por-el-limite-de-2-modulos",
   "baseCommit": "17e713d7afbd6c13b69218796eb2a3a83e009acf",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0ca4ab290fa9521e5a9748af602c762f44c2f21484c8039f9a3ce2ad3cd621e5",
+    "at": "2026-12-03T02:09:27.073Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 7,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b4eaffc84e604dd2163e0d1e8862772607b8f14c",
+      "startedAt": "2026-12-03T02:09:27.819Z",
+      "doneAt": "2026-12-03T02:13:47.945Z",
+      "summary": "La hoja y las franjas del audio compartido vigilan con select solo lo que pintan; el nivel va por un ValueNotifier que solo repinta el medidor (OwnSharedAudioStrip recibe levels; level es getter)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:0ca4ab290fa9521e5a9748af602c762f44c2f21484c8039f9a3ce2ad3cd621e5",
-    "at": "2026-12-03T02:09:27.073Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
