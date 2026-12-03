@@ -16,11 +16,13 @@ import io.flutter.plugin.common.MethodChannel
  *
  * Sirve la invitación mientras la app la fija por `frecu/nfc_host`
  * (`share` con la URI, o `null` para dejar de hacerlo); sin ella no responde
- * a la aplicación NDEF. Funciona con la pantalla encendida.
+ * a la aplicación NDEF. Solo responde con el teléfono desbloqueado.
  */
 class FrecuNfcHostService : HostApduService() {
     companion object {
         private const val CHANNEL = "frecu/nfc_host"
+
+        private var methods: MethodChannel? = null
 
         /** Archivo NDEF que se sirve: NLEN (2 bytes) y el mensaje. */
         @Volatile
@@ -56,14 +58,26 @@ class FrecuNfcHostService : HostApduService() {
         fun install(context: Context, messenger: BinaryMessenger) {
             val hasHce = context.packageManager
                 .hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
-            MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
-                if (call.method != "share") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+            methods = MethodChannel(messenger, CHANNEL).apply {
+                setMethodCallHandler { call, result ->
+                    if (call.method != "share") {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                    ndefFile = (call.arguments as? String)?.let(::fileOf)
+                    result.success(hasHce)
                 }
-                ndefFile = (call.arguments as? String)?.let(::fileOf)
-                result.success(hasHce)
             }
+        }
+
+        /**
+         * Sin motor de Flutter no se sirve ninguna invitación por HCE:
+         * limpia el archivo NDEF y suelta el canal.
+         */
+        fun uninstall() {
+            methods?.setMethodCallHandler(null)
+            methods = null
+            ndefFile = null
         }
 
         /** Archivo NDEF con un registro URI de [uri], sin prefijo abreviado. */

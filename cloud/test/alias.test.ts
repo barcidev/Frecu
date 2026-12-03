@@ -96,9 +96,24 @@ async function until(
   }
 }
 
-async function upgrade(path: string): Promise<Response> {
-  return worker().fetch(`${BASE}${path}`, {
-    headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.5" },
+let ipCounter = 0;
+function newIp(): string {
+  ipCounter += 1;
+  return `198.51.${Math.floor(ipCounter / 250) + 40}.${(ipCounter % 250) + 1}`;
+}
+
+function fetchWorker(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (!headers.has("CF-Connecting-IP")) headers.set("CF-Connecting-IP", newIp());
+  return worker().fetch(`${BASE}${path}`, { ...init, headers });
+}
+
+async function upgrade(path: string, secret?: string): Promise<Response> {
+  return fetchWorker(path, {
+    headers: {
+      Upgrade: "websocket",
+      ...(secret === undefined ? {} : { Authorization: `Bearer ${secret}` }),
+    },
   });
 }
 
@@ -107,8 +122,8 @@ async function connectHost(
   id: string,
   term?: number,
 ): Promise<{ host: TestSocket; alias: string }> {
-  const t = term === undefined ? "" : `&term=${term}`;
-  const res = await upgrade(`/rooms/${id}/host?secret=mio${t}`);
+  const t = term === undefined ? "" : `?term=${term}`;
+  const res = await upgrade(`/rooms/${id}/host${t}`, "mio");
   expect(res.status).toBe(101);
   const host = new TestSocket(res.webSocket!);
   const msg = await host.nextJson();
@@ -346,7 +361,7 @@ function unusedAlias(): string {
 describe("AC3: GET /a/<alias>", () => {
   it("AC3: responde el id de sala, el nombre y la nota, sin caché ni el código", async () => {
     const { id, alias } = await openRoom();
-    const res = await worker().fetch(`${BASE}/a/${alias}`);
+    const res = await fetchWorker(`/a/${alias}`);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("application/json");
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -355,7 +370,7 @@ describe("AC3: GET /a/<alias>", () => {
 
   it("AC3: no importan las mayúsculas", async () => {
     const { id, alias } = await openRoom();
-    const res = await worker().fetch(`${BASE}/a/${alias.toLowerCase()}`);
+    const res = await fetchWorker(`/a/${alias.toLowerCase()}`);
     expect(res.status).toBe(200);
     expect(((await res.json()) as { room: string }).room).toBe(id);
   });
@@ -363,16 +378,16 @@ describe("AC3: GET /a/<alias>", () => {
   it("AC3: sin room_info (app anterior) responde solo el id de sala", async () => {
     const id = newRoomId();
     const { alias } = await connectHost(id, 1);
-    const res = await worker().fetch(`${BASE}/a/${alias}`);
+    const res = await fetchWorker(`/a/${alias}`);
     expect(await res.json()).toEqual({ room: id });
   });
 
   it("AC3: un alias que no existe responde 404 y uno mal formado, 400", async () => {
-    expect((await worker().fetch(`${BASE}/a/${unusedAlias()}`)).status).toBe(404);
+    expect((await fetchWorker(`/a/${unusedAlias()}`)).status).toBe(404);
     for (const bad of ["7KQ2X", "OKQ2X9", "7KQ2X9A", "%3Cb%3E"]) {
-      expect((await worker().fetch(`${BASE}/a/${bad}`)).status).toBe(400);
+      expect((await fetchWorker(`/a/${bad}`)).status).toBe(400);
     }
-    const post = await worker().fetch(`${BASE}/a/${unusedAlias()}`, { method: "POST" });
+    const post = await fetchWorker(`/a/${unusedAlias()}`, { method: "POST" });
     expect(post.status).toBe(405);
   });
 
@@ -380,7 +395,7 @@ describe("AC3: GET /a/<alias>", () => {
     const alias = unusedAlias();
     // Reservado para una sala que nunca lo guardó.
     expect(await aliasStub(alias).claim(newRoomId())).toBe(true);
-    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(404);
+    expect((await fetchWorker(`/a/${alias}`)).status).toBe(404);
     expect(await aliasStub(alias).roomId()).toBeNull();
   });
 });
@@ -392,10 +407,10 @@ describe("AC2: el alias de una frecu cerrada", () => {
     await host.waitClosed();
     await new Promise((resolve) => setTimeout(resolve, 100));
     // En la gracia sigue al aire.
-    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(200);
+    expect((await fetchWorker(`/a/${alias}`)).status).toBe(200);
     await runDurableObjectAlarm(roomStub(id));
     await waitReleased(alias);
-    expect((await worker().fetch(`${BASE}/a/${alias}`)).status).toBe(404);
+    expect((await fetchWorker(`/a/${alias}`)).status).toBe(404);
   });
 });
 
@@ -407,7 +422,7 @@ describe("AC4: GET /<alias> con vista previa", () => {
 
   it("AC4: sirve la página del invitado con og:title, og:description y og:image", async () => {
     const { alias } = await openRoom();
-    const res = await worker().fetch(`${BASE}/${alias}`);
+    const res = await fetchWorker(`/${alias}`);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/html");
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -426,13 +441,13 @@ describe("AC4: GET /<alias> con vista previa", () => {
 
   it("AC4: también en minúsculas", async () => {
     const { alias } = await openRoom({ name: "Sur", n: 0 });
-    const html = await (await worker().fetch(`${BASE}/${alias.toLowerCase()}`)).text();
+    const html = await (await fetchWorker(`/${alias.toLowerCase()}`)).text();
     expect(meta(html, "og:title")).toBe("Sur · Do₄");
   });
 
   it("AC4: escapa el nombre en las metas y en el título", async () => {
     const { alias } = await openRoom({ name: `"><script>alert(1)</script>&'`, n: 9 });
-    const html = await (await worker().fetch(`${BASE}/${alias}`)).text();
+    const html = await (await fetchWorker(`/${alias}`)).text();
     expect(html).not.toContain("<script>alert");
     expect(meta(html, "og:title")).toBe(
       "&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&amp;&#39; · La₄",
@@ -442,15 +457,16 @@ describe("AC4: GET /<alias> con vista previa", () => {
 
   it("AC4: sin nota, el título es solo el nombre; sin datos, «Frecu»", async () => {
     const named = await openRoom({ name: "Ruta" });
-    expect(meta(await (await worker().fetch(`${BASE}/${named.alias}`)).text(), "og:title")).toBe("Ruta");
+    expect(meta(await (await fetchWorker(`/${named.alias}`)).text(), "og:title")).toBe("Ruta");
     const id = newRoomId();
     const { alias } = await connectHost(id, 1);
-    expect(meta(await (await worker().fetch(`${BASE}/${alias}`)).text(), "og:title")).toBe("Frecu");
+    expect(meta(await (await fetchWorker(`/${alias}`)).text(), "og:title")).toBe("Frecu");
   });
 
-  it("AC4: un alias que no existe sirve la página igual, con el título «Frecu»", async () => {
-    const res = await worker().fetch(`${BASE}/${unusedAlias()}`);
-    expect(res.status).toBe(200);
+  it("AC12: un alias que no existe responde 404 con caché pública de 10 s y HTML del invitado", async () => {
+    const res = await fetchWorker(`/${unusedAlias()}`);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=10");
     const html = await res.text();
     expect(meta(html, "og:title")).toBe("Frecu");
     expect(meta(html, "og:description")).toBe(
@@ -459,14 +475,15 @@ describe("AC4: GET /<alias> con vista previa", () => {
     expect(meta(html, "og:image")).toBe("https://frecu.app/og.png");
   });
 
-  it("AC4: HEAD responde sin cuerpo; otros métodos, 405; lo que no es alias, 404", async () => {
+  it("AC12: HEAD en alias inexistente responde 404 sin cuerpo; otros métodos, 405; lo que no es alias, 404", async () => {
     const alias = unusedAlias();
-    const head = await worker().fetch(`${BASE}/${alias}`, { method: "HEAD" });
-    expect(head.status).toBe(200);
+    const head = await fetchWorker(`/${alias}`, { method: "HEAD" });
+    expect(head.status).toBe(404);
+    expect(head.headers.get("Cache-Control")).toBe("public, max-age=10");
     expect(await head.text()).toBe("");
-    expect((await worker().fetch(`${BASE}/${alias}`, { method: "POST" })).status).toBe(405);
+    expect((await fetchWorker(`/${alias}`, { method: "POST" })).status).toBe(405);
     for (const other of ["7KQ2X", "OKQ2X9", "rooms", "a", "j"]) {
-      expect((await worker().fetch(`${BASE}/${other}`)).status).toBe(404);
+      expect((await fetchWorker(`/${other}`)).status).toBe(404);
     }
   });
 });

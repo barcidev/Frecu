@@ -8,6 +8,7 @@
  */
 
 import type { StorageLike as BaseStorage } from "./invite";
+import { systemClock, type Clock } from "./session";
 
 /** `localStorage` o un doble de pruebas. */
 export type StorageLike = BaseStorage & { removeItem?(key: string): void };
@@ -16,10 +17,37 @@ export const DIAG_FLAG_KEY = "frecu.diag";
 export const DIAG_LOG_KEY = "frecu.diag.log";
 /** Tope del registro, en caracteres: al pasarlo se descartan las líneas más viejas. */
 export const DIAG_MAX_CHARS = 1_500_000;
+/** Tiempo de espera para agrupar escrituras del registro en `localStorage`. */
+export const DIAG_SAVE_DEBOUNCE_MS = 2_000;
 /** Cada cuánto se toma la foto del estado mientras está en la frecu. */
 export const DIAG_SNAPSHOT_MS = 10_000;
 /** Mientras alguien habla, el muestreo de los enlaces va cada 2 s. */
 export const DIAG_SPEAKING_MS = 2_000;
+
+/** Datos mínimos del entorno usados para habilitar flags de depuración por URL. */
+export interface DebugEnv {
+  hostname?: string;
+  debugAttr?: string;
+}
+
+/** Entorno actual del navegador (`location.hostname` y `data-debug` en `<html>`). */
+export function currentDebugEnv(): DebugEnv {
+  const g = globalThis as {
+    location?: { hostname?: string };
+    document?: { documentElement?: { dataset?: { debug?: string } } };
+  };
+  return {
+    hostname: g.location?.hostname,
+    debugAttr: g.document?.documentElement?.dataset?.debug,
+  };
+}
+
+/** Solo permite flags de depuración (`?diag=1`, `relay=1`) en desarrollo, staging o con `data-debug="1"`. */
+export function isDebugEnvironment(env: DebugEnv = currentDebugEnv()): boolean {
+  if (env.debugAttr === "1") return true;
+  const host = env.hostname ?? "";
+  return host === "localhost" || host === "127.0.0.1" || host.startsWith("staging-");
+}
 
 /**
  * `clave=valor` separados por espacio; los objetos anidados con punto
@@ -43,9 +71,13 @@ function kvPart(key: string, v: unknown): string {
   return `${key}=${/[\s"=]/.test(text) ? JSON.stringify(text) : text}`;
 }
 
-/** Activo con `diag=1` en la consulta o con la marca guardada. */
-export function diagEnabled(search: string, storage: StorageLike | null): boolean {
-  if (new URLSearchParams(search).get("diag") === "1") return true;
+/** Activo con `?diag=1` solo en entorno de depuración, o con la marca guardada explícitamente. */
+export function diagEnabled(
+  search: string,
+  storage: StorageLike | null,
+  env: DebugEnv = currentDebugEnv(),
+): boolean {
+  if (isDebugEnvironment(env) && new URLSearchParams(search).get("diag") === "1") return true;
   try {
     return storage?.getItem(DIAG_FLAG_KEY) === "1";
   } catch {
@@ -58,15 +90,19 @@ export function shortId(id: string | null | undefined): string {
   return id ? id.slice(0, 6) : "-";
 }
 
-/** Las líneas del registro, con tope, guardadas en [storage] en cada escritura. */
+/** Las líneas del registro, con tope, guardadas en [storage] con debounce. */
 export class DiagLog {
   private lines: string[] = [];
   private size = 0;
+  private saveTimer: unknown = null;
+  private dirty = false;
 
   constructor(
     private readonly storage: StorageLike | null,
     private readonly now: () => number = Date.now,
     private readonly maxChars: number = DIAG_MAX_CHARS,
+    private readonly clock: Clock = systemClock,
+    private readonly debounceMs: number = DIAG_SAVE_DEBOUNCE_MS,
   ) {
     let saved: string | null = null;
     try {
@@ -88,6 +124,17 @@ export class DiagLog {
       }
     }
     this.push(line);
+    this.scheduleSave();
+  }
+
+  /** Vuelca de inmediato a [storage] si hay líneas pendientes por guardar. */
+  flush(): void {
+    if (this.saveTimer !== null) {
+      this.clock.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    if (!this.dirty) return;
+    this.dirty = false;
     this.save();
   }
 
@@ -96,6 +143,11 @@ export class DiagLog {
   }
 
   clear(): void {
+    if (this.saveTimer !== null) {
+      this.clock.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    this.dirty = false;
     this.lines = [];
     this.size = 0;
     try {
@@ -103,6 +155,16 @@ export class DiagLog {
     } catch {
       // Sin almacenamiento: queda vacío en memoria.
     }
+  }
+
+  private scheduleSave(): void {
+    if (!this.storage) return;
+    this.dirty = true;
+    if (this.saveTimer !== null) this.clock.clearTimeout(this.saveTimer);
+    this.saveTimer = this.clock.setTimeout(() => {
+      this.saveTimer = null;
+      this.flush();
+    }, this.debounceMs);
   }
 
   private push(line: string): void {
@@ -119,11 +181,12 @@ export class DiagLog {
   /** Guarda; si el navegador no deja (cuota), descarta lo más viejo y prueba otra vez. */
   private save(): void {
     if (!this.storage) return;
-    for (let tries = 0; tries < 5; tries++) {
+    while (this.lines.length > 0) {
       try {
         this.storage.setItem(DIAG_LOG_KEY, this.dump());
         return;
       } catch {
+        if (this.lines.length <= 1) return;
         const drop = Math.max(1, Math.floor(this.lines.length / 4));
         for (let i = 0; i < drop && this.lines.length > 1; i++) this.dropOldest();
       }
@@ -138,23 +201,35 @@ export const diag = {
   event(event: string, data?: Record<string, unknown>): void {
     this.log?.log(event, data);
   },
+  flush(): void {
+    this.log?.flush();
+  },
 };
 
 /** Lo activa si toca y expone `window.frecuDiag`; devuelve si quedó activo. */
-export function enableDiag(search: string, storage: StorageLike | null, target?: object): boolean {
-  if (!diagEnabled(search, storage)) return false;
-  try {
-    storage?.setItem(DIAG_FLAG_KEY, "1");
-  } catch {
-    // Sin almacenamiento: activo solo en esta carga.
+export function enableDiag(
+  search: string,
+  storage: StorageLike | null,
+  target?: object,
+  env: DebugEnv = currentDebugEnv(),
+  clock: Clock = systemClock,
+): boolean {
+  if (!diagEnabled(search, storage, env)) return false;
+  if (isDebugEnvironment(env) && new URLSearchParams(search).get("diag") === "1") {
+    try {
+      storage?.setItem(DIAG_FLAG_KEY, "1");
+    } catch {
+      // Sin almacenamiento: activo solo en esta carga.
+    }
   }
-  const log = new DiagLog(storage);
+  const log = new DiagLog(storage, Date.now, DIAG_MAX_CHARS, clock);
   diag.enabled = true;
   diag.log = log;
   if (target) {
     (target as { frecuDiag?: unknown }).frecuDiag = {
       dump: () => log.dump(),
       clear: () => log.clear(),
+      flush: () => log.flush(),
       /** Apaga el diagnóstico para las próximas cargas (el registro se queda). */
       off: () => {
         try {
@@ -164,6 +239,10 @@ export function enableDiag(search: string, storage: StorageLike | null, target?:
         }
       },
     };
+    const events = target as { addEventListener?: (type: string, fn: () => void) => void };
+    const onFlush = () => log.flush();
+    events.addEventListener?.("pagehide", onFlush);
+    events.addEventListener?.("beforeunload", onFlush);
   }
   log.log("diag_on", { ua: typeof navigator === "undefined" ? "-" : navigator.userAgent });
   return true;

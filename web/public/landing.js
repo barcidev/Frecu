@@ -126,10 +126,10 @@ const FEATS = [
   ['sos', 'SOS y mensajes rápidos', '«Me quedé atrás», «Parada en la próxima» o una alarma para todo el grupo.'],
   ['regen', 'Se reconecta solo', 'Si alguien sale del rango y vuelve, Frecu lo trae de vuelta a la frecu.'],
   ['wind', 'Voz clara con viento', 'Filtro de viento y ecualización pensados para moto, bici y montaña.'],
-  ['globe', 'Por internet, con Pro', '¿Alguien va lejos? Con Frecu Pro, se une desde donde esté con un enlace. Requiere registro.', 'pro'],
+  ['globe', 'También por internet', '¿Alguien va lejos? Abre la frecu por internet y se une con un enlace desde la app o el navegador, sin cuentas ni registro.'],
 ];
 function buildFeats() {
-  $('[data-feats]').innerHTML = FEATS.map(([ic, t, d, pro]) => `<div class="lp-feat${pro ? ' pro' : ''}"><span class="fi">${I(ic)}</span>${pro ? '<span class="lp-pro t-label-s">Pro</span>' : ''}<b>${t}</b><p>${d}</p></div>`).join('');
+  $('[data-feats]').innerHTML = FEATS.map(([ic, t, d]) => `<div class="lp-feat"><span class="fi">${I(ic)}</span><b>${t}</b><p>${d}</p></div>`).join('');
 }
 
 /* ---------- La nota de ahora ---------- */
