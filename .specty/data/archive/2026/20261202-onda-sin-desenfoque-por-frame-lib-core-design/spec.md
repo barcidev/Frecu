@@ -52,3 +52,23 @@ La onda (inicio, Crear frecu, Escanear, la frecu) deja de desenfocar en cada fra
 ## Riesgos
 
 - R1: En Impeller el desenfoque de develop no coincide exactamente con el de Skia, así que en el teléfono la diferencia puede ser algo mayor que en la prueba. Mitigación: el degradado sigue la gaussiana exacta, y C13 lo mira en el SM-S948B.
+
+## Cierre
+
+### Resumen
+
+`_RingPainter` pinta el brillo interior y el halo de la onda como un solo anillo (`drawCircle` en trazo, o disco al principio) con un `RadialGradient` centrado en el origen, en vez de dos trazos del tamaño de la pantalla con `MaskFilter.blur` en cada frame. Sus 33 paradas siguen el perfil radial exacto del desenfoque (convolución en polares con la Bessel I0 escalada, por Simpson) y combinan las dos capas en `srcOver`. El aro nítido de 1,5 px, el recorte y el brillo quedan igual. `fr_wave_ring_test.dart` toma el pintor real del árbol y lo compara con el de develop a progreso 0,25, 0,5 y 0,75, con el origen por defecto y con un toque: diferencia máxima de 2/255. Las 34 pruebas de `test/core/design/motion/` pasan.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- La prueba saca el pintor del árbol (`FrPageTransitionsBuilder` con la animación detenida) en vez de hacerlo público con `@visibleForTesting`, que el repositorio no usa.
+- Una capa cuyo radio no pasa de 0 no se pinta, como el trazo de radio 0 de develop. Comprobado aparte de progreso 0,006 a 0,97: diferencia máxima de 2/255.
+
+### Pendientes
+
+- P448: medir en el SM-S948B (C13) el costo del brillo de entrada (`colorDodge` a pantalla completa), que queda igual, y mirar el halo en Impeller.
+- `fr_transitions.dart` pasa de 300 líneas de código (ya pasaba antes). Separar los pintores de la onda en su propio archivo sería un cambio aparte.
