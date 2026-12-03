@@ -67,3 +67,22 @@ Proteger el intercambio de invitaciones por Bluetooth (BLE GATT) para que ni el 
 ## Riesgos
 
 - R1: 4096 iteraciones de PBKDF2-HMAC-SHA256 en Dart puro podrian sumar algunos milisegundos en tests repetidos - mitigacion: en el anfitrion `_expectedProof` y las claves derivadas se calculan una sola vez por sesion de anuncio (`advertise`), no por cada paquete GATT.
+
+## Cierre
+
+### Resumen
+
+Se sustituyo el intercambio BLE GATT en texto claro por autenticacion con prueba HMAC-SHA256 y cifrado Encrypt-then-MAC (IV aleatorio de 16 bytes + CTR-HMAC-SHA256 + tag HMAC-SHA256) derivado con PBKDF2-HMAC-SHA256 (4096 iteraciones) sobre el PIN y un nonce efimero de 16 bytes anunciado en `_info`, con comparaciones en tiempo constante (`SEC-011`). `BluetoothUnlockGate` ahora aisla los intentos fallidos y el bloqueo de 30 s por `centralId` con un tope LRU de 64 centrales. En `lib/bootstrap.dart`, la recoleccion de Crashlytics paso a depender exclusivamente de `kReleaseMode` mediante `shouldCollectCrashReports()` (`OPS-001`).
+
+### Desviaciones
+
+- Se extrajeron `_prepareSession`, `_checkAdvertisePreconditions`, `_startPeripheral`, `_buildGattService` y `_exchangeEncryptedInvite` en `BluetoothInviteRepositoryImpl` para respetar los limites de longitud y complejidad por funcion.
+
+### Decisiones
+
+- `shouldCollectCrashReports` recibe `bool? releaseMode` opcional para evitar avisos `avoid_redundant_argument_values` en pruebas donde `kReleaseMode` es `const false`.
+- En `BluetoothInviteRepositoryImpl`, se cifra la invitacion con un IV nuevo por cada central aceptado y se derivan las claves una sola vez por sesion de anuncio.
+
+### Pendientes
+
+- Ninguno en codigo; la validacion fisica con sniffer BLE queda junto a la matriz de pruebas en dos telefonos reales.
