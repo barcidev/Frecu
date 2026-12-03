@@ -56,7 +56,7 @@ Mientras alguien habla en PTT o se comparte audio, Dart refresca la tarjeta de l
 
 ## Tareas
 
-- [ ] T1: Tarjeta sin trabajo repetido y carátula fuera del hilo principal
+- [x] T1: Tarjeta sin trabajo repetido y carátula fuera del hilo principal
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuMediaSession.kt
   - ac: AC1, AC2, AC3, AC6
   - verify: flutter build apk --debug && flutter test test/features/room/presentation/room_notification_test.dart test/features/room/data/foreground_service_datasource_test.dart

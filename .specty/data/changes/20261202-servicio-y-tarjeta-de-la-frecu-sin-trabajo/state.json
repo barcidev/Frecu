@@ -6,6 +6,13 @@
   "branch": "feature/servicio-y-tarjeta-de-la-frecu-sin-trabajo",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b3004ae3e3a611191f15f3b2a78aefab99f2b508d815d13e31c9b6a95cd3c39b",
+    "at": "2026-12-03T01:23:33.075Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8dfb0afd2cbe1272616bc9b5a37e786aba6fce26",
+      "startedAt": "2026-12-03T01:23:33.637Z",
+      "doneAt": "2026-12-03T01:30:45.195Z",
+      "summary": "La tarjeta solo rehace lo que cambió (notificación, PendingIntent, setMetadata, setPlaybackState, setSessionActivity) y la carátula nueva se decodifica en un hilo aparte, aplicada en el principal si sigue vigente (artRequest)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 6,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:b3004ae3e3a611191f15f3b2a78aefab99f2b508d815d13e31c9b6a95cd3c39b",
-    "at": "2026-12-03T01:23:33.075Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
