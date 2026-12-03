@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-menos-reconstrucciones-en-la-sala-la-intro-las",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/menos-reconstrucciones-en-la-sala-la-intro-las",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:f6c1b9d08303e9bfa417f681e46777775385f5b952dacacacf98e855df9443de",
@@ -52,12 +52,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "9e98b4f46b5461a27c2dbd833db53b7e39050511",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:34:34.089Z",
       "doneAt": "2026-12-03T01:38:11.560Z",
-      "summary": "La intro construye su Stack una vez: la portadora se repinta con la animación (repaint:) tras un RepaintBoundary, la marca solo se reconstruye en su tramo y el pie usa FadeTransition. La prueba pasa de 720 builds en 60 cuadros a 0."
+      "summary": "La intro construye su Stack una vez: la portadora se repinta con la animación (repaint:) tras un RepaintBoundary, la marca solo se reconstruye en su tramo y el pie usa FadeTransition. La prueba pasa de 720 builds en 60 cuadros a 0.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -69,5 +69,6 @@
     "AC": 2,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:39:07.451Z"
 }

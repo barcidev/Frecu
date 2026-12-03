@@ -58,3 +58,27 @@ Que la sala y la intro vayan más fluidas sin cambiar lo que se ve: las barras d
 
 - R1: Las barras o la intro podrían verse distintas al pasar a pintores — las pruebas comprueban los altos y colores de las barras quietas y los tramos de la marca y el pie, y las de `intro_test.dart` y `room_sheets_test.dart` siguen verdes.
 - R2: La marca de la intro podría quedarse a medias si su animación derivada cambia al reconstruirse la intro — el estado de la marca cambia de animación en `didUpdateWidget` y toma su valor actual.
+
+## Cierre
+
+### Resumen
+
+Las tres barras de la pastilla de ruta pasan a un `_RouteBarsPainter` (13 × 14) con `repaint:` el tiempo de `FrLoop`, detrás de su `RepaintBoundary`: mientras alguien habla ya no se reconstruye ningún widget por tic; quietas, el mismo pintor las deja al 30 %. La intro construye su `LayoutBuilder` y su `Stack` una vez: la portadora se repinta con la animación tras un `RepaintBoundary` (el `MaskFilter.blur(9)` queda igual), la marca solo se reconstruye mientras cambia su avance y el pie se funde con un `FadeTransition`. La prueba de la intro pasa de 720 `build` en 60 cuadros a 0.
+
+### Desviaciones
+
+- El corte se estrechó de 4 módulos a 2 porque Specty no acepta más en un cambio: la hoja y la franja del audio compartido con `select` y el `MediaQuery` por aspecto de `fr_sheet.dart` quedan para un corte nuevo de la épica (P457, avisado a la épica).
+- El sintonizador del inicio en pausa no se tocó: sigue animando bajo la opacidad de 0,35, pero lo que se ve se mueve como en el prototipo (P456).
+
+### Decisiones
+
+- Las barras quietas usan el mismo pintor sin tiempo (sin `RepaintBoundary` ni bucle), para que reposo, movimiento reducido y animación pinten igual.
+- La marca de la intro es un `StatefulWidget` que escucha su avance derivado (`seconds.drive(_Keyframe)`) y solo hace `setState` cuando cambia, para conservar su desplazamiento y su desenfoque sin reconstruir fuera de su tramo.
+- Las pruebas cuentan los `build` con `debugOnRebuildDirtyWidget` y los repintados con `debugOnProfilePaint`, como `room_rebuilds_test.dart`.
+
+### Pendientes
+
+- Corte nuevo para `share_audio_sheet.dart`, `shared_audio_strip.dart` y `fr_sheet.dart` (P457).
+- Decidir si el sintonizador en pausa debe quedar quieto (P456).
+- `frecu_intro.dart` (430 líneas) y `mic_control_section.dart` (306) pasan del aviso de tamaño; hay una propuesta de cómo dividirlos (P458).
+- Medir en teléfonos reales la mejora (prueba de rendimiento de la épica).
