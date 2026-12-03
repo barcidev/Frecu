@@ -46,3 +46,21 @@ Acotar en memoria la cola `_pendingIceCandidates` a 128 entradas por par en `Pee
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/location/data/repositories/location_repository_impl.dart, lib/features/location/domain/entities/geo_point.dart, test/features/room/data/peer_connection_datasource_test.dart, test/features/location/data/location_repository_test.dart, test/features/location/domain/geo_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+Se limito la cola `_pendingIceCandidates` a 128 entradas por par en `PeerConnectionDataSource` (`SEC-017`), se validaron `lat`/`lon` finitas y en rango `[-90, 90]` / `[-180, 180]` en `LocationRepositoryImpl` (`_isValidCoords`) y se protegio `CompassPoint.of` devolviendo `CompassPoint.n` ante `NaN`/`Infinity` (`SEC-007`), con pruebas unitarias en las tres capas.
+
+### Desviaciones
+
+- Se extrajo el helper estatico `_isValidCoords` en `LocationRepositoryImpl` para mantener `_onMessage` dentro del limite de complejidad ciclomatica.
+
+### Decisiones
+
+- Ninguna adicional a la spec.
+
+### Pendientes
+
+Ninguno.

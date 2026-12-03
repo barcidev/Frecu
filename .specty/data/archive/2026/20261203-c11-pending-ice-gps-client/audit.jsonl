@@ -4,3 +4,6 @@
 {"ts":"2026-12-03T18:17:39.940Z","actor":"agent","event":"task.started","data":{"task":"T1","baseCommit":"c474547a6ef33b697c5d3e82f2e4a28fc2bb8458"}}
 {"ts":"2026-12-03T18:21:28.754Z","actor":"specty","event":"task.verified","data":{"task":"T1","cmd":"flutter analyze && flutter test","exit":0,"ms":117205,"tree":"sha256:5f7ee7a36a5a1be771a29267fdd4952af69bd81f9083f215b5d77c5af7d1835a"}}
 {"ts":"2026-12-03T18:21:28.998Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.completed","data":{"task":"T1","summary":"Tope de 128 candidatos ICE pendientes en PeerConnectionDataSource y validacion de lat/lon finitas y CompassPoint.of seguro","longFiles":[{"path":"lib/features/room/data/datasources/peer_connection_datasource.dart","lines":498,"before":496,"limit":300,"severity":"warning"}]}}
+{"ts":"2026-12-03T18:21:52.218Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"spec.proposed","data":{"revision":2,"hash":"sha256:c6909fea87d7effbb7f5b49976906943b12a2cfefd5357ace77d7d2fb9aeed0b","size":"M","warnings":1}}
+{"ts":"2026-12-03T18:21:53.163Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.accepted","data":{"revision":2,"delegated":true}}
+{"ts":"2026-12-03T18:21:53.260Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.closed","data":{"delegated":true}}
