@@ -12,8 +12,10 @@ abstract interface class InviteAliasLookup {
   /// válido), con el [accessCode] del enlace, que nunca sale del teléfono.
   ///
   /// Un alias libre o una respuesta que no es una frecu dan
-  /// `Failure.hostUnreachable()`. Sin conexión, con otro estado, sin
-  /// respuesta a tiempo o sin punto de encuentro, `Failure.network()`.
+  /// `Failure.hostUnreachable()`. Si el punto de encuentro exige actualizar
+  /// la app (`426`), da `Failure.versionMismatch()`. Sin conexión, con otro
+  /// estado, con un cuerpo mayor a 64 KB, sin respuesta a tiempo o sin punto
+  /// de encuentro, `Failure.network()`.
   Future<Result<RoomInvite>> resolve({
     required String alias,
     required String accessCode,

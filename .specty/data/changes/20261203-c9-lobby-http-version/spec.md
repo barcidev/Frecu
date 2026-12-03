@@ -50,7 +50,7 @@ Corregir los hallazgos PERF-002 (tope de 64 KB al leer el cuerpo HTTP) y FUNC-00
 
 ## Tareas
 
-- [ ] T1: Implementar tope de 64 KB, cabecera `X-Frecu-App-Version` y manejo de `426` en `InviteAliasDataSource` con pruebas unitarias
+- [x] T1: Implementar tope de 64 KB, cabecera `X-Frecu-App-Version` y manejo de `426` en `InviteAliasDataSource` con pruebas unitarias
   - files: lib/features/lobby/domain/repositories/invite_alias_lookup.dart, lib/features/lobby/data/datasources/invite_alias_datasource.dart, test/features/lobby/data/invite_alias_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test test/features/lobby/data/invite_alias_datasource_test.dart

@@ -6,6 +6,13 @@
   "branch": "bugfix/c9-lobby-http-version",
   "baseCommit": "f53c78dc4883fc933e1192f23dc4db46f338d46e",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:03e913c8966917bdd35af7e706959683d6cd47ea6797761807b6d5a7d5486bc1",
+    "at": "2026-12-03T11:00:00.917Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 3,
+      "baseCommit": "6141f438bcd12e30a5e91a232115940dfc1c04e9",
+      "startedAt": "2026-12-03T11:00:03.961Z",
+      "doneAt": "2026-12-03T17:38:54.087Z",
+      "summary": "Tope de 64 KB en lectura HTTP, cabecera X-Frecu-App-Version cacheada y manejo de 426 en InviteAliasDataSource con pruebas unitarias"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 4,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:03e913c8966917bdd35af7e706959683d6cd47ea6797761807b6d5a7d5486bc1",
-    "at": "2026-12-03T11:00:00.917Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
