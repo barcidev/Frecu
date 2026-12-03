@@ -61,7 +61,7 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
 
 ## Tareas
 
-- [ ] T1: Restringir `?diag=1` y `relay=1` a entornos de depuracion y aplicar debounce de 2000 ms con flush en `DiagLog`
+- [x] T1: Restringir `?diag=1` y `relay=1` a entornos de depuracion y aplicar debounce de 2000 ms con flush en `DiagLog`
   - files: cloud/guest/diag.ts, cloud/guest/mesh.ts, cloud/test/diag.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npx vitest run test/diag.test.ts test/relay.test.ts

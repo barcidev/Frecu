@@ -7,6 +7,7 @@
  * Sin DOM: recibe la fábrica de conexiones, el micrófono y el reloj.
  */
 
+import { currentDebugEnv, isDebugEnvironment, type DebugEnv } from "./diag";
 import type { IceMessage, SdpMessage } from "./protocol";
 import { systemClock, type Clock } from "./session";
 
@@ -22,6 +23,11 @@ export const TURN_TIMEOUT_MS = 5_000;
 export function relayRequested(hash: string, search: string): boolean {
   const has = (raw: string, lead: string): boolean => new URLSearchParams(raw.startsWith(lead) ? raw.slice(1) : raw).get("relay") === "1";
   return has(hash, "#") || has(search, "?");
+}
+
+/** `relay=1` solo se permite cuando el entorno de depuración está habilitado explícitamente. */
+export function relayAllowed(hash: string, search: string, env: DebugEnv = currentDebugEnv()): boolean {
+  return isDebugEnvironment(env) && relayRequested(hash, search);
 }
 
 /** La configuración de un par; con [on], solo candidatos del relé TURN. Sin [on], la misma. */

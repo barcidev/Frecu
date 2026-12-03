@@ -6,6 +6,13 @@
   "branch": "bugfix/c6-guest-web-privacidad",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:dba266b3ce1c63f6797d804e56efc42ddba095fac6a4c24a443f148e041a7020",
+    "at": "2026-12-03T10:44:38.398Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 18,
@@ -30,7 +37,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 3,
+      "baseCommit": "65c2c64622a76cec8cc82ac2bb75012b3f9535af",
+      "startedAt": "2026-12-03T10:44:42.536Z",
+      "doneAt": "2026-12-03T10:48:08.246Z",
+      "summary": "Restringidos ?diag=1 y relay=1 a entorno de depuracion y aplicado debounce de 2000 ms con flush en pagehide/beforeunload en DiagLog"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -40,12 +57,5 @@
     "AC": 8,
     "T": 5,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:dba266b3ce1c63f6797d804e56efc42ddba095fac6a4c24a443f148e041a7020",
-    "at": "2026-12-03T10:44:38.398Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
