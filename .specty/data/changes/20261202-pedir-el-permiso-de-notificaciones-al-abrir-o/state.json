@@ -6,6 +6,13 @@
   "branch": "bugfix/pedir-el-permiso-de-notificaciones-al-abrir-o",
   "baseCommit": "f7ac68915e63886a002c6ffbb81de9df9216537c",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:83e12a59928100a821e3126bee5464313ad73a2c7b17594f176c482590362b09",
+    "at": "2026-12-03T03:06:10.058Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 9,
@@ -37,7 +44,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d8bb872b6e461377bcdf76e6dff8923793c2189b",
+      "startedAt": "2026-12-03T03:06:10.441Z",
+      "doneAt": "2026-12-03T03:07:52.707Z",
+      "summary": "Caso de uso AskRoomNotifications (dominio de room): no pide si ya está concedido (también limitado o provisional) ni si está negado para siempre o restringido; si falta, lo pide y dice granted o denied; los fallos vuelven como fallo."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -47,12 +64,5 @@
     "AC": 7,
     "T": 3,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:83e12a59928100a821e3126bee5464313ad73a2c7b17594f176c482590362b09",
-    "at": "2026-12-03T03:06:10.058Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

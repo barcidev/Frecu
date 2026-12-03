@@ -58,7 +58,7 @@ Hoy Frecu solo pide el permiso de notificaciones en la bienvenida. Si la persona
 
 ## Tareas
 
-- [ ] T1: Caso de uso para pedir el permiso de notificaciones solo si falta
+- [x] T1: Caso de uso para pedir el permiso de notificaciones solo si falta
   - files: lib/features/room/domain/usecases/ask_room_notifications.dart, test/features/room/domain/ask_room_notifications_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/domain/ask_room_notifications_test.dart
