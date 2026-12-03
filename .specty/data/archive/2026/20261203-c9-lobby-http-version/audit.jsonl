@@ -9,3 +9,7 @@
 {"ts":"2026-12-03T17:38:54.452Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.started","data":{"task":"T2","baseCommit":"88ca30f9df39ef25d1c38928554426502afab315"}}
 {"ts":"2026-12-03T17:42:16.104Z","actor":"specty","event":"task.verified","data":{"task":"T2","cmd":"flutter analyze && flutter test","exit":0,"ms":104754,"tree":"sha256:44e286a2679742844a7c39be95058dc4b907c7b605a9c9a7d7be8743323fd54e"}}
 {"ts":"2026-12-03T17:42:16.255Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.completed","data":{"task":"T2","summary":"Mapeado Failure.versionMismatch() al toast en LobbyPage y verificada la suite completa","longFiles":[{"path":"test/features/lobby/presentation/invite_https_link_test.dart","lines":442,"before":429,"limit":400,"severity":"warning"}]}}
+{"ts":"2026-12-03T17:42:41.417Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"spec.proposed","data":{"revision":2,"hash":"sha256:b469a85866a4d2d88409ee999d4dc77ee9cf00f04d56f434775d5c226c80ae44","size":"M","warnings":0}}
+{"ts":"2026-12-03T17:44:33.538Z","actor":"specty","event":"change.verified","data":{"cmd":"flutter analyze && flutter test","exit":0,"ms":110686,"tree":"sha256:60a2bb6727906f5899c6340a4980845f4eda8a2b043105d90e9fc082c687229b"}}
+{"ts":"2026-12-03T17:44:34.273Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.accepted","data":{"revision":2,"delegated":true}}
+{"ts":"2026-12-03T17:44:34.376Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.closed","data":{"delegated":true}}

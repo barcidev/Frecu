@@ -63,3 +63,21 @@ Corregir los hallazgos PERF-002 (tope de 64 KB al leer el cuerpo HTTP) y FUNC-00
 
 - R1: En pruebas sin inicialización del binding de Flutter, `PackageInfo.fromPlatform()` lanza `FlutterError` o `MissingPluginException` — mitigado capturando `on Object` en el cargador de versión y retornando el respaldo `'1.0.0'`.
 - R2: Al abortar una respuesta HTTP > 64 KB con `Content-Length` o flujo chunked abierto, una lectura pendiente podría colgar la conexión — mitigado retornando antes de suscribirse o saliendo del `await for` (que cancela la suscripción) y cerrando el cliente en `finally` con `client.close(force: true)`.
+
+## Cierre
+
+### Resumen
+
+Se implemento el tope de 64 KB (`maxResponseBytes = 65536`) en `InviteAliasDataSource` (validando `Content-Length` y flujo chunked), la cabecera `X-Frecu-App-Version` cacheada desde `PackageInfo.fromPlatform()` con respaldo `'1.0.0'`, el manejo de `426 Upgrade Required` devolviendo `Failure.versionMismatch()` y su aviso correspondiente en `LobbyPage`, cubiertos con pruebas unitarias y de widget.
+
+### Desviaciones
+
+Ninguna.
+
+### Decisiones
+
+- Se mantuvo la compatibilidad de constructores en `InviteAliasDataSource` con parametros opcionales `appVersion` y `appVersionLoader`.
+
+### Pendientes
+
+Ninguno.

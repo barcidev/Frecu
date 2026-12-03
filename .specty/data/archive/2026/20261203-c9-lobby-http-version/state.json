@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c9-lobby-http-version",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c9-lobby-http-version",
   "baseCommit": "f53c78dc4883fc933e1192f23dc4db46f338d46e",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:03e913c8966917bdd35af7e706959683d6cd47ea6797761807b6d5a7d5486bc1",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "88ca30f9df39ef25d1c38928554426502afab315",
+      "attempts": 1,
       "startedAt": "2026-12-03T17:38:54.452Z",
       "doneAt": "2026-12-03T17:42:16.253Z",
-      "summary": "Mapeado Failure.versionMismatch() al toast en LobbyPage y verificada la suite completa"
+      "summary": "Mapeado Failure.versionMismatch() al toast en LobbyPage y verificada la suite completa",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 4,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T17:42:41.416Z"
 }
