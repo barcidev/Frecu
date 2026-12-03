@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "20261202-qr-de-la-invitacion-pintado-una-vez-lib",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/qr-de-la-invitacion-pintado-una-vez-lib",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:26506eda3fd120cfbc13f0c4723b60a300b42b4adc42ca43dc02d2efa2ee630f",
+    "at": "2026-12-03T01:23:02.603Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1cb4efeada74fc32e6162fbe5b612f633f72baf642946df51e32ac42d410ab3d",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:c5ddc2c39d275c05852497e7b35f54e87b0f31d2e088b9931e1925536e995c6a",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:e8131995767478fce012dff68cfecaaf6ccd2e9b3b8323539df976978fc8dbf6",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6b6e2e72a3877dc973dd0d2f59f7489a6440619a6cd3a6783d5cf21f3a1a80b8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "416a6657d95f5fc94e84475c47e23cddf304d020",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:23:03.045Z",
+      "doneAt": "2026-12-03T01:29:08.847Z",
+      "summary": "InviteQr codifica el QR una vez por invitación (State) y aísla QR y haz con RepaintBoundary; la prueba cuenta 0 pintados del QR en 20 tics y P110 sigue verde.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 2,
+    "T": 1,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-12-03T01:29:37.688Z"
+}
