@@ -33,3 +33,21 @@ kind: standard
   - ac: AC1
   - verify: dart format --output=none --set-exit-if-changed lib test integration_test && flutter test test/core/design/widgets/fr_details_test.dart test/features/room/data/signaling_join_deadline_test.dart
   - type: fix
+
+## Cierre
+
+### Resumen
+
+`dart format` aplicado a `fr_details_test.dart` y a `signaling_join_deadline_test.dart`. Solo cambian los saltos de línea y la sangría (con `git diff -w` quedan 2 líneas que se juntan). `dart format --output=none --set-exit-if-changed lib test integration_test` vuelve a pasar sin cambios, y las dos pruebas siguen en verde.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- AC1 no tiene una prueba con su id: lo comprueba la verificación de la tarea (`dart format --set-exit-if-changed`).
+
+### Pendientes
+
+- Ninguno.
