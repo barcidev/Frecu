@@ -6,6 +6,13 @@
   "branch": "bugfix/c2-flutter-storage-ble-settings",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:626ffc4ed73141cc59d3cb5fc9c7a1162e7dc5405fb3e430bb3737c695fc3b25",
+    "at": "2026-12-03T10:40:33.470Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 17,
@@ -31,7 +38,19 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ],
+      "attempts": 1,
+      "baseCommit": "5f8c117c5bdd2ee091362380df5e7289c8a14d46",
+      "startedAt": "2026-12-03T10:40:37.978Z",
+      "doneAt": "2026-12-03T10:45:19.266Z",
+      "summary": "Añadidos flutter_secure_storage ^11.2.0 y crypto ^3.0.8, mock global en flutter_test_config.dart y verificado SEC-016 (freezed/riverpod_analyzer_utils retenidos por analyzer 12.1.0)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -40,13 +59,7 @@
     "A": 3,
     "AC": 5,
     "T": 4,
-    "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:626ffc4ed73141cc59d3cb5fc9c7a1162e7dc5405fb3e430bb3737c695fc3b25",
-    "at": "2026-12-03T10:40:33.470Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "R": 2,
+    "S": 1
   }
 }

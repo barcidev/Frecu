@@ -59,7 +59,7 @@ Endurecer el almacenamiento y los ajustes del cliente Flutter: mover las credenc
 
 ## Tareas
 
-- [ ] T1: Añadir `flutter_secure_storage` y `crypto` en `pubspec.yaml`, resolver `pubspec.lock`, configurar mock global en `test/flutter_test_config.dart` y verificar SEC-016
+- [x] T1: Añadir `flutter_secure_storage` y `crypto` en `pubspec.yaml`, resolver `pubspec.lock`, configurar mock global en `test/flutter_test_config.dart` y verificar SEC-016
   - files: pubspec.yaml, pubspec.lock, test/flutter_test_config.dart
   - ac: AC1
   - verify: flutter analyze && flutter test test/features/settings/data/preferences_repository_test.dart
