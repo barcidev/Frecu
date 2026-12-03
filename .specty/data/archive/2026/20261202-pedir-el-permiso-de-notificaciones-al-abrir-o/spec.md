@@ -75,3 +75,27 @@ Hoy Frecu solo pide el permiso de notificaciones en la bienvenida. Si la persona
 
 - R1: Otra petición de permisos en curso al terminar `joinMesh` (p. ej. Bluetooth para anunciar la frecu) haría fallar la de notificaciones. Mitigación: el fallo se registra y la frecu sigue; en la siguiente frecu se vuelve a intentar. Con «Dispositivos cercanos» ya dado, la de Bluetooth contesta sin diálogo.
 - R2: El diálogo deja la app `inactive` un momento; Android 14+ podría negar un arranque pendiente del servicio. Mitigación: el servicio ya se reintenta al volver al frente (`onResumed`) y ese arranque publica la tarjeta con el permiso nuevo.
+
+## Cierre
+
+### Resumen
+
+- T1: caso de uso `AskRoomNotifications` (dominio de `room`, Dart puro) sobre el `PermissionRepository` existente: no pide si el permiso ya está concedido (también limitado o provisional) ni si está negado para siempre o restringido; si falta, lo pide y devuelve `granted` o `denied`; los fallos vuelven como fallo.
+- T2: `ForegroundServiceDataSource.refreshCard()` manda `refresh` por `frecu/room_service` solo con el servicio en primer plano; `FrecuRoomService.kt` lo atiende con `repost()`, que olvida lo mostrado y vuelve a publicar la tarjeta.
+- T3: `RoomNotifier` llama a `_askNotifications` cuando `_joinMesh` termina (tras el micrófono), una vez por frecu y solo si hay tarjeta (`isAvailable`, Android); si se concede y la sesión de voz sigue, llama a `refreshCard()`. Documentado en `docs/plataforma.md`.
+- Verificado: `flutter analyze` sin avisos, `flutter build apk --debug` compila y pasan las 1161 pruebas de `room`, `lobby`, `location` y `permissions`, con las nuevas de AC1–AC6. AC7 (la tarjeta aparece en la cortina al conceder) se comprueba a mano en el teléfono.
+
+### Desviaciones
+
+- Ninguna respecto a la spec aprobada.
+
+### Decisiones
+
+- En iOS no se pide al entrar: no hay tarjeta de la frecu ni otra notificación local (A1). La condición es `ForegroundServiceDataSource.isAvailable`, que solo es cierta con el servicio nativo de Android.
+- El permiso se pide al terminar `joinMesh` y no antes de crear o unirse: así no choca con el del micrófono (A2) y no retrasa la entrada.
+- El caso de uso vive en `room` (y no en `permissions`) porque solo sirve a la tarjeta de la frecu; usa el repositorio y las entidades del dominio de permisos.
+- Sin UI nueva al negarlo: la frecu sigue igual y en la siguiente frecu se vuelve a pedir mientras Android lo permita.
+
+### Pendientes
+
+- Probar en el Samsung (Android 13+): con el permiso negado o tras restaurar la copia, abrir y entrar a una frecu muestra el diálogo después del micrófono y, al concederlo, la tarjeta aparece en ese momento (AC7); al negarlo, la frecu sigue.

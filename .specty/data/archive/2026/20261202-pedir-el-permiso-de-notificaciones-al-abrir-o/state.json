@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-pedir-el-permiso-de-notificaciones-al-abrir-o",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/pedir-el-permiso-de-notificaciones-al-abrir-o",
   "baseCommit": "f7ac68915e63886a002c6ffbb81de9df9216537c",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:83e12a59928100a821e3126bee5464313ad73a2c7b17594f176c482590362b09",
@@ -65,12 +65,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5f94aad746dcfad724abdb1ce7cd42aac06e102e",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:08:59.062Z",
       "doneAt": "2026-12-03T03:11:40.220Z",
-      "summary": "RoomNotifier pide el permiso de notificaciones con AskRoomNotifications cuando la voz termina de unirse (tras el micrófono), una vez por frecu y solo con tarjeta (Android); si se concede, refreshCard(). Documentado en docs/plataforma.md."
+      "summary": "RoomNotifier pide el permiso de notificaciones con AskRoomNotifications cuando la voz termina de unirse (tras el micrófono), una vez por frecu y solo con tarjeta (Android); si se concede, refreshCard(). Documentado en docs/plataforma.md.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -82,5 +82,6 @@
     "AC": 7,
     "T": 3,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T03:11:53.048Z"
 }
