@@ -23,9 +23,9 @@ class FlutterSecureKeyValueStore implements SecureKeyValueStore {
   FlutterSecureKeyValueStore({FlutterSecureStorage? storage})
     : _storage = storage ?? defaultStorage;
 
-  /// Instancia por defecto con opciones seguras para Android e iOS.
+  /// Instancia por defecto con opciones seguras para Android e iOS
+  /// (`AndroidOptions.defaultOptions` usa KeyStore RSA-OAEP + AES-GCM).
   static const FlutterSecureStorage defaultStorage = FlutterSecureStorage(
-    aOptions: AndroidOptions(),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261203-c2-flutter-storage-ble-settings",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c2-flutter-storage-ble-settings",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
@@ -61,12 +61,23 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "30cb5f1d1b77c2cf3e97ca09a3ecfde97ad9cbf2",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:48:06.187Z",
       "doneAt": "2026-12-03T10:53:47.146Z",
-      "summary": "Añadido Preferences.lockScreenControls (@Default(true)), persistencia en settings.lock_screen_controls, setLockScreenControls(bool enabled) en repositorio/notifier y pruebas."
+      "summary": "Añadido Preferences.lockScreenControls (@Default(true)), persistencia en settings.lock_screen_controls, setLockScreenControls(bool enabled) en repositorio/notifier y pruebas.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [
+        "lib/features/settings/data/datasources/secure_key_value_store.dart"
+      ],
+      "attempts": 2,
+      "baseCommit": "635453f31fbeb6b2ce1440c3dc21585cf14d6a52",
+      "startedAt": "2026-12-03T10:53:47.679Z",
+      "doneAt": "2026-12-03T11:03:24.321Z",
+      "summary": "Añadidas traducciones ES/EN (slang) para controles en pantalla bloqueada, interruptor FrToggle en SettingsPage conectado a preferencesProvider y pruebas de widget."
     }
   },
   "pending": {

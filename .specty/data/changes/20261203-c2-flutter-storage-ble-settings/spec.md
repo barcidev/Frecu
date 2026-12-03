@@ -71,7 +71,7 @@ Endurecer el almacenamiento y los ajustes del cliente Flutter: mover las credenc
   - files: lib/features/settings/domain/entities/preferences.dart, lib/features/settings/domain/repositories/preferences_repository.dart, lib/features/settings/data/repositories/preferences_repository_impl.dart, lib/features/settings/presentation/providers/preferences_provider.dart, test/features/settings/data/preferences_repository_test.dart
   - ac: AC4
   - verify: flutter test test/features/settings/domain/preferences_test.dart test/features/settings/data/preferences_repository_test.dart test/features/settings/presentation/preferences_provider_test.dart
-- [ ] T4: Añadir claves i18n (`slang`) e interruptor en `SettingsPage` con pruebas y verificación completa (SEC-017)
+- [x] T4: Añadir claves i18n (`slang`) e interruptor en `SettingsPage` con pruebas y verificación completa (SEC-017)
   - files: lib/i18n/strings.i18n.json, lib/i18n/strings_en.i18n.json, lib/features/settings/presentation/pages/settings_page.dart, test/features/settings/presentation/lock_screen_controls_test.dart
   - ac: AC4, AC5
   - verify: flutter analyze && flutter test
