@@ -70,3 +70,25 @@ En Android 7.x (API 24–25, el `minSdk` efectivo de Flutter) la app se cierra c
 
 - R1: Sin pruebas de Kotlin ni teléfono con Android 7.x, la corrección solo se verifica compilando y leyendo el código — anotarlo como pendiente para C13.
 - R2: `MainActivity.kt` puede cruzarse con C10 si ese corte también lo toca — cambio puntual en `cleanUpFlutterEngine` para que la fusión sea sencilla.
+
+## Cierre
+
+### Resumen
+
+En Android 7.x la app ya no se cierra al vibrar (`FrecuHaptics` usa `vibrate(timings, -1, AudioAttributes)` sin `VibrationEffect`) ni al entrar como invitado por red local (`FrecuWifi.route` registra sin `Handler` y pasa los avisos al hilo principal). Al soltar el motor de Flutter, `MainActivity.cleanUpFlutterEngine` llama a `VolumePtt.uninstall()`, `LocalHotspot.uninstall()` y `FrecuWifi.release()`, todos sin efecto si no había nada activo. Verificado compilando (`flutter build apk --debug`) y leyendo el código; no hay pruebas de Kotlin.
+
+### Desviaciones
+
+- Ninguna respecto al plan. Frente a los hallazgos de partida, se añadió el fallo de `registerNetworkCallback` con `Handler` (API 26) en `FrecuWifi.route`, que también cerraba la app en Android 7.x en cada entrada de invitado por red local.
+
+### Decisiones
+
+- En Android 7.x la vibración usa la variante con `AudioAttributes` (API 21) para seguir siendo aviso de comunicación, no la de solo patrón.
+- `onMain` descarta avisos de un `route` ya soltado o reemplazado (`routeCallback !== callback`), porque antes de Android 8 llegan desde otro hilo y pueden llegar tarde.
+- `LocalHotspot.uninstall()` deja el canal en `null` y `onStarted` cierra la red que llegue después: si se deslizaba la app mientras se encendía, quedaba al aire.
+- `FrecuWifi.release` usa el contexto de la aplicación aunque lo llame la actividad.
+
+### Pendientes
+
+- P444: probar en teléfono real (C13) la limpieza al deslizar desde recientes.
+- P445: probar vibración y entrada de invitado en Android 7.x (sin teléfono ni emulador con Android 7).

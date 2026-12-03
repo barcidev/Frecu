@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-android-vibracion-en-api-24-25-y-limpieza-al",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/android-vibracion-en-api-24-25-y-limpieza-al",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:c1e079c0a8f8a6ebb6b8ca4220f32b84db0eaf8fc4010c6c50da1c07cc2f81bf",
@@ -47,12 +47,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c9c1289ca5fd5d6e4c5ae34bba69765f62bdc0a7",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:21:43.641Z",
       "doneAt": "2026-12-03T01:22:32.163Z",
-      "summary": "MainActivity.cleanUpFlutterEngine llama a VolumePtt.uninstall, LocalHotspot.uninstall (también cierra la red que llegue tras soltar el motor) y FrecuWifi.release, ahora público; todos son no-op sin nada activo"
+      "summary": "MainActivity.cleanUpFlutterEngine llama a VolumePtt.uninstall, LocalHotspot.uninstall (también cierra la red que llegue tras soltar el motor) y FrecuWifi.release, ahora público; todos son no-op sin nada activo",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -64,5 +64,6 @@
     "AC": 6,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:23:02.188Z"
 }
