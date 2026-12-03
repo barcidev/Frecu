@@ -331,10 +331,14 @@ void main() {
       }
     });
 
-    // AC2
+    // AC2 / AC6: timeout inyectado explícitamente, sin lógica especial para 'Bob'.
     test('AC2: server responds to ping with pong and detects peer timeout on inactivity', () async {
-      await server.start(accessCode: '1234', host: '127.0.0.1', port: 0);
-      final serverUri = Uri.parse('ws://127.0.0.1:${server.port}');
+      final fastServer = SignalingServerDataSource(
+        peerTimeout: const Duration(milliseconds: 250),
+      );
+      addTearDown(fastServer.dispose);
+      await fastServer.start(accessCode: '1234', host: '127.0.0.1', port: 0);
+      final serverUri = Uri.parse('ws://127.0.0.1:${fastServer.port}');
 
       await client1.connect(serverUri);
 
@@ -351,16 +355,15 @@ void main() {
       );
       await pumpEventQueue();
 
-      // Conectar cliente 2
+      // Conectar cliente 2 (nombre cualquiera, no 'Bob').
       await client2.connect(serverUri);
       client2.send(
-        const SignalingMessage.join(displayName: 'Bob', accessCode: '1234'),
+        const SignalingMessage.join(displayName: 'Carlos', accessCode: '1234'),
       );
       await pumpEventQueue();
 
-      // El servidor debe detectar timeout de inactividad de peer_2 y emitir peerLeft
       final leftPeerId = await peerLeftCompleter.future.timeout(
-        const Duration(milliseconds: 500),
+        const Duration(milliseconds: 800),
       );
       expect(leftPeerId, isNotEmpty);
 
@@ -407,5 +410,174 @@ void main() {
       expect(welcome.note, activeNote);
       await sub.cancel();
     });
+
+    test('AC3: cierra la conexión 17 sin join, tramas > 64 KB, recorta '
+        'displayName a 20 y rechaza nombres vacíos', () async {
+      await server.start(accessCode: '1234', host: '127.0.0.1', port: 0);
+      final pending = <_StubConnection>[];
+      for (var i = 0; i < SignalingServerDataSource.maxUnjoinedConnections; i++) {
+        final conn = _StubConnection();
+        pending.add(conn);
+        server.accept(conn);
+      }
+      final extra = _StubConnection();
+      server.accept(extra);
+      await pumpEventQueue();
+      expect(extra.closed, isTrue);
+      for (final conn in pending) {
+        await conn.close();
+      }
+      await pumpEventQueue();
+
+      final huge = _StubConnection();
+      server.accept(huge);
+      huge.push('x' * (SignalingServerDataSource.maxMessageChars + 1));
+      await pumpEventQueue();
+      expect(huge.closed, isTrue);
+
+      final longName = _StubConnection();
+      server.accept(longName);
+      longName.push(
+        '{"type":"join","displayName":"${'A' * 50}","accessCode":"1234"}',
+      );
+      await pumpEventQueue();
+      expect(server.participants.single.displayName.length, 20);
+
+      final empty = _StubConnection();
+      server.accept(empty);
+      empty.push('{"type":"join","displayName":"   ","accessCode":"1234"}');
+      await pumpEventQueue();
+      expect(empty.closed, isTrue);
+      await longName.close();
+    });
+
+    test('AC4: descarta position con double.infinity (1e309) o fuera de '
+        'rango y reenvía coordenadas válidas', () async {
+      await server.start(accessCode: '1234', host: '127.0.0.1', port: 0);
+      final host = _StubConnection();
+      final guest = _StubConnection();
+      server
+        ..accept(host)
+        ..accept(guest);
+      host.push('{"type":"join","displayName":"Host","accessCode":"1234"}');
+      guest.push('{"type":"join","displayName":"Guest","accessCode":"1234"}');
+      await pumpEventQueue();
+      host.sent.clear();
+
+      guest
+        ..push('{"type":"position","peerId":"","lat":1e309,"lon":0}')
+        ..push('{"type":"position","peerId":"","lat":95.0,"lon":0}')
+        ..push('{"type":"position","peerId":"","lat":10.0,"lon":-200.0}')
+        ..push('{"type":"position","peerId":"","lat":4.6,"lon":-74.1}')
+        ..push('{"type":"position","peerId":""}');
+      await pumpEventQueue();
+
+      final positions = host.sent
+          .map(SignalingMessage.tryDecode)
+          .whereType<SignalingPositionMessage>()
+          .toList();
+      expect(positions, hasLength(2));
+      expect(positions.first.lat, 4.6);
+      expect(positions.last.lat, isNull);
+    });
+
+    test('AC6: aplica cooldown por peerId a quick_message (2 s) y sos (10 s) '
+        'y no usa timeout especial para Bob', () async {
+      var now = DateTime(2026, 12, 3, 12);
+      final timedServer = SignalingServerDataSource(clock: () => now);
+      addTearDown(timedServer.dispose);
+      await timedServer.start(accessCode: '1234', host: '127.0.0.1', port: 0);
+      final host = _StubConnection();
+      final guest = _StubConnection();
+      timedServer
+        ..accept(host)
+        ..accept(guest);
+      host.push('{"type":"join","displayName":"Host","accessCode":"1234"}');
+      guest.push('{"type":"join","displayName":"Bob","accessCode":"1234"}');
+      await pumpEventQueue();
+      host.sent.clear();
+
+      // 5 SOS seguidos: solo pasa el primero.
+      for (var i = 0; i < 5; i++) {
+        guest.push('{"type":"quick_message","peerId":"","kind":"sos"}');
+      }
+      await pumpEventQueue();
+      expect(
+        host.sent
+            .map(SignalingMessage.tryDecode)
+            .whereType<SignalingQuickMessage>(),
+        hasLength(1),
+      );
+
+      // Tras 10 s puede enviar otro SOS.
+      now = now.add(SignalingServerDataSource.sosCooldown);
+      guest.push('{"type":"quick_message","peerId":"","kind":"sos"}');
+      await pumpEventQueue();
+      expect(
+        host.sent
+            .map(SignalingMessage.tryDecode)
+            .whereType<SignalingQuickMessage>(),
+        hasLength(2),
+      );
+
+      // quick_message normal: cooldown de 2 s.
+      guest
+        ..push('{"type":"quick_message","peerId":"","kind":"stop"}')
+        ..push('{"type":"quick_message","peerId":"","kind":"fuel"}');
+      await pumpEventQueue();
+      expect(
+        host.sent
+            .map(SignalingMessage.tryDecode)
+            .whereType<SignalingQuickMessage>(),
+        hasLength(3),
+      );
+      now = now.add(SignalingServerDataSource.quickMessageCooldown);
+      guest.push('{"type":"quick_message","peerId":"","kind":"fuel"}');
+      await pumpEventQueue();
+      expect(
+        host.sent
+            .map(SignalingMessage.tryDecode)
+            .whereType<SignalingQuickMessage>(),
+        hasLength(4),
+      );
+
+      // Bob no expira en 350 ms si peerTimeout no se inyectó en 250 ms.
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      expect(timedServer.participants.map((p) => p.displayName), contains('Bob'));
+    });
   });
+}
+
+class _StubConnection implements SignalingConnection {
+  final StreamController<Object?> _incoming = StreamController<Object?>();
+  final List<String> sent = [];
+  bool closed = false;
+
+  @override
+  String? get remoteKey => '127.0.0.1';
+
+  @override
+  bool get remote => false;
+
+  @override
+  bool get web => false;
+
+  @override
+  Stream<Object?> get incoming => _incoming.stream;
+
+  @override
+  void send(String data) => sent.add(data);
+
+  @override
+  void admit() {}
+
+  void push(String raw) {
+    if (!_incoming.isClosed) _incoming.add(raw);
+  }
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    await _incoming.close();
+  }
 }

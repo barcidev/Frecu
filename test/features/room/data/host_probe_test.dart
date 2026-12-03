@@ -1,5 +1,6 @@
 // AC9: CUANDO, en una frecu local en una Wi-Fi compartida, el anfitrión anterior vuelve con su frecu abierta o dos teléfonos llevan la misma frecu a la vez ENTONCES cada anfitrión pregunta con `host_probe` (código, turno, su id y su puerto) en las IPs de quienes salieron de su sucesión, y quien responde con el código correcto devuelve su propio `host_probe`. Gana el turno mayor y, a igual turno, el `peer_N` menor; el otro avisa a sus invitados `host_handover` con el id, la IP y el puerto del ganador, cierra su servidor sin `room_closed` y entra como invitado al ganador. Un `host_probe` con el código incorrecto se rechaza como un `join` incorrecto.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/data/datasources/host_probe.dart';
@@ -22,6 +23,51 @@ class _Peer {
   Future<void> close() async {
     await _sub.cancel();
     await client.dispose();
+  }
+}
+
+class _FakeProbeConnection implements SignalingConnection {
+  _FakeProbeConnection(this.remoteKey);
+
+  final StreamController<Object?> _incoming = StreamController<Object?>();
+  final List<String> sent = [];
+  bool closed = false;
+
+  @override
+  final String? remoteKey;
+
+  @override
+  bool get remote => false;
+
+  @override
+  bool get web => false;
+
+  @override
+  Stream<Object?> get incoming => _incoming.stream;
+
+  @override
+  void send(String data) => sent.add(data);
+
+  @override
+  void admit() {}
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    await _incoming.close();
+  }
+
+  void sendProbe({required int term, required int port}) {
+    _incoming.add(
+      jsonEncode(
+        SignalingMessage.hostProbe(
+          accessCode: '4821',
+          term: term,
+          host: 'peer_9',
+          port: port,
+        ).toJson(),
+      ),
+    );
   }
 }
 
@@ -289,6 +335,35 @@ void main() {
       expect(handover.port, 47800);
       expect(leo.received.whereType<SignalingRoomClosedMessage>(), isEmpty);
       expect(server.isRunning, isFalse);
+    });
+
+    test('AC5: rechaza host_probe desde una IP desconocida, con puerto '
+        'inválido o con salto de turno mayor a +1', () async {
+      await start(term: 1);
+      final rivals = <HostRival>[];
+      server.onRival = rivals.add;
+
+      final stranger = _FakeProbeConnection('10.9.9.9');
+      server.accept(stranger);
+      stranger.sendProbe(term: 2, port: 47801);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(stranger.closed, isTrue);
+      expect(stranger.sent, isEmpty);
+      expect(rivals, isEmpty);
+
+      final badPort = _FakeProbeConnection('127.0.0.1');
+      server.accept(badPort);
+      badPort.sendProbe(term: 2, port: 99999);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(badPort.closed, isTrue);
+      expect(badPort.sent, isEmpty);
+      expect(rivals, isEmpty);
+
+      final jumpTerm = _FakeProbeConnection('127.0.0.1');
+      server.accept(jumpTerm);
+      jumpTerm.sendProbe(term: 99, port: 47801);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(rivals, isEmpty);
     });
   });
 

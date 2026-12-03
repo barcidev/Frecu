@@ -11,7 +11,7 @@ import 'package:frecu/features/room/domain/entities/room_reach.dart';
 /// Conexión de mentira con el servidor: lo que manda el participante entra
 /// por [say] y lo que recibe queda en [received].
 class _FakeConnection implements SignalingConnection {
-  _FakeConnection({required this.remote, this.remoteKey});
+  _FakeConnection({required this.remote, this.remoteKey, this.web = false});
 
   final StreamController<Object?> _incoming = StreamController<Object?>();
   final List<SignalingMessage> received = [];
@@ -23,7 +23,7 @@ class _FakeConnection implements SignalingConnection {
   final bool remote;
 
   @override
-  bool get web => false;
+  final bool web;
 
   @override
   final String? remoteKey;
@@ -235,5 +235,34 @@ void main() {
     expect(webAfterLeave.hostSecret, isNull);
     expect(hostAfterLeave.hostSecret, 'secret');
     expect(webAfterLeave, hostAfterLeave.copyWith(hostSecret: null));
+  });
+
+  test('AC1: si channel.web es true (open.w), aunque omita client:"web" queda '
+      'marcado web sin hostSecret; solo los admitidos llaman admit()',
+      () async {
+    final spoofed = _FakeConnection(
+      remote: true,
+      remoteKey: 'k-spoof',
+      web: true,
+    );
+    server.accept(spoofed);
+    spoofed.say(_join('Mallory'));
+    await _settle();
+
+    final welcome = spoofed.last<SignalingWelcomeMessage>()!;
+    final me = welcome.participants.firstWhere((p) => p.id == welcome.peerId);
+    expect(me.web, isTrue);
+    expect(spoofed.admitted, isTrue);
+    expect(spoofed.last<SignalingRoomStateMessage>()!.state.hostSecret, isNull);
+    expect(
+      host.last<SignalingRoomStateMessage>()!.state.members.map((m) => m.id),
+      isNot(contains(welcome.peerId)),
+    );
+
+    final rejected = _FakeConnection(remote: true, remoteKey: 'k-bad');
+    server.accept(rejected);
+    rejected.say(_join('Bad', code: '0000'));
+    await _settle();
+    expect(rejected.admitted, isFalse);
   });
 }

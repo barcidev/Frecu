@@ -4,6 +4,122 @@ part of 'signaling_server_datasource.dart';
 /// el `join` o un `host_probe`; después, se reenvía con el id de quien lo
 /// mandó.
 extension _Routing on SignalingServerDataSource {
+  String? _onIncoming(
+    SignalingConnection channel,
+    String? assignedPeerId,
+    Object? data,
+  ) {
+    if (data is! String ||
+        data.length > SignalingServerDataSource.maxMessageChars) {
+      _unjoined.remove(channel)?.cancel();
+      unawaited(channel.close());
+      return assignedPeerId;
+    }
+    final message = SignalingMessage.tryDecode(data);
+    if (message == null) return assignedPeerId;
+    if (assignedPeerId == null) {
+      final joinedId = _beforeJoin(channel, message);
+      if (joinedId != null) _unjoined.remove(channel)?.cancel();
+      return joinedId;
+    }
+    if (!identical(_clientChannels[assignedPeerId], channel)) {
+      return assignedPeerId;
+    }
+    _peerLastSeen[assignedPeerId] = DateTime.now();
+    if (_allowSocketMessage(assignedPeerId)) {
+      _routeFrom(assignedPeerId, message);
+    }
+    return assignedPeerId;
+  }
+
+  void _onChannelEnded(SignalingConnection channel, String? assignedPeerId) {
+    _unjoined.remove(channel)?.cancel();
+    if (assignedPeerId != null) _peerDropped(assignedPeerId, channel: channel);
+  }
+
+  bool _allowSocketMessage(String peerId) {
+    final now = _clock();
+    final cutoff = now.subtract(const Duration(seconds: 1));
+    final list = (_messageTimestamps[peerId] ??= [])
+      ..removeWhere((at) => !at.isAfter(cutoff));
+    if (list.length >= SignalingServerDataSource.maxMessagesPerSecond) {
+      return false;
+    }
+    list.add(now);
+    return true;
+  }
+
+  static String? _normalizeDisplayName(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    final runes = trimmed.runes;
+    if (runes.length <= SignalingServerDataSource.maxDisplayNameLength) {
+      return trimmed;
+    }
+    final truncated = String.fromCharCodes(
+      runes.take(SignalingServerDataSource.maxDisplayNameLength),
+    ).trim();
+    return truncated.isEmpty ? null : truncated;
+  }
+
+  SignalingJoinMessage? _prepareJoin(
+    SignalingConnection channel,
+    SignalingJoinMessage join,
+  ) {
+    final displayName = _normalizeDisplayName(join.displayName);
+    if (displayName == null) {
+      if (!channel.remote && _participants.isEmpty) {
+        return join.displayName.isEmpty ? join : join.copyWith(displayName: '');
+      }
+      unawaited(channel.close());
+      return null;
+    }
+    return displayName == join.displayName
+        ? join
+        : join.copyWith(displayName: displayName);
+  }
+
+  Participant _buildParticipant(
+    String peerId,
+    SignalingJoinMessage join,
+    SignalingConnection channel,
+  ) {
+    final host = _taken?.host;
+    final isHost = host == null ? _participants.isEmpty : peerId == host;
+    return Participant(
+      id: peerId,
+      displayName: join.displayName,
+      isHost: isHost,
+      remote: channel.remote,
+      ownsNetwork: isHost && hostOwnsNetwork,
+      web: channel.web || join.client == JoinClient.web,
+    );
+  }
+
+  void _completeJoin(
+    SignalingConnection channel,
+    Participant participant, {
+    required String? seat,
+    required String? held,
+  }) {
+    _seat(participant, channel);
+    _sendToChannel(
+      channel,
+      SignalingMessage.welcome(
+        peerId: participant.id,
+        participants: _participants.values.toList(),
+        note: _note,
+        roomName: _roomName,
+      ),
+    );
+    channel.admit();
+    if (held == null) {
+      _announceJoin(channel, participant, returning: seat != null);
+    }
+    _enlist(participant, address: channel.remote ? null : channel.remoteKey);
+    _broadcastSuccession();
+  }
+
   /// Enruta un mensaje de [from], que ya se unió, forzando su id como
   /// remitente.
   void _routeFrom(String from, SignalingMessage message) => switch (message) {
@@ -87,18 +203,44 @@ extension _Routing on SignalingServerDataSource {
           message.copyWith(peerId: from),
         ),
         SignalingShareAudioMessage() => _arbitrateShare(from, message),
-        SignalingQuickMessage() => _echo(
-          message,
-          from,
-          message.copyWith(peerId: from),
-        ),
-        SignalingPositionMessage() => _echo(
-          message,
-          from,
-          message.copyWith(peerId: from),
-        ),
+        SignalingQuickMessage() => _routeQuickMessage(from, message),
+        SignalingPositionMessage() => _routePosition(from, message),
         _ => null,
       };
+
+  void _routeQuickMessage(String from, SignalingQuickMessage message) {
+    if (!_allowQuickMessage(from, message.kind)) return;
+    _echo(message, from, message.copyWith(peerId: from));
+  }
+
+  bool _allowQuickMessage(String from, String kind) {
+    final now = _clock();
+    final isSos = kind == 'sos';
+    final store = isSos ? _lastSosMessage : _lastQuickMessage;
+    final cooldown = isSos
+        ? SignalingServerDataSource.sosCooldown
+        : SignalingServerDataSource.quickMessageCooldown;
+    final last = store[from];
+    if (last != null && now.difference(last) < cooldown) return false;
+    store[from] = now;
+    return true;
+  }
+
+  void _routePosition(String from, SignalingPositionMessage message) {
+    if (!_isValidPosition(message.lat, message.lon)) return;
+    _echo(message, from, message.copyWith(peerId: from));
+  }
+
+  static bool _isValidPosition(double? lat, double? lon) {
+    if (lat == null && lon == null) return true;
+    if (lat == null || lon == null) return false;
+    return lat.isFinite &&
+        lon.isFinite &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lon >= -180 &&
+        lon <= 180;
+  }
 
   /// Deja compartir audio a una persona a la vez. Un `active: true` sin
   /// nadie compartiendo, o de quien ya comparte, se guarda y se reparte; de
