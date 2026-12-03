@@ -20,10 +20,11 @@ import java.net.NetworkInterface
  * crea para la app con `LocalOnlyHotspot`, sin internet y con nombre y clave
  * nuevos cada vez.
  *
- * La reserva vive en el proceso, no en la actividad: sigue al aire mientras
- * corre el servicio en primer plano de la frecu, y Android la apaga si el
- * proceso muere. `stopped` avisa a Dart cuando Android la apaga por su
- * cuenta (se encendió la zona Wi-Fi, modo avión…).
+ * La reserva vive con el motor de Flutter, que es la frecu: [uninstall] la
+ * apaga al soltarlo (p. ej. al deslizar la app desde recientes, aunque el
+ * proceso siga vivo), y Android la apaga si el proceso muere. `stopped`
+ * avisa a Dart cuando Android la apaga por su cuenta (se encendió la zona
+ * Wi-Fi, modo avión…).
  *
  * `start` devuelve el nombre, la clave y, si aparece, la interfaz de la red
  * y la IPv4 de este teléfono en ella, o un error con el código que traduce
@@ -103,6 +104,11 @@ internal object LocalHotspot {
             wifi.startLocalOnlyHotspot(
                 object : WifiManager.LocalOnlyHotspotCallback() {
                     override fun onStarted(started: WifiManager.LocalOnlyHotspotReservation) {
+                        if (channel == null) {
+                            // Se soltó el motor mientras se encendía: nadie la usará.
+                            close(started)
+                            return
+                        }
                         reservation = started
                         // La IPv4 de la interfaz llega un poco después: se espera fuera del hilo principal.
                         Thread {
@@ -157,13 +163,28 @@ internal object LocalHotspot {
     }
 
     fun stop() {
+        reservation?.let { close(it) }
+        reservation = null
+        info = null
+    }
+
+    /**
+     * La app soltó su motor: apaga la red y olvida a quienes esperaban
+     * respuesta; si se estaba encendiendo, `onStarted` la cierra al llegar.
+     * Sin red, o en Android 7, no hace nada.
+     */
+    fun uninstall() {
+        channel = null
+        pending = null
+        stop()
+    }
+
+    private fun close(started: WifiManager.LocalOnlyHotspotReservation) {
         try {
-            reservation?.close()
+            started.close()
         } catch (error: RuntimeException) {
             Log.w(TAG, "Could not stop the local hotspot", error)
         }
-        reservation = null
-        info = null
     }
 
     private fun reply(answer: (MethodChannel.Result) -> Unit) {
