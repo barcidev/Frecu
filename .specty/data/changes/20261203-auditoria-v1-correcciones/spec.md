@@ -42,22 +42,28 @@ Corregir de punta a punta todos los hallazgos tecnicos, de seguridad, rendimient
 
 ## Diseño
 
-La epica divide los 25 hallazgos en 7 cortes verticales (cada uno <= 14 archivos de codigo) sin solapamiento de archivos en cortes paralelos:
-- Oleada 1 (en paralelo): `C1` (Worker `frecu-cloud`: `cloud/src/**`, `cloud/wrangler.toml`, `cloud/package*.json`, `cloud/guest/_headers`), `C6` (invitado web `cloud/guest/*.ts`, `web/**` y `docs/privacidad.md` sincronizado con `web/generar_privacidad.py`), `C2` (`pubspec.yaml`, `lib/bootstrap.dart`, `lib/features/settings/**`, `lib/features/bluetooth_invite/**`, `lib/i18n/**`) y `C3` (`android/**` y `ios/**`).
-- Oleada 2 (tras integrar C1, C2 y C3): `C4` (servidor local de senalizacion, modelos de protocolo, ubicacion GPS y `pendingIce`).
-- Oleada 3 (tras integrar C4): `C7` (cliente cloud, relevo/traspaso seguro, HTTP acotado y enlace de controles en pantalla bloqueada en Flutter).
+La epica divide los 25 hallazgos en 9 cortes verticales (cada uno <= 14 archivos de codigo y <= 2 modulos) sin solapamiento de archivos en cortes paralelos:
+- Oleada 1 (en paralelo): `C1` (Worker `frecu-cloud`), `C6` (invitado web, `frecu-web` y `docs/privacidad.md`), `C2` (`pubspec.yaml`, `lib/features/settings/**`, `lib/i18n/**`) y `C3` (`android/**` y `ios/**`).
+- Oleada 2 (tras integrar C1, C2 y C3): `C4` (servidor local de senalizacion, protocolo, ubicacion GPS y `pendingIce` en `room` + `location`), `C8` (BLE cifrado y `kReleaseMode` en `bluetooth_invite` + `bootstrap`) y `C9` (tope 64 KB y `X-Frecu-App-Version` en `InviteAliasDataSource` en `lobby`).
+- Oleada 3 (tras integrar C4): `C7` (cliente cloud, relevo/traspaso seguro, TURN 64 KB y controles en pantalla bloqueada en `room` + `core`).
 - Oleada 4 (tras integrar todos los anteriores): `C5` (`docs/plataforma.md`, `docs/protocolo.md`, `docs/tiendas.md` y `cloud/README.md`).
 
 ## Cortes
 
 - C1: Endurecimiento del Worker frecu-cloud y dependencias npm
   - ac: AC1, AC2, AC3, AC5, AC8, AC11, AC13
-- C2: Almacenamiento seguro, BLE cifrado, ajustes de pantalla bloqueada y dependencias Flutter
-  - ac: AC4, AC9, AC12, AC13
+- C2: Almacenamiento seguro de hotspot, ajuste de pantalla bloqueada y dependencias Flutter
+  - ac: AC4, AC12, AC13
 - C3: Hardening nativo Android e iOS y configuracion de compilacion para tiendas
   - ac: AC4, AC10, AC12
 - C6: Endurecimiento del invitado web, frecu-web y politica de privacidad
   - ac: AC5, AC11, AC12, AC13
+- C8: Cifrado de invitacion BLE GATT, rate limit por central y Crashlytics en release
+  - ac: AC9, AC13
+  - depends: C2
+- C9: Lectura HTTP acotada a 64 KB y cabecera X-Frecu-App-Version en InviteAliasDataSource
+  - ac: AC12, AC13
+  - depends: C1
 - C4: Endurecimiento del servidor local de senalizacion, protocolo, ubicacion GPS y pendingIce
   - ac: AC2, AC3, AC6, AC7, AC12, AC13
   - depends: C1, C2, C3
@@ -66,7 +72,7 @@ La epica divide los 25 hallazgos en 7 cortes verticales (cada uno <= 14 archivos
   - depends: C4
 - C5: Sincronizacion de documentacion de plataforma, protocolo y tiendas
   - ac: AC13
-  - depends: C1, C2, C3, C6, C4, C7
+  - depends: C1, C2, C3, C6, C8, C9, C4, C7
 
 ## Riesgos
 
