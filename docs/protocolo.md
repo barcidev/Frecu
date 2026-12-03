@@ -157,6 +157,7 @@ Una persona comparte con la frecu lo que suena en su teléfono, en un enlace Web
 ### Control de acceso del anfitrión
 
 - Mientras un socket no hizo un `join` aceptado, el servidor ignora todo lo demás que mande; un segundo `join` del mismo socket también se ignora.
+- Un socket (local o del relé) que no hace un `join` aceptado en 10 s se cierra, aunque mande otros mensajes. Al detenerse, el servidor cierra también los que aún no se unieron.
 - El remitente lo pone el servidor: `from` de `offer`, `answer`, `ice`, `share_offer`, `share_answer` y `share_ice`, y `peerId` de `talk_state` y `share_audio`, son siempre el id asignado a ese socket, diga lo que diga el mensaje. Solo se enruta a participantes que ya se unieron.
 - Un `join` con otra `protocolVersion` se rechaza con `rejected(versionMismatch)`.
 - Un `join` con un `term` mayor que el turno del servidor se rechaza con `rejected(stale_term)`: otra persona ya tomó la frecu. Sin `term` (app anterior) entra como hoy.

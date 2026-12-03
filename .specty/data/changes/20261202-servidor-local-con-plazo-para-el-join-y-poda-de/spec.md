@@ -49,7 +49,7 @@ El servidor de señalización del anfitrión deja de acumular conexiones y direc
 
 ## Tareas
 
-- [ ] T1: Plazo de 10 s para el `join` y cierre en `stop()` de las conexiones sin `join`, con sus pruebas
+- [x] T1: Plazo de 10 s para el `join` y cierre en `stop()` de las conexiones sin `join`, con sus pruebas
   - files: lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/signaling_join_deadline_test.dart, docs/protocolo.md
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/signaling_join_deadline_test.dart test/features/room/data/signaling_server_test.dart test/features/room/data/signaling_access_test.dart test/features/room/data/host_probe_test.dart
