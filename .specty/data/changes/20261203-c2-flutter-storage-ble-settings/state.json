@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "20261203-c2-flutter-storage-ble-settings",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/c2-flutter-storage-ble-settings",
+  "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 17,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos",
+      "2 módulos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:87fc3acbc37cdee1c1af7e70a50cf276cf0b3ed24c88eaa0176c941a46f30e48",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:84c8a3cc57017661c4aa3d02a2eed446231c17f33038935e36a75eda97962c13",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:1c6e6c8d885afe93b718fe235ca2de47e0a7ce6af64f0d6a76f23f3e54f3b64c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:626ffc4ed73141cc59d3cb5fc9c7a1162e7dc5405fb3e430bb3737c695fc3b25",
+    "at": "2026-12-03T10:40:33.470Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
