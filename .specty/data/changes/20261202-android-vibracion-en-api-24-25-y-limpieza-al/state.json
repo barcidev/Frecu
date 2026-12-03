@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-android-vibracion-en-api-24-25-y-limpieza-al",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/android-vibracion-en-api-24-25-y-limpieza-al",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "80f5d47afed9fb3fb2d23a46616d9beca69046af",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:20:44.831Z",
       "doneAt": "2026-12-03T01:21:43.287Z",
-      "summary": "FrecuHaptics vibra con vibrate(timings, -1, AudioAttributes) antes de Android 8 (sin VibrationEffect); FrecuWifi.route registra sin Handler antes de Android 8 y pasa los avisos al hilo principal con onMain, que ignora avisos ya soltados"
+      "summary": "FrecuHaptics vibra con vibrate(timings, -1, AudioAttributes) antes de Android 8 (sin VibrationEffect); FrecuWifi.route registra sin Handler antes de Android 8 y pasa los avisos al hilo principal con onMain, que ignora avisos ya soltados",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c9c1289ca5fd5d6e4c5ae34bba69765f62bdc0a7",
+      "startedAt": "2026-12-03T01:21:43.641Z",
+      "doneAt": "2026-12-03T01:22:32.163Z",
+      "summary": "MainActivity.cleanUpFlutterEngine llama a VolumePtt.uninstall, LocalHotspot.uninstall (también cierra la red que llegue tras soltar el motor) y FrecuWifi.release, ahora público; todos son no-op sin nada activo"
     }
   },
   "pending": {

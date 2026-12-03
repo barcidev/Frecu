@@ -167,8 +167,13 @@ internal object FrecuWifi {
         }
     }
 
-    private fun release(context: Context) {
-        val manager = connectivity(context) ?: return
+    /**
+     * Suelta la red de la frecu y desata la app: por el canal y al soltar el
+     * motor (p. ej. al deslizar la app desde recientes, aunque el proceso siga
+     * vivo). Sin petición ni atadura, no hace nada.
+     */
+    fun release(context: Context) {
+        val manager = connectivity(context.applicationContext) ?: return
         unregister(manager, joinCallback)
         joinCallback = null
         unregister(manager, routeCallback)

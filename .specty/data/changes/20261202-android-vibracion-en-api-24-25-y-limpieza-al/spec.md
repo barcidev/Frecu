@@ -61,7 +61,7 @@ En Android 7.x (API 24–25, el `minSdk` efectivo de Flutter) la app se cierra c
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuHaptics.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuWifi.kt
   - ac: AC1, AC2
   - verify: flutter build apk --debug
-- [ ] T2: Soltar volumen, zona Wi-Fi local y red de la frecu al soltar el motor
+- [x] T2: Soltar volumen, zona Wi-Fi local y red de la frecu al soltar el motor
   - files: android/app/src/main/kotlin/com/frecu/frecu/VolumePtt.kt, android/app/src/main/kotlin/com/frecu/frecu/LocalHotspot.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuWifi.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC3, AC4, AC5, AC6
   - verify: flutter build apk --debug
