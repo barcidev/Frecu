@@ -11,6 +11,11 @@ import 'package:frecu/features/settings/domain/entities/locale_preference.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
+/// Si la app debe recoger informes de fallos: únicamente en compilaciones
+/// `release` (`kReleaseMode`), nunca en `debug` ni `profile`.
+bool shouldCollectCrashReports({bool? releaseMode}) =>
+    releaseMode ?? kReleaseMode;
+
 /// Inicialización global, control de errores y montaje del árbol de widgets.
 Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   var crashReporter = CrashReporter.disabled;
@@ -21,7 +26,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   // en release; sin ella queda desactivado.
   crashReporter = await CrashReporter.start(
     connect: connectFirebaseCrashlytics,
-    collect: !kDebugMode,
+    collect: shouldCollectCrashReports(),
   );
   registerFontLicenses();
   final container = await createAppContainer();

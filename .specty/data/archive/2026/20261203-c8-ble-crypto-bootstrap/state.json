@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "20261203-c8-ble-crypto-bootstrap",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/c8-ble-crypto-bootstrap",
+  "baseCommit": "d230f40af1d82040a8ff855b8ee9dca96d5d05fd",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c8f6deee555de502da8f3a8dddf020de3a990406d01dc3467a6534c6d8626fd1",
+    "at": "2026-12-03T17:45:56.233Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9514c541f0178c109ef14ceb76ecdbacc89be116b0d624d991587d02ac8983f8",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:619fb15d7fc24856c712d5f2559ae73646b5c246d57126ecfe6cdef8244447b1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "59c43dc7e832449b24555e0f1bb54fe3305076d6",
+      "attempts": 2,
+      "startedAt": "2026-12-03T17:45:56.722Z",
+      "doneAt": "2026-12-03T17:51:24.937Z",
+      "summary": "Cifrado autenticado BLE GATT con PBKDF2-HMAC-SHA256, nonce efimero, Encrypt-then-MAC y BluetoothUnlockGate por centralId acotado a 64",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "1219df9a929e0e02c608349485d072cdc291bd65",
+      "attempts": 2,
+      "startedAt": "2026-12-03T17:51:25.336Z",
+      "doneAt": "2026-12-03T17:54:59.567Z",
+      "summary": "Restringida recoleccion de Crashlytics exclusivamente a kReleaseMode en bootstrap.dart con prueba unitaria",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-12-03T17:55:23.381Z"
+}

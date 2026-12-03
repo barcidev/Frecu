@@ -98,4 +98,11 @@ void main() {
 
     expect(sink.records, isEmpty);
   });
+
+  test('AC4: shouldCollectCrashReports solo habilita recolección en '
+      'release (kReleaseMode)', () {
+    expect(shouldCollectCrashReports(releaseMode: true), isTrue);
+    expect(shouldCollectCrashReports(releaseMode: false), isFalse);
+    expect(shouldCollectCrashReports(), kReleaseMode);
+  });
 }

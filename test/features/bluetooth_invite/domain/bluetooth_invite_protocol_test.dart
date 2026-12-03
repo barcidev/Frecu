@@ -52,6 +52,108 @@ void main() {
         );
       }
     });
+
+    test('AC1: encodeInfo y decodeNonce conservan el nonce efímero y cifran '
+        'la invitación sin exponer el PIN ni la clave Wi-Fi', () {
+      final nonce = BluetoothInviteProtocol.generateNonce();
+      expect(nonce, matches(RegExp(r'^[0-9a-f]{32}$')));
+
+      final infoBytes = BluetoothInviteProtocol.encodeInfo(
+        roomId: 'room-1',
+        name: 'Ruta 40',
+        note: const RoomNote(semitone: 9),
+        nonce: nonce,
+      );
+      expect(BluetoothInviteProtocol.decodeNonce(infoBytes), nonce);
+      expect(
+        BluetoothInviteProtocol.decodeInfo(
+          infoBytes,
+          bluetoothId: 'b1',
+        )?.roomId,
+        'room-1',
+      );
+
+      final keys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: '4827',
+        nonce: nonce,
+      );
+      expect(keys.unlockProof.length, 32);
+      expect(
+        utf8.decode(keys.unlockProof, allowMalformed: true),
+        isNot(contains('4827')),
+      );
+
+      const uri =
+          'frecu://join?h=192.168.49.1&p=47800&r=room-1&c=4827'
+          '&ws=DIRECT-frecu&wk=clave-secreta-wifi';
+      final encrypted1 = BluetoothInviteProtocol.encryptInvite(
+        plaintext: utf8.encode(uri),
+        keys: keys,
+      );
+      final encrypted2 = BluetoothInviteProtocol.encryptInvite(
+        plaintext: utf8.encode(uri),
+        keys: keys,
+      );
+
+      expect(encrypted1, isNot(equals(encrypted2)));
+      final asText = utf8.decode(encrypted1, allowMalformed: true);
+      expect(asText, isNot(contains('4827')));
+      expect(asText, isNot(contains('clave-secreta-wifi')));
+      expect(asText, isNot(contains('wk=')));
+
+      final decrypted = BluetoothInviteProtocol.decryptInvite(
+        encrypted1,
+        keys: keys,
+      );
+      expect(decrypted, isNotNull);
+      expect(utf8.decode(decrypted!), uri);
+    });
+
+    test('AC2: alterar el ciphertext, el tag, el nonce o el PIN rechaza la '
+        'carga cifrada', () {
+      final nonce = BluetoothInviteProtocol.generateNonce();
+      final keys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: '4827',
+        nonce: nonce,
+      );
+      final encrypted = BluetoothInviteProtocol.encryptInvite(
+        plaintext: utf8.encode('frecu://join?c=4827&wk=secreto'),
+        keys: keys,
+      );
+
+      // Manipular un byte del texto cifrado.
+      final tamperedCipher = List<int>.of(encrypted);
+      tamperedCipher[20] ^= 0x01;
+      expect(
+        BluetoothInviteProtocol.decryptInvite(tamperedCipher, keys: keys),
+        isNull,
+      );
+
+      // Manipular un byte del tag HMAC.
+      final tamperedTag = List<int>.of(encrypted);
+      tamperedTag[tamperedTag.length - 1] ^= 0x80;
+      expect(
+        BluetoothInviteProtocol.decryptInvite(tamperedTag, keys: keys),
+        isNull,
+      );
+
+      // PIN distinto.
+      final wrongKeys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: '0000',
+        nonce: nonce,
+      );
+      expect(
+        BluetoothInviteProtocol.decryptInvite(encrypted, keys: wrongKeys),
+        isNull,
+      );
+      expect(
+        BluetoothInviteProtocol.constantTimeEquals(
+          keys.unlockProof,
+          wrongKeys.unlockProof,
+        ),
+        isFalse,
+      );
+    });
   });
 
   group('BluetoothUnlockGate', () {
@@ -87,6 +189,40 @@ void main() {
       }
       gate.reset();
       expect(gate.check('4827', accessCode: '4827'), isTrue);
+    });
+
+    test('AC3: 5 fallos de centralA bloquean solo a centralA y no a centralB, '
+        'y acota el registro a 64 centrales', () {
+      final now = DateTime(2026, 11, 10, 12);
+      final gate = BluetoothUnlockGate(now: () => now);
+      final expected = BluetoothInviteProtocol.unlockProof(
+        accessCode: '4827',
+        nonce: '0123456789abcdef0123456789abcdef',
+      );
+      final wrong = BluetoothInviteProtocol.unlockProof(
+        accessCode: '0000',
+        nonce: '0123456789abcdef0123456789abcdef',
+      );
+
+      for (var i = 0; i < BluetoothUnlockGate.maxFailures; i++) {
+        expect(
+          gate.checkProof(wrong, expected: expected, centralId: 'centralA'),
+          isFalse,
+        );
+      }
+      expect(
+        gate.checkProof(expected, expected: expected, centralId: 'centralA'),
+        isFalse,
+      );
+      expect(
+        gate.checkProof(expected, expected: expected, centralId: 'centralB'),
+        isTrue,
+      );
+
+      for (var i = 0; i < BluetoothUnlockGate.maxTrackedCentrals + 20; i++) {
+        gate.checkProof(wrong, expected: expected, centralId: 'c-$i');
+      }
+      expect(gate.trackedCount, BluetoothUnlockGate.maxTrackedCentrals);
     });
   });
 

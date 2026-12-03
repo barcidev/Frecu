@@ -38,7 +38,9 @@ class _Read implements GATTReadRequest {
 }
 
 class _Write implements GATTWriteRequest {
-  _Write(String text) : value = Uint8List.fromList(utf8.encode(text));
+  _Write(List<int> bytes) : value = Uint8List.fromList(bytes);
+
+  _Write.text(String text) : value = Uint8List.fromList(utf8.encode(text));
 
   @override
   int get offset => 0;
@@ -83,7 +85,7 @@ void main() {
     registerFallbackValue(_gatt().characteristics.first);
     registerFallbackValue(Advertisement());
     registerFallbackValue(_Read());
-    registerFallbackValue(_Write(''));
+    registerFallbackValue(_Write.text(''));
     registerFallbackValue(GATTError.readNotPermitted);
     registerFallbackValue(GATTCharacteristicWriteType.withResponse);
     registerFallbackValue(Uint8List(0));
@@ -215,21 +217,124 @@ void main() {
       expect(room?.note, const RoomNote(semitone: 9));
     });
 
+    test('AC1: la invitación solo se lee cifrada tras escribir la prueba HMAC '
+        'correcta, y solo quien la escribió; las lecturas largas siguen el '
+        'offset', () async {
+      final service = await advertise();
+      final info = characteristic(service, _infoUuid);
+      final invite = characteristic(service, _inviteUuid);
+      final guest = _Phone(1);
+
+      final infoBytes = await readValue(info, guest);
+      final nonce = BluetoothInviteProtocol.decodeNonce(infoBytes);
+      expect(nonce, isNotNull);
+      final keys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: '4827',
+        nonce: nonce!,
+      );
+      final wrongProof = BluetoothInviteProtocol.unlockProof(
+        accessCode: '0000',
+        nonce: nonce,
+      );
+
+      expect(await readError(invite, guest), GATTError.readNotPermitted);
+
+      // El PIN en texto claro o una prueba equivocada son rechazados.
+      writes.add(
+        GATTCharacteristicWriteRequestedEventArgs(
+          guest,
+          invite,
+          _Write.text('4827'),
+        ),
+      );
+      await pumpEventQueue();
+      verify(
+        () => manager.respondWriteRequestWithError(
+          any(),
+          error: GATTError.insufficientAuthorization,
+        ),
+      ).called(1);
+
+      writes.add(
+        GATTCharacteristicWriteRequestedEventArgs(
+          guest,
+          invite,
+          _Write(wrongProof),
+        ),
+      );
+      await pumpEventQueue();
+      verify(
+        () => manager.respondWriteRequestWithError(
+          any(),
+          error: GATTError.insufficientAuthorization,
+        ),
+      ).called(1);
+      expect(await readError(invite, guest), GATTError.readNotPermitted);
+
+      writes.add(
+        GATTCharacteristicWriteRequestedEventArgs(
+          guest,
+          invite,
+          _Write(keys.unlockProof),
+        ),
+      );
+      await pumpEventQueue();
+      verify(() => manager.respondWriteRequest(any())).called(1);
+
+      final fullEncrypted = await readValue(invite, guest);
+      final rawText = utf8.decode(fullEncrypted, allowMalformed: true);
+      expect(rawText, isNot(contains('clave-larga')));
+      expect(rawText, isNot(contains('4827')));
+      final decrypted = BluetoothInviteProtocol.decryptInvite(
+        fullEncrypted,
+        keys: keys,
+      );
+      expect(decrypted, isNotNull);
+      expect(utf8.decode(decrypted!), const BuildInviteQr().buildUri(_invite));
+
+      expect(await readValue(invite, guest, 10), fullEncrypted.sublist(10));
+      expect(await readError(invite, _Phone(2)), GATTError.readNotPermitted);
+    });
+
     test(
-      'la invitación solo se lee tras escribir el código correcto, y '
-      'solo quien lo escribió; las lecturas largas siguen el offset',
+      'AC3: 5 pruebas inválidas de una central no bloquean a otra',
       () async {
         final service = await advertise();
+        final info = characteristic(service, _infoUuid);
         final invite = characteristic(service, _inviteUuid);
-        final guest = _Phone(1);
+        final attacker = _Phone(10);
+        final legitimate = _Phone(11);
 
-        expect(await readError(invite, guest), GATTError.readNotPermitted);
+        final nonce = BluetoothInviteProtocol.decodeNonce(
+          await readValue(info, legitimate),
+        )!;
+        final validProof = BluetoothInviteProtocol.unlockProof(
+          accessCode: '4827',
+          nonce: nonce,
+        );
+        final wrongProof = BluetoothInviteProtocol.unlockProof(
+          accessCode: '0000',
+          nonce: nonce,
+        );
 
+        for (var i = 0; i < BluetoothUnlockGate.maxFailures; i++) {
+          writes.add(
+            GATTCharacteristicWriteRequestedEventArgs(
+              attacker,
+              invite,
+              _Write(wrongProof),
+            ),
+          );
+          await pumpEventQueue();
+        }
+        clearInteractions(manager);
+
+        // El atacante queda bloqueado incluso con la prueba correcta.
         writes.add(
           GATTCharacteristicWriteRequestedEventArgs(
-            guest,
+            attacker,
             invite,
-            _Write('0000'),
+            _Write(validProof),
           ),
         );
         await pumpEventQueue();
@@ -239,42 +344,43 @@ void main() {
             error: GATTError.insufficientAuthorization,
           ),
         ).called(1);
-        expect(await readError(invite, guest), GATTError.readNotPermitted);
 
+        // El invitado legítimo desbloquea normalmente.
         writes.add(
           GATTCharacteristicWriteRequestedEventArgs(
-            guest,
+            legitimate,
             invite,
-            _Write('4827'),
+            _Write(validProof),
           ),
         );
         await pumpEventQueue();
         verify(() => manager.respondWriteRequest(any())).called(1);
-
-        final uri = utf8.encode(const BuildInviteQr().buildUri(_invite));
-        expect(await readValue(invite, guest, 10), uri.sublist(10));
-        expect(await readError(invite, _Phone(2)), GATTError.readNotPermitted);
       },
     );
 
     test('dejar de anunciar quita el anuncio y el servicio, y olvida a '
         'quien tenía el código', () async {
       final service = await advertise();
+      final info = characteristic(service, _infoUuid);
       final invite = characteristic(service, _inviteUuid);
       final guest = _Phone(1);
+      final nonce = BluetoothInviteProtocol.decodeNonce(
+        await readValue(info, guest),
+      )!;
+      final proof = BluetoothInviteProtocol.unlockProof(
+        accessCode: '4827',
+        nonce: nonce,
+      );
       writes.add(
-        GATTCharacteristicWriteRequestedEventArgs(
-          guest,
-          invite,
-          _Write('4827'),
-        ),
+        GATTCharacteristicWriteRequestedEventArgs(guest, invite, _Write(proof)),
       );
       await pumpEventQueue();
+      clearInteractions(manager);
 
       await repository.stopAdvertising();
 
       verify(() => manager.stopAdvertising()).called(1);
-      verify(() => manager.removeAllServices()).called(2);
+      verify(() => manager.removeAllServices()).called(1);
       reads.add(
         GATTCharacteristicReadRequestedEventArgs(guest, invite, _Read()),
       );
@@ -312,10 +418,15 @@ void main() {
     late BluetoothInviteRepositoryImpl repository;
     final host = _Phone(7);
     final gatt = _gatt();
+    const hostNonce = '0123456789abcdef0123456789abcdef';
 
     setUp(() {
       manager = _MockCentralManager();
       discovered = StreamController.broadcast();
+      final hostKeys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: '4827',
+        nonce: hostNonce,
+      );
       when(() => manager.state).thenReturn(BluetoothLowEnergyState.poweredOn);
       when(() => manager.stateChanged).thenAnswer((_) => const Stream.empty());
       when(() => manager.discovered).thenAnswer((_) => discovered.stream);
@@ -334,8 +445,12 @@ void main() {
                 roomId: 'room-1',
                 name: 'Ruta 40',
                 note: const RoomNote(semitone: 9),
+                nonce: hostNonce,
               )
-            : utf8.encode(const BuildInviteQr().buildUri(_invite));
+            : BluetoothInviteProtocol.encryptInvite(
+                plaintext: utf8.encode(const BuildInviteQr().buildUri(_invite)),
+                keys: hostKeys,
+              );
         return Future.value(Uint8List.fromList(bytes));
       });
       when(
@@ -384,8 +499,8 @@ void main() {
       verify(() => manager.stopDiscovery()).called(1);
     });
 
-    test('con el código correcto recibe la invitación completa, con la '
-        'red', () async {
+    test('AC1: con el código correcto escribe la prueba HMAC (sin PIN en '
+        'claro) y descifra la invitación completa, con la red', () async {
       final seen = <List<NearbyRoom>>[];
       final subscription = repository.watchNearbyRooms().listen(seen.add);
       final room = await find(seen);
@@ -393,15 +508,56 @@ void main() {
       final result = await repository.requestInvite(room, '4827');
 
       expect(result.dataOrNull, _invite);
-      final written = verify(
-        () => manager.writeCharacteristic(
-          host,
-          any(),
-          value: captureAny(named: 'value'),
-          type: GATTCharacteristicWriteType.withResponse,
+      final written =
+          verify(
+                () => manager.writeCharacteristic(
+                  host,
+                  any(),
+                  value: captureAny(named: 'value'),
+                  type: GATTCharacteristicWriteType.withResponse,
+                ),
+              ).captured.single
+              as Uint8List;
+      expect(
+        written,
+        BluetoothInviteProtocol.unlockProof(
+          accessCode: '4827',
+          nonce: hostNonce,
         ),
-      ).captured.single;
-      expect(utf8.decode(written as Uint8List), '4827');
+      );
+      expect(
+        utf8.decode(written, allowMalformed: true),
+        isNot(contains('4827')),
+      );
+      await subscription.cancel();
+    });
+
+    test('AC2: si la carga cifrada está manipulada, rechaza la '
+        'invitación', () async {
+      final seen = <List<NearbyRoom>>[];
+      final subscription = repository.watchNearbyRooms().listen(seen.add);
+      final room = await find(seen);
+
+      when(() => manager.readCharacteristic(any(), any())).thenAnswer((call) {
+        final characteristic =
+            call.positionalArguments[1] as GATTCharacteristic;
+        if (characteristic.uuid == _infoUuid) {
+          return Future.value(
+            Uint8List.fromList(
+              BluetoothInviteProtocol.encodeInfo(
+                roomId: 'room-1',
+                name: 'Ruta 40',
+                note: const RoomNote(semitone: 9),
+                nonce: hostNonce,
+              ),
+            ),
+          );
+        }
+        return Future.value(Uint8List.fromList(List<int>.filled(64, 0xaa)));
+      });
+
+      final result = await repository.requestInvite(room, '4827');
+      expect(result.failureOrNull, const Failure.hostUnreachable());
       await subscription.cancel();
     });
 
