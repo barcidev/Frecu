@@ -44,7 +44,7 @@ La onda (inicio, Crear frecu, Escanear, la frecu) deja de desenfocar en cada fra
 
 ## Tareas
 
-- [ ] T1: Halo de la onda con degradado radial y su prueba de imágenes
+- [x] T1: Halo de la onda con degradado radial y su prueba de imágenes
   - files: lib/core/design/motion/fr_transitions.dart, test/core/design/motion/fr_wave_ring_test.dart
   - ac: AC1
   - verify: flutter test test/core/design/motion/
