@@ -48,7 +48,7 @@ Que el hilo principal no pierda frames por trabajo de red o de audio que no le t
   - files: android/app/src/main/kotlin/com/frecu/frecu/HotspotNetworkDetector.kt
   - ac: AC1
   - verify: flutter build apk --debug
-- [ ] T2: Permiso de vibrar una vez por sesión de audio, con XCTest
+- [x] T2: Permiso de vibrar una vez por sesión de audio, con XCTest
   - files: ios/Runner/AppDelegate.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC2, AC3
   - verify: xcrun swiftc -parse ios/Runner/AppDelegate.swift ios/RunnerTests/RunnerTests.swift

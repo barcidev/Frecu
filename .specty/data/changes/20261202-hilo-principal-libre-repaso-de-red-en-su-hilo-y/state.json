@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-hilo-principal-libre-repaso-de-red-en-su-hilo-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/hilo-principal-libre-repaso-de-red-en-su-hilo-y",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bbb54c3da9a17726c534919e2d2b6debc9eebfc2",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:21:23.555Z",
       "doneAt": "2026-12-03T01:22:45.842Z",
-      "summary": "HotspotNetworkDetector hace sus repasos en un HandlerThread propio, cerrado en destroy(); no avisa a WebRTC tras soltarse. WebRTC acepta avisos de cualquier hilo (verificado en el AAR 150.7871.04). flutter build apk --debug compila."
+      "summary": "HotspotNetworkDetector hace sus repasos en un HandlerThread propio, cerrado en destroy(); no avisa a WebRTC tras soltarse. WebRTC acepta avisos de cualquier hilo (verificado en el AAR 150.7871.04). flutter build apk --debug compila.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f00f9242e921f4d31d273ec4cc37aa9ad40c6822",
+      "startedAt": "2026-12-03T01:22:46.191Z",
+      "doneAt": "2026-12-03T01:34:28.077Z",
+      "summary": "HapticsDuringRecording fija el permiso de vibrar una vez por sesión de audio y lo repide tras cambio de categoría, interrupción o reinicio de medios; FrecuHaptics lo usa. XCTest RunnerTests en verde (12 casos, 3 nuevos)."
     }
   },
   "pending": {
