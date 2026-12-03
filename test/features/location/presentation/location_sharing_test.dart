@@ -29,6 +29,9 @@ class _FakeLocation implements LocationRepository {
   final StreamController<GeoPoint> own = StreamController<GeoPoint>.broadcast();
   bool sharing = false;
 
+  /// Si está, el GPS enciende pero el arranque espera a la prueba.
+  Completer<void>? starting;
+
   @override
   bool get isSharing => sharing;
 
@@ -41,6 +44,7 @@ class _FakeLocation implements LocationRepository {
   @override
   Future<Result<void>> startSharing() async {
     sharing = true;
+    await starting?.future;
     return const Result.success(null);
   }
 
@@ -54,6 +58,9 @@ class _FakePermissions implements PermissionRepository {
   final AppPermissionStatus answer;
   final List<AppPermission> requested = [];
 
+  /// Si está, el permiso queda abierto hasta que la prueba lo responda.
+  Completer<AppPermissionStatus>? pending;
+
   @override
   Future<Result<AppPermissionStatus>> checkStatus(AppPermission p) async =>
       Result.success(answer);
@@ -61,7 +68,8 @@ class _FakePermissions implements PermissionRepository {
   @override
   Future<Result<AppPermissionStatus>> request(AppPermission p) async {
     requested.add(p);
-    return Result.success(answer);
+    final open = pending;
+    return Result.success(open == null ? answer : await open.future);
   }
 
   @override
@@ -80,17 +88,22 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.es));
 
   late _FakeLocation location;
+  late _FakePermissions permissions;
+  late _MockRooms rooms;
 
-  ProviderContainer containerWith(AppPermissionStatus answer) {
+  /// Contenedor con el permiso [answer]; [localId] nulo es sin frecu.
+  ProviderContainer containerWith(
+    AppPermissionStatus answer, {
+    String? localId = 'me',
+  }) {
     location = _FakeLocation();
-    final rooms = _MockRooms();
-    when(() => rooms.localParticipantId).thenReturn('me');
+    permissions = _FakePermissions(answer);
+    rooms = _MockRooms();
+    when(() => rooms.localParticipantId).thenReturn(localId);
     final container = ProviderContainer(
       overrides: [
         locationRepositoryProvider.overrideWithValue(location),
-        permissionRepositoryProvider.overrideWithValue(
-          _FakePermissions(answer),
-        ),
+        permissionRepositoryProvider.overrideWithValue(permissions),
         roomRepositoryProvider.overrideWithValue(rooms),
       ],
     )..listen(locationSharingProvider, (_, _) {});
@@ -139,6 +152,58 @@ void main() {
     await notifier.setSharing(on: false);
     expect(container.read(locationSharingProvider).own, isNull);
     expect(location.sharing, isFalse);
+  });
+
+  // Épica de fluidez, corte C7: la ubicación no pasa a la frecu siguiente.
+  test('AC2: si se sale con el permiso abierto, al concederlo no enciende el '
+      'GPS ni se comparte en la frecu siguiente', () async {
+    final container = containerWith(AppPermissionStatus.granted);
+    final notifier = container.read(locationSharingProvider.notifier);
+    final asked = permissions.pending = Completer<AppPermissionStatus>();
+
+    final outcome = notifier.setSharing(on: true);
+    await Future<void>.delayed(Duration.zero);
+    when(() => rooms.localParticipantId).thenReturn(null);
+    await notifier.stop();
+    asked.complete(AppPermissionStatus.granted);
+
+    expect(await outcome, ShareLocationOutcome.failed);
+    expect(location.sharing, isFalse);
+
+    // La frecu siguiente.
+    when(() => rooms.localParticipantId).thenReturn('me2');
+    expect(container.read(locationSharingProvider).sharing, isFalse);
+    expect(location.sharing, isFalse);
+  });
+
+  test('AC2: si se sale mientras arranca el GPS, lo apaga de nuevo y no '
+      'queda compartiendo', () async {
+    final container = containerWith(AppPermissionStatus.granted);
+    final notifier = container.read(locationSharingProvider.notifier);
+    final gps = location.starting = Completer<void>();
+
+    final outcome = notifier.setSharing(on: true);
+    await Future<void>.delayed(Duration.zero);
+    expect(location.sharing, isTrue);
+    await notifier.stop();
+    gps.complete();
+
+    expect(await outcome, ShareLocationOutcome.failed);
+    expect(location.sharing, isFalse);
+    expect(container.read(locationSharingProvider).sharing, isFalse);
+  });
+
+  test('AC3: sin frecu no pide el permiso ni enciende el GPS', () async {
+    final container = containerWith(AppPermissionStatus.granted, localId: null);
+
+    final outcome = await container
+        .read(locationSharingProvider.notifier)
+        .setSharing(on: true);
+
+    expect(outcome, ShareLocationOutcome.failed);
+    expect(permissions.requested, isEmpty);
+    expect(location.sharing, isFalse);
+    expect(container.read(locationSharingProvider).sharing, isFalse);
   });
 
   group('etiquetas', () {

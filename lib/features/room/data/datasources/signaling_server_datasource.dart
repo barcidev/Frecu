@@ -37,6 +37,7 @@ class SignalingServerDataSource {
     Duration? seatHold,
     this.maxCodeAttempts = 5,
     this.codeLockout = const Duration(minutes: 1),
+    this.joinTimeout = const Duration(seconds: 10),
   }) : _configuredPeerTimeout = peerTimeout,
        _configuredWatchdogInterval = watchdogInterval,
        _configuredSeatHold = seatHold;
@@ -51,6 +52,10 @@ class SignalingServerDataSource {
   /// Tiempo que una dirección queda bloqueada tras agotar los intentos.
   final Duration codeLockout;
 
+  /// Plazo de una conexión para enviar un `join` aceptado; si no lo hace,
+  /// se cierra.
+  final Duration joinTimeout;
+
   HttpServer? _server;
   String _accessCode = '';
   String? _roomName;
@@ -59,6 +64,10 @@ class SignalingServerDataSource {
   RoomNote? _note;
 
   final Map<String, SignalingConnection> _clientChannels = {};
+
+  /// Conexiones que aún no enviaron un `join` aceptado, con su plazo
+  /// ([joinTimeout]).
+  final Map<SignalingConnection, Timer> _unjoined = {};
   final Map<String, Participant> _participants = {};
   final Map<String, DateTime> _peerLastSeen = {};
   late final CodeGuard _codes = CodeGuard(
@@ -263,13 +272,19 @@ class SignalingServerDataSource {
   }
 
   /// Atiende una conexión nueva, venga de la red local o del relé de la
-  /// nube: hasta su `join` aceptado, todo lo demás se ignora.
+  /// nube: hasta su `join` aceptado, todo lo demás se ignora. Si no lo
+  /// envía en [joinTimeout], se cierra.
   void accept(SignalingConnection channel) {
     if (!isRunning || _closing) {
       unawaited(channel.close());
       return;
     }
     String? assignedPeerId;
+    _unjoined[channel] = Timer(joinTimeout, () {
+      if (_unjoined.remove(channel) == null) return;
+      AppLogger.w('Closing a connection with no join in $joinTimeout');
+      unawaited(channel.close());
+    });
 
     channel.incoming.listen(
       (data) {
@@ -278,6 +293,7 @@ class SignalingServerDataSource {
         final peerId = assignedPeerId;
         if (peerId == null) {
           assignedPeerId = _beforeJoin(channel, message);
+          if (assignedPeerId != null) _unjoined.remove(channel)?.cancel();
           return;
         }
         if (!identical(_clientChannels[peerId], channel)) return;
@@ -285,11 +301,13 @@ class SignalingServerDataSource {
         _routeFrom(peerId, message);
       },
       onDone: () {
+        _unjoined.remove(channel)?.cancel();
         final peerId = assignedPeerId;
         if (peerId != null) _peerDropped(peerId, channel: channel);
       },
       onError: (Object error) {
         AppLogger.w('Client socket error: $error');
+        _unjoined.remove(channel)?.cancel();
         final peerId = assignedPeerId;
         if (peerId != null) _peerDropped(peerId, channel: channel);
       },
@@ -588,7 +606,11 @@ class SignalingServerDataSource {
       _broadcast(SignalingMessage.roomClosed(reason: reason));
     }
 
-    final channels = List<SignalingConnection>.from(_clientChannels.values);
+    for (final timer in _unjoined.values) {
+      timer.cancel();
+    }
+    final channels = [..._clientChannels.values, ..._unjoined.keys];
+    _unjoined.clear();
     _clientChannels.clear();
     _participants.clear();
     for (final channel in channels) {
