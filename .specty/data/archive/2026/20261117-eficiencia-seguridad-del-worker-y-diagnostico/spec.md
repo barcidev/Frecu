@@ -108,3 +108,46 @@ Que una frecu abierta gaste menos batería y CPU (sondeos más espaciados, sobre
 - R2: Si la IP del socket y la del `POST /turn` difieren (IPv4/IPv6, NAT de operador con varias salidas) el miembro recibe 403 y se queda solo con STUN — la app ya cae a STUN público; se registra la tasa de 403 en el Worker para revisarla.
 - R3: Un anfitrión instalado antiguo con invitados nuevos: el `ping` de aplicación cada ≤ 30 s mantiene el plazo de 60 s (A7).
 - R4: Agregar Firebase cambia el `Podfile`/Gradle y puede romper la compilación sin configuración — AC13 lo exige en ambos sistemas.
+
+## Cierre
+
+### Resumen
+
+- C1–C3: la sala gasta menos en primer y segundo plano:
+  - el sondeo de voz y de calidad sigue el ciclo de vida;
+  - `VoiceState` tiene igualdad y la sala usa `select`, con menos `build`;
+  - `FrLoop` se para cuando la sala no se ve;
+  - la tarjeta no reenvía ni vuelve a decodificar la carátula;
+  - la zona Wi-Fi se vigila por eventos, con un repaso de respaldo de 30 s.
+- C4–C5, en el Worker:
+  - TURN solo para miembros, con vida corta y límite por IP;
+  - plazas solo tras el `join`;
+  - latido de invitados contestado por la auto-respuesta del Durable Object.
+  - Está desplegado en producción (versión 2e9b4cd7).
+- C6, C10–C12: Crashlytics opcional y sin datos personales, con la configuración de Android e iOS que solo se activa si existen los archivos, y su paso a paso en `docs/plataforma.md` y `docs/tiendas.md`.
+- C7–C8: las pruebas usan puerto efímero, el formato está al día y hay una prueba de integración mínima que arranca la app.
+- C9: probado en el SM-S948B frente a 8c3f412.
+  - Con 30 min de pantalla apagada, Frecu gasta −85 % de CPU y −48 % de carga.
+  - Con audio compartido la carga queda igual.
+  - TURN funciona con relé forzado para el anfitrión, el invitado de app y el invitado web.
+  - La voz, el indicador, el micrófono abierto, la atenuación y la tarjeta funcionan con la pantalla encendida y apagada.
+  - Los detalles están en `docs/rendimiento.md`.
+
+### Desviaciones
+
+- AC19 se probó con un solo teléfono real. El simulador iOS y el invitado web hicieron de segundo participante.
+- La corrida con audio compartido duró 10 min con cada versión.
+- Con audio compartido la batería no bajó: la caída de carga fue igual, y el CPU de Frecu fue más alto con develop (P486).
+
+### Decisiones
+
+- La épica se cierra con AC19 medido y documentado, aunque con audio compartido la batería solo empata. La diferencia de CPU se investiga aparte (P486), porque C9 no incluía arreglar fallos.
+
+### Pendientes
+
+- Pruebas que necesitan dos teléfonos reales o un iPhone real, o encender y apagar la zona Wi-Fi con la frecu abierta: P379, P380, P403, P406, P408, P409, P410.
+- Hallazgos de C9:
+  - P483: el enlace con la web cae 10 s con la pantalla apagada y el relé forzado.
+  - P484: iOS pide `captureEvent` cada 2 s sin tenerlo.
+  - P485: la atenuación en Abierto tarda hasta 5 s en soltarse.
+  - P486: más CPU con audio compartido.

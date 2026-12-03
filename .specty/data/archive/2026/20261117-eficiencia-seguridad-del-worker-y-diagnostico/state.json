@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261117-eficiencia-seguridad-del-worker-y-diagnostico",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/eficiencia-seguridad-del-worker-y-diagnostico",
   "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
-  "revision": 2,
+  "revision": 3,
   "approved": {
     "revision": 2,
     "hash": "sha256:428bb276fd17757b6914bfdc42617fec8410c6d1c5e77b370bd7ea29f25e52a0",
@@ -69,5 +69,6 @@
     "AC": 19,
     "C": 12,
     "R": 4
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T07:31:27.198Z"
 }
