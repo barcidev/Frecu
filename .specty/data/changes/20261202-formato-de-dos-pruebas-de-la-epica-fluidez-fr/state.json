@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "20261202-formato-de-dos-pruebas-de-la-epica-fluidez-fr",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/formato-de-dos-pruebas-de-la-epica-fluidez-fr",
+  "baseCommit": "485749bf2da0b449909a3cb802d857d7ed511a24",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:89131247e96dca50770efe6142b040e45fd4b6b3a82e4a43228009e33c9d45a0",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 1,
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f9085f6daafbe49f2ffb99cf1386c18b147f994dfbc8aa9b4bf828a9189580b9",
+    "at": "2026-12-03T02:52:43.425Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
