@@ -31,13 +31,16 @@ class FakeCapture extends Fake implements ShareAudioCaptureDataSource {
   bool isSupported = true;
   bool grant = true;
 
+  /// Si está, el permiso queda abierto hasta que la prueba lo responda.
+  Completer<bool>? permission;
+
   @override
   Future<bool> supported() async => isSupported;
 
   @override
   Future<bool> start() async {
     calls.add('start');
-    return grant;
+    return permission?.future ?? grant;
   }
 
   @override

@@ -46,7 +46,7 @@ Si la frecu se cierra, o se sale de ella, mientras está abierto el permiso de c
 
 ## Tareas
 
-- [ ] T1: El audio compartido no empieza si la frecu se cerró mientras se pedía el permiso
+- [x] T1: El audio compartido no empieza si la frecu se cerró mientras se pedía el permiso
   - files: lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, test/features/share_audio/data/share_audio_fakes.dart, test/features/share_audio/data/share_audio_sender_test.dart
   - ac: AC1, AC4
   - verify: flutter test test/features/share_audio

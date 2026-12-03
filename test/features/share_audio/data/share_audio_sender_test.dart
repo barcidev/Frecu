@@ -3,7 +3,11 @@
 // música aparte a cada persona, también a quien llega; CUANDO otra persona
 // ya comparte ENTONCES deja de captar; CUANDO se detiene ENTONCES cierra y
 // avisa; CUANDO la frecu reconecta ENTONCES calla la pista y al volver la
-// retoma sin pedir permiso.
+// retoma sin pedir permiso. Y (épica de fluidez, corte C7) CUANDO la frecu
+// se cierra con el permiso abierto ENTONCES al concederlo no comparte, ni
+// en la frecu siguiente.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
@@ -258,6 +262,70 @@ void main() {
     await h.flush();
 
     expect(h.capture.calls.last, 'stop');
+    expect(await h.repository.watchShare().first, isNull);
+  });
+
+  test(
+    'AC1: si la frecu se cierra con el permiso abierto, al concederlo '
+    'suelta la captura y no comparte, tampoco en la frecu siguiente',
+    () async {
+      final permission = h.capture.permission = Completer<bool>();
+      final starting = h.repository.start();
+      await h.flush();
+
+      h
+        ..connected = false
+        ..rooms.localId = null;
+      h.rooms.status.add(const RoomStatus.closed(reason: 'user_left'));
+      await h.flush();
+      permission.complete(true);
+      final result = await starting;
+      await h.flush();
+
+      expect(result.isFailure, isTrue);
+      expect(h.capture.calls.last, 'stop');
+      expect(h.sentOf<SignalingShareAudioMessage>(), isEmpty);
+      expect(await h.repository.watchShare().first, isNull);
+
+      // La frecu siguiente: nada se comparte sin pedirlo.
+      h
+        ..connected = true
+        ..rooms.localId = 'peer_5';
+      h.incoming.add(
+        const SignalingMessage.welcome(
+          peerId: 'peer_5',
+          participants: [
+            Participant(id: 'peer_4', displayName: 'Ana'),
+            Participant(id: 'peer_5', displayName: 'Yo'),
+          ],
+        ),
+      );
+      h.rooms.status.add(const RoomStatus.connected());
+      await h.flush();
+
+      expect(h.capture.calls, isNot(contains('setSending true')));
+      expect(h.capture.calls.where((c) => c == 'start'), hasLength(1));
+      expect(h.sentOf<SignalingShareAudioMessage>(), isEmpty);
+      expect(h.sentOf<SignalingShareOfferMessage>(), isEmpty);
+      expect(await h.repository.watchShare().first, isNull);
+    },
+  );
+
+  test('AC1: si al conceder el permiso la señalización no está conectada, '
+      'suelta la captura y devuelve un fallo de red', () async {
+    final permission = h.capture.permission = Completer<bool>();
+    final starting = h.repository.start();
+    await h.flush();
+
+    h.connected = false;
+    permission.complete(true);
+    final result = await starting;
+    await h.flush();
+
+    expect(result.failureOrNull, const Failure.network());
+    expect(h.capture.calls.last, 'stop');
+    expect(h.sentOf<SignalingShareAudioMessage>(), isEmpty);
+    expect(h.sentOf<SignalingShareOfferMessage>(), isEmpty);
     expect(await h.repository.watchShare().first, isNull);
   });
 }

@@ -6,6 +6,13 @@
   "branch": "feature/el-audio-compartido-y-la-ubicacion-no-pasan-a",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cc34d286bc606b1a08057f4661f90ac57639d00c087c87174ec4f7964a752648",
+    "at": "2026-12-03T01:22:14.399Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "cca400cd7c68860d381e83cd3e9d30c218c1432d",
+      "startedAt": "2026-12-03T01:22:14.956Z",
+      "doneAt": "2026-12-03T01:28:43.783Z",
+      "summary": "_stops sube en cada stop(); si cambió mientras se pedía el permiso o la señalización no está conectada al conceder, se suelta la captura y start falla sin marcar _capturing (la frecu siguiente no retoma nada). Pruebas AC1 con permiso que espera."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 4,
     "T": 2,
     "R": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:cc34d286bc606b1a08057f4661f90ac57639d00c087c87174ec4f7964a752648",
-    "at": "2026-12-03T01:22:14.399Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
