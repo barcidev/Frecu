@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261202-android-vibracion-en-api-24-25-y-limpieza-al",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/android-vibracion-en-api-24-25-y-limpieza-al",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:74e8bdd50a32b71e46b2ead867e25756bf50dfec53edbe1d9cb8c5f5bc600fd2",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:3dd4237c6b2ce39e264c7455e45479bb6cb3475195d8d705c400cdb615becbbb",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:fc42a97ac078fe94454c2e13a32d2bbdda21e6d129609ff352e0eebda314098f",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 6,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c1e079c0a8f8a6ebb6b8ca4220f32b84db0eaf8fc4010c6c50da1c07cc2f81bf",
+    "at": "2026-12-03T01:20:44.438Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
