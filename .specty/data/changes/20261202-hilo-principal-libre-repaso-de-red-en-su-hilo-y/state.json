@@ -6,6 +6,13 @@
   "branch": "feature/hilo-principal-libre-repaso-de-red-en-su-hilo-y",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e34d806ae8697a34a20bb71a611a08fdb8ed46e9f4fecc15aa38f0661a946563",
+    "at": "2026-12-03T01:21:23.176Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -29,7 +36,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bbb54c3da9a17726c534919e2d2b6debc9eebfc2",
+      "startedAt": "2026-12-03T01:21:23.555Z",
+      "doneAt": "2026-12-03T01:22:45.842Z",
+      "summary": "HotspotNetworkDetector hace sus repasos en un HandlerThread propio, cerrado en destroy(); no avisa a WebRTC tras soltarse. WebRTC acepta avisos de cualquier hilo (verificado en el AAR 150.7871.04). flutter build apk --debug compila."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -39,12 +56,5 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:e34d806ae8697a34a20bb71a611a08fdb8ed46e9f4fecc15aa38f0661a946563",
-    "at": "2026-12-03T01:21:23.176Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

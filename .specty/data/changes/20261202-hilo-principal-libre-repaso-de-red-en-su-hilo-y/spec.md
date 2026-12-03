@@ -44,7 +44,7 @@ Que el hilo principal no pierda frames por trabajo de red o de audio que no le t
 
 ## Tareas
 
-- [ ] T1: Repaso de la zona Wi-Fi en su propio hilo
+- [x] T1: Repaso de la zona Wi-Fi en su propio hilo
   - files: android/app/src/main/kotlin/com/frecu/frecu/HotspotNetworkDetector.kt
   - ac: AC1
   - verify: flutter build apk --debug
