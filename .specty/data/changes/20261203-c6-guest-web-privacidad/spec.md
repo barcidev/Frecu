@@ -65,7 +65,7 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
   - files: cloud/guest/diag.ts, cloud/guest/mesh.ts, cloud/test/diag.test.ts
   - ac: AC3, AC4
   - verify: cd cloud && npm run typecheck && npx vitest run test/diag.test.ts test/relay.test.ts
-- [ ] T2: Acotar `pendingIce`/`early` a 128 entradas por par e implementar renovacion TURN cada 50 min y en `rejoined`
+- [x] T2: Acotar `pendingIce`/`early` a 128 entradas por par e implementar renovacion TURN cada 50 min y en `rejoined`
   - files: cloud/guest/mesh.ts, cloud/guest/share.ts, cloud/guest/call.ts, cloud/test/call_turn.test.ts
   - ac: AC5, AC7
   - verify: cd cloud && npm run typecheck && npx vitest run test/mesh.test.ts test/call_turn.test.ts test/share.test.ts

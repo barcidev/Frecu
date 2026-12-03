@@ -8,7 +8,7 @@
  * Sin DOM: recibe la fábrica de conexiones, los servidores ICE y el reloj.
  */
 
-import { tuneOpusWith, type IceCandidateInit, type IceServer, type PeerLike } from "./mesh";
+import { MAX_PENDING_ICE, tuneOpusWith, type IceCandidateInit, type IceServer, type PeerLike } from "./mesh";
 import type { ShareAudioMessage, ShareIceMessage, ShareSdpMessage } from "./protocol";
 import { systemClock, type Clock } from "./session";
 
@@ -94,6 +94,7 @@ type ShareMessage = ShareAudioMessage | ShareSdpMessage | ShareIceMessage;
 
 export class SharedAudio {
   private readonly clock: Clock;
+  private iceServers: Promise<IceServer[]>;
   private sharerId: string | null = null;
   private receiver: Receiver | null = null;
   private volume = 1;
@@ -106,6 +107,12 @@ export class SharedAudio {
 
   constructor(private readonly opts: SharedAudioOptions) {
     this.clock = opts.clock ?? systemClock;
+    this.iceServers = opts.iceServers;
+  }
+
+  /** Actualiza los servidores ICE para los enlaces de audio compartido que se creen desde ahora. */
+  setIceServers(servers: IceServer[]): void {
+    this.iceServers = Promise.resolve(servers);
   }
 
   get state(): ShareView | null {
@@ -179,7 +186,7 @@ export class SharedAudio {
     this.closeReceiver();
     const receiver: Receiver = { peerId: from, pc: null, ready: false, pendingIce: [] };
     this.receiver = receiver;
-    const iceServers = await this.opts.iceServers;
+    const iceServers = await this.iceServers;
     if (this.receiver !== receiver) return;
     const pc = this.opts.createPeer({ iceServers }, from);
     receiver.pc = pc;
@@ -204,7 +211,7 @@ export class SharedAudio {
     if (!receiver || receiver.peerId !== msg.from) return;
     const candidate = { candidate: msg.candidate, sdpMid: msg.sdpMid ?? null, sdpMLineIndex: msg.sdpMLineIndex ?? null };
     if (!receiver.ready || !receiver.pc) {
-      receiver.pendingIce.push(candidate);
+      if (receiver.pendingIce.length < MAX_PENDING_ICE) receiver.pendingIce.push(candidate);
       return;
     }
     try {

@@ -40,12 +40,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 3,
       "baseCommit": "65c2c64622a76cec8cc82ac2bb75012b3f9535af",
+      "attempts": 3,
       "startedAt": "2026-12-03T10:44:42.536Z",
       "doneAt": "2026-12-03T10:48:08.246Z",
-      "summary": "Restringidos ?diag=1 y relay=1 a entorno de depuracion y aplicado debounce de 2000 ms con flush en pagehide/beforeunload en DiagLog"
+      "summary": "Restringidos ?diag=1 y relay=1 a entorno de depuracion y aplicado debounce de 2000 ms con flush en pagehide/beforeunload en DiagLog",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "248c79e6a19b7c9d118bf9acc10c32766b16a738",
+      "startedAt": "2026-12-03T10:48:08.591Z",
+      "doneAt": "2026-12-03T10:53:36.708Z",
+      "summary": "Acotadas colas pendingIce y early a 128 por par e implementada renovacion TURN cada 50 min y en rejoined con propagacion a Mesh y SharedAudio y limpieza al cerrar"
     }
   },
   "pending": {
