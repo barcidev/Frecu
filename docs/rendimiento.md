@@ -40,15 +40,26 @@ Lectura:
 
 - **Onda de inicio a Crear frecu**: era el tirón visible. Quitar el `MaskFilter.blur` del aro (C1) bajó el raster p90 de 34,3 a 8,3 ms y los frames por encima de 16 ms del 37,8 % al 0,9 %. Ahora entrega el doble de frames en la misma animación.
 - **Abrir y cerrar la frecu**: los frames por encima de 16 ms bajaron del 5,0 % al 0,2 % y del 2,0 % al 0,2 %.
-- **Hoja Invitar**: el build p90 bajó de 4,3 a 1,9 ms porque el QR ya no se reconstruye (C2), pero el raster sigue en 5,8 ms p50. Con Impeller el `RepaintBoundary` no guarda el raster, así que los miles de módulos del QR se vuelven a dibujar en cada frame del barrido. Cabe a 120 Hz (menos de 8,3 ms), pero no llega a los 3 ms que pedía la épica. La hoja Cerrar frecu, con el mismo desenfoque de `FrSheet` y sin QR, se queda en 2,6 ms, así que el desenfoque no es lo que cuesta.
+- **Hoja Invitar**: el build p90 bajó de 4,3 a 1,9 ms porque el QR ya no se reconstruye (C2), pero el raster sigue en 5,8 ms p50. Con Impeller el `RepaintBoundary` no guarda el raster, así que los miles de módulos del QR se vuelven a dibujar en cada frame del barrido. Cabe a 120 Hz (menos de 8,3 ms), pero no llegaba a los 3 ms que pedía la épica. La hoja Cerrar frecu, con el mismo desenfoque de `FrSheet` y sin QR, se queda en 2,6 ms, así que el desenfoque no es lo que cuesta. El cambio siguiente (P446) lo resolvió: ver «Hoja Invitar tras P446».
 - **Reposo**: el inicio y la sala siguen pintando a 120 Hz por sus animaciones de ambiente, con un raster de unos 2 ms por frame. Los pasos de Crear sin animación ya no pintan cuando están quietos.
 
 ### Criterio de la épica (AC6)
 
 - Onda de inicio a Crear frecu con menos del 10 % de frames por encima de 16 ms: cumple (0,9 %).
 - Onda al abrir la frecu con menos del 10 %: cumple (0,2 %).
-- Hoja Invitar en reposo con raster p50 ≤ 3 ms: no cumple (5,8 ms).
+- Hoja Invitar en reposo con raster p50 ≤ 3 ms: no cumplía al cerrar la épica (5,8 ms); cumple tras P446 (2,9 ms).
 - Reposo con raster p90 ≤ 3,3 ms: cumple (1,8 ms en el inicio y 2,0 ms en la sala).
+
+### Hoja Invitar tras P446
+
+El QR se dibuja una vez en una imagen (`SnapshotWidget` en `InviteQr`, develop b798dfb), y en pantalla queda un solo `drawImageRect` en lugar de los miles de círculos de cada frame. Se midió en el mismo teléfono y con la misma secuencia, el 2026-12-02.
+
+| Escena | Raster p50 (ms) | Raster p90 (ms) | Frames > 16 ms |
+|---|---|---|---|
+| Hoja Invitar en reposo | 5,8 → 2,9 | 6,3 → 3,0 | 0,6 % → 0,0 % |
+| Abrir la hoja Invitar | 5,8 → 2,9 | 6,6 → 4,6 | 0,9 % → 0,1 % |
+
+El QR se ve igual: a tamaño real, sus puntos siguen redondos y nítidos.
 
 ### `perf_test.dart` (después)
 
