@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c6-guest-web-privacidad",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c6-guest-web-privacidad",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:dba266b3ce1c63f6797d804e56efc42ddba095fac6a4c24a443f148e041a7020",
@@ -76,12 +76,12 @@
     },
     "T5": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c6826ff2e3464c4517b3322f9cb75c77cd8699fe",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:58:57.868Z",
       "doneAt": "2026-12-03T11:00:36.300Z",
-      "summary": "Actualizada politica de privacidad (audio compartido, Google ML Kit, Firebase Crashlytics, localStorage), regenerado privacidad.html y alineado copy de landing sin Frecu Pro ni registro"
+      "summary": "Actualizada politica de privacidad (audio compartido, Google ML Kit, Firebase Crashlytics, localStorage), regenerado privacidad.html y alineado copy de landing sin Frecu Pro ni registro",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -93,5 +93,6 @@
     "AC": 8,
     "T": 5,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T11:01:16.367Z"
 }

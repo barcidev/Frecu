@@ -86,3 +86,32 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
 
 - R1: Un fallo temporal de red al renovar TURN a los 50 min podria degradar credenciales validas a STUN-only — mitigado ignorando respuestas de renovacion que no incluyan servidores `turn:`/`turns:` cuando ya existen credenciales.
 - R2: `web/public/vendor/components.js` se copia a `cloud/build/public/vendor/components.js` durante `npm run build` — mitigado verificando tanto `node --test web/test/*.test.mjs` como `cd cloud && npm test` (que ejecuta `npm run build`).
+
+## Cierre
+
+### Resumen
+
+Se implementaron y verificaron todas las correcciones de auditoria asignadas al corte C6:
+- `SEC-009`: `web/wrangler.jsonc` fija `"workers_dev": false`, `"preview_urls": false` y define el entorno `env.staging` (`frecu-web-staging` en `staging.frecu.app` con assets `./public`), validado con `wrangler deploy --dry-run` y `--env staging --dry-run`.
+- `SEC-014`: `?diag=1` y `relay=1` quedan desactivados en produccion mediante `isDebugEnvironment` (`data-debug="1"`, `localhost`, `127.0.0.1` o `staging-*`) y `relayAllowed`; `DiagLog` agrupa escrituras en `localStorage` con debounce de 2000 ms (`DIAG_SAVE_DEBOUNCE_MS`), maneja cuotas recortando entradas antiguas hasta guardar y vuelca de inmediato en `pagehide`, `beforeunload`, `flush()` y `Call.end()`.
+- `SEC-015`: `web/public/_headers` añade `Strict-Transport-Security: max-age=31536000; includeSubDomains` en `/*` y sobrescribe `Permissions-Policy: camera=(self)` tanto en `/unirse` como en `/unirse.html`.
+- `SEC-017`: `Mesh.pendingIce`, `SharedAudio.pendingIce` y `Call.early` (`BoundedSignalQueue`) limitan a un maximo de 128 entradas por par (`MAX_PENDING_ICE`), descartando el exceso.
+- `PERF-002`: `web/public/vendor/components.js` expone `releaseState(id)` y `releaseStates(root)` y borra entradas de `STATES` al hidratar; `RoomScreen.destroy()` llama `releaseStates(this.root)`.
+- `FUNC-001`: `LazyIceServers` renueva credenciales TURN automaticamente cada 50 min (`TURN_REFRESH_MS = 3_000_000`) y bajo demanda en `Call.rejoined` (`refresh()`), propagando a `Mesh.setIceServers` y `SharedAudio.setIceServers` solo si la respuesta incluye TURN, y cancelando temporizadores en `Call.end()` (`stop()`).
+- `STORE-001`: `docs/privacidad.md` (ES/EN) y la pagina regenerada `web/public/privacidad.html` declaran audio compartido (`mediaProjection` / `AudioPlaybackCapture`), Google ML Kit (`mobile_scanner`), Firebase Crashlytics en compilaciones de produccion y uso de `localStorage` en `frecu.app` y `join.frecu.app`; `web/public/index.html` y `web/public/landing.js` eliminan las referencias obsoletas a "Frecu Pro" y registro.
+
+### Desviaciones
+
+- En `web/public/vendor/components.js` se añadieron tanto `releaseState(id)` como `releaseStates(root)` para que `RoomScreen.destroy()` libere todas las claves de canvas dentro de su contenedor sin superar el limite de 500 lineas de codigo de `cloud/guest/ui/room.ts`.
+- En `cloud/guest/diag.ts`, `DiagLog.save()` paso de un tope fijo de 5 intentos de recorte a un bucle decreciente hasta guardar o agotar entradas, corrigiendo el caso de cuota ajustada tras acumular varias lineas durante el debounce.
+
+### Decisiones
+
+- Se mantuvo `relayRequested(hash, search)` como funcion pura de parsing para preservar compatibilidad con `cloud/test/relay.test.ts` y se añadio `relayAllowed(hash, search, env?)` usada por `Call`.
+- Al igual que en la app Flutter (`room_provider.dart`), una renovacion de TURN que falle o devuelva solo STUN no reemplaza credenciales TURN vigentes.
+- `web/verificar.sh` incorpora la verificacion en Node (`node:vm`) de `STATES.size === 0` tras 10 ciclos en `components.js`, ademas de HSTS, `/unirse.html`, `wrangler.jsonc`, privacidad y landing.
+
+### Pendientes
+
+- Verificar HSTS en el panel de Cloudflare (SSL/TLS > Edge Certificates) al desplegar en produccion y confirmar el dominio personalizado `staging.frecu.app` al usar `--env staging`.
+- Actualizar enlaces finales a App Store y Google Play en la landing (`web/public/index.html`) cuando la app este publicada.
