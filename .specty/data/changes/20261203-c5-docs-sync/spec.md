@@ -41,7 +41,7 @@ Sincronizar la documentacion tecnica y operativa del repositorio (`docs/platafor
 
 ## Tareas
 
-- [ ] T1: Actualizar `docs/plataforma.md`, `docs/tiendas.md`, `docs/protocolo.md` y `cloud/README.md` y verificar integridad de privacidad y contrato
+- [x] T1: Actualizar `docs/plataforma.md`, `docs/tiendas.md`, `docs/protocolo.md` y `cloud/README.md` y verificar integridad de privacidad y contrato
   - files: docs/plataforma.md, docs/tiendas.md, docs/protocolo.md, cloud/README.md
   - ac: AC1, AC2, AC3, AC4
   - verify: python3 web/generar_privacidad.py --comprobar && grep -q 'welcome' docs/protocolo.md && grep -q 'note' docs/protocolo.md

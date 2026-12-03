@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261203-c5-docs-sync",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/c5-docs-sync",
   "baseCommit": "e312fbe11d2f0905fe17700ca0ad5441da3f7a07",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7c7e10c58ffb8c32a4458926326b593e32d19348012c3380c0d97e52b503aeaa",
+    "at": "2026-12-03T18:54:52.099Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -24,7 +31,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7139d34599b9f7faf02114724b97f73a99a71727",
+      "startedAt": "2026-12-03T18:54:52.715Z",
+      "doneAt": "2026-12-03T18:58:44.440Z",
+      "summary": "Sincronizados docs/plataforma.md, docs/tiendas.md, docs/protocolo.md y cloud/README.md con los cambios de auditoria v1.0 (OPS-002 y STORE-001)"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -33,12 +50,5 @@
     "A": 2,
     "AC": 4,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:7c7e10c58ffb8c32a4458926326b593e32d19348012c3380c0d97e52b503aeaa",
-    "at": "2026-12-03T18:54:52.099Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

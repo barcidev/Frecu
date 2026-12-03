@@ -14,11 +14,11 @@ Frecu no tiene cuentas. En la red local nada va a internet ni al desarrollador. 
 
 **Informes de fallos (opcional):** solo si quien publica la app añade la configuración de Firebase (ver «Firebase Crashlytics (opcional)» en `docs/plataforma.md`) y solo en release, Firebase Crashlytics envía a Google, para el desarrollador, cada fallo no atrapado: tipo de error, mensaje sin datos personales y pila, más el modelo, el sistema, la versión de la app y un identificador de instalación de Firebase. Sin nombre, voz, ubicación, registros ni identificador de usuario. Sin esa configuración no se recoge nada y las declaraciones de abajo sobre diagnóstico no aplican.
 
-La política de privacidad está en `docs/privacidad.md`: hay que publicarla en una URL antes de enviar.
+La política de privacidad está en `docs/privacidad.md` y su versión HTML se genera en `web/public/privacidad.html` con `python3 web/generar_privacidad.py` (incluye audio compartido, Google ML Kit, Crashlytics opcional y `localStorage`): hay que publicarla en una URL antes de enviar.
 
 ## Google Play
 
-- **Seguridad de los datos:** Frecu no recoge datos para su desarrollador. Por el modo internet, declarar que **Nombre**, **Ubicación precisa** (opcional) y **Audio (voz y, si se comparte, el audio del teléfono)** se transfieren a un proveedor de servicios (Cloudflare) cifrados en tránsito, sin guardarse, solo para que la frecu funcione. Si el formulario cuenta como «compartir» lo que va de un usuario a otro, declarar **Ubicación precisa** (opcional, la activa el usuario, no se guarda) y **Nombre** (visible para los demás de la frecu).
+- **Seguridad de los datos:** Frecu no recoge datos para su desarrollador. Por el modo internet, declarar que **Nombre**, **Ubicación precisa** (opcional) y **Audio (voz y, si se comparte, el audio del teléfono)** se transfieren a un proveedor de servicios (Cloudflare) cifrados en tránsito, sin guardarse, solo para que la frecu funcione. Para el escaneo de QR en Android se usa `mobile_scanner` con **Google ML Kit** (procesamiento local en el dispositivo; verificar en el formulario de Seguridad de los datos si aplica declarar métricas técnicas del SDK según la guía vigente de Google ML Kit). Si el formulario cuenta como «compartir» lo que va de un usuario a otro, declarar **Ubicación precisa** (opcional, la activa el usuario, no se guarda) y **Nombre** (visible para los demás de la frecu).
 - **Datos de diagnóstico (solo si se activa Crashlytics):** declarar **Información y rendimiento de la app → Registros de fallos** y **Diagnóstico**, recogidos (no compartidos), cifrados en tránsito, obligatorios mientras la app los envía, para **Análisis** y **Funcionamiento de la app**; si el formulario lo pide por el identificador de instalación de Firebase, **ID de dispositivo u otros**. Con eso deja de valer «no recoge datos para su desarrollador». Comparar con la guía de divulgación de datos de Firebase para Play antes de enviar.
 - **Servicio en primer plano** (formulario de permisos, con un video corto por tipo):
   - `microphone`: mantener la voz de la frecu con la pantalla apagada.
@@ -28,7 +28,7 @@ La política de privacidad está en `docs/privacidad.md`: hay que publicarla en 
 - **Ubicación:** solo en primer plano (`ACCESS_FINE_LOCATION`, sin `ACCESS_BACKGROUND_LOCATION`), con el servicio en primer plano de tipo `location` mientras se comparte. No hace falta la declaración de ubicación en segundo plano.
 - **Permisos que no piden formulario:** Bluetooth (`BLUETOOTH_SCAN` con `neverForLocation`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`), `NEARBY_WIFI_DEVICES` (`neverForLocation`), NFC, cámara, notificaciones.
 - **Hardware opcional:** Bluetooth LE, NFC y HCE van con `required="false"`: la app se instala en teléfonos sin ellos.
-- **Firma:** la clave de subida y `android/key.properties` las crea el titular de la cuenta (ver `android/key.properties.example`). Sin ellas, el `appbundle` se firma con la clave de depuración y Play lo rechaza.
+- **Firma:** la clave de subida y `android/key.properties` las crea el titular de la cuenta (ver `android/key.properties.example`). Sin `android/key.properties`, las tareas Gradle de release (`bundleRelease`, `assembleRelease`) fallan explícitamente con `GradleException` para evitar firmar un paquete de publicación con la clave de depuración.
 - **Público:** no dirigida a menores; clasificación de contenido sin violencia ni contenido de usuarios fuera de la voz en vivo.
 
 ## App Store
@@ -42,7 +42,7 @@ La política de privacidad está en `docs/privacidad.md`: hay que publicarla en 
   - NFC Tag Reading: leer y grabar invitaciones.
   - Associated Domains (`applinks:join.frecu.app`): abrir la app al tocar el enlace de una frecu.
 - **Norma 2.5.9:** el botón de volumen para hablar solo existe en Android; en iPhone no se ofrece.
-- **Cifrado (exportación):** la voz usa el cifrado estándar de WebRTC, exento. Responder en App Store Connect, o añadir `ITSAppUsesNonExemptEncryption` = `NO` en `Info.plist` si se confirma la exención.
+- **Cifrado (exportación):** la voz y la señalización usan cifrado estándar exento (WebRTC DTLS-SRTP y TLS). `ITSAppUsesNonExemptEncryption` = `false` ya está declarado en `ios/Runner/Info.plist`.
 - **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`).
 
 ## Pendiente antes de enviar

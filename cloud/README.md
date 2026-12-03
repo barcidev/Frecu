@@ -10,13 +10,16 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 
 | Ruta | Qué hace |
 | --- | --- |
-| `GET /rooms/<id>/host?secret=<s>&term=<n>` (WebSocket) | El primero que llega reclama la sala. Secreto distinto → `403`. El mismo secreto con un turno igual o mayor reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero ≥ 1; sin él cuenta como 0; mal formado → `400`). |
-| `GET /rooms/<id>/guest` (WebSocket) | Sin anfitrión conectado → `404`. Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
-| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (4 h; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para quien está en la frecu: la IP (`CF-Connecting-IP`) debe ser de la red de un WebSocket abierto en la sala (anfitrión vigente o invitado conectado): la misma IPv4, o el mismo prefijo /64 en IPv6; si no → `403`. Más de 10 peticiones por minuto desde la misma IP → `429`. Sin anfitrión → `404`. |
+| `GET /rooms/<id>/host?term=<n>` (WebSocket) | El primero que llega reclama la sala enviando el secreto en la cabecera `Authorization: Bearer <s>` (nunca en `?secret=`, que se rechaza). Comparación en tiempo constante con `crypto.subtle.timingSafeEqual`. Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Secreto no autorizado → `403`. Solo acepta `term <= current + 1` y bloquea desplazar a un anfitrión vivo sin un sobre `handover` previo. En un relevo válido rota el secreto al hash del sucesor, reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero >= 1; sin él cuenta como 0; mal formado → `400`). |
+| `GET /rooms/<id>/guest` (WebSocket) | Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Sin anfitrión conectado → `404`. Tras 15 rechazos en 60 s la sala entra en pausa de 30 s (`429`). Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
+| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (`3600` = 1 h; timeout `AbortSignal.timeout(4000)`; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para el anfitrión vigente o un invitado admitido explícitamente con `{"t":"admit","c":…}`: la IP (`CF-Connecting-IP`) debe ser de la red de ese WebSocket abierto (IPv4 exacta o prefijo /64 en IPv6; si no → `403`). Más de 10 peticiones por minuto desde la misma IP (`TURN_LIMITER`) → `429`. Sin anfitrión → `404`. |
 | `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
-| `GET /a/<alias>` | Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404`; mal formado → `400`. No importan las mayúsculas. |
-| `GET /<alias>` | Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados y sin caché. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`) se evalúan antes. |
-| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP y `Cache-Control: public, max-age=300`. Lleva la misma vista previa que el enlace corto con el título fijo «Frecu» (el servidor no ve ni el nombre ni el código, que van en el fragmento), sin el id de sala. Lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
+| `GET /a/<alias>` | Limitado por `ALIAS_LIMITER` (30/60 s). Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404` con caché corta (`max-age=10`); mal formado → `400`. No importan las mayúsculas. |
+| `GET /<alias>` | Limitado por `ALIAS_LIMITER` (30/60 s) y caché breve de 5 s mediante Cache API. Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`, `healthz`) se evalúan antes. |
+| `GET /j/<id>` | Página del invitado web (`build/public/invitado.html`) con su CSP y `Cache-Control: public, max-age=300`. El acceso directo a `/invitado.html` devuelve `404` vía `run_worker_first`. Lleva la misma vista previa que el enlace corto con el título fijo «Frecu» (el servidor no ve ni el nombre ni el código, que van en el fragmento), sin el id de sala. Lee `#c=…&n=…&name=…` en el navegador, muestra la invitación (nombre recordado, «Entrar a la frecu») y ofrece «¿Tienes Frecu? Abrir en la app» hacia `frecu://join?x=<id>&c=…`. |
+| `GET /healthz` | Comprobación de salud del Worker (`200`). |
+
+Todas las respuestas incluyen HSTS y `X-Content-Type-Options: nosniff`. Si la cabecera `X-Frecu-App-Version` es menor que `MIN_APP_VERSION` (en `[vars]`), el Worker responde `426 Upgrade Required`.
 
 `<id>` son 32 caracteres hexadecimales en minúscula (128 bits); otro formato →
 `400`. `<alias>` son 6 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sin 0,
@@ -31,25 +34,34 @@ anfitrión sin turno o en la limpieza por inactividad.
 
 Sobres entre el Durable Object y el anfitrión (JSON de texto):
 
-- Al anfitrión: `{"t":"open","c":"…","k":"…"}` (nuevo invitado; `k` son los
-  primeros 16 hex del SHA-256 de su IP), `{"t":"msg","c":"…","d":"…"}` (texto
-  del invitado tal cual) y `{"t":"close","c":"…"}` (el invitado se fue).
+- Al anfitrión: `{"t":"open","c":"…","k":"…","w":true}` (nuevo invitado; `k`
+  es el hash de red `n ?? k` -IPv4 exacta o prefijo IPv6 `/64`- y `w: true` se
+  incluye solo cuando el socket trae cabecera `Origin` web),
+  `{"t":"msg","c":"…","d":"…"}` (texto del invitado tal cual) y
+  `{"t":"close","c":"…"}` (el invitado se fue).
 - Al anfitrión, al conectar: `{"t":"alias","alias":"7KQ2X9"}` (el alias de su
-  frecu; si no se pudo reservar, no llega).
+  frecu; si no se pudo reservar, no llega; evita escrituras SQLite redundantes).
 - Del anfitrión: `{"t":"msg","c":"…","d":"…"}` (se entrega `d` tal cual a ese
-  invitado), `{"t":"close","c":"…"}` (se cierra a ese invitado) y
+  invitado), `{"t":"close","c":"…"}` (se cierra a ese invitado),
+  `{"t":"admit","c":"…"}` (marca al invitado como admitido tras `welcome` para
+  habilitarle `POST /turn`), `{"t":"successors","hashes":["<sha256>",…]}`
+  (hasta 16 hashes SHA-256 de secretos individuales de herederos válidos en caso
+  de caída), `{"t":"handover","nextTerm":2,"nextHash":"<sha256>"}` (autoriza el
+  relevo voluntario con anfitrión vivo) y
   `{"t":"room_info","name":"…","n":16}` (datos públicos para `/a/<alias>` y la
-  vista previa; no se reenvía: el nombre se recorta a 60 caracteres y `n` vale
-  de 0 a 23, lo demás se descarta). Los mensajes de contrato están en
-  `test/fixtures/protocolo/alias.json` y `room_info.json`.
+  vista previa; no se reenvía ni reescribe SQLite si no cambió: el nombre se
+  recorta a 60 caracteres y `n` vale de 0 a 23, lo demás se descarta). Los
+  mensajes de contrato están en `test/fixtures/protocolo/alias.json` y
+  `room_info.json`.
 
 Los invitados nunca se hablan entre sí. Si el anfitrión se desconecta sin
 turno (app anterior), se cierra a todos los invitados (código `1001`). Si se
 conectó con turno, la frecu admite traspaso: los invitados siguen abiertos
 durante la gracia (10 s) y reciben `{"t":"host_lost"}`; el sucesor la toma
-conectándose como anfitrión con el mismo secreto y un turno mayor, y los
-invitados vuelven a entrar por su socket. Si nadie la toma en la gracia, se
-cierra a los invitados (`1001`). Mensajes de más de 64 KB o
+conectándose como anfitrión con su secreto de relevo individual en
+`Authorization: Bearer` (cuyo hash SHA-256 fue registrado vía `successors` o
+`handover`) y `term = current + 1`, y los invitados vuelven a entrar por su
+socket. Si nadie la toma en la gracia, se cierra a los invitados (`1001`). Mensajes de más de 64 KB o
 binarios cierran al invitado (`1009` / `1003`). Una sala sin anfitrión durante
 24 h olvida su secreto.
 
@@ -59,45 +71,47 @@ los registros del Worker.
 
 ## TURN solo para miembros
 
-- **Pertenencia:** al aceptar cada WebSocket (anfitrión e invitado), el Durable
-  Object guarda en su `Attachment` solo hashes cortos (16 hex de SHA-256), nunca
-  la IP en claro: `k`, el de la IP exacta (el mismo del sobre `open`); `n`, el
-  de su red; y `f`, su familia (4 o 6). La red (`src/ip.ts`) es la IPv4 exacta
-  o, en IPv6, el prefijo /64, porque un teléfono rota sus direcciones temporales
-  dentro de él; antes de cortarlo se normaliza la forma (`::`, mayúsculas,
-  ceros a la izquierda, zona `%…`) y una IPv4 mapeada (`::ffff:a.b.c.d`) cuenta
-  como IPv4. `POST /turn` solo pide credenciales a Cloudflare si la red de la
-  petición es la de un socket abierto: el anfitrión vigente (también quien toma
-  la frecu en un traspaso; el retirado ya no cuenta) o un invitado que no se
-  fue. Un socket abierto antes de guardar `n` se compara por la IP exacta.
+- **Pertenencia y admisión:** al aceptar cada WebSocket (anfitrión e invitado),
+  el Durable Object guarda en su `Attachment` solo hashes cortos (16 hex de
+  SHA-256), nunca la IP en claro: `k`, el de la IP exacta; `n`, el de su red
+  (también enviado en `open.k` como `n ?? k`); y `f`, su familia (4 o 6). La red
+  (`src/ip.ts`) es la IPv4 exacta o, en IPv6, el prefijo /64, porque un teléfono
+  rota sus direcciones temporales dentro de él; antes de cortarlo se normaliza
+  la forma (`::`, mayúsculas, ceros a la izquierda, zona `%…`) y una IPv4
+  mapeada (`::ffff:a.b.c.d`) cuenta como IPv4. `POST /turn` solo pide
+  credenciales a Cloudflare si la red de la petición corresponde al anfitrión
+  vigente (o sucesor tras un traspaso) o a un invitado abierto que ya fue
+  marcado como `admitted` por el anfitrión mediante `{"t":"admit","c":…}`.
 - **Registro del `403`:** cada uno deja un `console.warn` con la familia de la
   petición y si la sala tiene sockets de la otra familia, sin la IP (`TURN
   negado: … (petición IPv4; la sala tiene sockets IPv6: sí)`). Sirve para medir
   a los miembros que abren el socket por una familia y piden TURN por la otra
   (IPv4↔IPv6), que la regla no cubre; esos se quedan con el STUN de Cloudflare.
-- **Vida corta:** `TURN_TTL_SECONDS` en `[vars]` de `wrangler.toml` (14400 =
-  4 h; `src/turn.ts` la acota entre 60 s y 24 h y usa 4 h si no vale).
-- **Límite por IP:** binding de Rate Limiting `TURN_LIMITER` (`[[ratelimits]]`,
-  10 por 60 s, clave = IP). Se comprueba antes de despertar a la sala; pasado el
-  límite responde `429` con `Retry-After: 60`.
-- **Quién pide y cuándo:** la app instalada pide tras el `welcome` (socket ya
-  abierto) y no cambia. El invitado web también pide al recibir el `welcome`
-  (`LazyIceServers` en `guest/mesh.ts`) y repite una vez a 1 s si recibe `403`.
+- **Vida corta y timeout:** `TURN_TTL_SECONDS` en `[vars]` de `wrangler.toml`
+  (`3600` = 1 h; `src/turn.ts` la acota entre 60 s y 24 h y aplica
+  `AbortSignal.timeout(4000)` al API de Cloudflare Realtime).
+- **Límites por IP/red:** `TURN_LIMITER` (`10` por `60 s`), `ROOM_LIMITER` (`20`
+  por `60 s` en upgrades `/rooms/<id>/host|guest`) y `ALIAS_LIMITER` (`30` por
+  `60 s` en `/a/<alias>` y `/<alias>`). Se comprueban antes de despertar a la
+  sala; pasado el límite responden `429` con `Retry-After: 60`.
+- **Quién pide y cuándo:** la app instalada pide tras el `welcome` (cuando el
+  anfitrión ya envió `admit`) y renueva cada **50 min**
+  (`turnRenewalInterval`). El invitado web también pide al recibir el `welcome`
+  (`LazyIceServers` en `guest/mesh.ts`), repite una vez a 1 s si recibe `403`, y
+  renueva cada **50 min** y tras `rejoined` actualizando `mesh` y `share`.
 
 ### Corte de compatibilidad
 
 Al desplegar esta versión:
 
+- El endpoint `/rooms/<id>/host` exige `Authorization: Bearer <secret>` y
+  rechaza `?secret=`; las apps anteriores reciben `401` o `426` según
+  `MIN_APP_VERSION`.
 - Un anfitrión conectado desde antes (su socket hibernado no guardó el hash)
-  recibe `403` en `/turn` hasta que reconecte su relé; un invitado conectado
-  desde antes, igual hasta volver a entrar. Ambos siguen con el STUN de
-  Cloudflare, como cuando TURN no responde.
-- Un invitado web con la página anterior en caché (hasta 5 min) pide TURN en
-  paralelo al abrir el socket: si la petición llega antes que el socket recibe
-  `403` y se queda con STUN. Al recargar usa la página nueva.
-- Las credenciales que ya se entregaron siguen valiendo sus 24 h; las nuevas
-  vencen en 4 h. Una frecu de más de 4 h por TURN puede necesitar reconectar
-  (pendiente: renovarlas al reconectar).
+  recibe `403` en `/turn` hasta que reconecte su relé; un invitado sin `admit`
+  del anfitrión también recibe `403` y sigue con el STUN de Cloudflare.
+- Las credenciales nuevas vencen en 1 h (`3600` s) y se renuevan
+  automáticamente cada 50 min tanto en la app Flutter como en el invitado web.
 
 ## Página del invitado web
 
@@ -110,11 +124,16 @@ framework de UI:
 - `npm run build` arma `build/public/` (no se versiona): copia lo de `guest/`,
   copia de `../web/public/` el motor del prototipo (`vendor/`), las fuentes
   (`fonts/`, con su licencia OFL), `fuentes.css` y `favicon.svg`, y empaqueta
-  `guest/invitado.ts` con esbuild (el que trae wrangler). `wrangler dev` y
-  `wrangler deploy` lo corren solos (`[build]` en `wrangler.toml`).
-- `wrangler.toml` sirve `build/public/` como assets; `/rooms/*` y `/j/*` pasan
-  siempre por el Worker, que valida el id y responde `invitado.html` con
-  `script-src 'self'` (sin scripts en línea) y nada de terceros.
+  `guest/invitado.ts` con esbuild **sin sourcemap** (`invitado.js.map` no se
+  genera ni publica). `wrangler dev` y `wrangler deploy` lo corren solos
+  (`[build]` en `wrangler.toml`). La política de privacidad del sitio se genera
+  desde `../docs/privacidad.md` con `python3 web/generar_privacidad.py`.
+- `wrangler.toml` sirve `build/public/` como assets; `/rooms/*`, `/j/*`,
+  `/invitado.html` y `/healthz` pasan siempre por el Worker (`run_worker_first`).
+  `/j/<id>` valida el id y responde `invitado.html` con `script-src 'self'`
+  (sin scripts en línea) y nada de terceros; `/invitado.html` devuelve `404`.
+  Cuando `ALLOW_DIAG = "1"` (solo en `[env.staging]` o `localhost`), el Worker
+  inyecta `data-debug="1"` en `<html>`.
 - Por el enlace corto (`/<alias>#4827` o `#c=4827`, el alias sin importar
   mayúsculas), la página pide `/a/<alias>` y entra con el `room` real, el
   nombre y la nota que da el Worker; con `404` muestra «Esta frecu no está al
@@ -123,22 +142,24 @@ framework de UI:
   la vista previa: por alias, `https://join.frecu.app/<alias>#<código>`; por
   `/j/<id>`, el enlace largo de la página.
 
-- `relay=1` (**solo para pruebas de consumo**): obliga a que todos los
+- `relay=1` (**solo para pruebas de consumo, habilitado únicamente con
+  `data-debug="1"` / staging / `localhost`**): obliga a que todos los
   enlaces WebRTC del invitado (voz y audio compartido) usen solo candidatos del
   relé TURN (`iceTransportPolicy: 'relay'`), para medir el peor caso de datos.
-  Va en el fragmento o en la consulta: `/<alias>#4827&relay=1` (el fragmento del
-  alias es el código; también `?relay=1`), `/j/<id>#c=4827&relay=1`. Deja una
-  línea en la consola y una etiqueta «relay» discreta abajo a la izquierda. Un
-  enlace compartido normal nunca la lleva; sin ella, nada cambia. Solo sirve en
-  frecus por internet (las locales no dan TURN). La app tiene su equivalente
-  con `--dart-define=FRECU_FORCE_RELAY=true`.
+  En producción (`ALLOW_DIAG = "0"`) se ignora. Va en el fragmento o en la
+  consulta: `/<alias>#4827&relay=1`, `/j/<id>#c=4827&relay=1`. Deja una
+  línea en la consola y una etiqueta «relay» discreta abajo a la izquierda. La
+  app tiene su equivalente con `--dart-define=FRECU_FORCE_RELAY=true`.
 
-- `diag=1` (**solo para pruebas reales**): registro de diagnóstico en el
-  propio navegador (`guest/diag.ts`). Va en la consulta, antes del fragmento:
-  `https://join.frecu.app/<alias>?diag=1#4827` o `/j/<id>?diag=1#c=…`. Queda
-  activo en ese navegador para las próximas cargas (marca `frecu.diag` en
-  `localStorage`); también se activa con `localStorage.setItem('frecu.diag','1')`
-  y se apaga con `frecuDiag.off()`. Apagado no cambia nada ni escribe nada.
+- `diag=1` (**solo para pruebas reales, habilitado únicamente con
+  `data-debug="1"` / staging / `localhost`**): registro de diagnóstico en el
+  propio navegador (`guest/diag.ts`, con guardado diferido de 2 s en
+  `localStorage`). En producción (`ALLOW_DIAG = "0"`) se ignora. Va en la
+  consulta, antes del fragmento: `https://staging-join.frecu.app/<alias>?diag=1#4827`
+  o `/j/<id>?diag=1#c=…`. Queda activo en ese navegador para las próximas cargas
+  (marca `frecu.diag` en `localStorage`); también se activa con
+  `localStorage.setItem('frecu.diag','1')` y se apaga con `frecuDiag.off()`.
+  Apagado no cambia nada ni escribe nada.
   - Guarda líneas `<hora ISO con ms> <evento> clave=valor …` en `localStorage`
     bajo `frecu.diag.log`, con tope de 1,5 MB (descarta lo más viejo).
   - Leerlo desde la consola (en Android, `chrome://inspect`; en iPhone, Safari
@@ -205,16 +226,15 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    npx wrangler deploy
    ```
 
-   El Worker se sirve en `https://join.frecu.app`: `routes` en `wrangler.toml`
-   lo declara como dominio personalizado (`custom_domain = true`) y Cloudflare
-   crea el DNS y el certificado al publicar, si la zona `frecu.app` está en la
-   misma cuenta. Sigue también en `https://frecu-cloud.<tu-subdominio>.workers.dev`
-   (la URL que imprime Wrangler) para las versiones de la app compiladas con ella:
-   `workers_dev = true` en `wrangler.toml` la mantiene, porque sin esa línea
-   Wrangler 4 la desactiva al publicar con `routes`.
-   `preview_urls = false` desactiva las Preview URLs (direcciones públicas por
-   versión en workers.dev), que Frecu no usa.
-   El Durable Object usa SQLite, que está incluido en el plan gratis.
+   El Worker se sirve únicamente en `https://join.frecu.app` (`routes` con
+   `custom_domain = true`): `workers_dev = false` y `preview_urls = false`
+   desactivan las URLs públicas de `workers.dev` y Preview URLs para no evadir
+   el WAF ni el rate limiting del dominio principal. Para pruebas previas existe
+   el entorno `[env.staging]` en `https://staging-join.frecu.app`
+   (`npx wrangler deploy --env staging`, con `ALLOW_DIAG = "1"` y la huella
+   Android de depuración). El Durable Object usa SQLite; para producción se
+   recomienda el plan Workers Paid (USD 5/mes) con alertas y WAF configurados en
+   el panel de Cloudflare.
 
 ## Pasar la URL a la app
 
@@ -225,8 +245,8 @@ funciona la red local:
 flutter run --dart-define=FRECU_CLOUD_URL=https://join.frecu.app
 ```
 
-Lo mismo para `flutter build apk` / `flutter build ipa`. Las versiones ya
-compiladas con la URL de workers.dev siguen funcionando: es el mismo Worker.
+Lo mismo para `flutter build apk` / `flutter build ipa`. Para probar contra
+staging usa `https://staging-join.frecu.app`.
 
 ## Abrir la app desde el enlace
 
@@ -235,11 +255,11 @@ tocar `join.frecu.app/j/<id>#…` o `join.frecu.app/<alias>#…` abre Frecu, si
 está instalada, en vez del navegador:
 
 - `assetlinks.json` (Android): paquete `com.frecu.frecu` y las huellas SHA-256
-  de `ANDROID_CERT_SHA256`. **Hoy solo lleva la huella de la clave de
-  depuración** del Mac de desarrollo, que firma todas las compilaciones. Antes
-  de publicar en Play hay que agregar la de Play App Signing (*Play Console →
-  Integridad de la app → Firma de apps*) y la de la clave de subida si se
-  reparten compilaciones fuera de Play, y quitar la de depuración.
+  leídas de la variable de entorno `ANDROID_CERT_SHA256` (separadas por coma).
+  En producción (`[vars]`) va vacía hasta configurar la huella real de Play App
+  Signing (*Play Console → Integridad de la app → Firma de apps*, más la clave
+  de subida si se distribuyen APK fuera de Play). La huella de depuración del
+  Mac vive únicamente en `[env.staging.vars]`.
 - `apple-app-site-association` (iOS): App ID `6C8T355C66.com.frecu.frecu`
   con las rutas `/j/*` y `/??????`.
 
