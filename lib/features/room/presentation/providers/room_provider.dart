@@ -32,6 +32,7 @@ import 'package:frecu/features/room/domain/usecases/ask_room_notifications.dart'
 import 'package:frecu/features/room/domain/usecases/assign_room_note.dart';
 import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
+import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -60,7 +61,18 @@ TurnCredentialsDataSource turnCredentials(Ref ref) =>
 ForegroundServiceDataSource foregroundServiceDataSource(Ref ref) {
   final dataSource = ForegroundServiceDataSource(texts: roomNotificationTexts);
   unawaited(dataSource.init());
-  ref.onDispose(dataSource.dispose);
+  ref
+    ..onDispose(dataSource.dispose)
+    ..listen(
+      preferencesProvider,
+      (_, next) {
+        final enabled = next.asData?.value.lockScreenControls;
+        if (enabled != null) {
+          unawaited(dataSource.setLockScreenControls(enabled: enabled));
+        }
+      },
+      fireImmediately: true,
+    );
   if (dataSource.isAvailable) {
     // Android 14+ no deja arrancarlo desde segundo plano: al volver al
     // frente se reintenta si hay frecu y no está en primer plano.
@@ -171,8 +183,8 @@ Future<String?> localIp(Ref ref) {
 DateTime Function() roomClock(Ref ref) => DateTime.now;
 
 /// Cada cuánto se renuevan las credenciales TURN de una frecu por internet:
-/// el punto de encuentro las da por 4 h.
-const Duration turnRenewalInterval = Duration(hours: 3, minutes: 30);
+/// el punto de encuentro las da por 1 h (`TURN_TTL_SECONDS = 3600`).
+const Duration turnRenewalInterval = Duration(minutes: 50);
 
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;

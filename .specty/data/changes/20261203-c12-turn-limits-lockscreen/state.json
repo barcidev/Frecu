@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261203-c12-turn-limits-lockscreen",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c12-turn-limits-lockscreen",
   "baseCommit": "00b1b6828bcaa863ca0b3d975ad0eccbf72db3cb",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c51c4d823581c7e66b3a8bcea9e00b92a1bc41a6f837ca5c6484aff50c15fb9e",
+    "at": "2026-12-03T18:32:20.152Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 2,
+      "baseCommit": "a430d2399484dcec2dd5d4d71ceb6b14273cfb83",
+      "startedAt": "2026-12-03T18:32:20.731Z",
+      "doneAt": "2026-12-03T18:36:47.804Z",
+      "summary": "Tope HTTP 64 KB y X-Frecu-App-Version en TurnCredentialsDataSource, turnRenewalInterval a 50 min y sincronizacion de lockScreenControls en ForegroundServiceDataSource"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 4,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:c51c4d823581c7e66b3a8bcea9e00b92a1bc41a6f837ca5c6484aff50c15fb9e",
-    "at": "2026-12-03T18:32:20.152Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -44,7 +44,7 @@ Acotar a 64 KB la lectura HTTP y enviar la cabecera `X-Frecu-App-Version` en `Tu
 
 ## Tareas
 
-- [ ] T1: Endurecer `TurnCredentialsDataSource`, actualizar `turnRenewalInterval` a 50 min, enlazar `lockScreenControls` y verificar la suite completa
+- [x] T1: Endurecer `TurnCredentialsDataSource`, actualizar `turnRenewalInterval` a 50 min, enlazar `lockScreenControls` y verificar la suite completa
   - files: lib/features/room/data/datasources/turn_credentials_datasource.dart, lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/turn_credentials_datasource_test.dart, test/features/room/presentation/turn_renewal_test.dart, test/features/room/data/foreground_service_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test
