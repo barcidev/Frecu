@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c1-cloud-web-hardening",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c1-cloud-web-hardening",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:c2a4bdc1763df36314388f23ed969f1a47c88889bb0286e27ed280de9b0f63fe",
@@ -65,12 +65,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d421a4f97efa71fefbfe9ee4b4a4b7f1d24a72ef",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:48:04.741Z",
       "doneAt": "2026-12-03T10:49:39.266Z",
-      "summary": "Agregada suite dedicada cloud/test/hardening.test.ts cubriendo AC1-AC12 y verificado typecheck, tests, npm audit y ausencia de sourcemaps"
+      "summary": "Agregada suite dedicada cloud/test/hardening.test.ts cubriendo AC1-AC12 y verificado typecheck, tests, npm audit y ausencia de sourcemaps",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -82,5 +82,6 @@
     "AC": 12,
     "T": 4,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T10:50:22.481Z"
 }

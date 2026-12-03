@@ -15,3 +15,7 @@
 {"ts":"2026-12-03T10:48:04.741Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.started","data":{"task":"T4","baseCommit":"d421a4f97efa71fefbfe9ee4b4a4b7f1d24a72ef"}}
 {"ts":"2026-12-03T10:49:39.175Z","actor":"specty","event":"task.verified","data":{"task":"T4","cmd":"cd cloud && npm run typecheck && npm test && npm audit && test ! -f build/public/invitado.js.map","exit":0,"ms":5026,"tree":"sha256:1da431d9de33ecb0191426c3e2d5b680d167c94e9cda513c17c428a64119e26b"}}
 {"ts":"2026-12-03T10:49:39.268Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.completed","data":{"task":"T4","summary":"Agregada suite dedicada cloud/test/hardening.test.ts cubriendo AC1-AC12 y verificado typecheck, tests, npm audit y ausencia de sourcemaps"}}
+{"ts":"2026-12-03T10:50:22.482Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"spec.proposed","data":{"revision":2,"hash":"sha256:8edc54d96afbceb6c87f5a7245014f4a7deed70fe197e62c514016bc8e85734f","size":"L","warnings":1}}
+{"ts":"2026-12-03T10:53:33.767Z","actor":"specty","event":"change.verified","data":{"cmd":"flutter analyze && flutter test","exit":0,"ms":188945,"tree":"sha256:4a203c573fb4946f081f7784b2634c8474c9493f4d9f7a1223f82e09819c8205"}}
+{"ts":"2026-12-03T10:53:34.554Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.accepted","data":{"revision":2,"delegated":true}}
+{"ts":"2026-12-03T10:53:34.659Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.closed","data":{"delegated":true}}

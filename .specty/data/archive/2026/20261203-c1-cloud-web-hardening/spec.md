@@ -75,3 +75,25 @@ Endurecer la seguridad, estabilidad, rendimiento y observabilidad del Worker `fr
   - files: cloud/test/hardening.test.ts
   - ac: AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12
   - verify: cd cloud && npm run typecheck && npm test && npm audit && test ! -f build/public/invitado.js.map
+
+## Cierre
+
+### Resumen
+
+Se endureció el Worker `frecu-cloud` cubriendo los hallazgos SEC-001, SEC-002, SEC-003, SEC-005, SEC-009 (cloud), SEC-010, SEC-014 (build sin sourcemaps y `ALLOW_DIAG`), SEC-015 (cloud), SEC-016 (`ws`), PERF-001, FUNC-003 y OPS-001. Se añadieron `ROOM_LIMITER` y `ALIAS_LIMITER`, TTL TURN de 3600 s con `AbortSignal.timeout(4000)`, admisión explícita `admit` para TURN, autenticación Bearer con `crypto.subtle.timingSafeEqual`, control estricto de turnos/relevos (`handover`, `successors` hasta 16, marca `w: true` por `Origin`), hash de prefijo `/64` con lockout 15/min -> 30 s, huellas `ANDROID_CERT_SHA256` por entorno, entorno `[env.staging]` con `workers_dev = false`, HSTS + `nosniff` en todas las respuestas HTTP, validación de `Origin` WebSocket, `404` en `/invitado.html` y alias inexistentes, caché breve de 5 s en `GET /<alias>`, `X-Frecu-App-Version` (`426`) y `GET /healthz`.
+
+### Desviaciones
+
+- Se extrajo `cloud/src/room_auth.ts` (solicitud de alcance S1 aprobada en T2) para mantener `cloud/src/room.ts` por debajo del límite de 500 líneas y de complejidad ciclomática <= 10.
+
+### Decisiones
+
+- `ALLOW_DIAG = "1"` en staging se propaga al invitado web mediante el atributo `data-debug="1"` en `<html>` vía `HTMLRewriter`, evitando scripts en línea y conservando `script-src 'self'` de la CSP.
+- En producción (`ANDROID_CERT_SHA256 = ""`), `/.well-known/assetlinks.json` devuelve `[]` para no exponer la huella debug ni declaraciones sin certificado.
+- En `GET /<alias>`, el caché en `caches.default` usa `public, max-age=5` en copia clonada y conserva `Cache-Control: no-store` para alias activos (200) y `public, max-age=10` para alias inexistentes (404).
+
+### Pendientes
+
+- Los clientes móviles (cortes paralelos) deben enviar el secreto del anfitrión en `Authorization: Bearer <secret>` y los sobres `admit`, `handover` y `successors`.
+- El corte C6 (`20261203-c6-guest-web-privacidad`) leerá `data-debug="1"` en `<html>` para habilitar `relay=1`/`?diag=1` solo en staging/local y cubrirá las partes de invitado web y `frecu-web`.
+- Configurar `ANDROID_CERT_SHA256` con la huella SHA-256 de Play App Signing antes del despliegue final a producción.
