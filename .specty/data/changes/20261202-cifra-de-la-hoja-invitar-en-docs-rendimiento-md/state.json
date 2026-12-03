@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261202-cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "feature/cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
+  "baseCommit": "55e24456e6f38d389cf1608ea204a6be5c167f69",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e3fa8ccc812919723954400e566feebd8331daed9b9f5db5164fc63b953493e3",
+    "at": "2026-12-03T03:12:09.061Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
