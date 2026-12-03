@@ -1,76 +1,75 @@
 import { DurableObject } from "cloudflare:workers";
 import { releaseAlias, reserveAlias } from "./alias";
-import { type IpFamily, ipNetwork } from "./ip";
+import type { IpFamily } from "./ip";
+import {
+  MAX_MESSAGE_BYTES,
+  MAX_SUCCESSORS,
+  ROOM_INFO_NAME_MAX,
+  ROOM_LOCKOUT_MS,
+  ROOM_REJECT_LIMIT,
+  ROOM_REJECT_WINDOW_MS,
+  evaluateHostAuth,
+  ipKey,
+  ipKeys,
+  ipOf,
+  lockoutRemainingSeconds,
+  nextLockoutState,
+  parseEnvelope,
+  parseHandoverEnvelope,
+  parseHostClaim,
+  parseRoomInfo,
+  parseSuccessorsEnvelope,
+  randomId,
+  roomIdOf,
+  sha256Hex,
+  timingSafeHexEqual,
+  utf8Length,
+  type GuestLockout,
+  type HandoverGrant,
+  type IpKeys,
+  type RoomInfo,
+} from "./room_auth";
 
-/** Tamaño máximo de un mensaje de texto, en bytes. */
-export const MAX_MESSAGE_BYTES = 64 * 1024;
+export {
+  MAX_MESSAGE_BYTES,
+  MAX_SUCCESSORS,
+  ROOM_INFO_NAME_MAX,
+  ROOM_LOCKOUT_MS,
+  ROOM_REJECT_LIMIT,
+  ROOM_REJECT_WINDOW_MS,
+  ipKey,
+  ipOf,
+  parseRoomInfo,
+  sha256Hex,
+  timingSafeHexEqual,
+  type RoomInfo,
+};
 
-/** Tope de invitados con `join` simultáneos por sala. */
 export const MAX_GUESTS = 16;
-
-/** Tope de sockets de invitado que aún no enviaron su `join`. */
 export const MAX_PENDING_GUESTS = 16;
-
-/** Plazo para que un socket de invitado envíe su `join`; si no, se cierra. */
+export const LOCKOUT_CODE = 4029;
 export const JOIN_TIMEOUT_MS = 10 * 1000;
-
-/** Cierre de un socket de invitado que no empezó con un `join` a tiempo. */
-const NO_JOIN_CODE = 1008;
-
-/** Cierre de un `join` que llega con la sala ya llena. */
-const FULL_CODE = 1013;
-
-/**
- * Latido corto de los invitados: el Durable Object lo responde solo
- * ([BEAT_ACK]) sin despertar ni llegar al anfitrión.
- */
 export const BEAT = '{"type":"beat"}';
 export const BEAT_ACK = '{"type":"beat_ack"}';
-
-/** Tiempo sin anfitrión tras el cual la sala olvida su secreto. */
 export const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Gracia tras caer un anfitrión con turno: los invitados siguen abiertos
- * mientras el sucesor toma la sala.
- */
 export const HOST_GRACE_MS = 10 * 1000;
-
-/**
- * Código con que el anfitrión cierra su socket al cerrar la frecu a propósito:
- * la sala se cierra sin gracia ni traspaso.
- */
 export const HOST_CLOSED_CODE = 4001;
 
-/** Aviso a los invitados de que el anfitrión se cayó y empieza la gracia. */
+const NO_JOIN_CODE = 1008;
+const FULL_CODE = 1013;
 const HOST_LOST = JSON.stringify({ t: "host_lost" });
-
-/** Largo máximo del nombre público de la frecu (`room_info`). */
-export const ROOM_INFO_NAME_MAX = 60;
-
-/** Semitonos de la nota de la frecu (0–23 desde Do4), como `RoomNote`. */
-const NOTE_SEMITONES = 24;
-
-/** Turno: entero de 1 en adelante. */
-const TERM = /^[1-9][0-9]{0,8}$/;
-
 const HOST_TAG = "host";
 const GUEST_TAG = "guest";
 const SECRET_KEY = "secretHash";
 const TERM_KEY = "term";
 const GRACE_KEY = "grace";
+const HANDOVER_KEY = "handover";
+const SUCCESSORS_KEY = "successors";
+const LOCKOUT_KEY = "guestLockout";
 const ROOM_ID_KEY = "roomId";
 const ALIAS_KEY = "alias";
 const INFO_KEY = "info";
-/** La frecu se cerró a propósito: no la retoma nadie. */
 const CLOSED_KEY = "closed";
-
-/** Lo que cualquiera con el alias puede ver de la frecu (sin el código). */
-export interface RoomInfo {
-  name?: string;
-  /** Semitonos de la nota (0–23 desde Do4). */
-  n?: number;
-}
 
 /** Datos públicos de la sala para `GET /a/<alias>`. */
 export interface PublicRoomInfo extends RoomInfo {
@@ -78,68 +77,44 @@ export interface PublicRoomInfo extends RoomInfo {
   alias?: string;
 }
 
-/**
- * `k`: hash de la IP exacta del socket ([ipKey]), el del sobre `open`. `n`:
- * hash de su red ([ipNetwork]: la IPv4 exacta o el /64 de la IPv6) y `f`: su
- * familia, para `POST /turn`; nunca se guarda la IP en claro. Un invitado
- * está `pending` desde que llega (`at`) hasta su `join`: no ocupa plaza ni
- * el anfitrión sabe de él.
- */
 type Attachment =
   | ({ role: "host"; retired?: boolean; term?: number } & IpKeys)
-  | ({ role: "guest"; c: string; closing?: boolean; pending?: boolean; at?: number } & IpKeys);
+  | ({
+      role: "guest";
+      c: string;
+      closing?: boolean;
+      pending?: boolean;
+      admitted?: boolean;
+      w?: boolean;
+      at?: number;
+    } & IpKeys);
 
-/** Los hashes de la IP de un socket ([ipKeys]). */
-interface IpKeys {
-  k?: string;
-  n?: string;
-  f?: IpFamily;
-}
-
-/**
- * Quién pide `POST /turn`: alguien de la sala, una sala sin anfitrión o un
- * extraño, con su familia de IP y si la sala tiene sockets de la otra (para
- * medir a los miembros que llegan por IPv4 con socket IPv6 o al revés).
- */
+/** Quién pide `POST /turn`: miembro admitido, sala sin anfitrión o extraño. */
 export type TurnAccess =
   | { kind: "member" }
   | { kind: "no_host" }
   | { kind: "stranger"; family?: IpFamily; otherFamilyInRoom: boolean };
 
-/**
- * Una sala: relé en estrella entre un anfitrión y sus invitados.
- *
- * El anfitrión es la autoridad de la frecu (valida el código, asigna ids,
- * enruta). Aquí solo se guarda el SHA-256 del secreto del anfitrión y se
- * pasan sobres `open` / `msg` / `close`. Los invitados nunca se hablan entre
- * sí.
- *
- * El anfitrión que se conecta con su turno (`term`) admite traspaso: si se
- * cae, sus invitados esperan [HOST_GRACE_MS] a que otro con el mismo secreto
- * y un turno mayor tome la sala. Un turno menor que el vigente se rechaza.
- *
- * Mientras está al aire, la sala tiene un alias corto (`7KQ2X9`) reservado en
- * el Durable Object `Alias`: se le manda al anfitrión al conectar (el mismo al
- * reconectar o en un traspaso) y se libera cuando la frecu se cierra. El
- * anfitrión publica el nombre y la nota con `room_info`, que no se reenvía.
- */
+/** Una sala: relé en estrella entre un anfitrión y sus invitados. */
 export class Room extends DurableObject<Env> {
+  private lastInfo?: RoomInfo;
+  private lockout?: GuestLockout;
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(BEAT, BEAT_ACK));
   }
 
-  /**
-   * Si [ip] es de la red de un socket abierto en la sala (el anfitrión vigente
-   * o un invitado que no se fue): la misma IPv4 o el mismo /64 de IPv6. Así
-   * solo los miembros reciben credenciales TURN. Un socket sin `n` (abierto
-   * antes de guardarlo) se compara por la IP exacta.
-   */
+  /** Solo otorga acceso TURN al anfitrión vigente o invitados con `admitted === true`. */
   async turnAccess(ip: string): Promise<TurnAccess> {
     const host = this.currentHost();
     if (host === undefined) return { kind: "no_host" };
     const keys = await ipKeys(ip);
-    const sockets = [host, ...this.openGuests()].map(attachmentOf);
+    const admittedGuests = this.openGuests().filter((ws) => {
+      const att = attachmentOf(ws);
+      return att?.role === "guest" && att.admitted === true;
+    });
+    const sockets = [host, ...admittedGuests].map(attachmentOf);
     const member = sockets.some((att) =>
       att?.n === undefined ? att?.k === keys.k : att.n === keys.n,
     );
@@ -149,7 +124,6 @@ export class Room extends DurableObject<Env> {
     return { kind: "stranger", family: keys.f, otherFamilyInRoom };
   }
 
-  /** El id, el alias y los datos públicos de la sala (`undefined` si no tiene id). */
   async publicInfo(): Promise<PublicRoomInfo | undefined> {
     const room = await this.ctx.storage.get<string>(ROOM_ID_KEY);
     if (room === undefined) return undefined;
@@ -166,18 +140,14 @@ export class Room extends DurableObject<Env> {
   }
 
   private async acceptHost(request: Request): Promise<Response> {
-    const params = new URL(request.url).searchParams;
-    const claim = parseHostClaim(params.get("secret"), params.get("term"));
+    const claim = parseHostClaim(request);
     if (claim instanceof Response) return claim;
     if (await this.ctx.storage.get<boolean>(CLOSED_KEY)) {
       return new Response("Frecu cerrada", { status: 410 });
     }
-    const refused =
-      (await this.checkSecret(claim.secret)) ?? (await this.checkTerm(claim.term));
+    const refused = await this.authorizeHost(claim.secret, claim.term);
     if (refused !== undefined) return refused;
 
-    // Un anfitrión que reconecta, o el sucesor que toma la sala, reemplaza
-    // la conexión anterior; los invitados se cierran (volverán a entrar).
     for (const old of this.ctx.getWebSockets(HOST_TAG)) {
       old.serializeAttachment({ role: "host", retired: true });
       safeClose(old, 4000, "Anfitrión reemplazado");
@@ -198,14 +168,12 @@ export class Room extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /**
-   * El alias de la sala: el que ya tiene o uno nuevo reservado. Si la reserva
-   * falla, el anfitrión entra igual, sin alias.
-   */
   private async ensureAlias(roomId: string): Promise<string | undefined> {
-    await this.ctx.storage.put(ROOM_ID_KEY, roomId);
     const current = await this.ctx.storage.get<string>(ALIAS_KEY);
     if (current !== undefined) return current;
+    if ((await this.ctx.storage.get<string>(ROOM_ID_KEY)) !== roomId) {
+      await this.ctx.storage.put(ROOM_ID_KEY, roomId);
+    }
     try {
       const alias = await reserveAlias(this.env.ALIAS, roomId);
       if (alias !== undefined) await this.ctx.storage.put(ALIAS_KEY, alias);
@@ -217,101 +185,105 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  /** La frecu se cerró: libera su alias y olvida sus datos públicos. */
   private async releaseAlias(): Promise<void> {
     const alias = await this.ctx.storage.get<string>(ALIAS_KEY);
     const roomId = await this.ctx.storage.get<string>(ROOM_ID_KEY);
+    this.lastInfo = undefined;
     await this.ctx.storage.delete([ALIAS_KEY, INFO_KEY]);
     if (alias === undefined || roomId === undefined) return;
     try {
       await releaseAlias(this.env.ALIAS, alias, roomId);
     } catch (e) {
-      // `GET /a/<alias>` lo libera al ver que la sala ya no lo reconoce.
       console.error("No se pudo liberar el alias", e);
     }
   }
 
-  /** El primero reclama la sala con su secreto; otro secreto → 403. */
-  private async checkSecret(secret: string): Promise<Response | undefined> {
-    const hash = await sha256Hex(secret);
-    const stored = await this.ctx.storage.get<string>(SECRET_KEY);
-    if (stored === undefined) {
-      await this.ctx.storage.put(SECRET_KEY, hash);
-    } else if (stored !== hash) {
-      return new Response("La sala pertenece a otro anfitrión", {
-        status: 403,
-      });
-    }
-    return undefined;
-  }
-
-  /**
-   * Un turno menor que el vigente → 409; uno mayor pasa a ser el vigente.
-   * Sin turno (app anterior) cuenta como 0.
-   */
-  private async checkTerm(term: number | undefined): Promise<Response | undefined> {
-    const current = (await this.ctx.storage.get<number>(TERM_KEY)) ?? 0;
-    if ((term ?? 0) < current) {
-      return new Response("Otro anfitrión lleva la sala con un turno mayor", {
-        status: 409,
-      });
-    }
-    if (term !== undefined && term > current) {
-      await this.ctx.storage.put(TERM_KEY, term);
+  private async authorizeHost(
+    secret: string,
+    term: number | undefined,
+  ): Promise<Response | undefined> {
+    const decision = evaluateHostAuth({
+      incomingHash: await sha256Hex(secret),
+      term,
+      storedSecret: await this.ctx.storage.get<string>(SECRET_KEY),
+      currentTerm: (await this.ctx.storage.get<number>(TERM_KEY)) ?? 0,
+      inGrace: (await this.ctx.storage.get<boolean>(GRACE_KEY)) === true,
+      hasLiveHost: this.currentHost() !== undefined,
+      handover: await this.ctx.storage.get<HandoverGrant>(HANDOVER_KEY),
+      successors: (await this.ctx.storage.get<string[]>(SUCCESSORS_KEY)) ?? [],
+    });
+    if (!decision.ok) return decision.response;
+    if (decision.claim) {
+      await this.ctx.storage.put(SECRET_KEY, decision.claim.hash);
+      if (decision.claim.term !== undefined) await this.ctx.storage.put(TERM_KEY, decision.claim.term);
+    } else if (decision.rotate) {
+      await this.ctx.storage.put(SECRET_KEY, decision.rotate.newHash);
+      if (decision.rotate.nextTerm > 0) await this.ctx.storage.put(TERM_KEY, decision.rotate.nextTerm);
+      await this.ctx.storage.delete([HANDOVER_KEY, SUCCESSORS_KEY]);
     }
     return undefined;
   }
 
   private async acceptGuest(request: Request): Promise<Response> {
-    const host = this.currentHost();
-    if (host === undefined) {
+    if (this.currentHost() === undefined) {
       return new Response("La sala no tiene anfitrión", { status: 404 });
     }
-    if (this.openGuests().length >= MAX_GUESTS) {
-      return new Response("Sala llena", { status: 503 });
+    const retryAfter = await this.lockoutSeconds();
+    if (retryAfter > 0) {
+      return new Response("Demasiados intentos en esta sala", {
+        status: 429,
+        headers: { "Retry-After": String(retryAfter) },
+      });
     }
+    if (this.openGuests().length >= MAX_GUESTS) return new Response("Sala llena", { status: 503 });
     if (this.pendingGuests().length >= MAX_PENDING_GUESTS) {
       return new Response("Demasiadas conexiones sin join", { status: 503 });
     }
 
     const c = randomId();
     const keys = await ipKeys(ipOf(request));
+    const web = request.headers.has("Origin");
     const at = Date.now();
-
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [GUEST_TAG, guestTag(c)]);
-    server.serializeAttachment({ role: "guest", c, ...keys, pending: true, at } satisfies Attachment);
+    server.serializeAttachment({
+      role: "guest",
+      c,
+      ...keys,
+      pending: true,
+      ...(web ? { w: true } : {}),
+      at,
+    } satisfies Attachment);
     await this.scheduleJoinDeadline(at + JOIN_TIMEOUT_MS);
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /** La alarma suena a [deadline] salvo que ya haya una antes. */
   private async scheduleJoinDeadline(deadline: number): Promise<void> {
     const current = await this.ctx.storage.getAlarm();
     if (current === null || current > deadline) await this.ctx.storage.setAlarm(deadline);
   }
 
-  /**
-   * El primer mensaje de un invitado pendiente: con un `join` y plaza, el
-   * anfitrión recibe `open` y ese `join`; si no, se cierra sin avisarle.
-   */
-  private admit(ws: WebSocket, att: Extract<Attachment, { role: "guest" }>, message: string): void {
+  private async admit(
+    ws: WebSocket,
+    att: Extract<Attachment, { role: "guest" }>,
+    message: string,
+  ): Promise<void> {
     if (parseEnvelope(message)?.type !== "join") {
-      this.dropGuest(ws, NO_JOIN_CODE, "Se esperaba join");
-      return;
+      return this.dropGuest(ws, NO_JOIN_CODE, "Se esperaba join");
+    }
+    if ((await this.lockoutSeconds()) > 0) {
+      return this.dropGuest(ws, LOCKOUT_CODE, "Sala pausada temporalmente");
     }
     const host = this.currentHost();
     if (host === undefined || this.openGuests().length >= MAX_GUESTS) {
-      this.dropGuest(ws, FULL_CODE, "Sala llena");
-      return;
+      return this.dropGuest(ws, FULL_CODE, "Sala llena");
     }
-    const { c, k, n, f } = att;
-    ws.serializeAttachment({ role: "guest", c, k, n, f } satisfies Attachment);
-    host.send(JSON.stringify({ t: "open", c, k }));
+    const { c, k, n, f, w } = att;
+    ws.serializeAttachment({ role: "guest", c, k, n, f, ...(w ? { w: true } : {}) } satisfies Attachment);
+    host.send(JSON.stringify({ t: "open", c, k: n ?? k, ...(w ? { w: true } : {}) }));
     host.send(JSON.stringify({ t: "msg", c, d: message }));
   }
 
-  /** Cierra a los pendientes sin `join` en plazo y programa al siguiente. */
   private async expirePending(): Promise<void> {
     const now = Date.now();
     let next: number | undefined;
@@ -325,15 +297,10 @@ export class Room extends DurableObject<Env> {
     if (next !== undefined) await this.ctx.storage.setAlarm(next);
   }
 
-  override async webSocketMessage(
-    ws: WebSocket,
-    message: string | ArrayBuffer,
-  ): Promise<void> {
+  override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const att = attachmentOf(ws);
     if (att === undefined) return;
-
     if (typeof message !== "string") {
-      // Solo texto: el protocolo de Frecu es JSON.
       if (att.role === "guest") this.dropGuest(ws, 1003, "Solo texto");
       return;
     }
@@ -341,45 +308,76 @@ export class Room extends DurableObject<Env> {
       if (att.role === "guest") this.dropGuest(ws, 1009, "Mensaje demasiado grande");
       return;
     }
-
     if (att.role === "guest") {
       if (att.closing) return;
       if (att.pending) return this.admit(ws, att, message);
       this.currentHost()?.send(JSON.stringify({ t: "msg", c: att.c, d: message }));
       return;
     }
-
     if (att.retired) return;
     await this.onHostEnvelope(parseEnvelope(message));
   }
 
-  /** Un sobre del anfitrión: `room_info`, o `msg` / `close` hacia un invitado. */
   private async onHostEnvelope(envelope: Record<string, unknown> | undefined): Promise<void> {
     if (envelope === undefined) return;
     const { t, c, d } = envelope;
-    if (t === "room_info") {
-      await this.ctx.storage.put(INFO_KEY, parseRoomInfo(envelope));
-      return;
-    }
+    if (t === "room_info") return this.handleRoomInfo(envelope);
+    if (t === "handover") return this.handleHandover(envelope);
+    if (t === "successors") return this.handleSuccessors(envelope);
     if (typeof c !== "string") return;
     const guest = this.guestById(c);
     if (guest === undefined) return;
-    if (t === "msg" && typeof d === "string") {
-      try {
-        guest.send(d);
-      } catch {
-        // El invitado ya se fue; su cierre llegará por webSocketClose.
-      }
-    } else if (t === "close") {
-      this.dropGuest(guest, 1000, "Cerrado por el anfitrión", false);
+    await this.handleGuestCommand(t, guest, d);
+  }
+
+  private async handleRoomInfo(envelope: Record<string, unknown>): Promise<void> {
+    const next = parseRoomInfo(envelope);
+    const prev = this.lastInfo ?? (await this.ctx.storage.get<RoomInfo>(INFO_KEY));
+    this.lastInfo = next;
+    if (prev === undefined || prev.name !== next.name || prev.n !== next.n) {
+      await this.ctx.storage.put(INFO_KEY, next);
     }
   }
 
-  override async webSocketClose(
-    ws: WebSocket,
-    code: number,
-    reason: string,
-  ): Promise<void> {
+  private async handleHandover(envelope: Record<string, unknown>): Promise<void> {
+    const current = (await this.ctx.storage.get<number>(TERM_KEY)) ?? 0;
+    const grant = parseHandoverEnvelope(envelope, current);
+    if (grant !== undefined) await this.ctx.storage.put(HANDOVER_KEY, grant);
+  }
+
+  private async handleSuccessors(envelope: Record<string, unknown>): Promise<void> {
+    const hashes = parseSuccessorsEnvelope(envelope);
+    if (hashes !== undefined) await this.ctx.storage.put(SUCCESSORS_KEY, hashes);
+  }
+
+  private async handleGuestCommand(t: unknown, guest: WebSocket, d: unknown): Promise<void> {
+    if (t === "admit") {
+      this.markGuestAdmitted(guest);
+    } else if (t === "msg" && typeof d === "string") {
+      safeSend(guest, d);
+    } else if (t === "close") {
+      await this.closeGuestByHost(guest);
+    }
+  }
+
+  private markGuestAdmitted(guest: WebSocket): void {
+    const att = attachmentOf(guest);
+    if (att?.role === "guest" && !att.closing && !att.pending && !att.admitted) {
+      guest.serializeAttachment({ ...att, admitted: true } satisfies Attachment);
+    }
+  }
+
+  private async closeGuestByHost(guest: WebSocket): Promise<void> {
+    const att = attachmentOf(guest);
+    const unadmitted = att?.role === "guest" && !att.admitted;
+    this.dropGuest(guest, 1000, "Cerrado por el anfitrión", false);
+    if (unadmitted) {
+      this.lockout = nextLockoutState(await this.getLockout());
+      await this.ctx.storage.put(LOCKOUT_KEY, this.lockout);
+    }
+  }
+
+  override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
     safeClose(ws, code === 1005 || code === 1006 ? 1000 : code, reason);
     await this.onGone(ws, code);
   }
@@ -392,14 +390,15 @@ export class Room extends DurableObject<Env> {
   override async alarm(): Promise<void> {
     if (this.currentHost() !== undefined) return this.expirePending();
     if (await this.ctx.storage.get<boolean>(GRACE_KEY)) {
-      // Nadie tomó la sala en la gracia: se cierra como sin traspaso.
-      await this.ctx.storage.delete(GRACE_KEY);
+      await this.ctx.storage.delete([GRACE_KEY, HANDOVER_KEY, SUCCESSORS_KEY]);
       this.closeAllGuests(1001, "El anfitrión no volvió");
       await this.releaseAlias();
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
       return;
     }
     await this.releaseAlias();
+    this.lockout = undefined;
+    this.lastInfo = undefined;
     await this.ctx.storage.deleteAll();
   }
 
@@ -415,21 +414,20 @@ export class Room extends DurableObject<Env> {
     if (att.retired) return;
     ws.serializeAttachment({ ...att, retired: true } satisfies Attachment);
     if (code === HOST_CLOSED_CODE) {
-      // Cierre a propósito: sin gracia, y nadie la retoma por traspaso.
       await this.ctx.storage.put(CLOSED_KEY, true);
-      await this.ctx.storage.delete(GRACE_KEY);
+      await this.ctx.storage.delete([GRACE_KEY, HANDOVER_KEY, SUCCESSORS_KEY]);
       this.closeAllGuests(1000, "Frecu cerrada");
       await this.releaseAlias();
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
       return;
     }
     if (att.term === undefined) {
+      await this.ctx.storage.delete([HANDOVER_KEY, SUCCESSORS_KEY]);
       this.closeAllGuests(1001, "El anfitrión se desconectó");
       await this.releaseAlias();
       await this.ctx.storage.setAlarm(Date.now() + IDLE_CLEANUP_MS);
       return;
     }
-    // Con turno hay traspaso: los invitados esperan al sucesor.
     for (const guest of this.openGuests()) {
       try {
         guest.send(HOST_LOST);
@@ -441,7 +439,18 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(Date.now() + HOST_GRACE_MS);
   }
 
-  /** El anfitrión vigente (no reemplazado y con el socket abierto). */
+  private async getLockout(): Promise<GuestLockout> {
+    this.lockout ??= (await this.ctx.storage.get<GuestLockout>(LOCKOUT_KEY)) ?? {
+      rejects: [],
+      until: 0,
+    };
+    return this.lockout;
+  }
+
+  private async lockoutSeconds(): Promise<number> {
+    return lockoutRemainingSeconds(await this.getLockout());
+  }
+
   private currentHost(): WebSocket | undefined {
     return this.ctx.getWebSockets(HOST_TAG).find((ws) => {
       const att = attachmentOf(ws);
@@ -449,12 +458,10 @@ export class Room extends DurableObject<Env> {
     });
   }
 
-  /** Los invitados con `join` y el socket abierto: ocupan plaza. */
   private openGuests(): WebSocket[] {
     return this.liveGuests(false);
   }
 
-  /** Los sockets de invitado abiertos que aún no enviaron su `join`. */
   private pendingGuests(): WebSocket[] {
     return this.liveGuests(true);
   }
@@ -484,10 +491,6 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  /**
-   * Cierra a un invitado. Con [notifyHost] avisa al anfitrión con un sobre
-   * `close`; si el cierre lo pidió el anfitrión (o se fue), no hace falta.
-   */
   private dropGuest(ws: WebSocket, code: number, reason: string, notifyHost = true): void {
     const att = attachmentOf(ws);
     if (att?.role !== "guest" || att.closing) return;
@@ -497,56 +500,6 @@ export class Room extends DurableObject<Env> {
       this.currentHost()?.send(JSON.stringify({ t: "close", c: att.c }));
     }
   }
-}
-
-/** El secreto y el turno de un anfitrión que llega, o el 400 si no valen. */
-function parseHostClaim(
-  secret: string | null,
-  term: string | null,
-): { secret: string; term?: number } | Response {
-  if (secret === null || secret.length === 0 || secret.length > 256) {
-    return new Response("Secreto inválido", { status: 400 });
-  }
-  if (term !== null && !TERM.test(term)) {
-    return new Response("Turno inválido", { status: 400 });
-  }
-  return { secret, term: term === null ? undefined : Number(term) };
-}
-
-/**
- * Los datos públicos de un `room_info`: el nombre recortado (sin vacíos) y la
- * nota si es un semitono válido. Lo demás se descarta.
- */
-export function parseRoomInfo(message: Record<string, unknown>): RoomInfo {
-  const info: RoomInfo = {};
-  if (typeof message.name === "string") {
-    const name = Array.from(message.name.trim()).slice(0, ROOM_INFO_NAME_MAX).join("").trim();
-    if (name.length > 0) info.name = name;
-  }
-  const n = message.n;
-  if (typeof n === "number" && Number.isInteger(n) && n >= 0 && n < NOTE_SEMITONES) {
-    info.n = n;
-  }
-  return info;
-}
-
-/** El objeto JSON de [message], o `undefined` si no lo es. */
-function parseEnvelope(message: string): Record<string, unknown> | undefined {
-  try {
-    const envelope: unknown = JSON.parse(message);
-    if (typeof envelope === "object" && envelope !== null) {
-      return envelope as Record<string, unknown>;
-    }
-  } catch {
-    // No es JSON: se descarta.
-  }
-  return undefined;
-}
-
-/** El id de sala de la ruta `/rooms/<id>/host` (ya validado en el Worker). */
-function roomIdOf(request: Request): string {
-  const parts = new URL(request.url).pathname.split("/");
-  return parts[parts.length - 2];
 }
 
 function guestTag(c: string): string {
@@ -565,45 +518,10 @@ function safeClose(ws: WebSocket, code: number, reason: string): void {
   }
 }
 
-function randomId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return toHex(bytes);
-}
-
-function utf8Length(text: string): number {
-  // Atajo: cada unidad UTF-16 ocupa a lo sumo 3 bytes en UTF-8.
-  if (text.length * 3 <= MAX_MESSAGE_BYTES) return text.length;
-  return new TextEncoder().encode(text).byteLength;
-}
-
-/** La IP de quien llega (`CF-Connecting-IP`), o vacía. */
-export function ipOf(request: Request): string {
-  return request.headers.get("CF-Connecting-IP") ?? "";
-}
-
-/** Hash corto de una IP (16 hex de SHA-256): el `k` de `open` y de `/turn`. */
-export async function ipKey(ip: string): Promise<string> {
-  return (await sha256Hex(ip)).slice(0, 16);
-}
-
-/** Los hashes de [ip] para el `Attachment`: IP exacta, red y familia. */
-async function ipKeys(ip: string): Promise<IpKeys> {
-  const network = ipNetwork(ip);
-  return {
-    k: await ipKey(ip),
-    n: await ipKey(network.key),
-    ...(network.family === undefined ? {} : { f: network.family }),
-  };
-}
-
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(text),
-  );
-  return toHex(new Uint8Array(digest));
-}
-
-function toHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+function safeSend(ws: WebSocket, data: string): void {
+  try {
+    ws.send(data);
+  } catch {
+    // El socket ya se fue; su cierre llegará por webSocketClose.
+  }
 }

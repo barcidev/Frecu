@@ -63,7 +63,7 @@ Endurecer la seguridad, estabilidad, rendimiento y observabilidad del Worker `fr
   - files: cloud/wrangler.toml, cloud/worker-configuration.d.ts, cloud/package.json, cloud/package-lock.json, cloud/guest/_headers
   - ac: AC1, AC4, AC5, AC7, AC8, AC9
   - verify: cd cloud && npm audit && npm run build && test ! -f build/public/invitado.js.map
-- [ ] T2: Endurecer Durable Object `Room` y adaptar sus pruebas de sala, traspaso y TURN
+- [x] T2: Endurecer Durable Object `Room` y adaptar sus pruebas de sala, traspaso y TURN
   - files: cloud/src/room.ts, cloud/test/worker.test.ts, cloud/test/handover.test.ts, cloud/test/host_close.test.ts, cloud/test/turn_network.test.ts
   - ac: AC1, AC2, AC3, AC6, AC10
   - verify: cd cloud && npm run typecheck
