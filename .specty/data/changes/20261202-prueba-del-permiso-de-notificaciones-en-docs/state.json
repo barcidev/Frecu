@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "20261202-prueba-del-permiso-de-notificaciones-en-docs",
+  "kind": "quick",
+  "phase": "implementing",
+  "branch": "feature/prueba-del-permiso-de-notificaciones-en-docs",
+  "baseCommit": "1c975a869855004d5e82c3ce7a71cb3a1387f06f",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b13562b51bbdafd7df339984b0fc0fb77f4fef434c1f3c98e909045d32af12d6",
+    "at": "2026-12-03T03:24:51.968Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
