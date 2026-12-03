@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-ruta-de-audio-solo-dentro-de-una-frecu-depende",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/ruta-de-audio-solo-dentro-de-una-frecu-depende",
   "baseCommit": "17e713d7afbd6c13b69218796eb2a3a83e009acf",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:32d078a1af3e69588f46b3b5ed85854537ec5596d59012aff3d06d75c8405a54",
@@ -42,12 +42,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5ff9a5c10ba9ff1573521195a2bbc357c2fc0e98",
+      "attempts": 1,
       "startedAt": "2026-12-03T02:05:33.208Z",
       "doneAt": "2026-12-03T02:08:14.742Z",
-      "summary": "La ruta de audio solo se aplica dentro de una frecu (_inRoom); fuera se recuerda y _prepareAudio la aplica al entrar. leaveMesh cancela _reapplyRoute y sube _routeTicket. Prueba nueva; F13/reloj y AC1 de setAudioRoute entran antes a la frecu"
+      "summary": "La ruta de audio solo se aplica dentro de una frecu (_inRoom); fuera se recuerda y _prepareAudio la aplica al entrar. leaveMesh cancela _reapplyRoute y sube _routeTicket. Prueba nueva; F13/reloj y AC1 de setAudioRoute entran antes a la frecu",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -59,5 +59,6 @@
     "AC": 10,
     "T": 1,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T02:08:35.957Z"
 }

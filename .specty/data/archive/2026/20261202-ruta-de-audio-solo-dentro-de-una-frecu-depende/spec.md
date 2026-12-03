@@ -54,3 +54,26 @@ Que Frecu no cambie la salida de audio del sistema cuando no hay frecu: hoy, tra
 ## Riesgos
 
 - R1: Una ruta pedida justo antes de entrar se recordaría sin aplicarse. Mitigación: `_prepareAudio` aplica `_activeAudioRoute` después de activar la sesión, y la prueba nueva comprueba que entrar con un Bluetooth conectado fuera de la frecu lo aplica.
+
+## Cierre
+
+### Resumen
+
+- `VoiceRepositoryImpl` solo toca la salida de audio del sistema dentro de una frecu (`_inRoom`: `_meshPeerId != null || _audio != null`). Fuera de ella, `setAudioRoute` y el manejador de dispositivos recuerdan la ruta y la emiten sin aplicarla, y la reaplicación por el gestor de audio de WebRTC no se programa. `_prepareAudio` aplica la ruta recordada al entrar (AC10).
+- `leaveMesh` cancela `_reapplyRoute` y sube `_routeTicket` en su parte síncrona. Ni la reaplicación de 250 ms pendiente ni un cambio que esperaba en la cola vuelven a fijar la ruta después de `deactivate()` (AC10).
+- Prueba nueva `audio_route_outside_room_test.dart`, con 6 casos: sin frecu, tras salir, al entrar, dentro de la frecu, reaplicación pendiente y cola. Las 6 fallaban antes del arreglo por llamadas a `setSpeakerphoneOn` o `setSpeakerphoneOnButPreferBluetooth`. `flutter analyze` no da avisos.
+
+### Desviaciones
+
+- Ninguna respecto al plan.
+
+### Decisiones
+
+- La comprobación va en `_enqueueAudioRoute`, al encolar: cubre a la vez `setAudioRoute` y el temporizador de reaplicación. Lo que ya estaba en cola al salir lo descarta el `_routeTicket`.
+- «Dentro de una frecu» incluye el tramo entre `initializeAudio` y `joinMesh` (`_audio` asignado), la misma condición que usan `leaveMesh` y `_handleWelcome`.
+- Las pruebas F13 y del reloj de `voice_mesh_test.dart`, y la AC1 de `setAudioRoute` de `voice_repository_test.dart`, comprobaban la ruta aplicada sin frecu, es decir, el comportamiento que corrige este corte. Ahora entran antes a la frecu y mantienen sus comprobaciones.
+
+### Pendientes
+
+- Probar en un Android real: tras salir de la frecu, conectar y desconectar audífonos Bluetooth no cambia el dispositivo de comunicación del sistema (llamadas y otras apps), y al volver a entrar la voz sale por ellos.
+- `voice_repository_impl.dart` tiene 673 líneas: la elección y aplicación de la ruta (`setAudioRoute`, la cola, la reaplicación y `_handleAudioDevicesChanged`) se puede sacar a una clase propia en `data/repositories`.
