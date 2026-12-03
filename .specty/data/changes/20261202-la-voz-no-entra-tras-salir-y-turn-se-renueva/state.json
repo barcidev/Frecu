@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-la-voz-no-entra-tras-salir-y-turn-se-renueva",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/la-voz-no-entra-tras-salir-y-turn-se-renueva",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -59,12 +59,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "7aaf62641728201b2db8c7a03d22a66e0a2a5694",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:29:20.362Z",
       "doneAt": "2026-12-03T01:34:22.716Z",
-      "summary": "RoomNotifier lleva una sesión de voz (_voiceSession) que suben _joinVoice y _leaveVoice; tras el fetch de TURN y tras watchParticipants().first sale si cambió o !ref.mounted, y relee localParticipantId antes de joinMesh"
+      "summary": "RoomNotifier lleva una sesión de voz (_voiceSession) que suben _joinVoice y _leaveVoice; tras el fetch de TURN y tras watchParticipants().first sale si cambió o !ref.mounted, y relee localParticipantId antes de joinMesh",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8ee9ba97fe43c27b518c3669751d4132e9c337fe",
+      "startedAt": "2026-12-03T01:34:23.059Z",
+      "doneAt": "2026-12-03T01:48:45.713Z",
+      "summary": "VoiceRepository.useIceServers cambia los ICE solo para enlaces nuevos; RoomNotifier renueva TURN cada 3,5 h y en cada welcome por internet, y descarta respuestas sin TURN o de otra sesión (pruebas con reloj falso)"
     }
   },
   "pending": {

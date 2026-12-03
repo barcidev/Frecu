@@ -167,6 +167,10 @@ Future<String?> localIp(Ref ref) {
 @riverpod
 DateTime Function() roomClock(Ref ref) => DateTime.now;
 
+/// Cada cuánto se renuevan las credenciales TURN de una frecu por internet:
+/// el punto de encuentro las da por 4 h.
+const Duration turnRenewalInterval = Duration(hours: 3, minutes: 30);
+
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;
 
@@ -184,9 +188,18 @@ class RoomNotifier extends _$RoomNotifier {
   /// tarde de la anterior (sus credenciales TURN) se descarta.
   int _voiceSession = 0;
 
+  /// Renueva las credenciales TURN de la frecu por internet antes de que
+  /// venzan ([turnRenewalInterval]).
+  Timer? _turnTimer;
+
+  /// Cada `welcome` de la frecu por internet, que también las renueva.
+  StreamSubscription<RoomStatus>? _welcomes;
+
   @override
   Room? build() {
-    ref.onDispose(_stopFollowingAlias);
+    ref
+      ..onDispose(_stopFollowingAlias)
+      ..onDispose(_stopTurnRenewal);
     _listenLifecycle();
     _sampleDiagnostics();
     return null;
@@ -503,13 +516,73 @@ class RoomNotifier extends _$RoomNotifier {
     final localId = rooms.localParticipantId;
     if (localId == null) return;
     unawaited(_joinMesh(rooms, voice, localId, iceServers, session));
+    if (internetId != null) _renewTurn(rooms, voice, internetId, session);
   }
 
-  /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca.
-  int _newVoiceSession() => ++_voiceSession;
+  /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca y
+  /// su renovación de TURN se para.
+  int _newVoiceSession() {
+    _stopTurnRenewal();
+    return ++_voiceSession;
+  }
 
   /// Si [session] sigue siendo la sesión de voz de la frecu activa.
   bool _isVoiceSession(int session) => ref.mounted && session == _voiceSession;
+
+  /// Mientras dure la sesión de voz [session] de la frecu por internet
+  /// [internetId], pide credenciales TURN nuevas cada [turnRenewalInterval]
+  /// y en cada `welcome` (al reconectar o al tomar la frecu), y se las da a
+  /// [voice] para los enlaces que se creen después; los vivos siguen igual.
+  /// Una respuesta sin TURN (el punto de encuentro falló) no reemplaza las
+  /// que había.
+  void _renewTurn(
+    RoomRepository rooms,
+    VoiceRepository voice,
+    String internetId,
+    int session,
+  ) {
+    Future<void> renew() async {
+      try {
+        final servers = await ref
+            .read(turnCredentialsProvider)
+            .fetch(internetId);
+        if (_isVoiceSession(session) && _carriesTurn(servers)) {
+          voice.useIceServers(servers);
+        }
+      } on Object catch (error, stackTrace) {
+        AppLogger.w('Could not renew the TURN credentials', error, stackTrace);
+      }
+    }
+
+    _turnTimer = Timer.periodic(turnRenewalInterval, (_) => unawaited(renew()));
+    try {
+      // `watchStatus` empieza con el estado actual; después, cada
+      // `connected` es un `welcome`.
+      _welcomes = rooms.watchStatus().skip(1).listen(
+        (status) {
+          if (status == const RoomStatus.connected()) unawaited(renew());
+        },
+        onError: (Object error) =>
+            AppLogger.w('Room status error while renewing TURN: $error'),
+      );
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not follow the room welcomes', error, stackTrace);
+    }
+  }
+
+  void _stopTurnRenewal() {
+    _turnTimer?.cancel();
+    _turnTimer = null;
+    unawaited(_welcomes?.cancel());
+    _welcomes = null;
+  }
+
+  /// Si [servers] trae algún TURN (`turn:` o `turns:`).
+  static bool _carriesTurn(List<IceServer> servers) => servers.any(
+    (server) => server.urls.any(
+      (url) => url.startsWith('turn:') || url.startsWith('turns:'),
+    ),
+  );
 
   Future<void> _joinMesh(
     RoomRepository rooms,

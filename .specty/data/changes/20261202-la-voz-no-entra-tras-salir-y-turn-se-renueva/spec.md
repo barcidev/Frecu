@@ -63,7 +63,7 @@ Que salir de una frecu, o entrar a otra, mientras la voz aún se prepara no deje
   - files: lib/features/room/presentation/providers/room_provider.dart, test/features/room/presentation/voice_join_race_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/presentation/voice_join_race_test.dart test/features/room/presentation/voice_polling_lifecycle_test.dart
-- [ ] T3: Renovación de las credenciales TURN para los enlaces nuevos
+- [x] T3: Renovación de las credenciales TURN para los enlaces nuevos
   - files: lib/features/room/domain/repositories/voice_repository.dart, lib/features/room/data/repositories/voice_repository_impl.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/turn_renewal_voice_test.dart, test/features/room/presentation/turn_renewal_test.dart
   - ac: AC9
   - verify: flutter test test/features/room

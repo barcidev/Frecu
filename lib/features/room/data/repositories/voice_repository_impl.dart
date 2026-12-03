@@ -237,14 +237,7 @@ class VoiceRepositoryImpl
       _iceServers = iceServers;
     }
     // Los enlaces nuevos (también los de quien llega después) los usan.
-    _peerConnection.iceServers = [
-      for (final server in _iceServers)
-        {
-          'urls': server.urls,
-          if (server.username != null) 'username': server.username,
-          if (server.credential != null) 'credential': server.credential,
-        },
-    ];
+    _peerConnection.iceServers = _iceMaps(_iceServers);
     if (localPeerId.isEmpty) return;
     if (localPeerId == _meshPeerId) {
       if (upgradedIce) await _upgradeIceLinks(localPeerId, peerIds);
@@ -279,6 +272,24 @@ class VoiceRepositoryImpl
       _announce();
     }
   }
+
+  @override
+  void useIceServers(List<IceServer> iceServers) {
+    if (_meshPeerId == null || iceServers.isEmpty) return;
+    // Sin `setConfiguration`: solo los enlaces que se creen desde ahora.
+    _iceServers = iceServers;
+    _peerConnection.iceServers = _iceMaps(iceServers);
+  }
+
+  /// [servers] como los pide `RTCPeerConnection`.
+  static List<Map<String, dynamic>> _iceMaps(List<IceServer> servers) => [
+    for (final server in servers)
+      {
+        'urls': server.urls,
+        if (server.username != null) 'username': server.username,
+        if (server.credential != null) 'credential': server.credential,
+      },
+  ];
 
   @override
   Future<void> leaveMesh() async {
