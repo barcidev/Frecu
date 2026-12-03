@@ -58,3 +58,26 @@ Si la frecu se cierra, o se sale de ella, mientras está abierto el permiso de c
 ## Riesgos
 
 - R1: Conceder el permiso de captura durante una reconexión ahora falla (A3). Mitigación: es un fallo de red que la hoja ya muestra; se vuelve a pedir al volver.
+
+## Cierre
+
+### Resumen
+
+- `ShareAudioRepositoryImpl`: `_stops` sube en cada `stop()` (también sin captura, y en `dispose`). Si cambió mientras se pedía el permiso de captura, o al conceder la señalización no está conectada, se suelta la captura y `start` devuelve `Failure.network()` sin marcar `_capturing`: el `welcome` de la frecu siguiente ya no llama a `_resumeSharing`.
+- `LocationSharing`: `_stops` sube en cada `stop()`, aunque no se comparta. `setSharing(on: true)` exige frecu (`localParticipantId`) y el mismo contador antes de pedir el permiso, antes de `startSharing()` y después; si se salió mientras arrancaba el GPS, llama a `stopSharing()` (que quita el tipo `location` del servicio) y devuelve `failed`.
+- Pruebas: dos AC1 en `share_audio_sender_test.dart` (permiso que espera en `FakeCapture.permission`), dos AC2 y una AC3 en `location_sharing_test.dart` (permiso y arranque del GPS que esperan, sin frecu) y una AC3 en `foreground_service_datasource_test.dart`. `flutter analyze` sin avisos en los archivos tocados y `flutter test` de `share_audio`, `location` y el servicio en verde (120).
+
+### Desviaciones
+
+- `foreground_service_datasource.dart` no cambió: `stopService` ya ponía `_locationActive = false` (hallazgo descartado, P450); solo se añadió la prueba que lo fija.
+- Se regeneró `lib/features/room/presentation/providers/room_provider.g.dart`, que develop tenía desactualizado (hashes de `foregroundServiceDataSource` y `roomNotifier`), porque `specty check` lo exigía.
+
+### Decisiones
+
+- Conceder el permiso de captura con la señalización caída (p. ej. reconectando) falla con un error de red y suelta la captura; la persona lo vuelve a pedir al volver.
+- «Compartir mi ubicación» sin frecu devuelve `failed` sin pedir el permiso.
+
+### Pendientes
+
+- Probarlo en teléfonos reales (cerrar la frecu con el permiso de captura o de ubicación abierto y entrar a otra) queda para C13.
+- AC4 no tiene prueba con su id: lo cubren las pruebas existentes de audio compartido, ubicación y servicio, que siguen en verde.
