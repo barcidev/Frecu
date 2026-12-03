@@ -67,12 +67,21 @@ La epica divide los 25 hallazgos en 9 cortes verticales (cada uno <= 14 archivos
 - C4: Endurecimiento del servidor local de senalizacion, protocolo, ubicacion GPS y pendingIce
   - ac: AC2, AC3, AC6, AC7, AC12, AC13
   - depends: C1, C2, C3
-- C7: Cliente cloud, traspaso seguro, HTTP acotado y controles en pantalla bloqueada en Flutter
-  - ac: AC1, AC2, AC7, AC8, AC12, AC13
+- C10: Token secreto de reconexion (sessionToken) para proteger _heldSeat en SignalingServerDataSource y RoomRepositoryImpl
+  - ac: AC7
   - depends: C4
+- C11: Tope de 128 candidatos ICE pendientes y validacion de coordenadas GPS en cliente
+  - ac: AC6, AC12
+  - depends: C4
+- C12: Tope HTTP 64 KB y X-Frecu-App-Version en TURN, renovacion a 50 min y enlace de lockScreenControls
+  - ac: AC1, AC12, AC13
+  - depends: C2, C3, C4
+- C7: Cliente cloud con Authorization Bearer, secretos por heredero y orden seguro en _takeOver
+  - ac: AC2, AC7, AC8, AC13
+  - depends: C10
 - C5: Sincronizacion de documentacion de plataforma, protocolo y tiendas
   - ac: AC13
-  - depends: C1, C2, C3, C6, C8, C9, C4, C7
+  - depends: C1, C2, C3, C6, C8, C9, C4, C10, C11, C12, C7
 
 ## Riesgos
 

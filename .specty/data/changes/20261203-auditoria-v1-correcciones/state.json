@@ -5,11 +5,11 @@
   "phase": "implementing",
   "branch": "bugfix/auditoria-v1-correcciones",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 3,
+  "revision": 4,
   "approved": {
-    "revision": 3,
-    "hash": "sha256:e6705b4e18390a599a36e8fe69971b445424587aea863d37aa52b94b8ec41742",
-    "at": "2026-12-03T10:37:15.494Z",
+    "revision": 4,
+    "hash": "sha256:fc02ed45be5b7e79f3dc737e590373a1795e7097c15285b30ea7179681307dad",
+    "at": "2026-12-03T18:16:36.444Z",
     "by": "Jorge Palacio Barcinilla",
     "channel": "delegated"
   },
@@ -47,7 +47,7 @@
   "maxIds": {
     "A": 4,
     "AC": 13,
-    "C": 9,
+    "C": 12,
     "R": 3
   }
 }
