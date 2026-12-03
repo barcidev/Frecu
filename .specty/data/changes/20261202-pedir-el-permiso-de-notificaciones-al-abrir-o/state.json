@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "20261202-pedir-el-permiso-de-notificaciones-al-abrir-o",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/pedir-el-permiso-de-notificaciones-al-abrir-o",
+  "baseCommit": "f7ac68915e63886a002c6ffbb81de9df9216537c",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "7 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:61ffbbb79e52da59f765a2b629ec2cbda48da353285bea51e2bf54646894af1d",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:8f082388851080817233ee3464274c97fecb48e84cd873780e364fe681421675",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:b3e621929d925429d14f1d06dd76515512878dc5b46b8b4ae37c61e8a8e27a5e",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:584b24f06e25a7830ac1b4021888f78f07153a33a7656e592f2099e659488c5e",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:180f037bd391bddfbd7d5a89691ac4bcffb13f93f22848d6f522fc22ed3bb59b",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 7,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:83e12a59928100a821e3126bee5464313ad73a2c7b17594f176c482590362b09",
+    "at": "2026-12-03T03:06:10.058Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
