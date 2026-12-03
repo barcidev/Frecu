@@ -17,9 +17,13 @@ class _FakeConnection implements SignalingConnection {
   final List<SignalingMessage> received = [];
   final List<Map<String, dynamic>> rawReceived = [];
   bool closed = false;
+  bool admitted = false;
 
   @override
   final bool remote;
+
+  @override
+  bool get web => false;
 
   @override
   final String? remoteKey;
@@ -33,6 +37,11 @@ class _FakeConnection implements SignalingConnection {
     if (decoded is Map<String, dynamic>) rawReceived.add(decoded);
     final message = SignalingMessage.tryDecode(data);
     if (message != null) received.add(message);
+  }
+
+  @override
+  void admit() {
+    admitted = true;
   }
 
   @override

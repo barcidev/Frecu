@@ -18,6 +18,10 @@ class SuccessionLedger {
   String? _hostSecret;
   String? _hostId;
   final Map<String, RoomMember> _members = {};
+  final Set<String> _knownAddresses = {};
+
+  /// Si [address] perteneció alguna vez a la sucesión de esta sesión.
+  bool knowsAddress(String address) => _knownAddresses.contains(address);
 
   /// Turno vigente del anfitrión.
   int get term => _term;
@@ -49,17 +53,23 @@ class SuccessionLedger {
   /// Quien vuelve a su lugar heredado lo conserva, con su hora de llegada.
   void add(Participant participant, {String? address}) {
     if (participant.isHost) _hostId = participant.id;
+    final memberAddress = participant.isHost ? _hostAddress : address;
+    _rememberAddress(memberAddress);
+    _rememberAddress(address);
     _members[participant.id] = RoomMember(
       id: participant.id,
       displayName: participant.displayName,
       joinedAt: _members[participant.id]?.joinedAt ?? DateTime.now(),
-      address: participant.isHost ? _hostAddress : address,
+      address: memberAddress,
     );
   }
 
   /// Guarda el lugar heredado de [member] en una frecu que se toma, con su
   /// id y su hora de llegada, hasta que vuelva o se vaya.
-  void seed(RoomMember member) => _members[member.id] = member;
+  void seed(RoomMember member) {
+    _rememberAddress(member.address);
+    _members[member.id] = member;
+  }
 
   /// Saca a [peerId] de la sucesión.
   void remove(String peerId) => _members.remove(peerId);
@@ -67,7 +77,12 @@ class SuccessionLedger {
   /// Vacía la sucesión al abrir una frecu nueva.
   void clear() {
     _members.clear();
+    _knownAddresses.clear();
     _hostId = null;
+  }
+
+  void _rememberAddress(String? address) {
+    if (address != null && address.isNotEmpty) _knownAddresses.add(address);
   }
 
   /// La sucesión con el estado de la frecu, para `room_state`.

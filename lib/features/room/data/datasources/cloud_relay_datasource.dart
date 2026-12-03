@@ -211,7 +211,13 @@ class CloudRelayDataSource {
     switch (envelope['t']) {
       case 'open':
         final key = envelope['k'];
-        final guest = _RelayConnection(this, id, key is String ? key : null);
+        final isWeb = envelope['w'] == true;
+        final guest = _RelayConnection(
+          this,
+          id,
+          key is String ? key : null,
+          web: isWeb,
+        );
         _guests[id]?._end();
         _guests[id] = guest;
         _onGuest?.call(guest);
@@ -341,7 +347,7 @@ class CloudRelayDataSource {
 
 /// Un invitado que llega por el relé de la nube.
 class _RelayConnection implements SignalingConnection {
-  _RelayConnection(this._relay, this._id, this.remoteKey);
+  _RelayConnection(this._relay, this._id, this.remoteKey, {this.web = false});
 
   final CloudRelayDataSource _relay;
   final String _id;
@@ -354,12 +360,21 @@ class _RelayConnection implements SignalingConnection {
   bool get remote => true;
 
   @override
+  final bool web;
+
+  @override
   Stream<Object?> get incoming => _incoming.stream;
 
   @override
   void send(String data) {
     if (_incoming.isClosed) return;
     _relay._send({'t': 'msg', 'c': _id, 'd': data});
+  }
+
+  @override
+  void admit() {
+    if (_incoming.isClosed) return;
+    _relay._send({'t': 'admit', 'c': _id});
   }
 
   @override

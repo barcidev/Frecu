@@ -74,6 +74,69 @@ void main() {
         isFalse,
       );
     });
+
+    test('AC5: HostRival.challenging rechaza puertos inválidos y saltos de '
+        'turno > current + 1, y HostProbe.ask soporta IPv6', () async {
+      expect(
+        HostRival.challenging(
+          const SignalingHostProbeMessage(
+            accessCode: '4821',
+            term: 2,
+            host: 'peer_2',
+            port: 0,
+          ),
+          address: '127.0.0.1',
+          term: 1,
+          host: 'peer_1',
+        ),
+        isNull,
+      );
+      expect(
+        HostRival.challenging(
+          const SignalingHostProbeMessage(
+            accessCode: '4821',
+            term: 2,
+            host: 'peer_2',
+            port: 70000,
+          ),
+          address: '127.0.0.1',
+          term: 1,
+          host: 'peer_1',
+        ),
+        isNull,
+      );
+      expect(
+        HostRival.challenging(
+          const SignalingHostProbeMessage(
+            accessCode: '4821',
+            term: 5,
+            host: 'peer_2',
+            port: 47800,
+          ),
+          address: '127.0.0.1',
+          term: 1,
+          host: 'peer_1',
+        ),
+        isNull,
+      );
+
+      Uri? captured;
+      final probe = HostProbe(
+        connect: (uri) {
+          captured = uri;
+          throw StateError('abort');
+        },
+      );
+      await probe.ask(
+        'fe80::1',
+        47800,
+        accessCode: '4821',
+        term: 1,
+        host: 'peer_1',
+        serverPort: 47800,
+      );
+      expect(captured?.toString(), 'ws://[fe80::1]:47800');
+    });
   });
 
   group('AC9: el servidor responde y cede', () {

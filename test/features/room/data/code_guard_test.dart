@@ -60,4 +60,15 @@ void main() {
     expect(right(codes, '10.0.0.1'), isTrue);
     expect(codes.trackedAddresses, 0);
   });
+
+  test('AC2: constantTimeStringEquals compara en tiempo constante valores '
+      'iguales, distintos y de distinta longitud', () {
+    expect(constantTimeStringEquals('4821', '4821'), isTrue);
+    expect(constantTimeStringEquals('', ''), isTrue);
+    expect(constantTimeStringEquals('4821', '4822'), isFalse);
+    expect(constantTimeStringEquals('4821', '48210'), isFalse);
+    expect(constantTimeStringEquals('48210', '4821'), isFalse);
+    expect(constantTimeStringEquals('áé', 'áé'), isTrue);
+    expect(constantTimeStringEquals('áé', 'ae'), isFalse);
+  });
 }

@@ -57,7 +57,7 @@ Endurecer el servidor WebSocket embebido (`SignalingServerDataSource`), el contr
 
 ## Tareas
 
-- [ ] T1: Endurecer `SignalingConnection`, `CloudRelayDataSource`, `SuccessionLedger` y `HostProbe` con pruebas
+- [x] T1: Endurecer `SignalingConnection`, `CloudRelayDataSource`, `SuccessionLedger` y `HostProbe` con pruebas
   - files: lib/features/room/data/datasources/signaling_connection.dart, lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/data/datasources/room_succession.dart, lib/features/room/data/datasources/host_probe.dart, test/features/room/data/code_guard_test.dart, test/features/room/data/web_participant_test.dart, test/features/room/data/host_probe_test.dart
   - ac: AC1, AC2, AC5
   - verify: flutter analyze && flutter test test/features/room/data/code_guard_test.dart test/features/room/data/host_probe_test.dart
