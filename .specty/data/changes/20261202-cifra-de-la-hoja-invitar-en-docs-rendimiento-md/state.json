@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261202-cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
   "baseCommit": "55e24456e6f38d389cf1608ea204a6be5c167f69",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e3fa8ccc812919723954400e566feebd8331daed9b9f5db5164fc63b953493e3",
+    "at": "2026-12-03T03:12:09.061Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "484fa9ba52073b1b1a9740e777d0641decd015c6",
+      "startedAt": "2026-12-03T03:12:09.494Z",
+      "doneAt": "2026-12-03T03:12:23.340Z",
+      "summary": "docs/rendimiento.md con la medición tras P446 (hoja Invitar en reposo 5,8 → 2,9 ms de raster p50) y el criterio AC6 de la hoja Invitar como cumplido."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:e3fa8ccc812919723954400e566feebd8331daed9b9f5db5164fc63b953493e3",
-    "at": "2026-12-03T03:12:09.061Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

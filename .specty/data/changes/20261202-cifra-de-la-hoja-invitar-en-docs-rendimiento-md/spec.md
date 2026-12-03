@@ -14,6 +14,6 @@ kind: quick
 
 ## Tareas
 
-- [ ] T1: Añadir la medición tras P446 y corregir la lectura y el criterio de la hoja Invitar
+- [x] T1: Añadir la medición tras P446 y corregir la lectura y el criterio de la hoja Invitar
   - files: docs/rendimiento.md
   - verify: grep -q '2,9' docs/rendimiento.md && ! grep -q 'no cumple (5,8 ms)' docs/rendimiento.md
