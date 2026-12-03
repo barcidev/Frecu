@@ -97,4 +97,8 @@ En el mismo SM-S948B, el 2026-12-02, con develop 3fc6525 (APK profile). La frecu
 Hallazgos:
 
 - La app solo pide el permiso de notificaciones en la bienvenida. Tras reinstalar, Android restauró la copia de seguridad (nombre y bienvenida hecha) pero no los permisos, así que Frecu no volvió a pedirlo y la tarjeta no aparecía hasta activarlo a mano en los ajustes del sistema.
+  - Lo resolvió P477 (develop 1c975a8): ahora la app pide el permiso al abrir o entrar a una frecu en Android si falta y el sistema aún puede pedirlo.
+  - Probado en el mismo teléfono con el permiso retirado: al abrir la frecu aparece el diálogo de notificaciones sobre la sala, sin bloquearla.
+  - Al concederlo, la tarjeta («Frecu de Jorge · Al aire · esperando a tu grupo», con sus tres botones) aparece en el panel en ese momento.
+  - Al cerrar la frecu desaparece.
 - `flutter drive` desinstala la app al terminar (ver [fases.md](fases.md)).

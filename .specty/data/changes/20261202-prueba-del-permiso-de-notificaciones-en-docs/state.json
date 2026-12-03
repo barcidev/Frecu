@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261202-prueba-del-permiso-de-notificaciones-en-docs",
   "kind": "quick",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/prueba-del-permiso-de-notificaciones-en-docs",
   "baseCommit": "1c975a869855004d5e82c3ce7a71cb3a1387f06f",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b13562b51bbdafd7df339984b0fc0fb77f4fef434c1f3c98e909045d32af12d6",
+    "at": "2026-12-03T03:24:51.968Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -15,19 +22,22 @@
     ]
   },
   "items": {},
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "e699171e3b576b1d804c754b437bf66c7ee442c7",
+      "startedAt": "2026-12-03T03:24:52.358Z",
+      "doneAt": "2026-12-03T03:24:56.409Z",
+      "summary": "Hallazgo del permiso de notificaciones en docs/rendimiento.md marcado como resuelto por P477, con su prueba en el SM-S948B: diálogo al abrir la frecu y tarjeta al concederlo."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
   },
   "maxIds": {
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:b13562b51bbdafd7df339984b0fc0fb77f4fef434c1f3c98e909045d32af12d6",
-    "at": "2026-12-03T03:24:51.968Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

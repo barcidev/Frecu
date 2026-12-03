@@ -14,6 +14,6 @@ kind: quick
 
 ## Tareas
 
-- [ ] T1: Actualizar el hallazgo del permiso de notificaciones con la prueba tras P477
+- [x] T1: Actualizar el hallazgo del permiso de notificaciones con la prueba tras P477
   - files: docs/rendimiento.md
   - verify: grep -q 'P477' docs/rendimiento.md
