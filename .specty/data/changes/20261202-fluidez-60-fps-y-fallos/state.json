@@ -5,7 +5,14 @@
   "phase": "implementing",
   "branch": "feature/fluidez-60-fps-y-fallos",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:8e73440a486726555439ac88e0d733bf1d5846c70532df1b46f8310111958e66",
+    "at": "2026-12-03T02:01:34.255Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -52,14 +59,7 @@
   "maxIds": {
     "A": 7,
     "AC": 18,
-    "C": 13,
+    "C": 14,
     "R": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:ca1803412be51627cd87573b95c36b57e04611300c359b85767f4efa782c3ca3",
-    "at": "2026-12-03T01:14:48.533Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

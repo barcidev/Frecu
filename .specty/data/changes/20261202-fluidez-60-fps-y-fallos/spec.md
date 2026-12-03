@@ -102,9 +102,11 @@ Además deja una prueba de rendimiento que se puede repetir en cualquier teléfo
   - ac: AC16
 - C12: Prueba de rendimiento en teléfono, formato y `Podfile.lock` (`integration_test/perf_test.dart`, `test_driver/perf_driver.dart`, `docs/fases.md`, `ios/Podfile.lock`, formato de `test/features/room/data/wind_features_test.dart`)
   - ac: AC5, AC18
-- C13: Medición y prueba en el SM-S948B, depende de C1 a C12 (manual)
+- C13: Medición y prueba en el SM-S948B, depende de C1 a C12 y C14 (manual)
   - ac: AC6, AC17
-  - depends: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12
+  - depends: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C14
+- C14: Lo que C4 no abarcó por el límite de 2 módulos: `select` de lo que pintan en la hoja y la tira del audio compartido, y `MediaQuery.paddingOf`/`viewPaddingOf`/`viewInsetsOf` en `FrSheet` (`share_audio_sheet.dart`, `shared_audio_strip.dart`, `fr_sheet.dart`; sus pruebas)
+  - ac: AC4
 
 ## Riesgos
 
