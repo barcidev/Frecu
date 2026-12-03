@@ -34,14 +34,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [
-        "docs/fases.md"
-      ],
-      "attempts": 1,
       "baseCommit": "56a0483c8ebe497555eae697f7c14865b5257e05",
+      "attempts": 1,
       "startedAt": "2026-12-03T02:18:43.671Z",
       "doneAt": "2026-12-03T02:30:24.009Z",
-      "summary": "Medido en el SM-S948B: onda a Crear frecu 37,8 % → 0,9 % de frames > 16 ms, abrir la frecu 5,0 % → 0,2 %, reposo raster p90 ≤ 2 ms; la hoja Invitar sigue en 5,8 ms p50 (P446). Tabla en docs/rendimiento.md y aviso en docs/fases.md."
+      "summary": "Medido en el SM-S948B: onda a Crear frecu 37,8 % → 0,9 % de frames > 16 ms, abrir la frecu 5,0 % → 0,2 %, reposo raster p90 ≤ 2 ms; la hoja Invitar sigue en 5,8 ms p50 (P446). Tabla en docs/rendimiento.md y aviso en docs/fases.md.",
+      "scopeExtra": [
+        "docs/fases.md"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "8cd265fb7f9968503cd717bbba31c75d74f9b1c2",
+      "startedAt": "2026-12-03T02:30:24.320Z",
+      "doneAt": "2026-12-03T02:46:00.565Z",
+      "summary": "Probado en el SM-S948B con la red de Frecu: PTT, hoja Invitar, los tres botones de la tarjeta y deslizar desde recientes (zona local apagada, tarjeta y sesión fuera, volumen del sistema de vuelta). Falta ver a otra persona hablando (P477 anotado)."
     }
   },
   "pending": {

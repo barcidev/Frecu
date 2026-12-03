@@ -47,7 +47,7 @@ Medir en el Samsung SM-S948B, con la épica completa en develop, si las transici
   - files: docs/rendimiento.md
   - ac: AC1
   - verify: test -f docs/rendimiento.md
-- [ ] T2: Probar a mano deslizar desde recientes, la tarjeta de la frecu, PTT e Invitar
+- [x] T2: Probar a mano deslizar desde recientes, la tarjeta de la frecu, PTT e Invitar
   - files: docs/rendimiento.md
   - ac: AC2
   - verify: test -f docs/rendimiento.md

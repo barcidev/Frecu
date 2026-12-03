@@ -65,4 +65,25 @@ Lectura:
 
 ## Prueba a mano
 
-Pendiente.
+En el mismo SM-S948B, el 2026-12-02, con develop 3fc6525 (APK profile). La frecu estaba en la red que crea Frecu (zona Wi-Fi local de Android) y sin nadie más conectado. Cada punto se comprobó con `adb` (`dumpsys wifi`, `dumpsys notification`, `dumpsys media_session` y `dumpsys audio`) y con capturas.
+
+- **Abrir la frecu**: crea la red («AndroidShare_…», `ROLE_SOFTAP_LOCAL_ONLY` en `dumpsys wifi`) y abre la sala. ADB por Wi-Fi siguió conectado: el teléfono mantiene a la vez la Wi-Fi de la casa y la zona local.
+- **PTT**: al mantener, la sala muestra «Al aire» con el tiempo; al soltar, vuelve a «Mantén».
+- **Hoja Invitar**: abre con el QR, la nota, el código, la dirección y la red con su clave, y cierra con la X.
+- **Tarjeta de la frecu** (notificación con estilo de reproductor):
+  - Muestra «Frecu de Jorge · Al aire · esperando a tu grupo».
+  - Mientras se habla, el texto pasa a «Al aire · 00:02» y el botón «Hablar» a «Cortar».
+  - «Hablar» desde la tarjeta abre el micrófono y «Cortar» lo cierra.
+  - «Salida de audio» recorre Altavoz → Auricular → reloj Bluetooth → Altavoz.
+  - «Cerrar la frecu» cierra la frecu: aparece «Fin de la transmisión», la zona local se apaga, la tarjeta desaparece y el servicio termina.
+  - Sin una segunda persona no se pudo ver el nombre de otra persona hablando en la tarjeta.
+- **Deslizar desde recientes con la frecu abierta** (con «Hablar con el botón de volumen» activo, que deja la sesión de medios de Frecu con `volumeType=REMOTE`):
+  - La zona local se apaga.
+  - La tarjeta y la sesión de medios de Frecu desaparecen y el proceso termina.
+  - Los botones de volumen vuelven a mover el volumen del sistema (multimedia 11 → 12 → 11).
+  - Al abrir Frecu otra vez, arranca en el inicio sin restos de la frecu.
+
+Hallazgos:
+
+- La app solo pide el permiso de notificaciones en la bienvenida. Tras reinstalar, Android restauró la copia de seguridad (nombre y bienvenida hecha) pero no los permisos, así que Frecu no volvió a pedirlo y la tarjeta no aparecía hasta activarlo a mano en los ajustes del sistema.
+- `flutter drive` desinstala la app al terminar (ver [fases.md](fases.md)).
