@@ -73,7 +73,7 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
   - files: web/public/vendor/components.js, cloud/guest/ui/room.ts, cloud/test/call_turn.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm run build && npx vitest run test/call_turn.test.ts
-- [ ] T4: Endurecer `web/wrangler.jsonc`, `web/public/_headers` y `web/verificar.sh`
+- [x] T4: Endurecer `web/wrangler.jsonc`, `web/public/_headers` y `web/verificar.sh`
   - files: web/wrangler.jsonc, web/public/_headers, web/verificar.sh
   - ac: AC1, AC2
   - verify: node --test web/test/*.test.mjs && bash web/verificar.sh
