@@ -69,3 +69,26 @@ Mientras alguien habla en PTT o se comparte audio, Dart refresca la tarjeta de l
 
 - R1: Si un `ACTION_START` aceptado nunca llegara (A2 falsa), un `stop` con ese arranque pendiente dejaría el servicio vivo. Mitigación: el contador solo sube si `startForegroundService` no falla y baja en cada `ACTION_START`; la prueba de C13 abre y cierra la frecu en el SM-S948B.
 - R2: Con el texto cambiando cada segundo, `setMetadata` sigue mandando la carátula cada segundo y SystemUI la vuelve a procesar. Mitigación: queda fuera de alcance (el texto debe verse al día); el resto del trabajo repetido se quita.
+
+## Cierre
+
+### Resumen
+
+- T1: la tarjeta solo rehace lo que cambió. `render()` no hace nada si el contenido (`data class`, carátula por instancia) es igual al mostrado; los `PendingIntent` de abrir se crean una vez por `tapInvites` y los de los botones solo si cambian sus ids; `FrecuMediaSession` solo llama a `setMetadata`, `setPlaybackState` y `setSessionActivity` si cambiaron. Una carátula nueva se decodifica en un hilo aparte y se aplica en el principal solo si sigue vigente (`artRequest`).
+- T2: todo `ACTION_START` pasa a primer plano antes de cualquier `stopSelf` (con la tarjeta vacía si ya no hay frecu), y `stop` no llama a `stopService` mientras quede un `ACTION_START` sin atender (`pendingStarts`). Documentado en `docs/plataforma.md`.
+- Verificado: `flutter build apk --debug` compila y `room_notification_test.dart` y `foreground_service_datasource_test.dart` siguen en verde. AC1–AC5 se comprueban a mano en el teléfono (C13).
+
+### Desviaciones
+
+- En lugar de que `stop` mande un intent `ACTION_STOP` (como sugería el hallazgo), `stop` no para el servicio mientras haya un arranque pendiente: el `ACTION_START` que ya viene pasa a primer plano y se detiene. Así no hace falta otro `startForegroundService`, que Android 12+ puede negar desde segundo plano.
+
+### Decisiones
+
+- `pendingStarts` es un contador (no un booleano) porque la app puede pedir `start` otra vez antes de que llegue el primero; un `ACTION_START` con contenido vuelve a poner `stoppedByApp = false`, porque ahora la misma instancia puede seguir con la frecu nueva tras un `stop`.
+- Los `PendingIntent` de los botones se recrean todos si cambia algún id: comparten token por posición y `FLAG_UPDATE_CURRENT` les cambia el id, así que guardarlos por id daría toques equivocados.
+- Mientras se decodifica una carátula nueva sigue la anterior, en vez de quedarse sin carátula.
+
+### Pendientes
+
+- `FrecuRoomService.kt` pasa de 400 líneas de código: `RoomContent` (lectura y decodificación del contenido) podría ir a su propio archivo.
+- Con el texto cambiando cada segundo (PTT, audio compartido), `setMetadata` sigue mandando la carátula cada segundo (fuera de alcance, R2).

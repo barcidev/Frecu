@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-servicio-y-tarjeta-de-la-frecu-sin-trabajo",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/servicio-y-tarjeta-de-la-frecu-sin-trabajo",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:b3004ae3e3a611191f15f3b2a78aefab99f2b508d815d13e31c9b6a95cd3c39b",
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "c6738cacb252e315a97b77c16078d4982c5df5ea",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:30:45.866Z",
       "doneAt": "2026-12-03T01:34:25.054Z",
-      "summary": "Todo ACTION_START pasa a primer plano antes de cualquier stopSelf (vacío si no hay frecu) y stop no llama a stopService mientras haya un ACTION_START pendiente (pendingStarts); documentado en plataforma.md."
+      "summary": "Todo ACTION_START pasa a primer plano antes de cualquier stopSelf (vacío si no hay frecu) y stop no llama a stopService mientras haya un ACTION_START pendiente (pendingStarts); documentado en plataforma.md.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -68,5 +68,6 @@
     "AC": 6,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:34:43.035Z"
 }
