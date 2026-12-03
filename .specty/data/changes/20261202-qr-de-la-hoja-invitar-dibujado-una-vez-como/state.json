@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "20261202-qr-de-la-hoja-invitar-dibujado-una-vez-como",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/qr-de-la-hoja-invitar-dibujado-una-vez-como",
+  "baseCommit": "f7ac68915e63886a002c6ffbb81de9df9216537c",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:391a4a6e57ca9156850363245c8c5f5a41ed05a494a9a726e2936e054aa25e22",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:4e4ec46481e6eb4ec8001684166c79a9917565efa751ee61726b8529d2fac498",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:cf101ef3982c17ddf8b4db955b3e785563c41568356ba39766cf78ff4bb64d1d",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:f2e666eb25a37f1a68cdfc183f52954b4f622632f2d7c8d6e945dddbda478782",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:883161f791c3c5a5fffa37096c5e217ded218e6c47569b379a73f0c168ad1a20",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 5,
+    "T": 1,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e29ef6937f15e15641653c6f0d36dabfdddec4690cbb9004dfd5397080cb73d8",
+    "at": "2026-12-03T03:04:32.795Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
