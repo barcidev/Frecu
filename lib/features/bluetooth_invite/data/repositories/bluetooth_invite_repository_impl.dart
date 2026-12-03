@@ -82,11 +82,13 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
   bool _advertising = false;
   List<StreamSubscription<Object?>> _requests = const [];
   RoomInvite? _served;
+  String? _nonce;
+  BluetoothInviteKeys? _keys;
   List<int> _infoBytes = const [];
-  List<int> _inviteBytes = const [];
+  List<int> _invitePlainBytes = const [];
 
-  /// Invitados que ya escribieron el código.
-  final Set<UUID> _unlocked = {};
+  /// Invitados que ya validaron la prueba HMAC y su carga cifrada única.
+  final Map<UUID, List<int>> _unlocked = {};
 
   /// En Android 12+, buscar y anunciar piden «Dispositivos cercanos». Al
   /// buscar no se pide si no se dio en la bienvenida (no se interrumpe el
@@ -115,21 +117,43 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
 
   @override
   Future<Result<void>> advertise(RoomInvite invite) => _serialHost(() async {
+    _prepareSession(invite);
+    if (_advertising) return const Result.success(null);
+    final blocked = await _checkAdvertisePreconditions();
+    if (blocked != null) return blocked;
+    return _startPeripheral();
+  });
+
+  void _prepareSession(RoomInvite invite) {
     final previous = _served;
-    if (previous == null ||
+    final sessionChanged =
+        previous == null ||
         previous.roomId != invite.roomId ||
-        previous.accessCode != invite.accessCode) {
+        previous.accessCode != invite.accessCode ||
+        _nonce == null ||
+        _keys == null;
+    if (sessionChanged) {
       _unlocked.clear();
       _gate.reset();
+      _nonce = BluetoothInviteProtocol.generateNonce();
+      _keys = BluetoothInviteProtocol.deriveKeys(
+        accessCode: invite.accessCode,
+        nonce: _nonce!,
+      );
+    } else if (previous != invite) {
+      _unlocked.clear();
     }
     _served = invite;
     _infoBytes = BluetoothInviteProtocol.encodeInfo(
       roomId: invite.roomId,
       name: invite.name ?? '',
       note: invite.note,
+      nonce: _nonce,
     );
-    _inviteBytes = utf8.encode(const BuildInviteQr().buildUri(invite));
-    if (_advertising) return const Result.success(null);
+    _invitePlainBytes = utf8.encode(const BuildInviteQr().buildUri(invite));
+  }
+
+  Future<Result<void>?> _checkAdvertisePreconditions() async {
     if (!_supported) {
       return const Result.failure(
         Failure.unexpected(message: 'Bluetooth unsupported'),
@@ -140,6 +164,10 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
         Failure.permissionDenied(permission: 'bluetooth'),
       );
     }
+    return null;
+  }
+
+  Future<Result<void>> _startPeripheral() async {
     try {
       final manager = _peripheral;
       if (!await _poweredOn(manager)) {
@@ -152,33 +180,7 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
         manager.characteristicWriteRequested.listen(_onWrite),
       ];
       await manager.removeAllServices();
-      await manager.addService(
-        GATTService(
-          uuid: _service,
-          isPrimary: true,
-          includedServices: const [],
-          characteristics: [
-            GATTCharacteristic.mutable(
-              uuid: _info,
-              properties: const [GATTCharacteristicProperty.read],
-              permissions: const [GATTCharacteristicPermission.read],
-              descriptors: const [],
-            ),
-            GATTCharacteristic.mutable(
-              uuid: _invite,
-              properties: const [
-                GATTCharacteristicProperty.read,
-                GATTCharacteristicProperty.write,
-              ],
-              permissions: const [
-                GATTCharacteristicPermission.read,
-                GATTCharacteristicPermission.write,
-              ],
-              descriptors: const [],
-            ),
-          ],
-        ),
-      );
+      await manager.addService(_buildGattService());
       await manager.startAdvertising(Advertisement(serviceUUIDs: [_service]));
       _advertising = true;
       return const Result.success(null);
@@ -187,11 +189,39 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
       await _teardown();
       return Result.failure(Failure.unexpected(error: error));
     }
-  });
+  }
+
+  static GATTService _buildGattService() => GATTService(
+    uuid: _service,
+    isPrimary: true,
+    includedServices: const [],
+    characteristics: [
+      GATTCharacteristic.mutable(
+        uuid: _info,
+        properties: const [GATTCharacteristicProperty.read],
+        permissions: const [GATTCharacteristicPermission.read],
+        descriptors: const [],
+      ),
+      GATTCharacteristic.mutable(
+        uuid: _invite,
+        properties: const [
+          GATTCharacteristicProperty.read,
+          GATTCharacteristicProperty.write,
+        ],
+        permissions: const [
+          GATTCharacteristicPermission.read,
+          GATTCharacteristicPermission.write,
+        ],
+        descriptors: const [],
+      ),
+    ],
+  );
 
   @override
   Future<void> stopAdvertising() => _serialHost(() async {
     _served = null;
+    _nonce = null;
+    _keys = null;
     _unlocked.clear();
     if (!_advertising && _requests.isEmpty) return;
     await _teardown();
@@ -219,8 +249,8 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
     final uuid = event.characteristic.uuid;
     final value = uuid == _info
         ? _infoBytes
-        : uuid == _invite && _unlocked.contains(event.central.uuid)
-        ? _inviteBytes
+        : uuid == _invite
+        ? _unlocked[event.central.uuid]
         : null;
     final offset = event.request.offset;
     try {
@@ -249,14 +279,22 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
   Future<void> _onWrite(GATTCharacteristicWriteRequestedEventArgs event) async {
     final manager = _peripheral;
     final served = _served;
-    final code = utf8.decode(event.request.value, allowMalformed: true).trim();
+    final keys = _keys;
     final accepted =
         served != null &&
+        keys != null &&
         event.characteristic.uuid == _invite &&
-        _gate.check(code, accessCode: served.accessCode);
+        _gate.checkProof(
+          event.request.value,
+          expected: keys.unlockProof,
+          centralId: event.central.uuid.toString(),
+        );
     try {
       if (accepted) {
-        _unlocked.add(event.central.uuid);
+        _unlocked[event.central.uuid] = BluetoothInviteProtocol.encryptInvite(
+          plaintext: _invitePlainBytes,
+          keys: keys,
+        );
         await manager.respondWriteRequest(event.request);
       } else {
         await manager.respondWriteRequestWithError(
@@ -397,33 +435,59 @@ class BluetoothInviteRepositoryImpl implements BluetoothInviteRepository {
     if (host == null) return const Result.failure(Failure.hostUnreachable());
     try {
       return await _serialConnection(
-        () => _withHost<Result<RoomInvite>>(host, (services) async {
-          final invite = _characteristic(services, _invite);
-          if (invite == null) {
-            return const Result.failure(Failure.hostUnreachable());
-          }
-          try {
-            await _central.writeCharacteristic(
-              host,
-              invite,
-              value: Uint8List.fromList(utf8.encode(accessCode)),
-              type: GATTCharacteristicWriteType.withResponse,
-            );
-          } on Object catch (error) {
-            AppLogger.d('Bluetooth code rejected: $error');
-            return const Result.failure(Failure.invalidAccessCode());
-          }
-          final bytes = await _central.readCharacteristic(host, invite);
-          final parsed = const ParseInviteFromQr().parse(utf8.decode(bytes));
-          return parsed.isSuccess
-              ? parsed
-              : const Result.failure(Failure.hostUnreachable());
-        }),
+        () => _withHost<Result<RoomInvite>>(
+          host,
+          (services) => _exchangeEncryptedInvite(host, services, accessCode),
+        ),
       );
     } on Object catch (error, stackTrace) {
       AppLogger.w('Could not ask for the invite', error, stackTrace);
       return const Result.failure(Failure.hostUnreachable());
     }
+  }
+
+  Future<Result<RoomInvite>> _exchangeEncryptedInvite(
+    Peripheral host,
+    List<GATTService> services,
+    String accessCode,
+  ) async {
+    final info = _characteristic(services, _info);
+    final invite = _characteristic(services, _invite);
+    if (info == null || invite == null) {
+      return const Result.failure(Failure.hostUnreachable());
+    }
+    final infoBytes = await _central.readCharacteristic(host, info);
+    final nonce = BluetoothInviteProtocol.decodeNonce(infoBytes);
+    if (nonce == null) {
+      return const Result.failure(Failure.hostUnreachable());
+    }
+    final keys = BluetoothInviteProtocol.deriveKeys(
+      accessCode: accessCode,
+      nonce: nonce,
+    );
+    try {
+      await _central.writeCharacteristic(
+        host,
+        invite,
+        value: Uint8List.fromList(keys.unlockProof),
+        type: GATTCharacteristicWriteType.withResponse,
+      );
+    } on Object catch (error) {
+      AppLogger.d('Bluetooth code rejected: $error');
+      return const Result.failure(Failure.invalidAccessCode());
+    }
+    final encrypted = await _central.readCharacteristic(host, invite);
+    final decrypted = BluetoothInviteProtocol.decryptInvite(
+      encrypted,
+      keys: keys,
+    );
+    if (decrypted == null) {
+      return const Result.failure(Failure.hostUnreachable());
+    }
+    final parsed = const ParseInviteFromQr().parse(utf8.decode(decrypted));
+    return parsed.isSuccess
+        ? parsed
+        : const Result.failure(Failure.hostUnreachable());
   }
 
   Future<T> _serialConnection<T>(Future<T> Function() action) {
