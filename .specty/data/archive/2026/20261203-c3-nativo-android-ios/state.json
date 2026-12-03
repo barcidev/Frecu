@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c3-nativo-android-ios",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c3-nativo-android-ios",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:a1579770170c15203bf26e455488a9e4df47ee1b0988f75b889952db39e90b11",
@@ -68,12 +68,12 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b806ac4444d5fd5598dfcc2519f1aa942e048f43",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:37:22.464Z",
       "doneAt": "2026-12-03T10:38:33.159Z",
-      "summary": "Declara ITSAppUsesNonExemptEncryption=false en Info.plist y bloquea fallback a firma debug en release Android con GradleException cuando falta android/key.properties"
+      "summary": "Declara ITSAppUsesNonExemptEncryption=false en Info.plist y bloquea fallback a firma debug en release Android con GradleException cuando falta android/key.properties",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -85,5 +85,6 @@
     "AC": 6,
     "T": 4,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T10:40:07.652Z"
 }

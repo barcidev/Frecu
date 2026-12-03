@@ -74,3 +74,31 @@ Corregir los hallazgos nativos de seguridad, fiabilidad y preparacion de tiendas
 
 - R1: El hook `whenReady` en `android/app/build.gradle.kts` podria bloquear tareas de prueba si filtra demasiado amplio por `"Release"` — mitigacion: filtrar solo tareas del subproyecto `:app` cuyos nombres empiecen por `assemble`, `bundle`, `package`, `sign`, `install` o `publish` y contengan `"Release"`, verificando explicitamente `:app:compileDebugKotlin`, `:app:tasks` y `:app:bundleRelease --dry-run`.
 - R2: En `ShareAudioReceiver.swift`, invocar `FlutterResult` dos veces (por cierre del enlace y por el callback posterior de WebRTC) provocaria un fallo en el motor Flutter — mitigacion: encapsular cada callback en `OnceFlutterResult` con `NSLock` para garantizar invocacion exactamente una vez en el hilo principal.
+
+## Cierre
+
+### Resumen
+
+Se implementaron las correcciones nativas Android e iOS y de compilacion para tiendas del corte C3 (SEC-004, SEC-012, SEC-017, FUNC-002 y STORE-001):
+
+- SEC-004: `android:allowBackup="false"` en `android/app/src/main/AndroidManifest.xml`.
+- SEC-012: `android:requireDeviceUnlock="true"` en `android/app/src/main/res/xml/frecu_apdu_service.xml`, `FrecuNfcHostService.uninstall()` en `android/app/src/main/kotlin/com/frecu/frecu/FrecuNfcHost.kt` e invocacion desde `MainActivity.cleanUpFlutterEngine`.
+- SEC-017: soporte del argumento booleano opcional `"lockScreenControls"` (por defecto `true`) en `start` y `update` del canal `frecu/room_service` en `android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt`, alternando entre `NotificationCompat.VISIBILITY_PUBLIC` y `NotificationCompat.VISIBILITY_PRIVATE` con `publicVersion` sin botones ni detalles de sala cuando es `false`.
+- FUNC-002: `OnceFlutterResult` y seguimiento por enlace en `ios/Runner/ShareAudioReceiver.swift` para resolver siempre una unica vez con `FlutterError(code: "cancelled", message: "superseded", details: nil)` cuando una llamada en vuelo queda invalidada, mas tres pruebas unitarias `testAC4_*` en `ios/RunnerTests/RunnerTests.swift`.
+- STORE-001: `ITSAppUsesNonExemptEncryption` en `false` en `ios/Runner/Info.plist`, eliminacion del fallback a firma `debug` en `buildTypes.release` de `android/app/build.gradle.kts` y validacion en `gradle.taskGraph.whenReady` con `GradleException` al invocar tareas `Release` sin `android/key.properties`.
+
+### Desviaciones
+
+- Ninguna respecto al alcance aprobado. Al estar `android/gradlew` en `android/.gitignore`, las verificaciones Gradle se ejecutaron con el binario local de Gradle 9.3.1 ya presente en `$HOME/.gradle/wrapper/dists/`. En iOS se valido la sintaxis con `swiftc -parse` y la logica de `OnceFlutterResult` con `swift` sin correr `pod install` para no alterar `ios/Podfile.lock`.
+
+### Decisiones
+
+- En `FrecuRoomService.kt`, `start` acepta `"lockScreenControls"` tanto en la raiz del mapa como dentro de `"content"` (con valor por defecto `true`), `update` actualiza el valor solo si llega un `Boolean` (y evita sobrescribir el contenido si solo se envia `"lockScreenControls"`), y `render()` compara tambien `shownLockScreenControls` para forzar la republicacion de la notificacion al cambiar el ajuste.
+- En `ShareAudioReceiver.swift`, se encapsulo cada callback en `OnceFlutterResult` con `NSLock` y cancelacion en `ReceiverLink.close()` y `deinit`, protegiendo `setRemoteDescription`, `answer` y `setLocalDescription` contra promesas colgadas y doble invocacion de `FlutterResult`.
+- En `android/app/build.gradle.kts`, el chequeo usa `task.path.startsWith("${project.path}:")` en lugar de `task.project` para compatibilidad con Gradle 9, validando solo tareas de empaquetado/firma `Release` sin afectar `tasks`, `debug`, `profile` ni `test`.
+
+### Pendientes
+
+- C4 conectara la preferencia de interfaz en Dart enviando el parametro `"lockScreenControls"` por el canal `frecu/room_service` en `start` y `update`.
+- Ejecutar la suite `RunnerTests` en Xcode una vez instalados los Pods en la integracion iOS para correr `testAC4_*` dentro del target `RunnerTests`.
+- AC1, AC2, AC3, AC5 y AC6 se verificaron mediante compilacion Kotlin, `xmllint`, `plutil -lint`, `flutter analyze` y pruebas `--dry-run` de Gradle; no tienen tests unitarios nativos en Android (el proyecto no tiene suite JUnit en `android/app/src/test`).
