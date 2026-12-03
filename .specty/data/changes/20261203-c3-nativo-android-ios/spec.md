@@ -57,7 +57,7 @@ Corregir los hallazgos nativos de seguridad, fiabilidad y preparacion de tiendas
   - files: android/app/src/main/AndroidManifest.xml, android/app/src/main/res/xml/frecu_apdu_service.xml, android/app/src/main/kotlin/com/frecu/frecu/FrecuNfcHost.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC1, AC2
   - verify: xmllint --noout android/app/src/main/AndroidManifest.xml android/app/src/main/res/xml/frecu_apdu_service.xml && (cd android && (test -x ./gradlew && ./gradlew :app:compileDebugKotlin --console=plain || "$HOME"/.gradle/wrapper/dists/gradle-9.3.1-all/*/gradle-9.3.1/bin/gradle :app:compileDebugKotlin --console=plain))
-- [ ] T2: Soportar lockScreenControls y visibilidad privada en FrecuRoomService
+- [x] T2: Soportar lockScreenControls y visibilidad privada en FrecuRoomService
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt
   - ac: AC3
   - verify: (cd android && (test -x ./gradlew && ./gradlew :app:compileDebugKotlin --console=plain || "$HOME"/.gradle/wrapper/dists/gradle-9.3.1-all/*/gradle-9.3.1/bin/gradle :app:compileDebugKotlin --console=plain))
