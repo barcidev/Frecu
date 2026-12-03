@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/features/room/data/datasources/cloud_relay_datasource.dart';
+import 'package:frecu/features/room/data/datasources/room_succession.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
 import 'package:frecu/features/room/data/repositories/room_repository_impl.dart';
@@ -30,8 +31,12 @@ class _FakeCloud {
   /// Turno vigente de la sala.
   int term = 0;
 
-  /// Secreto con que se reclamó la sala.
-  String? secret;
+  /// Hash SHA-256 del secreto vigente de la sala.
+  String? secretHash;
+  final Set<String> successorHashes = {};
+  ({int nextTerm, String nextHash})? handover;
+  final List<String> hostSecrets = [];
+  void Function(int term)? onHostOpening;
 
   /// Turno con que se conectó cada anfitrión, en orden.
   final List<int> hostTerms = [];
@@ -42,16 +47,36 @@ class _FakeCloud {
     _server = await shelf_io.serve(_handle, '127.0.0.1', 0);
   }
 
+  static String? _bearerOf(Request request) {
+    final raw = request.headers['authorization'];
+    if (raw == null || !raw.startsWith('Bearer ')) return null;
+    final token = raw.substring('Bearer '.length);
+    return token.isEmpty ? null : token;
+  }
+
   FutureOr<Response> _handle(Request request) {
     final path = request.url.path;
     if (path.endsWith('/host')) {
       final query = request.url.queryParameters;
+      if (query.containsKey('secret')) return Response(401);
+      final bearer = _bearerOf(request);
+      if (bearer == null) return Response(401);
+      final hash = SuccessionLedger.sha256Hex(bearer);
       final asked = int.tryParse(query['term'] ?? '') ?? 0;
-      if (secret != null && query['secret'] != secret) {
-        return Response.forbidden('');
-      }
       if (asked < term) return Response(409);
-      secret = query['secret'];
+      if (secretHash != null && hash != secretHash) {
+        final byHandover =
+            handover != null &&
+            handover!.nextTerm == asked &&
+            handover!.nextHash == hash;
+        final bySuccessor = host == null && successorHashes.contains(hash);
+        if (!byHandover && !bySuccessor) return Response.forbidden('');
+      }
+      onHostOpening?.call(asked);
+      secretHash = hash;
+      handover = null;
+      successorHashes.clear();
+      hostSecrets.add(bearer);
       term = asked;
       hostTerms.add(asked);
       return webSocketHandler(
@@ -76,10 +101,24 @@ class _FakeCloud {
     channel.stream.listen(
       (data) {
         final envelope = jsonDecode(data as String) as Map<String, dynamic>;
+        final type = envelope['t'];
+        if (type == 'successors') {
+          successorHashes
+            ..clear()
+            ..addAll((envelope['hashes'] as List<dynamic>).cast<String>());
+          return;
+        }
+        if (type == 'handover') {
+          handover = (
+            nextTerm: envelope['nextTerm'] as int,
+            nextHash: envelope['nextHash'] as String,
+          );
+          return;
+        }
         final guest = guests[envelope['c']];
         if (guest == null) return;
-        if (envelope['t'] == 'msg') guest.sink.add(envelope['d']);
-        if (envelope['t'] == 'close') unawaited(guest.sink.close());
+        if (type == 'msg') guest.sink.add(envelope['d']);
+        if (type == 'close') unawaited(guest.sink.close());
       },
       onDone: () {
         if (!identical(host, channel)) return;
@@ -292,5 +331,33 @@ void main() {
     expect(seen.reason, HostChangeReason.lost);
     expect(cloud.hostTerms, [1, 2]);
     await _first(beto.watchParticipants(), (list) => led(list, 'Caro'));
+  });
+
+  test('AC4: al tomar la sala por internet, el heredero ocupa su asiento de '
+      'anfitrión por loopback antes de abrir el relé y usa su secreto propio '
+      'en Authorization Bearer', () async {
+    final (ana, beto, _, _) = await room();
+    final betoId = beto.localParticipantId!;
+    var betoWasHostBeforeRelay = false;
+    var betoParticipants = const <Participant>[];
+    final sub = beto.watchParticipants().listen((list) {
+      betoParticipants = list;
+    });
+    addTearDown(sub.cancel);
+    cloud.onHostOpening = (term) {
+      if (term == 2) {
+        betoWasHostBeforeRelay = betoParticipants.any(
+          (p) => p.id == betoId && p.isHost,
+        );
+      }
+    };
+
+    final heir = _first(beto.watchHostChanges(), (c) => c.you);
+    expect((await ana.handOver(betoId)).isSuccess, isTrue);
+    await heir;
+
+    expect(betoWasHostBeforeRelay, isTrue);
+    expect(cloud.hostSecrets, hasLength(2));
+    expect(cloud.hostSecrets[1], isNot(cloud.hostSecrets[0]));
   });
 }

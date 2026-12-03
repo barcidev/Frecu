@@ -61,7 +61,7 @@ Alinear la app Flutter con el protocolo endurecido de `frecu-cloud` (`C1`, resue
   - files: lib/core/constants/cloud_config.dart, lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/data/repositories/internet_handover.dart, lib/features/room/data/datasources/room_succession.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/datasources/signaling_server_routing.dart, test/core/constants/cloud_config_test.dart, test/features/room/data/web_participant_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/core/constants/cloud_config_test.dart test/features/room/data/web_participant_test.dart
-- [ ] T2: Enlazar callbacks y Bearer en `RoomRepositoryImpl`, corregir orden loopback en `_takeOver` e IPv6 en `_yieldUri`, actualizar pruebas internet y verificar suite completa
+- [x] T2: Enlazar callbacks y Bearer en `RoomRepositoryImpl`, corregir orden loopback en `_takeOver` e IPv6 en `_yieldUri`, actualizar pruebas internet y verificar suite completa
   - files: lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/room_succession_test.dart, test/features/room/data/internet_handover_test.dart, test/features/room/data/internet_outranked_test.dart, test/features/room/data/internet_successor_refused_test.dart, test/features/room/data/web_seat_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test

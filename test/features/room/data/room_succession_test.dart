@@ -56,12 +56,17 @@ class _Address implements InterfaceAddress {
 /// Relé de la nube que no sale a internet: anota con qué socket se abrió.
 class _QuietRelay extends CloudRelayDataSource {
   Uri? uri;
+  Map<String, dynamic>? headers;
 
   @override
   Future<void> start(
     Uri uri, {
     required void Function(SignalingConnection connection) onGuest,
-  }) async => this.uri = uri;
+    Map<String, dynamic>? headers,
+  }) async {
+    this.uri = uri;
+    this.headers = headers;
+  }
 
   @override
   Future<void> stop() async {}
@@ -341,8 +346,12 @@ void main() {
       expect(known.handover, isTrue);
       expect(known.reach, RoomReach.internet);
       expect(known.internetId, internetId);
-      expect(known.hostSecret, isNotNull);
-      expect(known.hostSecret, relay.uri!.queryParameters['secret']);
+      expect(known.hostSecret, matches(RegExp(r'^[0-9a-f]{32}$')));
+      expect(relay.uri!.queryParameters.containsKey('secret'), isFalse);
+      final auth = relay.headers?['Authorization'] as String?;
+      expect(auth, startsWith('Bearer '));
+      expect(known.hostSecret, isNot(auth!.substring('Bearer '.length)));
+      expect(relay.headers?[CloudConfig.appVersionHeader], isNotEmpty);
       expect(known.members.first.address, isNull);
     });
 

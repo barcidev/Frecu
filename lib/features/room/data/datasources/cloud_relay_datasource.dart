@@ -136,8 +136,8 @@ class CloudRelayDataSource {
   /// reintentan solas hasta [stop].
   Future<void> start(
     Uri uri, {
-    Map<String, dynamic>? headers,
     required void Function(SignalingConnection connection) onGuest,
+    Map<String, dynamic>? headers,
   }) async {
     await stop();
     _uri = uri;
