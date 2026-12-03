@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-servicio-y-tarjeta-de-la-frecu-sin-trabajo",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/servicio-y-tarjeta-de-la-frecu-sin-trabajo",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8dfb0afd2cbe1272616bc9b5a37e786aba6fce26",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:23:33.637Z",
       "doneAt": "2026-12-03T01:30:45.195Z",
-      "summary": "La tarjeta solo rehace lo que cambió (notificación, PendingIntent, setMetadata, setPlaybackState, setSessionActivity) y la carátula nueva se decodifica en un hilo aparte, aplicada en el principal si sigue vigente (artRequest)."
+      "summary": "La tarjeta solo rehace lo que cambió (notificación, PendingIntent, setMetadata, setPlaybackState, setSessionActivity) y la carátula nueva se decodifica en un hilo aparte, aplicada en el principal si sigue vigente (artRequest).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c6738cacb252e315a97b77c16078d4982c5df5ea",
+      "startedAt": "2026-12-03T01:30:45.866Z",
+      "doneAt": "2026-12-03T01:34:25.054Z",
+      "summary": "Todo ACTION_START pasa a primer plano antes de cualquier stopSelf (vacío si no hay frecu) y stop no llama a stopService mientras haya un ACTION_START pendiente (pendingStarts); documentado en plataforma.md."
     }
   },
   "pending": {

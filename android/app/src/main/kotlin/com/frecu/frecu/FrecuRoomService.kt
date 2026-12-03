@@ -79,6 +79,13 @@ class FrecuRoomService : Service() {
         @Volatile
         private var artRequest = 0
 
+        /**
+         * `ACTION_START` pedidos con `startForegroundService` que el servicio
+         * aún no atendió. Mientras haya alguno, pararlo sin `startForeground`
+         * cierra la app (`ForegroundServiceDidNotStartInTimeException`).
+         */
+        private var pendingStarts = 0
+
         /** Id del botón «Detener» del audio compartido. */
         private const val STOP_SHARE = "stopShare"
 
@@ -157,6 +164,7 @@ class FrecuRoomService : Service() {
                 context,
                 Intent(context, FrecuRoomService::class.java).setAction(ACTION_START),
             )
+            pendingStarts++
             true
         } catch (e: Exception) {
             Log.e(TAG, "Could not start the room service", e)
@@ -175,7 +183,11 @@ class FrecuRoomService : Service() {
             artRequest++
             decoder?.shutdown()
             decoder = null
-            context.stopService(Intent(context, FrecuRoomService::class.java))
+            // Con un arranque sin atender, `stopService` cerraría la app: ese
+            // `ACTION_START`, ya sin contenido, pasa a primer plano y se para.
+            if (pendingStarts == 0) {
+                context.stopService(Intent(context, FrecuRoomService::class.java))
+            }
         }
 
         /**
@@ -282,16 +294,25 @@ class FrecuRoomService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_START) {
+            pendingStarts = maxOf(0, pendingStarts - 1)
+            // Una frecu nueva: si Android lo detiene, la app debe saberlo.
+            if (content != null) stoppedByApp = false
+            // Lo arrancó `startForegroundService`: pasa a primer plano antes
+            // de cualquier `stopSelf`, también sin frecu (con la tarjeta
+            // vacía), o Android cierra la app.
+            promote()
+        }
         if (intent?.action == ACTION_BUTTON) {
             intent.getStringExtra(EXTRA_BUTTON)?.let { dispatch(it) }
         }
         if (content == null) {
-            // Un botón de una notificación vieja, sin frecu: nada que mostrar.
+            // Sin frecu (la app ya la cerró, o un botón de una notificación
+            // vieja): nada que mostrar. Si falta otro `ACTION_START`, para
+            // ese, ya en primer plano.
             stoppedByApp = true
-            stopSelf()
-            return START_NOT_STICKY
+            if (pendingStarts == 0) stopSelf()
         }
-        if (intent?.action != ACTION_BUTTON) promote()
         // Si Android mata la app, la frecu no vuelve sola.
         return START_NOT_STICKY
     }
