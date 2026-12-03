@@ -60,3 +60,24 @@ Que la hoja «Compartir audio», la franja del audio compartido y las hojas de P
 
 - R1: El medidor podría dejar de seguir el nivel o quedarse con un notificador viejo al pasar de la franja propia a la ajena — el `ValueNotifier` vive en el estado de `SharedAudioStrip` mientras exista la franja; `shared_audio_strip_test.dart` y `share_audio_ui_test.dart` siguen verdes.
 - R2: Un `ref.watch` que solo corre en una rama podría dejar de avisar al cambiar de rama — Riverpod rehace las dependencias en cada `build`, y `share` se vigila siempre.
+
+## Cierre
+
+### Resumen
+
+La hoja «Compartir audio» vigila con `select` solo si comparte este teléfono, quién comparte y si se pide el permiso; `SharedAudioStrip` vigila `share` y, según la franja, las personas (propia) o el volumen y el silencio (ajena). El nivel, que llega 10 veces por segundo, va por un `ValueNotifier` que solo escucha el pintor del medidor (`repaint` con `Listenable.merge`): con la prueba, cinco niveles pasan de 7 `build` de la hoja y 5 de la franja a 0, y el medidor se repinta cada vez. La transición de `FrSheetRoute` usa `MediaQuery.paddingOf`, `viewPaddingOf` y `viewInsetsOf`: cambiar el formato de 24 h pasa de 3 `build` a 0, y la hoja se coloca igual con rellenos y teclado. Lo que se ve no cambia.
+
+### Desviaciones
+
+- Ninguna respecto al plan.
+
+### Decisiones
+
+- `OwnSharedAudioStrip` recibe `levels` (`ValueListenable<double>`) y `level` queda como getter del valor actual, para que `shared_audio_strip_test.dart` siga leyendo el nivel sin cambiarla.
+- El `ValueNotifier` del nivel vive en el estado de `SharedAudioStrip` (ahora `ConsumerStatefulWidget`, con la misma API) y se alimenta con `ref.listenManual(..., fireImmediately: true)`.
+- La prueba de la transición cuenta solo los `ListenableBuilder` entre la hoja y su `Navigator`, para no depender de otros del `MaterialApp`.
+
+### Pendientes
+
+- `shared_audio_strip.dart` pasa del aviso de tamaño (364 líneas de código; ya tenía 340); hay una propuesta de cómo dividirlo (P475).
+- Medir en teléfonos reales la mejora (C13 de la épica).
