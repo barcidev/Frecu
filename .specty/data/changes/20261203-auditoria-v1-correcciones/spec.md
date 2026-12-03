@@ -42,25 +42,31 @@ Corregir de punta a punta todos los hallazgos tecnicos, de seguridad, rendimient
 
 ## Diseño
 
-La epica divide los 25 hallazgos en 5 cortes verticales sin solapamiento de archivos en cortes paralelos:
-- Oleada 1 (en paralelo): `C1` (`cloud/**` y `web/**`), `C2` (`pubspec.yaml`, `lib/bootstrap.dart`, `lib/features/settings/**`, `lib/features/bluetooth_invite/**`, `lib/i18n/**`) y `C3` (`android/**` y `ios/**`).
-- Oleada 2 (tras integrar C1, C2 y C3): `C4` (`lib/features/room/**`, `lib/features/location/**`, `lib/features/lobby/data/datasources/invite_alias_datasource.dart`, `lib/core/constants/cloud_config.dart`), alineado contra el protocolo final de `C1`, los ajustes/dependencias de `C2` y la API nativa de `C3`.
-- Oleada 3 (tras integrar C4): `C5` (`docs/**` y `cloud/README.md`) sincronizando la documentacion operativa, de protocolo, privacidad y tiendas con el codigo final.
+La epica divide los 25 hallazgos en 7 cortes verticales (cada uno <= 14 archivos de codigo) sin solapamiento de archivos en cortes paralelos:
+- Oleada 1 (en paralelo): `C1` (Worker `frecu-cloud`: `cloud/src/**`, `cloud/wrangler.toml`, `cloud/package*.json`, `cloud/guest/_headers`), `C6` (invitado web `cloud/guest/*.ts`, `web/**` y `docs/privacidad.md` sincronizado con `web/generar_privacidad.py`), `C2` (`pubspec.yaml`, `lib/bootstrap.dart`, `lib/features/settings/**`, `lib/features/bluetooth_invite/**`, `lib/i18n/**`) y `C3` (`android/**` y `ios/**`).
+- Oleada 2 (tras integrar C1, C2 y C3): `C4` (servidor local de senalizacion, modelos de protocolo, ubicacion GPS y `pendingIce`).
+- Oleada 3 (tras integrar C4): `C7` (cliente cloud, relevo/traspaso seguro, HTTP acotado y enlace de controles en pantalla bloqueada en Flutter).
+- Oleada 4 (tras integrar todos los anteriores): `C5` (`docs/plataforma.md`, `docs/protocolo.md`, `docs/tiendas.md` y `cloud/README.md`).
 
 ## Cortes
 
-- C1: Endurecimiento de frecu-cloud, invitado web y frecu-web
-  - ac: AC1, AC2, AC3, AC5, AC8, AC11, AC12, AC13
+- C1: Endurecimiento del Worker frecu-cloud y dependencias npm
+  - ac: AC1, AC2, AC3, AC5, AC8, AC11, AC13
 - C2: Almacenamiento seguro, BLE cifrado, ajustes de pantalla bloqueada y dependencias Flutter
   - ac: AC4, AC9, AC12, AC13
 - C3: Hardening nativo Android e iOS y configuracion de compilacion para tiendas
   - ac: AC4, AC10, AC12
-- C4: Protocolo de senalizacion, traspaso seguro, validaciones de sala y red en Flutter
-  - ac: AC1, AC2, AC3, AC6, AC7, AC8, AC12, AC13
+- C6: Endurecimiento del invitado web, frecu-web y politica de privacidad
+  - ac: AC5, AC11, AC12, AC13
+- C4: Endurecimiento del servidor local de senalizacion, protocolo, ubicacion GPS y pendingIce
+  - ac: AC2, AC3, AC6, AC7, AC12, AC13
   - depends: C1, C2, C3
-- C5: Sincronizacion de documentacion de privacidad, plataforma, protocolo y tiendas
+- C7: Cliente cloud, traspaso seguro, HTTP acotado y controles en pantalla bloqueada en Flutter
+  - ac: AC1, AC2, AC7, AC8, AC12, AC13
+  - depends: C4
+- C5: Sincronizacion de documentacion de plataforma, protocolo y tiendas
   - ac: AC13
-  - depends: C1, C2, C3, C4
+  - depends: C1, C2, C3, C6, C4, C7
 
 ## Riesgos
 
