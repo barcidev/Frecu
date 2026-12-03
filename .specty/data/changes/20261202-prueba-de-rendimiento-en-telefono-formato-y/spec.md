@@ -56,7 +56,7 @@ Dejar una prueba de rendimiento que se repite en cualquier teléfono: recorre la
 
 ## Tareas
 
-- [ ] T1: Formato de `wind_features_test.dart`
+- [x] T1: Formato de `wind_features_test.dart`
   - files: test/features/room/data/wind_features_test.dart
   - ac: AC4
   - verify: dart format --output=none --set-exit-if-changed lib test
