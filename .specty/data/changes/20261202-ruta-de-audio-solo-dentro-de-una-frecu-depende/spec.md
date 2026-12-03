@@ -46,7 +46,7 @@ Que Frecu no cambie la salida de audio del sistema cuando no hay frecu: hoy, tra
 
 ## Tareas
 
-- [ ] T1: La ruta de audio solo se aplica dentro de una frecu
+- [x] T1: La ruta de audio solo se aplica dentro de una frecu
   - files: lib/features/room/data/repositories/voice_repository_impl.dart, test/features/room/data/audio_route_outside_room_test.dart, test/features/room/data/voice_mesh_test.dart, test/features/room/data/voice_repository_test.dart
   - ac: AC10
   - verify: flutter test test/features/room/data/audio_route_outside_room_test.dart test/features/room/data/voice_mesh_test.dart test/features/room/data/voice_repository_test.dart test/features/room/data/seat_return_voice_test.dart test/features/room/data/internet_voice_mesh_test.dart test/features/room/data/turn_renewal_voice_test.dart test/features/room/presentation/room_session_test.dart

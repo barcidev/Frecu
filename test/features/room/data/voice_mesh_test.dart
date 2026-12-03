@@ -665,6 +665,8 @@ void main() {
     test('F13: al conectar un Bluetooth la salida cambia a él con su nombre y '
         'al desconectarlo vuelve al altavoz', () async {
       final voice = rig.voice();
+      // Solo dentro de la frecu se toca la salida del sistema.
+      await voice.joinMesh(localPeerId: 'peer_2', peerIds: const []);
       rig.devices.add({_device('Altavoz', AudioDeviceType.builtInSpeaker)});
       await pumpEventQueue();
       expect(await voice.watchAudioRoute().first, AudioRoute.speaker);
@@ -693,6 +695,7 @@ void main() {
     test('F13: al conectar audífonos de cable la salida deja el altavoz y al '
         'desconectarlos vuelve a él', () async {
       final voice = rig.voice();
+      await voice.joinMesh(localPeerId: 'peer_2', peerIds: const []);
       rig.devices.add({_device('Altavoz', AudioDeviceType.builtInSpeaker)});
       await pumpEventQueue();
 
@@ -777,6 +780,7 @@ void main() {
     test('Reloj: en Android, si el gestor de audio de WebRTC cambia de '
         'salida por su cuenta, vuelve la ruta elegida', () async {
       final voice = rig.voice(null, true);
+      await voice.joinMesh(localPeerId: 'peer_2', peerIds: const []);
       rig.devices.add({
         _device('Altavoz', AudioDeviceType.builtInSpeaker),
         _device('HUAWEI WATCH GT 2 Pro', AudioDeviceType.bluetoothSco),
