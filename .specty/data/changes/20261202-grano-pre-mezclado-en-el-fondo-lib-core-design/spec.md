@@ -42,7 +42,7 @@ El fondo de Portadora (`FrBackdrop`) deja de fundir el grano en `BlendMode.overl
 
 ## Tareas
 
-- [ ] T1: Grano fundido una vez sobre el fondo, con su prueba de imágenes
+- [x] T1: Grano fundido una vez sobre el fondo, con su prueba de imágenes
   - files: lib/core/design/widgets/fr_scaffold.dart, test/core/design/widgets/fr_backdrop_grain_test.dart, test/core/design/widgets/fr_details_test.dart
   - ac: AC3
   - verify: flutter test test/core/design/widgets/
