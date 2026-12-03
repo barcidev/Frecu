@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/cifra-de-la-hoja-invitar-en-docs-rendimiento-md",
   "baseCommit": "55e24456e6f38d389cf1608ea204a6be5c167f69",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "484fa9ba52073b1b1a9740e777d0641decd015c6",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:12:09.494Z",
       "doneAt": "2026-12-03T03:12:23.340Z",
-      "summary": "docs/rendimiento.md con la medición tras P446 (hoja Invitar en reposo 5,8 → 2,9 ms de raster p50) y el criterio AC6 de la hoja Invitar como cumplido."
+      "summary": "docs/rendimiento.md con la medición tras P446 (hoja Invitar en reposo 5,8 → 2,9 ms de raster p50) y el criterio AC6 de la hoja Invitar como cumplido.",
+      "scopeExtra": []
     }
   },
   "pending": {

@@ -17,3 +17,9 @@ kind: quick
 - [x] T1: Añadir la medición tras P446 y corregir la lectura y el criterio de la hoja Invitar
   - files: docs/rendimiento.md
   - verify: grep -q '2,9' docs/rendimiento.md && ! grep -q 'no cumple (5,8 ms)' docs/rendimiento.md
+
+## Cierre
+
+### Resumen
+
+docs/rendimiento.md con la medición tras P446 (hoja Invitar en reposo 5,8 → 2,9 ms de raster p50) y el criterio AC6 de la hoja Invitar como cumplido.
