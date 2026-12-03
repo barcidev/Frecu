@@ -47,6 +47,7 @@ class MainActivity : FlutterActivity() {
         FrecuShareAudio.uninstall()
         VolumePtt.uninstall()
         FrecuRoomService.uninstall(this)
+        FrecuNfcHostService.uninstall()
         FrecuProximity.uninstall()
         LocalHotspot.uninstall()
         FrecuWifi.release(this)

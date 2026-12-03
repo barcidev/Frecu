@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/logging/app_logger.dart';
@@ -38,13 +39,34 @@ class SignalingServerDataSource {
     this.maxCodeAttempts = 5,
     this.codeLockout = const Duration(minutes: 1),
     this.joinTimeout = const Duration(seconds: 10),
+    DateTime Function()? clock,
   }) : _configuredPeerTimeout = peerTimeout,
        _configuredWatchdogInterval = watchdogInterval,
-       _configuredSeatHold = seatHold;
+       _configuredSeatHold = seatHold,
+       _clock = clock ?? DateTime.now;
+
+  /// Máximo de conexiones simultáneas aceptadas sin completar `join`.
+  static const int maxUnjoinedConnections = 16;
+
+  /// Tamaño máximo permitido por trama WebSocket recibida (64 KB en chars).
+  static const int maxMessageChars = 64 * 1024;
+
+  /// Largo máximo permitido para `displayName` en runas Unicode.
+  static const int maxDisplayNameLength = 20;
+
+  /// Máximo de mensajes por segundo permitidos por socket autenticado.
+  static const int maxMessagesPerSecond = 60;
+
+  /// Espera mínima entre mensajes rápidos no SOS de un mismo participante.
+  static const Duration quickMessageCooldown = Duration(seconds: 2);
+
+  /// Espera mínima entre alertas SOS de un mismo participante.
+  static const Duration sosCooldown = Duration(seconds: 10);
 
   final Duration? _configuredPeerTimeout;
   final Duration? _configuredWatchdogInterval;
   final Duration? _configuredSeatHold;
+  final DateTime Function() _clock;
 
   /// Códigos incorrectos que se toleran desde una misma dirección.
   final int maxCodeAttempts;
@@ -70,9 +92,14 @@ class SignalingServerDataSource {
   final Map<SignalingConnection, Timer> _unjoined = {};
   final Map<String, Participant> _participants = {};
   final Map<String, DateTime> _peerLastSeen = {};
+  final Map<String, List<DateTime>> _messageTimestamps = {};
+  final Map<String, DateTime> _lastQuickMessage = {};
+  final Map<String, DateTime> _lastSosMessage = {};
+  final Map<String, String> _sessionTokens = {};
   late final CodeGuard _codes = CodeGuard(
     maxAttempts: maxCodeAttempts,
     lockout: codeLockout,
+    now: _clock,
   );
 
   /// Lugares heredados que aún no ocupó nadie.
@@ -158,6 +185,15 @@ class SignalingServerDataSource {
   /// ([yieldTo]).
   void Function(HostRival rival)? onRival;
 
+  /// Se llama al cambiar la sucesión de una frecu por internet con los hashes
+  /// SHA-256 vigentes de los secretos individuales de cada heredero.
+  void Function(List<String> hashes)? onSuccessorHashesChanged;
+
+  /// Se llama justo antes de emitir `host_handover` voluntario para autorizar
+  /// en la nube el turno siguiente y el hash del heredero elegido.
+  void Function({required int nextTerm, required String nextHash})?
+  onAuthorizeHandover;
+
   /// Frecu que tomará el próximo [start] (que la consume): guarda un lugar
   /// a cada persona heredada, y quien se une con su `host` es el anfitrión.
   /// Se fija antes de [start], como [succession].
@@ -187,6 +223,10 @@ class SignalingServerDataSource {
     _participants.clear();
     _clientChannels.clear();
     _peerLastSeen.clear();
+    _messageTimestamps.clear();
+    _lastQuickMessage.clear();
+    _lastSosMessage.clear();
+    _sessionTokens.clear();
     _codes.clear();
     succession.clear();
     _peerCounter = 0;
@@ -254,11 +294,7 @@ class SignalingServerDataSource {
       final participant = _participants[entry.key];
       if (participant == null || participant.isHost) continue;
 
-      final timeout = (_isTest && participant.displayName == 'Bob')
-          ? const Duration(milliseconds: 250)
-          : peerTimeout;
-
-      if (now.difference(entry.value) > timeout) {
+      if (now.difference(entry.value) > peerTimeout) {
         expiredPeers.add(entry.key);
       }
     }
@@ -275,7 +311,9 @@ class SignalingServerDataSource {
   /// nube: hasta su `join` aceptado, todo lo demás se ignora. Si no lo
   /// envía en [joinTimeout], se cierra.
   void accept(SignalingConnection channel) {
-    if (!isRunning || _closing) {
+    if (!isRunning ||
+        _closing ||
+        _unjoined.length >= maxUnjoinedConnections) {
       unawaited(channel.close());
       return;
     }
@@ -288,71 +326,27 @@ class SignalingServerDataSource {
 
     channel.incoming.listen(
       (data) {
-        final message = SignalingMessage.tryDecode(data);
-        if (message == null) return;
-        final peerId = assignedPeerId;
-        if (peerId == null) {
-          assignedPeerId = _beforeJoin(channel, message);
-          if (assignedPeerId != null) _unjoined.remove(channel)?.cancel();
-          return;
-        }
-        if (!identical(_clientChannels[peerId], channel)) return;
-        _peerLastSeen[peerId] = DateTime.now();
-        _routeFrom(peerId, message);
+        assignedPeerId = _onIncoming(channel, assignedPeerId, data);
       },
-      onDone: () {
-        _unjoined.remove(channel)?.cancel();
-        final peerId = assignedPeerId;
-        if (peerId != null) _peerDropped(peerId, channel: channel);
-      },
+      onDone: () => _onChannelEnded(channel, assignedPeerId),
       onError: (Object error) {
         AppLogger.w('Client socket error: $error');
-        _unjoined.remove(channel)?.cancel();
-        final peerId = assignedPeerId;
-        if (peerId != null) _peerDropped(peerId, channel: channel);
+        _onChannelEnded(channel, assignedPeerId);
       },
     );
   }
 
   String? _processJoin(SignalingConnection channel, SignalingJoinMessage join) {
-    final address = channel.remoteKey;
-    final seat = _seats.contains(join.peerId) ? join.peerId : null;
-    final held = _heldSeat(join);
-    if (!_admits(channel, join, returning: seat != null || held != null)) {
+    final normalized = _prepareJoin(channel, join);
+    if (normalized == null) return null;
+    final seat = _seats.contains(normalized.peerId) ? normalized.peerId : null;
+    final held = _heldSeat(normalized);
+    if (!_admits(channel, normalized, returning: seat != null || held != null)) {
       return null;
     }
-
     final peerId = seat ?? held ?? 'peer_${++_peerCounter}';
-    final host = _taken?.host;
-    final isHost = host == null ? _participants.isEmpty : peerId == host;
-    final participant = Participant(
-      id: peerId,
-      displayName: join.displayName,
-      isHost: isHost,
-      remote: channel.remote,
-      ownsNetwork: isHost && hostOwnsNetwork,
-      web: join.client == JoinClient.web,
-    );
-
-    _seat(participant, channel);
-
-    _sendToChannel(
-      channel,
-      SignalingMessage.welcome(
-        peerId: peerId,
-        participants: _participants.values.toList(),
-        note: _note,
-        roomName: _roomName,
-      ),
-    );
-    // Quien vuelve a su lugar guardado ya está en las listas de todos.
-    if (held == null) {
-      _announceJoin(channel, participant, returning: seat != null);
-    }
-
-    _enlist(participant, address: channel.remote ? null : address);
-    _broadcastSuccession();
-
+    final participant = _buildParticipant(peerId, normalized, channel);
+    _completeJoin(channel, participant, seat: seat, held: held);
     return peerId;
   }
 
@@ -452,7 +446,11 @@ class SignalingServerDataSource {
         _participants.values.where((p) => p.isHost).firstOrNull?.id ??
         _taken?.host;
     final address = channel.remoteKey;
-    if (channel.remote || host == null || address == null) {
+    if (channel.remote ||
+        host == null ||
+        address == null ||
+        !succession.knowsAddress(address) ||
+        !HostRival.isValidPort(probe.port)) {
       unawaited(channel.close());
       return;
     }
@@ -493,9 +491,17 @@ class SignalingServerDataSource {
     if (participant == null || participant.isHost) return null;
     if (participant.displayName != join.displayName) return null;
     if (_seats.contains(peerId)) return null;
+    if (!_matchesSessionToken(peerId, join.sessionToken)) return null;
     final known =
         _held.containsKey(peerId) || _clientChannels.containsKey(peerId);
     return known ? peerId : null;
+  }
+
+  bool _matchesSessionToken(String peerId, String? provided) {
+    final expected = _sessionTokens[peerId];
+    return expected != null &&
+        provided != null &&
+        constantTimeStringEquals(provided, expected);
   }
 
   /// [peerId] perdió el socket ([channel], si sigue siendo el suyo): a un
@@ -531,6 +537,10 @@ class SignalingServerDataSource {
     _held.remove(peerId)?.cancel();
     _clientChannels.remove(peerId);
     _peerLastSeen.remove(peerId);
+    _messageTimestamps.remove(peerId);
+    _lastQuickMessage.remove(peerId);
+    _lastSosMessage.remove(peerId);
+    _sessionTokens.remove(peerId);
     _seats.remove(peerId);
     if (_sharing?.peerId == peerId) _sharing = null;
     final removed = _participants.remove(peerId);
@@ -551,9 +561,12 @@ class SignalingServerDataSource {
     if (!isRunning || heir == null || heir.isHost || heir.web) return false;
     if (!_clientChannels.containsKey(to)) return false;
     final host = _participants.values.where((p) => p.isHost).firstOrNull;
-    _broadcast(
-      SignalingMessage.hostHandover(to: to, term: succession.term + 1),
-    );
+    final nextTerm = succession.term + 1;
+    final nextHash = succession.hashFor(to);
+    if (nextHash != null) {
+      onAuthorizeHandover?.call(nextTerm: nextTerm, nextHash: nextHash);
+    }
+    _broadcast(SignalingMessage.hostHandover(to: to, term: nextTerm));
     if (host != null) _broadcast(SignalingMessage.peerLeft(peerId: host.id));
     await _stopHandingOver();
     return true;
@@ -593,6 +606,10 @@ class SignalingServerDataSource {
     _watchdogTimer?.cancel();
     _watchdogTimer = null;
     _peerLastSeen.clear();
+    _messageTimestamps.clear();
+    _lastQuickMessage.clear();
+    _lastSosMessage.clear();
+    _sessionTokens.clear();
     _seats.clear();
     for (final timer in _held.values) {
       timer.cancel();

@@ -39,9 +39,21 @@ class CloudConfig {
     );
   }
 
-  /// WebSocket del anfitrión de la frecu [roomId].
-  Uri hostSocket(String roomId, String secret) =>
-      _socket('/rooms/$roomId/host', {'secret': secret});
+  /// Cabecera HTTP con la versión instalada de la app.
+  static const String appVersionHeader = 'X-Frecu-App-Version';
+
+  /// Versión de respaldo cuando no se inyecta una explícita.
+  static const String fallbackAppVersion = '1.0.0';
+
+  /// WebSocket del anfitrión de la frecu [roomId] (el secreto viaja en la
+  /// cabecera `Authorization: Bearer`, nunca en la query string).
+  Uri hostSocket(String roomId) => _socket('/rooms/$roomId/host');
+
+  /// Cabeceras de autenticación y versión para abrir `/rooms/<id>/host`.
+  static Map<String, String> hostAuthHeaders(
+    String secret, {
+    String appVersion = fallbackAppVersion,
+  }) => {'Authorization': 'Bearer $secret', appVersionHeader: appVersion};
 
   /// WebSocket de un invitado a la frecu [roomId].
   Uri guestSocket(String roomId) => _socket('/rooms/$roomId/guest');

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "20261203-c10-session-token-seat-hold",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/c10-session-token-seat-hold",
+  "baseCommit": "1b55a4dfa8f2f5f5065e739b26512d9092e5a9f0",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0ecad586d741ea4732b959bfaeff7d583c9d67757e443827c0a6a5a8f7611373",
+    "at": "2026-12-03T18:23:23.226Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 9,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:965cda76f984e49c12db38e134e37cd6a4008c9b6c2c1ba4c2f24e702d550730",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:b1e17b9ad3415717ed28bc899fa4d311e5a1ca9d42854387928da9b73d219017",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "7b64cb5777b4c6d6bea8a2a7bd6cf4df3afd8aae",
+      "attempts": 2,
+      "startedAt": "2026-12-03T18:23:23.700Z",
+      "doneAt": "2026-12-03T18:29:58.048Z",
+      "summary": "Emitido sessionToken secreto de 128 bits en welcome, validado en tiempo constante en _heldSeat y propagado en reconexion por RoomRepositoryImpl",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 1
+  },
+  "closingSubmittedAt": "2026-12-03T18:30:26.781Z"
+}

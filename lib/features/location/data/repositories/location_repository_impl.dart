@@ -63,6 +63,8 @@ class LocationRepositoryImpl implements LocationRepository {
         final next = {..._peers};
         if (lat == null || lon == null) {
           next.remove(peerId);
+        } else if (!_isValidCoords(lat, lon)) {
+          return;
         } else {
           next[peerId] = GeoPoint(lat: lat, lon: lon);
         }
@@ -76,6 +78,14 @@ class LocationRepositoryImpl implements LocationRepository {
         break;
     }
   }
+
+  static bool _isValidCoords(double lat, double lon) =>
+      lat.isFinite &&
+      lon.isFinite &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lon >= -180 &&
+      lon <= 180;
 
   void _setPeers(Map<String, GeoPoint> peers) {
     _peers = Map.unmodifiable(peers);

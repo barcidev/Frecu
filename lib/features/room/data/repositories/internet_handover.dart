@@ -5,23 +5,21 @@ import 'package:frecu/features/room/domain/entities/room_succession.dart';
 
 /// Traspaso de una frecu por internet. El punto de encuentro no cambia (el
 /// mismo id, el mismo enlace y el mismo QR): tomar la frecu es abrir el relé
-/// de anfitrión con el mismo secreto y un turno mayor, y seguir a quien la
-/// toma es volver al mismo socket de invitado con el id propio.
+/// de anfitrión con el secreto de relevo en `Authorization: Bearer` y el
+/// turno siguiente, y seguir a quien la toma es volver al mismo socket de
+/// invitado con el id propio.
 abstract final class InternetHandover {
-  /// WebSocket del anfitrión de la frecu [internetId] con su [secret] y su
-  /// turno [term]: el punto de encuentro acepta al de turno igual o mayor,
-  /// rechaza al de turno menor y, si se cae, espera a su sucesor.
-  static Uri hostSocket(
-    CloudConfig config,
-    String internetId,
-    String secret,
-    int term,
-  ) {
-    final uri = config.hostSocket(internetId, secret);
-    return uri.replace(
-      queryParameters: {...uri.queryParameters, 'term': '$term'},
-    );
-  }
+  /// WebSocket del anfitrión de la frecu [internetId] con su turno [term]
+  /// (sin secreto en la query string).
+  static Uri hostSocket(CloudConfig config, String internetId, int term) =>
+      config.hostSocket(internetId).replace(queryParameters: {'term': '$term'});
+
+  /// Cabeceras HTTP (`Authorization: Bearer` y `X-Frecu-App-Version`) para
+  /// autenticar al anfitrión al abrir el relé.
+  static Map<String, String> hostHeaders(
+    String secret, {
+    String appVersion = CloudConfig.fallbackAppVersion,
+  }) => CloudConfig.hostAuthHeaders(secret, appVersion: appVersion);
 
   /// Abre el relé de quien toma la frecu por internet de [state] con el
   /// turno [term], y entrega cada invitado a [onGuest]. Lanza el error si no
@@ -39,7 +37,8 @@ abstract final class InternetHandover {
       throw StateError('Cannot take an internet room without its secret');
     }
     await relay.start(
-      hostSocket(config, internetId, secret, term),
+      hostSocket(config, internetId, term),
+      headers: hostHeaders(secret),
       onGuest: onGuest,
     );
   }

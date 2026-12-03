@@ -180,11 +180,12 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('AC9: cada 3,5 h de una frecu por internet se piden '
+  testWidgets('AC3: cada 50 min de una frecu por internet se piden '
       'credenciales nuevas y la voz las usa', (tester) async {
+    expect(turnRenewalInterval, const Duration(minutes: 50));
     await joinInternet(tester);
 
-    await tester.pump(const Duration(hours: 3, minutes: 29));
+    await tester.pump(const Duration(minutes: 49));
     expect(turn.answers, hasLength(1));
 
     await tester.pump(const Duration(minutes: 1));

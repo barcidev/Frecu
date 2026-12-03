@@ -8,9 +8,12 @@
     "deploy": "wrangler deploy",
     "build": "npm run build:assets && npm run build:js",
     "build:assets": "rm -rf build/public && mkdir -p build/public/vendor && cp guest/invitado.html guest/invitado.css guest/_headers ../web/public/favicon.svg ../web/public/fuentes.css build/public/ && cp -R ../web/public/fonts build/public/fonts && cd ../web/public/vendor && cp engine.js components.js base.css ui.css screens.css ../../../cloud/build/public/vendor/",
-    "build:js": "esbuild guest/invitado.ts --bundle --format=iife --target=es2020 --minify --sourcemap --outfile=build/public/invitado.js",
+    "build:js": "rm -f build/public/*.map && esbuild guest/invitado.ts --bundle --format=iife --target=es2020 --minify --outfile=build/public/invitado.js",
     "test": "npm run build && vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p guest"
+  },
+  "overrides": {
+    "ws": ">=8.22.3"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.7.0",

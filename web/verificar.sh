@@ -77,6 +77,19 @@ if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
 else
   mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
 fi
+# Declaraciones obligatorias de privacidad v1.0 (STORE-001) y copy sin Frecu Pro / registro.
+for patron in 'mediaProjection' 'AudioPlaybackCapture' 'Google ML Kit' 'mobile_scanner' 'Firebase Crashlytics' 'localStorage'; do
+  if grep -qF "$patron" "$PUB/privacidad.html" 2>/dev/null; then
+    ok "privacidad.html declara $patron"
+  else
+    mal "privacidad.html no declara $patron"
+  fi
+done
+if grep -qiE 'frecu pro|requiere registro' "$PUB/index.html" "$PUB/landing.js" 2>/dev/null; then
+  mal "index.html o landing.js todavía mencionan Frecu Pro o registro"
+else
+  ok "landing alineada con v1.0 (sin Frecu Pro ni registro)"
+fi
 
 echo "SEO"
 # Imagen para compartir, ícono de iPhone, robots y sitemap (python3 web/generar_og.py).
@@ -166,7 +179,7 @@ for f in vendor-qr/jsQR.js vendor-qr/LICENSE; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
 done
 if grep -q 'Apache License' "$PUB/vendor-qr/LICENSE" 2>/dev/null; then ok "vendor-qr/LICENSE es la Apache-2.0"; else mal "vendor-qr/LICENSE no es la Apache-2.0 de jsQR"; fi
-# La cámara: negada en todo el sitio (/*) y permitida al propio sitio solo en /unirse, quitando antes la heredada.
+# La cámara: negada en todo el sitio (/*) y permitida al propio sitio solo en /unirse y /unirse.html, quitando antes la heredada.
 if camara=$(python3 - "$PUB/_headers" 2>&1 <<'PY2'
 import re, sys
 reglas, ruta = {}, None
@@ -182,32 +195,76 @@ def politica(ruta):
 todas = politica('/*')
 if len(todas) != 1 or 'camera=()' not in todas[0]:
     sys.exit('/* debe negar la cámara con camera=()')
-unirse = politica('/unirse')
-if '! Permissions-Policy' not in reglas.get('/unirse', []) or len(unirse) != 1 or 'camera=(self)' not in unirse[0]:
-    sys.exit('/unirse debe quitar la Permissions-Policy heredada y ponerla con camera=(self)')
-otras = [r for r in reglas if r != '/unirse' and any('camera=(self)' in l for l in politica(r))]
+permitidas = ('/unirse', '/unirse.html')
+for r in permitidas:
+    pol = politica(r)
+    if '! Permissions-Policy' not in reglas.get(r, []) or len(pol) != 1 or 'camera=(self)' not in pol[0]:
+        sys.exit(f'{r} debe quitar la Permissions-Policy heredada y ponerla con camera=(self)')
+otras = [r for r in reglas if r not in permitidas and any('camera=(self)' in l for l in politica(r))]
 if otras:
-    sys.exit('la cámara solo se permite en /unirse, no en: ' + ' '.join(otras))
+    sys.exit('la cámara solo se permite en /unirse y /unirse.html, no en: ' + ' '.join(otras))
 if not any(l.startswith('Cache-Control:') for l in reglas.get('/vendor-qr/*', [])):
     sys.exit('/vendor-qr/* sin su Cache-Control')
-print('cámara solo en /unirse (camera=(self)); /vendor-qr/* con caché')
+print('cámara solo en /unirse y /unirse.html (camera=(self)); /vendor-qr/* con caché')
 PY2
 ); then ok "_headers: $camara"; else mal "_headers: $(echo "$camara" | tail -1)"; fi
 
+echo "Memoria STATES"
+if command -v node >/dev/null 2>&1; then
+  if mem=$(node - "$PUB/vendor/components.js" 2>&1 <<'JS'
+const fs = require('node:fs');
+const vm = require('node:vm');
+const code = fs.readFileSync(process.argv[2], 'utf8');
+const ctx = {
+  document: { addEventListener() {}, querySelectorAll() { return []; } },
+  Theme: { c: () => '#fff' },
+  Loop: { t: 0 },
+  animate() {},
+  surface() { return null; },
+  requestAnimationFrame() {},
+};
+vm.createContext(ctx);
+vm.runInContext(code + '\nthis.__api = { STATES, st, releaseState, releaseStates, hydrate };', ctx);
+const { STATES, st, releaseState, releaseStates, hydrate } = ctx.__api;
+for (let i = 0; i < 10; i++) {
+  const mesh = { i };
+  const ptt = { i };
+  const id1 = st(mesh);
+  const id2 = st(ptt);
+  const cvs = [
+    { dataset: { c: 'mesh', st: id1 }, __hyd: false },
+    { dataset: { c: 'ptt', st: id2 }, __hyd: false },
+  ];
+  const root = { querySelectorAll(sel) { return sel === '.seg' ? [] : cvs; } };
+  hydrate(root);
+  if (cvs[0].__st !== mesh || cvs[1].__st !== ptt) throw new Error('hydrate no asignó __st');
+  releaseStates(root);
+}
+const manualId = st({ unhydrated: true });
+if (STATES.size !== 1) throw new Error('st no registró el estado');
+releaseState(manualId);
+if (STATES.size !== 0) throw new Error(`STATES retuvo ${STATES.size} entradas`);
+console.log('STATES.size === 0 tras 10 ciclos y releaseState');
+JS
+  ); then ok "components.js: $mem"; else mal "components.js: $(echo "$mem" | tail -1)"; fi
+fi
+
 echo "Despliegue"
-# AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP y caché en _headers.
+# AC5 y AC6: Worker de solo assets frecu-web en frecu.app, con CSP, HSTS, staging y caché en _headers.
 for f in wrangler.jsonc "$PUB/_headers"; do
   if [ -f "$f" ]; then ok "$f"; else mal "falta $f"; fi
 done
 if [ -f wrangler.jsonc ]; then
-  for patron in '"name": "frecu-web"' '"directory": "./public"' '"not_found_handling": "404-page"' \
-    '"pattern": "frecu.app"' '"custom_domain": true'; do
+  for patron in '"name": "frecu-web"' '"workers_dev": false' '"preview_urls": false' \
+    '"directory": "./public"' '"not_found_handling": "404-page"' \
+    '"pattern": "frecu.app"' '"pattern": "staging.frecu.app"' '"custom_domain": true'; do
     if grep -qF "$patron" wrangler.jsonc; then ok "wrangler.jsonc: $patron"; else mal "wrangler.jsonc sin $patron"; fi
   done
   if grep -q '"account_id"' wrangler.jsonc; then mal "wrangler.jsonc no debe llevar account_id"; fi
 fi
 if [ -f "$PUB/_headers" ]; then
   for patron in "script-src 'self';" "font-src 'self';" "connect-src 'self';" "frame-ancestors 'none'" \
+    'Strict-Transport-Security: max-age=31536000; includeSubDomains' \
     'X-Content-Type-Options: nosniff' 'Referrer-Policy:' 'Permissions-Policy:' 'X-Frame-Options: DENY' \
     '/fonts/*' 'immutable'; do
     if grep -qF "$patron" "$PUB/_headers"; then ok "_headers: $patron"; else mal "_headers sin $patron"; fi

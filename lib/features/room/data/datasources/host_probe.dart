@@ -48,14 +48,19 @@ class HostRival {
   /// Puerto de su servidor.
   final int port;
 
+  /// Si [port] está dentro del rango TCP válido (`1..65535`).
+  static bool isValidPort(int port) => port >= 1 && port <= 65535;
+
   /// Quien pregunta con [probe] desde [address], si su turno gana al de
-  /// este servidor ([term] de [host]); si no gana, nulo.
+  /// este servidor ([term] de [host]), su puerto es válido y no salta más de
+  /// un turno (`probe.term <= term + 1`); si no, nulo.
   static HostRival? challenging(
     SignalingHostProbeMessage probe, {
     required String address,
     required int term,
     required String host,
   }) {
+    if (!isValidPort(probe.port) || probe.term > term + 1) return null;
     final wins = outranks(
       term: probe.term,
       host: probe.host,
@@ -202,8 +207,9 @@ class HostProbe {
     required String host,
     required int serverPort,
   }) async {
+    if (!HostRival.isValidPort(port)) return null;
     final reply = await _exchange(
-      Uri.parse('ws://$address:$port'),
+      Uri(scheme: 'ws', host: address, port: port),
       SignalingMessage.hostProbe(
         accessCode: accessCode,
         term: term,

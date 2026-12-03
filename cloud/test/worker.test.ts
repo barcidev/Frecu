@@ -79,7 +79,11 @@ async function upgrade(
   headers: Record<string, string> = {},
 ): Promise<Response> {
   return worker().fetch(`${BASE}${path}`, {
-    headers: { Upgrade: "websocket", ...headers },
+    headers: {
+      Upgrade: "websocket",
+      "CF-Connecting-IP": newIp(),
+      ...headers,
+    },
   });
 }
 
@@ -89,7 +93,11 @@ async function connectHost(
   headers: Record<string, string> = {},
   query = "",
 ): Promise<TestSocket> {
-  const res = await upgrade(`/rooms/${id}/host?secret=${secret}${query}`, headers);
+  const qs = query ? `?${query.replace(/^[?&]/, "")}` : "";
+  const res = await upgrade(`/rooms/${id}/host${qs}`, {
+    Authorization: `Bearer ${secret}`,
+    ...headers,
+  });
   expect(res.status).toBe(101);
   const host = new TestSocket(res.webSocket!);
   // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
@@ -99,7 +107,7 @@ async function connectHost(
 
 async function connectGuest(
   id: string,
-  ip = "203.0.113.7",
+  ip = newIp(),
 ): Promise<TestSocket> {
   const res = await upgrade(`/rooms/${id}/guest`, { "CF-Connecting-IP": ip });
   expect(res.status).toBe(101);
@@ -124,6 +132,16 @@ async function joinGuest(
   expect(open.t).toBe("open");
   expect(await host.nextJson()).toEqual({ t: "msg", c: open.c, d: JOIN });
   return { guest, c: open.c as string };
+}
+
+/** Admite a un invitado y espera a que el DO registre `admitted`. */
+async function admitGuest(id: string, host: TestSocket, c: string, ip: string): Promise<void> {
+  host.send({ t: "admit", c });
+  const deadline = Date.now() + 2000;
+  while ((await roomStub(id).turnAccess(ip)).kind !== "member") {
+    if (Date.now() > deadline) throw new Error("Se esperaba admit en Room");
+    await new Promise((r) => setTimeout(r, 10));
+  }
 }
 
 function roomStub(id: string) {
@@ -180,7 +198,7 @@ afterEach(() => {
 describe("ids de sala", () => {
   it("rechaza un id que no son 32 hex con 400", async () => {
     for (const bad of ["abc", "g".repeat(32), "A".repeat(32), "0".repeat(33)]) {
-      expect((await upgrade(`/rooms/${bad}/host?secret=s`)).status).toBe(400);
+      expect((await upgrade(`/rooms/${bad}/host`, { Authorization: "Bearer s" })).status).toBe(400);
       expect((await upgrade(`/rooms/${bad}/guest`)).status).toBe(400);
       const turn = await worker().fetch(`${BASE}/rooms/${bad}/turn`, {
         method: "POST",
@@ -192,7 +210,9 @@ describe("ids de sala", () => {
 
   it("pide upgrade de WebSocket (426) en host y guest", async () => {
     const id = newRoomId();
-    const res = await worker().fetch(`${BASE}/rooms/${id}/host?secret=s`);
+    const res = await worker().fetch(`${BASE}/rooms/${id}/host`, {
+      headers: { Authorization: "Bearer s", "CF-Connecting-IP": newIp() },
+    });
     expect(res.status).toBe(426);
   });
 });
@@ -207,7 +227,7 @@ describe("anfitrión", () => {
   it("otro anfitrión con secreto ajeno recibe 403", async () => {
     const id = newRoomId();
     await connectHost(id, "mio");
-    const res = await upgrade(`/rooms/${id}/host?secret=ajeno`);
+    const res = await upgrade(`/rooms/${id}/host`, { Authorization: "Bearer ajeno" });
     expect(res.status).toBe(403);
   });
 
@@ -216,13 +236,14 @@ describe("anfitrión", () => {
     const host = await connectHost(id, "mio");
     host.ws.close(1000, "adiós");
     await host.waitClosed();
-    const res = await upgrade(`/rooms/${id}/host?secret=ajeno`);
+    const res = await upgrade(`/rooms/${id}/host`, { Authorization: "Bearer ajeno" });
     expect(res.status).toBe(403);
   });
 
-  it("sin secreto responde 400", async () => {
+  it("AC6: sin secreto Bearer o con ?secret= en query responde 401", async () => {
     const id = newRoomId();
-    expect((await upgrade(`/rooms/${id}/host`)).status).toBe(400);
+    expect((await upgrade(`/rooms/${id}/host`)).status).toBe(401);
+    expect((await upgrade(`/rooms/${id}/host?secret=mio`)).status).toBe(401);
   });
 
   it("reconectar con el mismo secreto reemplaza la conexión anterior", async () => {
@@ -247,13 +268,13 @@ describe("invitados", () => {
     expect((await upgrade(`/rooms/${id}/guest`)).status).toBe(404);
   });
 
-  it("el anfitrión recibe open con c y k", async () => {
+  it("AC3: el anfitrión recibe open con c y k (hash de red n)", async () => {
     const id = newRoomId();
     const host = await connectHost(id);
     const guest = await connectGuest(id, "198.51.100.4");
     guest.send(JOIN);
     const open = await host.nextJson();
-    const k = (await sha256Hex("198.51.100.4")).slice(0, 16);
+    const k = (await sha256Hex("4:198.51.100.4")).slice(0, 16);
     expect(open).toEqual({ t: "open", c: expect.any(String), k });
     expect((open.c as string).length).toBeGreaterThan(0);
   });
@@ -404,7 +425,7 @@ describe("plazas y latido", () => {
     expect((await late.waitClosed()).code).toBe(1013);
   });
 
-  it("AC3: un pendiente no recibe credenciales TURN", async () => {
+  it("AC1: un pendiente o no admitido no recibe credenciales TURN hasta admit", async () => {
     const id = newRoomId();
     const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
     const ip = newIp();
@@ -412,7 +433,11 @@ describe("plazas y latido", () => {
     const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
     expect((await postTurn(id, ip)).status).toBe(403);
     guest.send(JOIN);
-    expect((await host.nextJson()).t).toBe("open");
+    const open = await host.nextJson();
+    expect(open.t).toBe("open");
+    // Tras join pero antes de admit sigue rechazado (403).
+    expect((await postTurn(id, ip)).status).toBe(403);
+    await admitGuest(id, host, open.c as string, ip);
     expect((await postTurn(id, ip)).status).toBe(200);
     expect(turnApiCalls(spy)).toBe(1);
   });
@@ -444,15 +469,14 @@ describe("plazas y latido", () => {
 describe("TURN", () => {
   it("responde 404 si la sala no tiene anfitrión", async () => {
     const id = newRoomId();
-    const res = await worker().fetch(`${BASE}/rooms/${id}/turn`, {
-      method: "POST",
-    });
+    const res = await postTurn(id, newIp());
     expect(res.status).toBe(404);
   });
 
-  it("pide credenciales a Cloudflare y añade el STUN", async () => {
+  it("AC1: pide credenciales a Cloudflare con TTL de 1 h y añade el STUN", async () => {
     const id = newRoomId();
-    await connectHost(id);
+    const hostIp = newIp();
+    await connectHost(id, "secreto", { "CF-Connecting-IP": hostIp });
     const turn = {
       urls: ["turn:turn.cloudflare.com:3478?transport=udp"],
       username: "u",
@@ -460,9 +484,7 @@ describe("TURN", () => {
     };
     const spy = mockTurnApi(() => Response.json({ iceServers: [turn] }));
 
-    const res = await worker().fetch(`${BASE}/rooms/${id}/turn`, {
-      method: "POST",
-    });
+    const res = await postTurn(id, hostIp);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       iceServers: [turn, { urls: [CLOUDFLARE_STUN] }],
@@ -478,65 +500,70 @@ describe("TURN", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe(
       "Bearer secreto-de-prueba",
     );
-    expect(JSON.parse(init.body as string)).toEqual({ ttl: 14400 });
+    expect(JSON.parse(init.body as string)).toEqual({ ttl: 3600 });
   });
 
   it("no duplica el STUN si Cloudflare ya lo trae", async () => {
     const id = newRoomId();
-    await connectHost(id);
+    const hostIp = newIp();
+    await connectHost(id, "secreto", { "CF-Connecting-IP": hostIp });
     const servers = [
       { urls: [CLOUDFLARE_STUN, "turn:turn.cloudflare.com:3478"], username: "u", credential: "p" },
     ];
     mockTurnApi(() => Response.json({ iceServers: servers }));
-    const res = await worker().fetch(`${BASE}/rooms/${id}/turn`, {
-      method: "POST",
-    });
+    const res = await postTurn(id, hostIp);
     expect(await res.json()).toEqual({ iceServers: servers });
   });
 
-  it("AC8: una IP sin socket en la sala recibe 403 sin pedir a Cloudflare", async () => {
+  it("AC1: una IP sin socket en la sala recibe 403 sin pedir a Cloudflare", async () => {
     const id = newRoomId();
     const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
-    await joinGuest(id, host, newIp());
+    const guestIp = newIp();
+    const { c } = await joinGuest(id, host, guestIp);
+    await admitGuest(id, host, c, guestIp);
     const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
     const res = await postTurn(id, newIp());
     expect(res.status).toBe(403);
     expect(turnApiCalls(spy)).toBe(0);
   });
 
-  it("AC8: el anfitrión y un invitado conectado reciben 200 con ttl de 4 h", async () => {
+  it("AC1: el anfitrión y un invitado admitido reciben 200 con ttl de 1 h", async () => {
     const id = newRoomId();
     const hostIp = newIp();
     const guestIp = newIp();
     const host = await connectHost(id, "secreto", { "CF-Connecting-IP": hostIp });
-    await joinGuest(id, host, guestIp);
+    const { c } = await joinGuest(id, host, guestIp);
+    await admitGuest(id, host, c, guestIp);
     const spy = mockTurnApi(() => Response.json({ iceServers: [] }));
     expect((await postTurn(id, hostIp)).status).toBe(200);
     expect((await postTurn(id, guestIp)).status).toBe(200);
     expect(turnApiCalls(spy)).toBe(2);
     for (const [input, init] of spy.mock.calls) {
       if (!String(input).startsWith(TURN_API)) continue;
-      expect(JSON.parse(init!.body as string)).toEqual({ ttl: 14400 });
+      expect(JSON.parse(init!.body as string)).toEqual({ ttl: 3600 });
     }
   });
 
-  it("AC8: un invitado que ya se fue recibe 403", async () => {
+  it("AC1: un invitado admitido que ya se fue recibe 403", async () => {
     const id = newRoomId();
     const host = await connectHost(id, "secreto", { "CF-Connecting-IP": newIp() });
     const guestIp = newIp();
-    const { guest } = await joinGuest(id, host, guestIp);
+    const { guest, c } = await joinGuest(id, host, guestIp);
+    await admitGuest(id, host, c, guestIp);
     guest.ws.close(1000, "adiós");
     expect((await host.nextJson()).t).toBe("close");
     mockTurnApi(() => Response.json({ iceServers: [] }));
     expect((await postTurn(id, guestIp)).status).toBe(403);
   });
 
-  it("AC8: en un traspaso, el que toma la frecu recibe 200 y el retirado 403", async () => {
+  it("AC2: en un traspaso autorizado, el que toma la frecu recibe 200 y el retirado 403", async () => {
     const id = newRoomId();
     const oldIp = newIp();
     const newHostIp = newIp();
-    await connectHost(id, "secreto", { "CF-Connecting-IP": oldIp }, "&term=1");
-    await connectHost(id, "secreto", { "CF-Connecting-IP": newHostIp }, "&term=2");
+    const oldHost = await connectHost(id, "secreto", { "CF-Connecting-IP": oldIp }, "term=1");
+    oldHost.send({ t: "handover", nextTerm: 2, nextHash: await sha256Hex("secreto-2") });
+    await new Promise((r) => setTimeout(r, 30));
+    await connectHost(id, "secreto-2", { "CF-Connecting-IP": newHostIp }, "term=2");
     mockTurnApi(() => Response.json({ iceServers: [] }));
     expect((await postTurn(id, newHostIp)).status).toBe(200);
     expect((await postTurn(id, oldIp)).status).toBe(403);
@@ -556,11 +583,10 @@ describe("TURN", () => {
 
   it("responde 502 si Cloudflare falla", async () => {
     const id = newRoomId();
-    await connectHost(id);
+    const hostIp = newIp();
+    await connectHost(id, "secreto", { "CF-Connecting-IP": hostIp });
     mockTurnApi(() => new Response("no", { status: 500 }));
-    const res = await worker().fetch(`${BASE}/rooms/${id}/turn`, {
-      method: "POST",
-    });
+    const res = await postTurn(id, hostIp);
     expect(res.status).toBe(502);
   });
 });

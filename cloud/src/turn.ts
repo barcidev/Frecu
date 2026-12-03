@@ -7,8 +7,10 @@
 
 export const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys";
 export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
-/** Vida de las credenciales si `TURN_TTL_SECONDS` falta o no vale: 4 h. */
-export const DEFAULT_TURN_TTL_SECONDS = 4 * 60 * 60;
+/** Vida de las credenciales si `TURN_TTL_SECONDS` falta o no vale: 1 h. */
+export const DEFAULT_TURN_TTL_SECONDS = 60 * 60;
+/** Tiempo máximo de espera a Cloudflare Realtime TURN (4 s). */
+export const TURN_FETCH_TIMEOUT_MS = 4_000;
 const MIN_TURN_TTL_SECONDS = 60;
 const MAX_TURN_TTL_SECONDS = 24 * 60 * 60;
 
@@ -34,6 +36,7 @@ export async function turnCredentials(env: Env): Promise<Response> {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ ttl: turnTtl(env) }),
+        signal: AbortSignal.timeout(TURN_FETCH_TIMEOUT_MS),
       },
     );
   } catch {

@@ -74,19 +74,29 @@ class TestSocket {
   }
 }
 
-async function upgrade(path: string): Promise<Response> {
+let ipCounter = 0;
+function newIp(): string {
+  ipCounter += 1;
+  return `198.51.${Math.floor(ipCounter / 250) + 20}.${(ipCounter % 250) + 1}`;
+}
+
+async function upgrade(path: string, secret?: string): Promise<Response> {
   return worker().fetch(`${BASE}${path}`, {
-    headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.7" },
+    headers: {
+      Upgrade: "websocket",
+      "CF-Connecting-IP": newIp(),
+      ...(secret === undefined ? {} : { Authorization: `Bearer ${secret}` }),
+    },
   });
 }
 
 function hostPath(id: string, term: number): string {
-  return `/rooms/${id}/host?secret=mio&term=${term}`;
+  return `/rooms/${id}/host?term=${term}`;
 }
 
 /** Conecta al anfitrión y devuelve también el alias que le manda el Worker. */
 async function connectHost(id: string, term: number): Promise<{ host: TestSocket; alias: string }> {
-  const res = await upgrade(hostPath(id, term));
+  const res = await upgrade(hostPath(id, term), "mio");
   expect(res.status).toBe(101);
   const host = new TestSocket(res.webSocket!);
   const msg = await host.nextJson();
@@ -156,8 +166,8 @@ describe("cierre a propósito del anfitrión", () => {
     host.ws.close(HOST_CLOSED_CODE, "Frecu cerrada");
     await guest.waitClosed();
 
-    expect((await upgrade(hostPath(id, 2))).status).toBe(410);
-    expect((await upgrade(hostPath(id, 1))).status).toBe(410);
+    expect((await upgrade(hostPath(id, 2), "mio")).status).toBe(410);
+    expect((await upgrade(hostPath(id, 1), "mio")).status).toBe(410);
   });
 
   it("AC3: con otro código sigue la gracia y llega host_lost", async () => {
@@ -170,7 +180,7 @@ describe("cierre a propósito del anfitrión", () => {
     expect(await guest.nextJson()).toEqual({ t: "host_lost" });
     expect(guest.closed).toBeUndefined();
     // El sucesor con un turno mayor la toma.
-    const next = await upgrade(hostPath(id, 2));
+    const next = await upgrade(hostPath(id, 2), "mio");
     expect(next.status).toBe(101);
     new TestSocket(next.webSocket!).ws.close(HOST_CLOSED_CODE, "fin");
   });

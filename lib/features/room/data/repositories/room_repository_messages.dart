@@ -61,6 +61,7 @@ extension _Messages on RoomRepositoryImpl {
       _client.send(const SignalingMessage.leave());
     }
     _isHost = false;
+    _sessionToken = null;
     await _client.disconnect();
   }
 
@@ -176,6 +177,7 @@ extension _Messages on RoomRepositoryImpl {
     final stale = join.rejoin && message.peerId != _localParticipantId
         ? _localParticipantId
         : null;
+    _sessionToken = message.sessionToken;
     _onWelcome(
       join.welcome,
       peerId: message.peerId,
@@ -264,6 +266,7 @@ extension _Messages on RoomRepositoryImpl {
     _isClosed = true;
     _joined = false;
     _localParticipantId = null;
+    _sessionToken = null;
     unawaited(_foregroundService.stopService());
     _setStatus(RoomStatus.closed(reason: reason));
     _succession.update(null);

@@ -276,6 +276,7 @@ class ForegroundServiceDataSource {
   /// Con la ubicación compartida el servicio también es de tipo `location`:
   /// sin ese tipo Android no da la ubicación con la pantalla apagada.
   bool _locationActive = false;
+  bool _lockScreenControls = true;
   String _roomName = '';
   ForegroundStatus _status = ForegroundStatus.connected;
 
@@ -360,7 +361,9 @@ class ForegroundServiceDataSource {
     _roomName = roomName;
     _status = status;
     if (_isRunning) {
-      if (_content == null) await _send('update', _baseContent().toMap());
+      if (_content == null) {
+        await _send('update', _withVisibility(_baseContent().toMap()));
+      }
       return;
     }
     await _start('welcome');
@@ -407,6 +410,7 @@ class ForegroundServiceDataSource {
       'channelName': texts.channelName,
       'channelDescription': texts.channelDescription,
       'location': sentLocation,
+      'lockScreenControls': _lockScreenControls,
       'content': (sent ?? _baseContent()).toMap(),
     });
     // Una frecu que ya se cerró: su respuesta no cuenta.
@@ -437,7 +441,7 @@ class ForegroundServiceDataSource {
     if (latest != null && !identical(latest, sent)) {
       await show(latest);
     } else if (latest == null && sentBase != (_roomName, _status)) {
-      await _send('update', _baseContent().toMap());
+      await _send('update', _withVisibility(_baseContent().toMap()));
     }
   }
 
@@ -450,7 +454,7 @@ class ForegroundServiceDataSource {
     _roomName = roomName;
     _status = status;
     if (_content != null || !_isRunning) return;
-    await _send('update', _baseContent().toMap());
+    await _send('update', _withVisibility(_baseContent().toMap()));
   }
 
   /// Muestra [content] en la tarjeta de la frecu. Si el servicio no corre,
@@ -463,8 +467,23 @@ class ForegroundServiceDataSource {
     final keepArt = _artSent && identical(content.art, _sentArt);
     _sentArt = content.art;
     _artSent = true;
-    await _send('update', content.toMap(keepArt: keepArt));
+    await _send('update', _withVisibility(content.toMap(keepArt: keepArt)));
   }
+
+  /// Define si los controles de la tarjeta se muestran en la pantalla
+  /// bloqueada (`VISIBILITY_PUBLIC` si `true`, `VISIBILITY_PRIVATE` si `false`).
+  Future<void> setLockScreenControls({required bool enabled}) async {
+    if (_lockScreenControls == enabled) return;
+    _lockScreenControls = enabled;
+    if (!_isRunning) return;
+    final map = (_content ?? _baseContent()).toMap(keepArt: _artSent);
+    await _send('update', _withVisibility(map));
+  }
+
+  Map<String, Object?> _withVisibility(Map<String, Object?> payload) => {
+    ...payload,
+    'lockScreenControls': _lockScreenControls,
+  };
 
   /// Vuelve a publicar la tarjeta tal como está, p. ej. al conceder el
   /// permiso de notificaciones: la que se publicó sin él no se vio, y lo

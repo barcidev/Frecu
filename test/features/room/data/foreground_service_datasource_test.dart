@@ -294,5 +294,34 @@ void main() {
               as Map<String, Object?>;
       expect(content['title'], 'Ruta 41');
     });
+
+    test('AC4: envía lockScreenControls en start y update al cambiar la '
+        'preferencia', () async {
+      Map<String, Object?> payload(int index) =>
+          calls[index].$2! as Map<String, Object?>;
+
+      await service.startService(
+        roomName: 'Ruta 42',
+        status: ForegroundStatus.connected,
+      );
+      expect(payload(0)['lockScreenControls'], isTrue);
+
+      await service.setLockScreenControls(enabled: false);
+      expect(calls.last.$1, 'update');
+      expect(payload(calls.length - 1)['lockScreenControls'], isFalse);
+
+      await service.updateNotification(
+        roomName: 'Ruta 42',
+        status: ForegroundStatus.reconnecting,
+      );
+      expect(payload(calls.length - 1)['lockScreenControls'], isFalse);
+
+      await service.stopService();
+      await service.startService(
+        roomName: 'Ruta 43',
+        status: ForegroundStatus.connected,
+      );
+      expect(payload(calls.length - 1)['lockScreenControls'], isFalse);
+    });
   });
 }

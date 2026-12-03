@@ -1,5 +1,20 @@
+import 'dart:convert';
+
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+
+/// Compara dos cadenas UTF-8 en tiempo constante para evitar filtraciones por
+/// tiempo al verificar códigos de acceso o tokens de sesión.
+bool constantTimeStringEquals(String a, String b) {
+  final bytesA = utf8.encode(a);
+  final bytesB = utf8.encode(b);
+  var diff = bytesA.length ^ bytesB.length;
+  final len = bytesA.length < bytesB.length ? bytesA.length : bytesB.length;
+  for (var i = 0; i < len; i++) {
+    diff |= bytesA[i] ^ bytesB[i];
+  }
+  return diff == 0;
+}
 
 /// Una conexión de un participante con el servidor de señalización, sea cual
 /// sea su transporte: un WebSocket de la red local o un invitado que llega
@@ -15,8 +30,16 @@ abstract interface class SignalingConnection {
   /// Si llega por internet (el relé de la nube) y no por la red local.
   bool get remote;
 
+  /// Si el punto de encuentro confirmó que la conexión proviene de un
+  /// navegador web (`open.w == true`), independiente de lo que declare `join`.
+  bool get web;
+
   /// Manda un mensaje de texto al participante.
   void send(String data);
+
+  /// Confirma al transporte (si aplica, como el relé en la nube) que el
+  /// participante superó la validación del código de acceso (`welcome`).
+  void admit();
 
   /// Cierra la conexión.
   Future<void> close();
@@ -36,10 +59,16 @@ class LocalConnection implements SignalingConnection {
   bool get remote => false;
 
   @override
+  bool get web => false;
+
+  @override
   Stream<Object?> get incoming => _channel.stream;
 
   @override
   void send(String data) => _channel.sink.add(data);
+
+  @override
+  void admit() {}
 
   @override
   Future<void> close() async => _channel.sink.close();
@@ -94,7 +123,7 @@ class CodeGuard {
       AppLogger.w('Too many wrong access codes from $address');
       return false;
     }
-    if (code == expected) return true;
+    if (constantTimeStringEquals(code, expected)) return true;
     if (address != null) (_failed[address] ??= []).add(_now());
     return false;
   }

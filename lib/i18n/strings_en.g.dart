@@ -184,6 +184,7 @@ class _Translations$settings$en extends Translations$settings$es {
 	@override late final _Translations$settings$windFilter$en windFilter = _Translations$settings$windFilter$en._(_root);
 	@override late final _Translations$settings$earpieceOnRaise$en earpieceOnRaise = _Translations$settings$earpieceOnRaise$en._(_root);
 	@override late final _Translations$settings$volumePtt$en volumePtt = _Translations$settings$volumePtt$en._(_root);
+	@override late final _Translations$settings$lockScreenControls$en lockScreenControls = _Translations$settings$lockScreenControls$en._(_root);
 	@override late final _Translations$settings$vibration$en vibration = _Translations$settings$vibration$en._(_root);
 	@override String get licenses => 'Licenses';
 	@override String get appearance => 'Appearance';
@@ -730,6 +731,17 @@ class _Translations$settings$volumePtt$en extends Translations$settings$volumePt
 	// Translations
 	@override String get title => 'Talk with the volume button';
 	@override String get subtitle => 'Hold to talk. With the screen off, press to start and again to stop.';
+}
+
+// Path: settings.lockScreenControls
+class _Translations$settings$lockScreenControls$en extends Translations$settings$lockScreenControls$es {
+	_Translations$settings$lockScreenControls$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Lock screen controls';
+	@override String get subtitle => 'Lets you talk and mute without unlocking your phone.';
 }
 
 // Path: settings.vibration
@@ -1876,6 +1888,8 @@ extension on TranslationsEn {
 			'settings.earpieceOnRaise.subtitle' => 'Hold the phone to your ear and the audio moves to the earpiece.',
 			'settings.volumePtt.title' => 'Talk with the volume button',
 			'settings.volumePtt.subtitle' => 'Hold to talk. With the screen off, press to start and again to stop.',
+			'settings.lockScreenControls.title' => 'Lock screen controls',
+			'settings.lockScreenControls.subtitle' => 'Lets you talk and mute without unlocking your phone.',
 			'settings.vibration.title' => 'Vibration',
 			'settings.vibration.subtitle' => 'When you transmit, when someone starts talking and if the connection drops.',
 			'settings.licenses' => 'Licenses',
@@ -1923,10 +1937,10 @@ extension on TranslationsEn {
 			'messages.sosHold' => 'Hold to send SOS',
 			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
-			'messages.sosSent' => 'SOS sent to your group',
-			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sosSent' => 'SOS sent to your group',
+			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',
 			'messages.sos.kicker' => 'SOS',
 			'messages.sos.title' => ({required Object name}) => '${name} needs help',

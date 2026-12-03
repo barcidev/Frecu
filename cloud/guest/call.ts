@@ -6,12 +6,23 @@
  */
 
 import { CallDiag, browserSocket, diagFetch } from "./call_diag";
+import { diag } from "./diag";
 import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import { shareContent, shareLink, type Invite, type StorageLike } from "./invite";
-import { LazyIceServers, Mesh, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
+import {
+  BoundedSignalQueue,
+  LazyIceServers,
+  Mesh,
+  relayAllowed,
+  withRelay,
+  type IceServer,
+  type LinkState,
+  type PeerLike,
+  type StreamLike,
+} from "./mesh";
 import { Messages } from "./messages";
-import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
+import type { RelayMessage } from "./protocol";
 import { GuestSession, guestSocketUrl, type Phase, type SessionEvent } from "./session";
 import { SharedAudio } from "./share";
 import { Talk, type MicAudioContextLike } from "./talk";
@@ -49,7 +60,7 @@ export class Call {
   private readonly screen: RoomScreen;
   private readonly iceServers: LazyIceServers;
   private readonly links = new Map<string, LinkState>();
-  private readonly early: (SdpMessage | IceMessage)[] = [];
+  private readonly early = new BoundedSignalQueue();
   private readonly page = browserPage();
   private readonly tab: TabWatch;
   private ice: IceServer[] = [];
@@ -66,8 +77,8 @@ export class Call {
   /** Pidiendo el micrófono otra vez. */
   private asking = false;
   private micBlocked = false;
-  /** `relay=1` en el enlace: solo candidatos del relé TURN (pruebas de consumo). */
-  private readonly relayOnly = relayRequested(location.hash, location.search);
+  /** `relay=1` en el enlace (solo en depuración): solo candidatos del relé TURN. */
+  private readonly relayOnly = relayAllowed(location.hash, location.search);
   private relayTag: HTMLElement | null = null;
   /** Diagnóstico (`?diag=1`): no hace nada si está apagado. */
   private readonly diag = new CallDiag({
@@ -95,7 +106,7 @@ export class Call {
       // Fuera de la pestaña (o recién de vuelta) una caída espera para volver con su id.
       holdDrop: () => this.tab.away,
     });
-    this.iceServers = new LazyIceServers(invite.id, diagFetch);
+    this.iceServers = new LazyIceServers(invite.id, diagFetch, undefined, (servers) => this.updateIceServers(servers));
     this.screen = new RoomScreen(app, ui.t, ui.lang, {
       press: () => this.talk?.press(),
       release: () => this.talk?.release(),
@@ -158,6 +169,7 @@ export class Call {
       case "relay":
         return this.relay(e.message);
       case "peer_left":
+        this.early.delete(e.peerId);
         this.share?.peerLeft(e.peerId);
         this.mesh?.close(e.peerId);
         this.audio.remove(e.peerId);
@@ -185,8 +197,16 @@ export class Call {
       this.ice = iceServers;
       // Si volvió a su lugar antes de tener malla, ofrece a quienes había al volver.
       this.buildMesh(this.offerTo ?? others);
-      for (const m of this.early.splice(0)) void this.mesh?.handle(m);
+      for (const m of this.early.drain()) void this.mesh?.handle(m);
     });
+  }
+
+  /** Actualiza los servidores ICE en la malla y en el audio compartido tras renovar TURN. */
+  private updateIceServers(servers: IceServer[]): void {
+    if (this.done) return;
+    this.ice = servers;
+    this.mesh?.setIceServers(servers);
+    this.share?.setIceServers(servers);
   }
 
   /** Mensajes rápidos y audio compartido con el id actual (otro tras un traspaso con id nuevo). */
@@ -203,7 +223,7 @@ export class Call {
     });
     this.share = new SharedAudio({
       localId: peerId,
-      iceServers: this.iceServers.servers,
+      iceServers: this.iceServers.latest(),
       createPeer: (config) => this.diag.track("share", new RTCPeerConnection(withRelay(config, this.relayOnly))) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onStream: (stream) => {
@@ -349,6 +369,7 @@ export class Call {
    * malla como quien llega. Si volvía de fuera de la pestaña, lo cuenta.
    */
   private rejoined(e: Extract<SessionEvent, { type: "rejoined" }>): void {
+    void this.iceServers.refresh();
     if (this.wasAway) {
       this.wasAway = false;
       this.showAway();
@@ -423,7 +444,10 @@ export class Call {
   /** Suelta el micrófono, los enlaces y el audio, y avisa a dónde llegó. */
   private end(phase: Phase): void {
     this.done = true;
+    this.iceServers.stop();
+    this.early.clear();
     this.diag.stop(phase);
+    diag.flush();
     this.tab.stop();
     this.talk?.dispose();
     this.mesh?.closeAll();

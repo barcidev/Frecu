@@ -293,6 +293,7 @@ class Translations$settings$es {
 	late final Translations$settings$windFilter$es windFilter = Translations$settings$windFilter$es.internal(_root);
 	late final Translations$settings$earpieceOnRaise$es earpieceOnRaise = Translations$settings$earpieceOnRaise$es.internal(_root);
 	late final Translations$settings$volumePtt$es volumePtt = Translations$settings$volumePtt$es.internal(_root);
+	late final Translations$settings$lockScreenControls$es lockScreenControls = Translations$settings$lockScreenControls$es.internal(_root);
 	late final Translations$settings$vibration$es vibration = Translations$settings$vibration$es.internal(_root);
 
 	/// es: 'Licencias'
@@ -1303,6 +1304,21 @@ class Translations$settings$volumePtt$es {
 
 	/// es: 'Mantén pulsado para hablar. Con la pantalla apagada, pulsa para empezar y otra vez para terminar.'
 	String get subtitle => 'Mantén pulsado para hablar. Con la pantalla apagada, pulsa para empezar y otra vez para terminar.';
+}
+
+// Path: settings.lockScreenControls
+class Translations$settings$lockScreenControls$es {
+	Translations$settings$lockScreenControls$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Controles en pantalla bloqueada'
+	String get title => 'Controles en pantalla bloqueada';
+
+	/// es: 'Permite hablar y silenciar sin desbloquear el teléfono.'
+	String get subtitle => 'Permite hablar y silenciar sin desbloquear el teléfono.';
 }
 
 // Path: settings.vibration
@@ -3024,6 +3040,8 @@ extension on Translations {
 			'settings.earpieceOnRaise.subtitle' => 'Si te llevas el teléfono a la oreja, el audio pasa al auricular.',
 			'settings.volumePtt.title' => 'Hablar con el botón de volumen',
 			'settings.volumePtt.subtitle' => 'Mantén pulsado para hablar. Con la pantalla apagada, pulsa para empezar y otra vez para terminar.',
+			'settings.lockScreenControls.title' => 'Controles en pantalla bloqueada',
+			'settings.lockScreenControls.subtitle' => 'Permite hablar y silenciar sin desbloquear el teléfono.',
 			'settings.vibration.title' => 'Vibración',
 			'settings.vibration.subtitle' => 'Al transmitir, cuando alguien empieza a hablar y si se pierde la conexión.',
 			'settings.licenses' => 'Licencias',
@@ -3071,10 +3089,10 @@ extension on Translations {
 			'messages.sosHold' => 'Mantén para enviar SOS',
 			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
 			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
-			'messages.sosSent' => 'SOS enviado a tu grupo',
-			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sosSent' => 'SOS enviado a tu grupo',
+			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
 			'messages.sos.kicker' => 'SOS',
 			'messages.sos.title' => ({required Object name}) => '${name} necesita ayuda',

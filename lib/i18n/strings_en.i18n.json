@@ -554,6 +554,10 @@
       "title": "Talk with the volume button",
       "subtitle": "Hold to talk. With the screen off, press to start and again to stop."
     },
+    "lockScreenControls": {
+      "title": "Lock screen controls",
+      "subtitle": "Lets you talk and mute without unlocking your phone."
+    },
     "vibration": {
       "title": "Vibration",
       "subtitle": "When you transmit, when someone starts talking and if the connection drops."

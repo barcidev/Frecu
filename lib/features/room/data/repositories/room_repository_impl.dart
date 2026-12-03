@@ -110,7 +110,10 @@ class RoomRepositoryImpl
   /// enlace corto: el nombre y la nota de su servidor, también tras tomar la
   /// frecu.
   void _wireDataSources() {
-    _server.onRival = _onRival;
+    _server
+      ..onRival = _onRival
+      ..onSuccessorHashesChanged = _relay.publishSuccessors
+      ..onAuthorizeHandover = _relay.authorizeHandover;
     _relay
       ..onOutranked = _onRelayOutranked
       ..roomInfo = () =>
@@ -186,6 +189,7 @@ class RoomRepositoryImpl
   int _session = 0;
   int? _reconnectSession;
   String? _localParticipantId;
+  String? _sessionToken;
   String _roomName = '';
 
   /// Id por internet de la frecu de esta sesión, si tiene.
@@ -308,7 +312,8 @@ class RoomRepositoryImpl
         _internetId = internetId;
         // Con el primer turno: si se cae, la nube espera a su sucesor.
         await _relay.start(
-          InternetHandover.hostSocket(cloudConfig, internetId, hostSecret, 1),
+          InternetHandover.hostSocket(cloudConfig, internetId, 1),
+          headers: InternetHandover.hostHeaders(hostSecret),
           onGuest: _server.accept,
         );
       }

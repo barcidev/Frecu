@@ -78,7 +78,7 @@ extension _Takeover on RoomRepositoryImpl {
   Uri? _yieldUri(RoomSuccession? state, HostRival rival) {
     if (state == null || !state.handover) return null;
     if (state.reach == RoomReach.local) {
-      return Uri.parse('ws://${rival.address}:${rival.port}');
+      return Uri(scheme: 'ws', host: rival.address, port: rival.port);
     }
     final internetId = _internetId;
     return internetId == null ? null : cloudConfig.guestSocket(internetId);
@@ -145,6 +145,7 @@ extension _Takeover on RoomRepositoryImpl {
   }) async {
     final me = _localParticipantId;
     if (me == null) return;
+    final snapshot = _captureTakeoverSnapshot();
     _isHost = true;
     _target = null;
     unawaited(_clientSubscription?.cancel());
@@ -163,26 +164,59 @@ extension _Takeover on RoomRepositoryImpl {
         webGuests: _webGuests(me, previousHostId),
       );
       if (session != _session) return await _abandonTakeover();
+      await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
+      await _claimHostSeat(session, me, state, address, target);
+      if (session != _session) return await _abandonTakeover();
       if (state.reach == RoomReach.internet) {
-        await InternetHandover.openRelay(
-          _relay,
-          cloudConfig,
-          state: state,
-          term: term,
-          onGuest: _server.accept,
-        );
+        await _openTakenRelay(state, term);
       }
       if (session != _session) return await _abandonTakeover();
-      await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
-      await _rejoinAsHost(session, me, state, address, target, reason);
+      _announceTakenHost(me, target.displayName, reason, address);
     } on Object catch (e, st) {
-      if (session != _session) return _abandonTakeover();
-      if (await _joinAsGuestIfRefused(e, state, me, target)) return;
-      if (await _resumeIfUnreachable(session, e, state, target)) return;
-      AppLogger.e('Could not take over the room', e, st);
-      _giveUp();
-      unawaited(_server.stop());
+      await _onTakeoverError(session, e, st, state, me, target, snapshot);
     }
+  }
+
+  Future<void> _openTakenRelay(RoomSuccession state, int term) async {
+    await InternetHandover.openRelay(
+      _relay,
+      cloudConfig,
+      state: state,
+      term: term,
+      onGuest: _server.accept,
+    );
+    _relay.publishSuccessors(_server.succession.successorHashes);
+  }
+
+  Future<void> _onTakeoverError(
+    int session,
+    Object error,
+    StackTrace stackTrace,
+    RoomSuccession state,
+    String me,
+    _JoinTarget target,
+    _TakeoverSnapshot snapshot,
+  ) async {
+    if (session != _session) return _abandonTakeover();
+    if (await _joinAsGuestIfRefused(
+      session,
+      error,
+      state,
+      me,
+      target,
+      snapshot,
+    )) {
+      return;
+    }
+    if (await _resumeIfUnreachable(session, error, state, target, snapshot)) {
+      return;
+    }
+    AppLogger.e('Could not take over the room', error, stackTrace);
+    _probe.stop();
+    unawaited(_clientSubscription?.cancel());
+    _clientSubscription = null;
+    _giveUp();
+    unawaited(_server.stop());
   }
 
   /// Quien tomaba la frecu ya salió (o cambió de sesión) mientras la
@@ -192,6 +226,7 @@ extension _Takeover on RoomRepositoryImpl {
   Future<void> _abandonTakeover() async {
     if (_live) return;
     AppLogger.i('Left during the takeover: closing what it opened');
+    _probe.stop();
     await _relay.stop();
     await _server.stop();
   }
@@ -209,10 +244,12 @@ extension _Takeover on RoomRepositoryImpl {
   /// invitado ([me]) por el socket de invitado y, al llegar el `welcome`,
   /// avisa quién la lleva. `false` si es otro fallo.
   Future<bool> _joinAsGuestIfRefused(
+    int session,
     Object error,
     RoomSuccession state,
     String me,
     _JoinTarget target,
+    _TakeoverSnapshot snapshot,
   ) async {
     final internetId = _internetId;
     if (state.reach != RoomReach.internet ||
@@ -221,8 +258,9 @@ extension _Takeover on RoomRepositoryImpl {
       return false;
     }
     AppLogger.i('Another host leads the room: joining as a guest');
-    await _relay.stop();
-    await _server.stop();
+    await _detachLoopbackAndStop();
+    if (session != _session) return true;
+    _restoreTakeoverSnapshot(snapshot);
     _isHost = false;
     _following = true;
     _setStatus(const RoomStatus.connecting());
@@ -248,30 +286,53 @@ extension _Takeover on RoomRepositoryImpl {
     Object error,
     RoomSuccession state,
     _JoinTarget target,
+    _TakeoverSnapshot snapshot,
   ) async {
     if (state.reach != RoomReach.internet ||
         !CloudRelayDataSource.isUnreachable(error)) {
       return false;
     }
     AppLogger.w('Takeover failed for the network: reconnecting ($error)');
-    await _relay.stop();
-    await _server.stop();
+    await _detachLoopbackAndStop();
     if (session != _session) return true;
+    _restoreTakeoverSnapshot(snapshot);
+    _setStatus(snapshot.status);
     _isHost = false;
     _target = target;
     _handleClientConnectionChange(false);
     return true;
   }
 
-  /// Vuelve como anfitrión a su mismo lugar ([me]) en el servidor que acaba
-  /// de abrir, y avisa que lleva la frecu.
-  Future<void> _rejoinAsHost(
+  _TakeoverSnapshot _captureTakeoverSnapshot() => (
+    participants: _participants,
+    sessionToken: _sessionToken,
+    succession: _succession.current,
+    status: _status,
+  );
+
+  void _restoreTakeoverSnapshot(_TakeoverSnapshot snapshot) {
+    _sessionToken = snapshot.sessionToken;
+    _succession.update(snapshot.succession);
+    _setParticipants(snapshot.participants);
+  }
+
+  Future<void> _detachLoopbackAndStop() async {
+    _probe.stop();
+    unawaited(_clientSubscription?.cancel());
+    _clientSubscription = null;
+    await _client.disconnect();
+    await _relay.stop();
+    await _server.stop();
+  }
+
+  /// Vuelve como anfitrión a su mismo lugar ([me]) en el servidor local antes
+  /// de exponer el relé a invitados remotos.
+  Future<void> _claimHostSeat(
     int session,
     String me,
     RoomSuccession state,
     String address,
     _JoinTarget target,
-    HostChangeReason reason,
   ) async {
     final result = await _join(
       session,
@@ -283,9 +344,17 @@ extension _Takeover on RoomRepositoryImpl {
     );
     if (session != _session) return;
     if (result.isFailure) throw StateError('No welcome after the takeover');
+  }
+
+  void _announceTakenHost(
+    String me,
+    String displayName,
+    HostChangeReason reason,
+    String address,
+  ) {
     _takeover.announce(
       hostId: me,
-      hostName: target.displayName,
+      hostName: displayName,
       you: true,
       reason: reason,
       hostAddress: address,
@@ -309,3 +378,10 @@ extension _Takeover on RoomRepositoryImpl {
     );
   }
 }
+
+typedef _TakeoverSnapshot = ({
+  List<Participant> participants,
+  String? sessionToken,
+  RoomSuccession? succession,
+  RoomStatus status,
+});

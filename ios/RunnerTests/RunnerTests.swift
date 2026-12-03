@@ -102,6 +102,44 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(otherPolicyConfig.iceServers.isEmpty)
   }
 
+  func testAC4_onceFlutterResultCancelsOnceWhenSuperseded() {
+    var received: [Any?] = []
+    let pending = OnceFlutterResult { received.append($0) }
+
+    pending.cancel()
+    pending.complete("v=0")
+    pending.cancel()
+
+    XCTAssertEqual(received.count, 1)
+    let error = (received.first ?? nil) as? FlutterError
+    XCTAssertEqual(error?.code, "cancelled")
+    XCTAssertEqual(error?.message, "superseded")
+  }
+
+  func testAC4_onceFlutterResultCompletesOnceAndIgnoresLaterCancel() {
+    var received: [Any?] = []
+    let pending = OnceFlutterResult { received.append($0) }
+
+    pending.complete("v=0\r\n")
+    pending.cancel()
+    pending.complete("other")
+
+    XCTAssertEqual(received.count, 1)
+    XCTAssertEqual((received.first ?? nil) as? String, "v=0\r\n")
+  }
+
+  func testAC4_onceFlutterResultCancelsOnDeinitWhenUnresolved() {
+    var received: [Any?] = []
+    do {
+      _ = OnceFlutterResult { received.append($0) }
+    }
+
+    XCTAssertEqual(received.count, 1)
+    let error = (received.first ?? nil) as? FlutterError
+    XCTAssertEqual(error?.code, "cancelled")
+    XCTAssertEqual(error?.message, "superseded")
+  }
+
   private func makeRenderer(
     eq: ShareAudioEq,
     initialVolume: Float,

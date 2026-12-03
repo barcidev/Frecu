@@ -7,6 +7,7 @@
  * Sin DOM: recibe la fábrica de conexiones, el micrófono y el reloj.
  */
 
+import { currentDebugEnv, isDebugEnvironment, type DebugEnv } from "./diag";
 import type { IceMessage, SdpMessage } from "./protocol";
 import { systemClock, type Clock } from "./session";
 
@@ -24,6 +25,11 @@ export function relayRequested(hash: string, search: string): boolean {
   return has(hash, "#") || has(search, "?");
 }
 
+/** `relay=1` solo se permite cuando el entorno de depuración está habilitado explícitamente. */
+export function relayAllowed(hash: string, search: string, env: DebugEnv = currentDebugEnv()): boolean {
+  return isDebugEnvironment(env) && relayRequested(hash, search);
+}
+
 /** La configuración de un par; con [on], solo candidatos del relé TURN. Sin [on], la misma. */
 export function withRelay<T extends object>(config: T, on: boolean): T & { iceTransportPolicy?: "relay" } {
   return on ? { ...config, iceTransportPolicy: "relay" } : config;
@@ -31,6 +37,41 @@ export function withRelay<T extends object>(config: T, on: boolean): T & { iceTr
 
 /** Un enlace que no conecta en este tiempo queda desconectado. */
 export const LINK_TIMEOUT_MS = 15_000;
+/** Máximo de candidatos ICE o mensajes tempranos retenidos por par antes de la descripción remota. */
+export const MAX_PENDING_ICE = 128;
+
+/** Cola de señalización temprana acotada a [maxPerPeer] mensajes por par remitente. */
+export class BoundedSignalQueue {
+  private readonly perPeer = new Map<string, (SdpMessage | IceMessage)[]>();
+
+  constructor(private readonly maxPerPeer: number = MAX_PENDING_ICE) {}
+
+  push(message: SdpMessage | IceMessage): boolean {
+    const list = this.perPeer.get(message.from);
+    if (list) {
+      if (list.length >= this.maxPerPeer) return false;
+      list.push(message);
+      return true;
+    }
+    this.perPeer.set(message.from, [message]);
+    return true;
+  }
+
+  delete(peerId: string): void {
+    this.perPeer.delete(peerId);
+  }
+
+  drain(): (SdpMessage | IceMessage)[] {
+    const out: (SdpMessage | IceMessage)[] = [];
+    for (const list of this.perPeer.values()) out.push(...list);
+    this.perPeer.clear();
+    return out;
+  }
+
+  clear(): void {
+    this.perPeer.clear();
+  }
+}
 
 export interface IceServer {
   urls: string | string[];
@@ -108,11 +149,13 @@ export class Mesh {
   private readonly links = new Map<string, Link>();
   private readonly queues = new Map<string, Promise<void>>();
   private readonly pendingIce = new Map<string, IceCandidateInit[]>();
+  private iceServers: IceServer[];
   private closed = false;
   private stream: StreamLike | null;
 
   constructor(private readonly opts: MeshOptions) {
     this.clock = opts.clock ?? systemClock;
+    this.iceServers = opts.iceServers;
     this.stream = opts.localStream;
   }
 
@@ -124,6 +167,11 @@ export class Mesh {
   /** El micrófono de los enlaces que se creen desde ahora (al concederlo o recuperarlo). */
   setStream(stream: StreamLike | null): void {
     this.stream = stream;
+  }
+
+  /** Los servidores ICE para los enlaces que se creen o rehagan desde ahora (al renovar TURN). */
+  setIceServers(servers: IceServer[]): void {
+    this.iceServers = servers;
   }
 
   /**
@@ -219,7 +267,13 @@ export class Mesh {
       await link.pc.addIceCandidate(candidate);
       return;
     }
-    this.pendingIce.set(peerId, [...(this.pendingIce.get(peerId) ?? []), candidate]);
+    const queue = this.pendingIce.get(peerId);
+    if (queue) {
+      if (queue.length >= MAX_PENDING_ICE) return;
+      queue.push(candidate);
+    } else {
+      this.pendingIce.set(peerId, [candidate]);
+    }
   }
 
   /** La descripción remota ya está: se aplican los candidatos que esperaban. */
@@ -259,7 +313,7 @@ export class Mesh {
   private linkFor(peerId: string, offering = false): Link {
     const existing = this.links.get(peerId);
     if (existing) return existing;
-    const pc = this.opts.createPeer({ iceServers: this.opts.iceServers }, peerId);
+    const pc = this.opts.createPeer({ iceServers: this.iceServers }, peerId);
     const link: Link = { pc, hasRemote: false, timer: null, renew: false };
     this.links.set(peerId, link);
     this.wire(peerId, link);
@@ -438,41 +492,118 @@ function isIceServer(value: unknown): boolean {
 
 /** Espera antes de repetir un `POST /turn` que dio 403. */
 export const TURN_RETRY_MS = 1_000;
+/** Cada cuánto se renuevan las credenciales TURN (50 min, acorde al TTL de 1 h). */
+export const TURN_REFRESH_MS = 3_000_000;
 
 type TurnFetch = (
   url: string,
   init: { method: string },
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
+function carriesTurn(servers: IceServer[]): boolean {
+  return servers.some((s) => {
+    const urls = Array.isArray(s.urls) ? s.urls : [s.urls];
+    return urls.some((u) => u.startsWith("turn:") || u.startsWith("turns:"));
+  });
+}
+
 /**
  * Los servidores ICE del invitado. El Worker solo da TURN a una IP con socket
  * abierto en la sala, así que se piden al recibir el `welcome` ([start]); la
  * promesa [servers] existe desde antes para la malla y el audio compartido.
  * Un 403 (el socket aún no cuenta) se repite una vez tras [TURN_RETRY_MS].
+ * Renueva automáticamente cada [TURN_REFRESH_MS] y bajo demanda en [refresh].
  */
 export class LazyIceServers {
   readonly servers: Promise<IceServer[]>;
   private resolve!: (servers: IceServer[]) => void;
   private started = false;
+  private stopped = false;
+  private current: IceServer[] | null = null;
+  private refreshTimer: unknown = null;
+  private retryTimer: unknown = null;
 
   constructor(
     private readonly roomId: string,
     private readonly fetchFn: TurnFetch,
     private readonly clock: Clock = systemClock,
+    private readonly onRefresh?: (servers: IceServer[]) => void,
   ) {
     this.servers = new Promise((resolve) => (this.resolve = resolve));
   }
 
   start(): void {
-    if (this.started) return;
+    if (this.started || this.stopped) return;
     this.started = true;
-    void fetchIceServers((url, init) => this.retryForbidden(url, init), this.roomId, this.clock).then(this.resolve);
+    void this.fetch().then((servers) => {
+      this.current = servers;
+      this.resolve(servers);
+      if (!this.stopped) this.scheduleRefresh();
+    });
+  }
+
+  /** Devuelve las credenciales más recientes si ya existen, o la promesa inicial. */
+  latest(): Promise<IceServer[]> {
+    return this.current ? Promise.resolve(this.current) : this.servers;
+  }
+
+  /** Pide credenciales nuevas (cada 50 min o tras `rejoined`); ignora respuestas sin TURN. */
+  async refresh(): Promise<IceServer[] | null> {
+    if (this.stopped) return null;
+    if (!this.started) {
+      this.start();
+      return this.servers;
+    }
+    this.clearRefreshTimer();
+    const servers = await this.fetch();
+    if (this.stopped) return null;
+    if (carriesTurn(servers)) {
+      this.current = servers;
+      this.onRefresh?.(servers);
+    }
+    this.scheduleRefresh();
+    return this.current;
+  }
+
+  /** Cancela temporizadores pendientes al salir de la frecu. */
+  stop(): void {
+    this.stopped = true;
+    this.clearRefreshTimer();
+    if (this.retryTimer !== null) {
+      this.clock.clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
+  private fetch(): Promise<IceServer[]> {
+    return fetchIceServers((url, init) => this.retryForbidden(url, init), this.roomId, this.clock);
+  }
+
+  private scheduleRefresh(): void {
+    this.clearRefreshTimer();
+    this.refreshTimer = this.clock.setTimeout(() => {
+      this.refreshTimer = null;
+      void this.refresh();
+    }, TURN_REFRESH_MS);
+  }
+
+  private clearRefreshTimer(): void {
+    if (this.refreshTimer !== null) {
+      this.clock.clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
+    }
   }
 
   private async retryForbidden(url: string, init: { method: string }) {
     const first = await this.fetchFn(url, init);
-    if (first.status !== 403) return first;
-    await new Promise<void>((resolve) => this.clock.setTimeout(resolve, TURN_RETRY_MS));
+    if (first.status !== 403 || this.stopped) return first;
+    await new Promise<void>((resolve) => {
+      this.retryTimer = this.clock.setTimeout(() => {
+        this.retryTimer = null;
+        resolve();
+      }, TURN_RETRY_MS);
+    });
+    if (this.stopped) return first;
     return this.fetchFn(url, init);
   }
 }

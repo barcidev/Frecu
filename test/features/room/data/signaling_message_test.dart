@@ -119,7 +119,7 @@ void main() {
         ],
       };
       SignalingMessage.fromJson(legacyJson).maybeWhen(
-        welcome: (peerId, participants, deserializedNote, _, _) {
+        welcome: (peerId, participants, deserializedNote, _, _, _) {
           expect(peerId, 'peer-3');
           expect(deserializedNote, isNull);
         },
@@ -133,7 +133,7 @@ void main() {
         'note': null,
       };
       SignalingMessage.fromJson(nullNoteJson).maybeWhen(
-        welcome: (peerId, participants, deserializedNote, _, _) {
+        welcome: (peerId, participants, deserializedNote, _, _, _) {
           expect(deserializedNote, isNull);
         },
         orElse: () => fail('Se esperaba SignalingWelcomeMessage'),
@@ -146,10 +146,45 @@ void main() {
         'note': 99,
       };
       SignalingMessage.fromJson(invalidNoteJson).maybeWhen(
-        welcome: (peerId, participants, deserializedNote, _, _) {
+        welcome: (peerId, participants, deserializedNote, _, _, _) {
           expect(deserializedNote, isNull);
         },
         orElse: () => fail('Se esperaba SignalingWelcomeMessage'),
+      );
+    });
+
+    test('AC1: sessionToken se serializa y deserializa en join y welcome y se '
+        'omite cuando es null', () {
+      const joinNoToken = SignalingMessage.join(
+        displayName: 'Ana',
+        accessCode: '1234',
+      );
+      expect(joinNoToken.toJson().containsKey('sessionToken'), isFalse);
+
+      const joinWithToken = SignalingMessage.join(
+        displayName: 'Ana',
+        accessCode: '1234',
+        sessionToken: '0123456789abcdef0123456789abcdef',
+      );
+      expect(
+        SignalingMessage.fromJson(joinWithToken.toJson()),
+        joinWithToken,
+      );
+
+      const welcomeNoToken = SignalingMessage.welcome(
+        peerId: 'peer_1',
+        participants: [],
+      );
+      expect(welcomeNoToken.toJson().containsKey('sessionToken'), isFalse);
+
+      const welcomeWithToken = SignalingMessage.welcome(
+        peerId: 'peer_1',
+        participants: [],
+        sessionToken: 'fedcba9876543210fedcba9876543210',
+      );
+      expect(
+        SignalingMessage.fromJson(welcomeWithToken.toJson()),
+        welcomeWithToken,
       );
     });
 

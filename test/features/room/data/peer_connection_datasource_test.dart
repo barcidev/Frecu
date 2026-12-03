@@ -155,5 +155,41 @@ void main() {
       await ds.dispose();
       expect(ds.peerConnections.isEmpty, isTrue);
     });
+
+    test('AC1: limita _pendingIceCandidates a 128 entradas por par antes de '
+        'recibir la descripción remota', () async {
+      final ds = createDataSource()..attach('peer_local');
+      await ds.prepareMedia(capture: true);
+      await ds.connectToPeer('peer_1');
+      final pc = mockPcs['peer_1']!;
+      clearInteractions(pc);
+
+      for (var i = 0; i < 200; i++) {
+        signalingStreamController.add(
+          SignalingMessage.ice(
+            from: 'peer_1',
+            to: 'peer_local',
+            candidate: 'cand_$i',
+            sdpMid: '0',
+            sdpMLineIndex: 0,
+          ),
+        );
+      }
+      await pumpEventQueue();
+
+      signalingStreamController.add(
+        const SignalingMessage.answer(
+          from: 'peer_1',
+          to: 'peer_local',
+          sdp: 'answer_1',
+        ),
+      );
+      await pumpEventQueue();
+
+      verify(() => pc.addCandidate(any())).called(
+        PeerConnectionDataSource.maxPendingIceCandidates,
+      );
+      await ds.dispose();
+    });
   });
 }

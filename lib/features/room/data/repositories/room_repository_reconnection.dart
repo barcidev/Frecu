@@ -171,10 +171,11 @@ extension _Reconnection on RoomRepositoryImpl {
         SignalingMessage.join(
           displayName: target.displayName,
           accessCode: target.accessCode,
-          // Con su id vuelve a su lugar, que el anfitrión le guarda mientras
-          // reconecta; si ya no lo tiene, recibe uno nuevo.
+          // Con su id y su sessionToken vuelve a su lugar, que el anfitrión
+          // le guarda mientras reconecta; si ya no lo tiene, recibe uno nuevo.
           peerId: target.peerId ?? _localParticipantId,
           term: _succession.current?.term,
+          sessionToken: _sessionToken,
         ),
       );
       final result = await welcome.future.timeout(

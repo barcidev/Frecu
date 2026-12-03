@@ -213,7 +213,7 @@ final class ForegroundServiceDataSourceProvider
 }
 
 String _$foregroundServiceDataSourceHash() =>
-    r'033f744c0d8d98b3a52df78002cceabc8acd7045';
+    r'937826439e62eba21f3278d0dd4d55fd9df898b5';
 
 /// Toques en «Salir» de la tarjeta de la frecu (Android).
 

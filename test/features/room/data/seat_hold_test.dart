@@ -24,11 +24,13 @@ class _Peer {
   StreamSubscription<SignalingMessage>? _sub;
   bool _closed = false;
   String? id;
+  String? sessionToken;
 
   Future<void> join(
     SignalingServerDataSource server,
     String name, {
     String? peerId,
+    String? sessionToken,
   }) async {
     await client.connect(Uri.parse('ws://127.0.0.1:${server.port}'));
     _sub = client.messages.listen(received.add);
@@ -37,10 +39,13 @@ class _Peer {
         displayName: name,
         accessCode: '4821',
         peerId: peerId,
+        sessionToken: sessionToken,
       ),
     );
     await _until(() => received.any((m) => m is SignalingWelcomeMessage));
-    id = received.whereType<SignalingWelcomeMessage>().first.peerId;
+    final welcome = received.whereType<SignalingWelcomeMessage>().first;
+    id = welcome.peerId;
+    this.sessionToken = welcome.sessionToken;
   }
 
   /// El último `room_state` que recibió.
@@ -140,17 +145,20 @@ void main() {
     expect(server().participants.map((p) => p.id), contains(ana.id));
   });
 
-  test('AC2: vuelve con su id y su nombre a su mismo puesto y hora de '
-      'llegada, sin peer_joined', () async {
+  test('AC3: vuelve con su id, su nombre y su sessionToken a su mismo puesto '
+      'y hora de llegada, sin peer_joined', () async {
     await open(const Duration(seconds: 30));
     final before = andres.state!;
     final anaId = ana.id!;
+    final anaToken = ana.sessionToken!;
+    expect(anaToken, matches(RegExp(r'^[0-9a-f]{32}$')));
+    expect(anaToken, isNot(andres.sessionToken));
     await ana.close();
     await _wait(const Duration(milliseconds: 100));
     final joinedBefore = [...leo.joined];
 
     final back = another();
-    await back.join(server(), 'Ana', peerId: anaId);
+    await back.join(server(), 'Ana', peerId: anaId, sessionToken: anaToken);
 
     expect(back.id, anaId);
     await _wait(const Duration(milliseconds: 100));
@@ -161,18 +169,56 @@ void main() {
     expect(after.members[1].joinedAt, before.members[1].joinedAt);
   });
 
-  test('AC2: si el anfitrión aún no notó la caída, toma su lugar y cierra el '
-      'socket viejo', () async {
+  test('AC2: un atacante sin sessionToken o con token equivocado no puede '
+      'suplantar ni expulsar a un participante activo o en espera', () async {
+    await open(const Duration(seconds: 30));
+    final anaId = ana.id!;
+    var anaClosed = false;
+    ana.client.connectionState.listen((up) {
+      if (!up) anaClosed = true;
+    });
+
+    final noToken = another();
+    await noToken.join(server(), 'Ana', peerId: anaId);
+    expect(noToken.id, isNot(anaId));
+
+    final badToken = another();
+    await badToken.join(
+      server(),
+      'Ana',
+      peerId: anaId,
+      sessionToken: '00000000000000000000000000000000',
+    );
+    expect(badToken.id, isNot(anaId));
+    await _wait(const Duration(milliseconds: 100));
+    expect(anaClosed, isFalse);
+
+    // Con el asiento en espera (_held) tampoco puede robarlo sin el token.
+    await ana.close();
+    await _wait(const Duration(milliseconds: 100));
+    final stealHeld = another();
+    await stealHeld.join(
+      server(),
+      'Ana',
+      peerId: anaId,
+      sessionToken: 'ffffffffffffffffffffffffffffffff',
+    );
+    expect(stealHeld.id, isNot(anaId));
+  });
+
+  test('AC3: si el anfitrión aún no notó la caída, con su sessionToken toma '
+      'su lugar y cierra el socket viejo', () async {
     await open(const Duration(seconds: 30));
     final order = andres.state!.order;
     final anaId = ana.id!;
+    final anaToken = ana.sessionToken!;
     var oldClosed = false;
     ana.client.connectionState.listen((up) {
       if (!up) oldClosed = true;
     });
 
     final back = another();
-    await back.join(server(), 'Ana', peerId: anaId);
+    await back.join(server(), 'Ana', peerId: anaId, sessionToken: anaToken);
 
     expect(back.id, anaId);
     await _until(() => oldClosed);
@@ -203,15 +249,16 @@ void main() {
       'guardado', () async {
     await open(const Duration(seconds: 30));
     final anaId = ana.id!;
+    final anaToken = ana.sessionToken!;
     await ana.close();
     await _wait(const Duration(milliseconds: 100));
 
     final other = another();
-    await other.join(server(), 'Intrusa', peerId: anaId);
+    await other.join(server(), 'Intrusa', peerId: anaId, sessionToken: anaToken);
 
     expect(other.id, isNot(anaId));
     final back = another();
-    await back.join(server(), 'Ana', peerId: anaId);
+    await back.join(server(), 'Ana', peerId: anaId, sessionToken: anaToken);
     expect(back.id, anaId);
     expect(andres.left, isEmpty);
   });

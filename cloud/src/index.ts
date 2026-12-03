@@ -3,46 +3,80 @@ export { Room } from "./room";
 import { esc, noteFromSemitone } from "../guest/invite";
 import { normalizeAlias, releaseAlias } from "./alias";
 import { wellKnownRoute } from "./app_links";
+import { ipNetwork, type IpFamily } from "./ip";
 import { ipOf, type Room, type RoomInfo } from "./room";
 import { turnCredentials } from "./turn";
-import type { IpFamily } from "./ip";
 
 /** Id de sala: 32 hex (128 bits). */
 const ROOM_ID = /^[0-9a-f]{32}$/;
+
+/** Semver `major.minor.patch` con sufijo opcional (`+build` o `-pre`). */
+const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
+
+/** Orígenes permitidos para upgrades WebSocket (además del propio origen y ausencia de `Origin`). */
+const ALLOWED_WS_ORIGINS = new Set([
+  "https://join.frecu.app",
+  "https://staging-join.frecu.app",
+]);
+
+/** Cabeceras de seguridad aplicadas a toda respuesta HTTP del Worker. */
+const HSTS_VALUE = "max-age=31536000; includeSubDomains";
+
+/** TTL de caché breve en edge (`caches.default`) para `GET /<alias>`. */
+const SHORT_LINK_CACHE_TTL = 5;
 
 /** Vista previa de los enlaces en los chats (Open Graph). */
 const OG_DESCRIPTION =
   "Te invitaron a una frecu. Entra desde el navegador o con la app Frecu.";
 const OG_IMAGE = "https://frecu.app/og.png";
-/** Tipo y tamaño de [OG_IMAGE], para que el chat no tenga que bajarla para medirla. */
 const OG_IMAGE_TYPE = "image/png";
 const OG_IMAGE_WIDTH = "1200";
 const OG_IMAGE_HEIGHT = "630";
 const OG_FALLBACK_TITLE = "Frecu";
 
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const parts = new URL(request.url).pathname.split("/").filter((p) => p.length > 0);
-    const route = ROUTES[`${parts[0]}/${parts.length}`];
-    // Las rutas fijas (`j`, `a`, `rooms`) van antes que el enlace corto.
-    const response = route
-      ? await route(request, env, parts)
-      : await shortLinkRoute(request, env, parts);
-    return response ?? new Response("No encontrado", { status: 404 });
+    const response = await handleRequest(request, env);
+    return withSecurityHeaders(response);
   },
 } satisfies ExportedHandler<Env>;
 
-/** Una ruta fija; `undefined` si no aplica (404). */
+async function handleRequest(request: Request, env: Env): Promise<Response> {
+  const parts = new URL(request.url).pathname.split("/").filter((p) => p.length > 0);
+  if (parts.length === 1 && parts[0] === "healthz") return healthzRoute(request);
+
+  const upgradeNeeded = checkAppVersion(request, env.MIN_APP_VERSION);
+  if (upgradeNeeded !== undefined) return upgradeNeeded;
+
+  const route = ROUTES[`${parts[0]}/${parts.length}`];
+  const response = route
+    ? await route(request, env, parts)
+    : await shortLinkRoute(request, env, parts);
+  return response ?? new Response("No encontrado", { status: 404 });
+}
+
 type Route = (request: Request, env: Env, parts: string[]) => Promise<Response | undefined>;
 
-/** Rutas fijas por «primer segmento/número de segmentos». */
 const ROUTES: Record<string, Route> = {
   "j/2": guestRoute,
   "a/2": aliasRoute,
   "rooms/3": roomsRoute,
   ".well-known/2": wellKnownRoute,
+  "invitado.html/1": async () => new Response("No encontrado", { status: 404 }),
 };
+
+/** `GET /healthz`: comprobación ligera sin despertar Durable Objects. */
+function healthzRoute(request: Request): Response {
+  if (!isRead(request)) return methodNotAllowed("GET, HEAD");
+  const body = request.method === "HEAD" ? null : JSON.stringify({ ok: true });
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
+}
 
 /** `GET /j/<id>`: la página del invitado. */
 async function guestRoute(request: Request, env: Env, parts: string[]): Promise<Response> {
@@ -51,11 +85,12 @@ async function guestRoute(request: Request, env: Env, parts: string[]): Promise<
   return guestPage(request, env);
 }
 
-/** `GET /a/<alias>`: los datos públicos de la frecu. */
+/** `GET /a/<alias>`: los datos públicos de la frecu, con límite por red/IP. */
 async function aliasRoute(request: Request, env: Env, parts: string[]): Promise<Response> {
   if (!isRead(request)) return methodNotAllowed("GET");
   const alias = normalizeAlias(parts[1]);
   if (alias === undefined) return new Response("Alias inválido", { status: 400 });
+  if (!(await allowRate(env.ALIAS_LIMITER, request))) return tooManyRequests();
   return aliasInfo(alias, env);
 }
 
@@ -67,53 +102,42 @@ async function roomsRoute(
 ): Promise<Response | undefined> {
   const [, id, action] = parts;
   if (!ROOM_ID.test(id)) return badRequest();
-  const room = env.ROOMS.get(env.ROOMS.idFromName(id));
 
   if (action === "host" || action === "guest") {
     if (request.method !== "GET") return methodNotAllowed("GET");
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("Se esperaba un WebSocket", { status: 426 });
     }
+    if (!isAllowedWsOrigin(request)) {
+      return new Response("Origen no permitido", { status: 403 });
+    }
+    if (!(await allowRate(env.ROOM_LIMITER, request))) return tooManyRequests();
+    const room = env.ROOMS.get(env.ROOMS.idFromName(id));
     return room.fetch(request);
   }
 
-  if (action === "turn") return turnRoute(request, env, room);
+  if (action === "turn") return turnRoute(request, env, id);
   return undefined;
 }
 
-/**
- * `POST /rooms/<id>/turn`: credenciales solo para quien tiene un socket en la
- * sala, con un límite por IP que se comprueba antes de despertarla.
- */
-async function turnRoute(
-  request: Request,
-  env: Env,
-  room: DurableObjectStub<Room>,
-): Promise<Response> {
+/** `POST /rooms/<id>/turn`: credenciales solo para miembros admitidos, con límite por IP. */
+async function turnRoute(request: Request, env: Env, roomId: string): Promise<Response> {
   if (request.method !== "POST") return methodNotAllowed("POST");
   const ip = ipOf(request);
-  // El límite va antes de despertar a la sala.
   const { success } = await env.TURN_LIMITER.limit({ key: ip });
-  if (!success) {
-    return new Response("Demasiadas peticiones", {
-      status: 429,
-      headers: { "Retry-After": "60" },
-    });
-  }
+  if (!success) return tooManyRequests();
+  const room = env.ROOMS.get(env.ROOMS.idFromName(roomId));
   const access = await room.turnAccess(ip);
   if (access.kind === "no_host") {
     return new Response("La sala no tiene anfitrión", { status: 404 });
   }
   if (access.kind === "stranger") {
-    // Sin la IP: mide cuántos miembros llegan por una familia con su socket
-    // en la otra (IPv4↔IPv6), que la regla del /64 no cubre.
     console.warn(strangerLog(access.family, access.otherFamilyInRoom));
     return new Response("Solo para quien está en la frecu", { status: 403 });
   }
   return turnCredentials(env);
 }
 
-/** El `console.warn` de un `403` en `/turn`: familia de la petición, nunca la IP. */
 function strangerLog(family: IpFamily | undefined, otherFamilyInRoom: boolean): string {
   const base = "TURN negado: la IP no tiene socket en la sala";
   if (family === undefined) return `${base} (petición con IP ilegible)`;
@@ -121,7 +145,7 @@ function strangerLog(family: IpFamily | undefined, otherFamilyInRoom: boolean): 
   return `${base} (petición IPv${family}; la sala tiene sockets IPv${other}: ${otherFamilyInRoom ? "sí" : "no"})`;
 }
 
-/** `GET /<alias>`: el enlace corto, con la vista previa de la frecu. */
+/** `GET /<alias>`: enlace corto con vista previa, caché breve de 5 s y 404 si no existe. */
 async function shortLinkRoute(
   request: Request,
   env: Env,
@@ -130,23 +154,69 @@ async function shortLinkRoute(
   const alias = parts.length === 1 ? normalizeAlias(parts[0]) : undefined;
   if (alias === undefined) return undefined;
   if (!isRead(request)) return methodNotAllowed("GET");
+  if (!(await allowRate(env.ALIAS_LIMITER, request))) return tooManyRequests();
+
+  const cacheKey = shortLinkCacheKey(request, alias);
+  if (request.method === "GET") {
+    const cached = await readShortLinkCache(cacheKey);
+    if (cached !== undefined) return cached;
+  }
+
   const info = await lookupAlias(alias, env);
-  return guestPage(request, env, previewTitle(info));
+  const missing = info === undefined;
+  const page = await guestPage(request, env, {
+    aliasTitle: previewTitle(info),
+    status: missing ? 404 : 200,
+    cacheControl: missing ? "public, max-age=10" : "no-store",
+  });
+  if (request.method === "GET") await writeShortLinkCache(cacheKey, page);
+  return page;
+}
+
+function shortLinkCacheKey(request: Request, alias: string): Request {
+  return new Request(`${new URL(request.url).origin}/${alias}`, { method: "GET" });
+}
+
+async function readShortLinkCache(cacheKey: Request): Promise<Response | undefined> {
+  try {
+    const hit = await caches.default.match(cacheKey);
+    if (!hit) return undefined;
+    const headers = new Headers(hit.headers);
+    headers.set("Cache-Control", hit.status === 404 ? "public, max-age=10" : "no-store");
+    return new Response(hit.body, { status: hit.status, headers });
+  } catch {
+    return undefined;
+  }
+}
+
+async function writeShortLinkCache(cacheKey: Request, response: Response): Promise<void> {
+  try {
+    const clone = response.clone();
+    const headers = new Headers(clone.headers);
+    headers.set("Cache-Control", `public, max-age=${SHORT_LINK_CACHE_TTL}`);
+    await caches.default.put(
+      cacheKey,
+      new Response(clone.body, { status: clone.status, headers }),
+    );
+  } catch {
+    // En entornos sin Cache API o con restricciones de origen, continúa sin caché.
+  }
+}
+
+async function allowRate(limiter: RateLimit, request: Request): Promise<boolean> {
+  const key = ipNetwork(ipOf(request)).key;
+  const { success } = await limiter.limit({ key });
+  return success;
 }
 
 function isRead(request: Request): boolean {
   return request.method === "GET" || request.method === "HEAD";
 }
 
-/** Datos públicos de la frecu que tiene [alias] ahora. */
 interface AliasInfo extends RoomInfo {
   room: string;
 }
 
-/**
- * La frecu que tiene [alias], o `undefined` si está libre. Si la sala ya no
- * lo reconoce (se cerró o nunca lo guardó), lo libera.
- */
 async function lookupAlias(alias: string, env: Env): Promise<AliasInfo | undefined> {
   const roomId = await env.ALIAS.get(env.ALIAS.idFromName(alias)).roomId();
   if (roomId === null) return undefined;
@@ -172,7 +242,7 @@ async function aliasInfo(alias: string, env: Env): Promise<Response> {
     });
   }
   return Response.json(info, {
-    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    headers: { "Cache-Control": "no-store" },
   });
 }
 
@@ -183,7 +253,6 @@ export function previewTitle(info: RoomInfo | undefined): string {
   return parts.length === 0 ? OG_FALLBACK_TITLE : parts.join(" · ");
 }
 
-/** La nota en español con la octava en subíndice: Mi₅. */
 function noteLabel(semitone: number): string {
   const note = noteFromSemitone(semitone, "es");
   const octave = String(note.oct).replace(/[0-9]/g, (d) =>
@@ -192,8 +261,7 @@ function noteLabel(semitone: number): string {
   return `${note.name}${octave}`;
 }
 
-/** Pone el título y las metas Open Graph de la vista previa, escapados. */
-function withPreview(page: Response, title: string): Response {
+function withPreview(page: Response, title: string, allowDebug: boolean): Response {
   const metas = [
     ["og:type", "website"],
     ["og:site_name", "Frecu"],
@@ -207,42 +275,53 @@ function withPreview(page: Response, title: string): Response {
     .map(([property, content]) => `<meta property="${property}" content="${esc(content)}">`)
     .concat('<meta name="twitter:card" content="summary_large_image">')
     .join("\n");
-  return new HTMLRewriter()
+  const rewriter = new HTMLRewriter()
     .on("title", { element: (el) => void el.setInnerContent(esc(title), { html: true }) })
-    .on("head", { element: (el) => void el.append(`${metas}\n`, { html: true }) })
-    .transform(page);
+    .on("head", { element: (el) => void el.append(`${metas}\n`, { html: true }) });
+  if (allowDebug) {
+    rewriter.on("html", { element: (el) => void el.setAttribute("data-debug", "1") });
+  }
+  return rewriter.transform(page);
 }
 
-/**
- * Página del invitado web (`build/public/invitado.html`). La página lee el id
- * (o el alias) de la ruta y el código del fragmento (`#c=…`), que el navegador
- * nunca manda al servidor. Siempre lleva el título y las metas Open Graph: con
- * [aliasTitle] (enlace corto), el de la frecu y sin caché; sin él (`/j/<id>`,
- * donde el servidor no sabe nada de la frecu), «Frecu» y caché pública.
- */
-async function guestPage(request: Request, env: Env, aliasTitle?: string): Promise<Response> {
+interface GuestPageOptions {
+  aliasTitle?: string;
+  status?: number;
+  cacheControl?: string;
+}
+
+async function guestPage(
+  request: Request,
+  env: Env,
+  opts: GuestPageOptions = {},
+): Promise<Response> {
   const url = new URL(request.url);
   const asset = await env.ASSETS.fetch(new URL("/invitado.html", url), {
     method: request.method,
   });
   if (!asset.ok) return new Response("No encontrado", { status: 404 });
   const ws = `${url.protocol === "http:" ? "ws" : "wss"}://${url.host}`;
+  const allowDebug = String(env.ALLOW_DIAG) === "1";
   const body =
     request.method === "HEAD"
       ? null
-      : withPreview(new Response(asset.body, asset), aliasTitle ?? OG_FALLBACK_TITLE).body;
+      : withPreview(
+          new Response(asset.body, asset),
+          opts.aliasTitle ?? OG_FALLBACK_TITLE,
+          allowDebug,
+        ).body;
+  const cacheControl =
+    opts.cacheControl ?? (opts.aliasTitle === undefined ? "public, max-age=300" : "no-store");
   return new Response(body, {
+    status: opts.status ?? 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      // Un alias cambia de frecu: su vista previa no se guarda.
-      "Cache-Control": aliasTitle === undefined ? "public, max-age=300" : "no-store",
+      "Cache-Control": cacheControl,
       "Referrer-Policy": "no-referrer",
-      "X-Content-Type-Options": "nosniff",
       "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
       "Content-Security-Policy": [
         "default-src 'none'",
         "script-src 'self'",
-        // Las pantallas del prototipo usan atributos style=; los scripts, nunca en línea.
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
         "font-src 'self'",
@@ -253,6 +332,74 @@ async function guestPage(request: Request, env: Env, aliasTitle?: string): Promi
         "frame-ancestors 'none'",
       ].join("; "),
     },
+  });
+}
+
+/** Valida `Origin` en upgrades WebSocket: ausente (nativo), propio origen, dominios Frecu o localhost en pruebas. */
+function isAllowedWsOrigin(request: Request): boolean {
+  const origin = request.headers.get("Origin");
+  if (origin === null) return true;
+  const reqUrl = new URL(request.url);
+  if (origin === reqUrl.origin || ALLOWED_WS_ORIGINS.has(origin)) return true;
+  return isLocalTestOrigin(origin, reqUrl.hostname);
+}
+
+function isLocalTestOrigin(origin: string, requestHost: string): boolean {
+  if (!isTestHost(requestHost)) return false;
+  try {
+    const host = new URL(origin).hostname;
+    return host === "localhost" || host === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+function isTestHost(host: string): boolean {
+  return host === "localhost" || host === "127.0.0.1" || host.endsWith(".test");
+}
+
+/** Si `X-Frecu-App-Version` viene presente y es menor a `minVersion`, responde `426`. */
+function checkAppVersion(request: Request, minVersion: string | undefined): Response | undefined {
+  const clientRaw = request.headers.get("X-Frecu-App-Version")?.trim();
+  if (!clientRaw || !minVersion) return undefined;
+  const client = parseSemver(clientRaw);
+  const min = parseSemver(minVersion);
+  if (!client || !min || compareSemver(client, min) >= 0) return undefined;
+  return Response.json(
+    { error: "upgrade_required", minVersion },
+    { status: 426, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+function parseSemver(version: string): [number, number, number] | undefined {
+  const m = SEMVER.exec(version);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : undefined;
+}
+
+function compareSemver(a: [number, number, number], b: [number, number, number]): number {
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return 0;
+}
+
+/** Añade HSTS y X-Content-Type-Options a toda respuesta HTTP (salvo 101 WebSocket). */
+function withSecurityHeaders(response: Response): Response {
+  if (response.status === 101) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Strict-Transport-Security", HSTS_VALUE);
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function tooManyRequests(): Response {
+  return new Response("Demasiadas peticiones", {
+    status: 429,
+    headers: { "Retry-After": "60" },
   });
 }
 

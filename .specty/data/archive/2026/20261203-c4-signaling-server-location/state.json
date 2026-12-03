@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "20261203-c4-signaling-server-location",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/c4-signaling-server-location",
+  "baseCommit": "d230f40af1d82040a8ff855b8ee9dca96d5d05fd",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:9eb5c936b3d26b1876fb54835529b35e08226ba407209f216ae666ab17574c6e",
+    "at": "2026-12-03T18:02:01.074Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 10,
+    "adjust": 0,
+    "reasons": [
+      "10 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:1c555d87b3326835a3cd22123feced7245a0d13cb4bd79bd7b788af22a0d1e84",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:e299607956505a8a3796f38fe7effdd78f05dd0ee36bb97d3cae3f1275bf6ba4",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "f2661efb9f1260f339d19367277c600d87e6a545",
+      "attempts": 2,
+      "startedAt": "2026-12-03T18:02:01.681Z",
+      "doneAt": "2026-12-03T18:04:23.080Z",
+      "summary": "Endurecidos SignalingConnection (web, admit, tiempo constante), _RelayConnection (open.w y admit), SuccessionLedger (_knownAddresses) y HostProbe/HostRival (puerto, salto de turno, IPv6)",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "c0d8d1e7746b54f45f0d964874c7c9895bd89068",
+      "attempts": 3,
+      "startedAt": "2026-12-03T18:04:23.427Z",
+      "doneAt": "2026-12-03T18:13:27.207Z",
+      "summary": "Limites WS (16/64 KB/60 msg/s), displayName <= 20, validacion position, cooldown SOS/quick_message, channel.web/admit, host_probe por IP historica y eliminacion de Bob",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 6,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-12-03T18:13:55.058Z"
+}

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frecu/features/room/data/datasources/room_succession.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
@@ -11,15 +12,19 @@ import 'package:frecu/features/room/domain/entities/room_reach.dart';
 /// Conexión de mentira con el servidor: lo que manda el participante entra
 /// por [say] y lo que recibe queda en [received].
 class _FakeConnection implements SignalingConnection {
-  _FakeConnection({required this.remote, this.remoteKey});
+  _FakeConnection({required this.remote, this.remoteKey, this.web = false});
 
   final StreamController<Object?> _incoming = StreamController<Object?>();
   final List<SignalingMessage> received = [];
   final List<Map<String, dynamic>> rawReceived = [];
   bool closed = false;
+  bool admitted = false;
 
   @override
   final bool remote;
+
+  @override
+  final bool web;
 
   @override
   final String? remoteKey;
@@ -33,6 +38,11 @@ class _FakeConnection implements SignalingConnection {
     if (decoded is Map<String, dynamic>) rawReceived.add(decoded);
     final message = SignalingMessage.tryDecode(data);
     if (message != null) received.add(message);
+  }
+
+  @override
+  void admit() {
+    admitted = true;
   }
 
   @override
@@ -198,33 +208,86 @@ void main() {
     },
   );
 
-  test('AC1: room_state omits hostSecret for web guests while keeping it for app participants', () async {
+  test('AC2 y AC3: room_state da el secreto maestro solo al anfitrión, un '
+      'secreto individual a cada heredero no web y null a invitados web',
+      () async {
+    final publishedHashes = <List<String>>[];
+    ({int nextTerm, String nextHash})? authorized;
+    server
+      ..onSuccessorHashesChanged = publishedHashes.add
+      ..onAuthorizeHandover = ({required nextTerm, required nextHash}) {
+        authorized = (nextTerm: nextTerm, nextHash: nextHash);
+      };
+
     final leo = await enter('Leo');
+    final bea = await enter('Bea');
     final sofi = await enter('Sofi', client: 'web');
 
     final webState = sofi.last<SignalingRoomStateMessage>()!.state;
-    final appState = leo.last<SignalingRoomStateMessage>()!.state;
+    final leoState = leo.last<SignalingRoomStateMessage>()!.state;
+    final beaState = bea.last<SignalingRoomStateMessage>()!.state;
     final hostState = host.last<SignalingRoomStateMessage>()!.state;
 
     expect(webState.hostSecret, isNull);
-    expect(appState.hostSecret, 'secret');
     expect(hostState.hostSecret, 'secret');
-    expect(webState, appState.copyWith(hostSecret: null));
+    expect(leoState.hostSecret, matches(RegExp(r'^[0-9a-f]{32}$')));
+    expect(beaState.hostSecret, matches(RegExp(r'^[0-9a-f]{32}$')));
+    expect(leoState.hostSecret, isNot('secret'));
+    expect(beaState.hostSecret, isNot('secret'));
+    expect(leoState.hostSecret, isNot(beaState.hostSecret));
+    expect(webState, leoState.copyWith(hostSecret: null));
+    expect(publishedHashes.last, [
+      SuccessionLedger.sha256Hex(leoState.hostSecret!),
+      SuccessionLedger.sha256Hex(beaState.hostSecret!),
+    ]);
 
     final webRawState =
         sofi.rawReceived.lastWhere((m) => m['type'] == 'room_state')['state']
             as Map<String, dynamic>;
     expect(webRawState.containsKey('hostSecret'), isFalse);
 
-    // En un cambio posterior (sale Leo), se vuelve a repartir room_state
-    // sin hostSecret para el invitado web y con hostSecret para el anfitrión.
-    await leo.close();
+    // Al salir Bea, se revoca su hash y se mantiene el de Leo.
+    await bea.close();
+    await _settle();
+    expect(publishedHashes.last, [
+      SuccessionLedger.sha256Hex(leoState.hostSecret!),
+    ]);
+
+    // handOver autoriza el turno siguiente con el hash de Leo.
+    final leoId = leo.last<SignalingWelcomeMessage>()!.peerId;
+    expect(await server.handOver(leoId), isTrue);
+    expect(authorized, (
+      nextTerm: 2,
+      nextHash: SuccessionLedger.sha256Hex(leoState.hostSecret!),
+    ));
+  });
+
+  test('AC1: si channel.web es true (open.w), aunque omita client:"web" queda '
+      'marcado web sin hostSecret; solo los admitidos llaman admit()',
+      () async {
+    final spoofed = _FakeConnection(
+      remote: true,
+      remoteKey: 'k-spoof',
+      web: true,
+    );
+    server.accept(spoofed);
+    spoofed.say(_join('Mallory'));
     await _settle();
 
-    final webAfterLeave = sofi.last<SignalingRoomStateMessage>()!.state;
-    final hostAfterLeave = host.last<SignalingRoomStateMessage>()!.state;
-    expect(webAfterLeave.hostSecret, isNull);
-    expect(hostAfterLeave.hostSecret, 'secret');
-    expect(webAfterLeave, hostAfterLeave.copyWith(hostSecret: null));
+    final welcome = spoofed.last<SignalingWelcomeMessage>()!;
+    final me = welcome.participants.firstWhere((p) => p.id == welcome.peerId);
+    expect(me.web, isTrue);
+    expect(spoofed.admitted, isTrue);
+    expect(spoofed.last<SignalingRoomStateMessage>()!.state.hostSecret, isNull);
+    expect(
+      host.last<SignalingRoomStateMessage>()!.state.members.map((m) => m.id),
+      isNot(contains(welcome.peerId)),
+    );
+
+    final rejected = _FakeConnection(remote: true, remoteKey: 'k-bad');
+    server.accept(rejected);
+    rejected.say(_join('Bad', code: '0000'));
+    await _settle();
+    expect(rejected.admitted, isFalse);
   });
 }

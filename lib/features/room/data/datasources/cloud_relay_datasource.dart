@@ -35,13 +35,17 @@ class CloudRelayDataSource {
     this.maxReconnectDelay = const Duration(seconds: 15),
     this.pingInterval = const Duration(seconds: 5),
     NetworkReturnWatcher? networkWatcher,
-  }) : _channelFactory =
-           channelFactory ??
-           ((uri) =>
-               IOWebSocketChannel.connect(uri, pingInterval: pingInterval)),
+  }) : _channelFactory = channelFactory != null
+           ? ((uri, _) => channelFactory(uri))
+           : ((uri, headers) => IOWebSocketChannel.connect(
+               uri,
+               headers: headers,
+               pingInterval: pingInterval,
+             )),
        _networkReturn = networkWatcher ?? NetworkReturnWatcher();
 
-  final WebSocketChannel Function(Uri uri) _channelFactory;
+  final WebSocketChannel Function(Uri uri, Map<String, dynamic>? headers)
+  _channelFactory;
 
   /// Adelanta la espera de reconexión si el teléfono recupera la red.
   final NetworkReturnWatcher _networkReturn;
@@ -62,6 +66,8 @@ class CloudRelayDataSource {
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
   Uri? _uri;
+  Map<String, dynamic>? _headers;
+  List<String> _successorHashes = const [];
   void Function(SignalingConnection connection)? _onGuest;
   int _attempt = 0;
   int _generation = 0;
@@ -131,18 +137,36 @@ class CloudRelayDataSource {
   Future<void> start(
     Uri uri, {
     required void Function(SignalingConnection connection) onGuest,
+    Map<String, dynamic>? headers,
   }) async {
     await stop();
     _uri = uri;
+    _headers = headers == null ? null : Map<String, dynamic>.unmodifiable(headers);
     _onGuest = onGuest;
     _attempt = 0;
     await _connect(++_generation);
   }
 
+  /// Registra en la nube los hashes SHA-256 de los herederos elegibles para
+  /// tomar la sala durante el periodo de gracia.
+  void publishSuccessors(List<String> hashes) {
+    _successorHashes = List<String>.unmodifiable(hashes);
+    _send({'t': 'successors', 'hashes': _successorHashes});
+  }
+
+  /// Autoriza en la nube un traspaso voluntario inmediato hacia [nextHash]
+  /// con el turno [nextTerm].
+  void authorizeHandover({
+    required int nextTerm,
+    required String nextHash,
+  }) {
+    _send({'t': 'handover', 'nextTerm': nextTerm, 'nextHash': nextHash});
+  }
+
   Future<void> _connect(int generation) async {
     final uri = _uri;
     if (uri == null) return;
-    final channel = _channelFactory(uri);
+    final channel = _channelFactory(uri, _headers);
     try {
       await channel.ready.timeout(connectTimeout);
     } on Object {
@@ -166,6 +190,9 @@ class CloudRelayDataSource {
       },
     );
     _publishRoomInfo();
+    if (_successorHashes.isNotEmpty) {
+      _send({'t': 'successors', 'hashes': _successorHashes});
+    }
   }
 
   /// Publica en la nube el nombre y la nota de la frecu, sin nombre vacío ni
@@ -211,7 +238,13 @@ class CloudRelayDataSource {
     switch (envelope['t']) {
       case 'open':
         final key = envelope['k'];
-        final guest = _RelayConnection(this, id, key is String ? key : null);
+        final isWeb = envelope['w'] == true;
+        final guest = _RelayConnection(
+          this,
+          id,
+          key is String ? key : null,
+          web: isWeb,
+        );
         _guests[id]?._end();
         _guests[id] = guest;
         _onGuest?.call(guest);
@@ -311,6 +344,8 @@ class CloudRelayDataSource {
     final closeCode = _closeCode;
     _generation++;
     _uri = null;
+    _headers = null;
+    _successorHashes = const [];
     _onGuest = null;
     _setAlias(null);
     _endGuests();
@@ -341,7 +376,7 @@ class CloudRelayDataSource {
 
 /// Un invitado que llega por el relé de la nube.
 class _RelayConnection implements SignalingConnection {
-  _RelayConnection(this._relay, this._id, this.remoteKey);
+  _RelayConnection(this._relay, this._id, this.remoteKey, {this.web = false});
 
   final CloudRelayDataSource _relay;
   final String _id;
@@ -354,12 +389,21 @@ class _RelayConnection implements SignalingConnection {
   bool get remote => true;
 
   @override
+  final bool web;
+
+  @override
   Stream<Object?> get incoming => _incoming.stream;
 
   @override
   void send(String data) {
     if (_incoming.isClosed) return;
     _relay._send({'t': 'msg', 'c': _id, 'd': data});
+  }
+
+  @override
+  void admit() {
+    if (_incoming.isClosed) return;
+    _relay._send({'t': 'admit', 'c': _id});
   }
 
   @override
