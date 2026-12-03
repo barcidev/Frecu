@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "20261128-json-ld-id-de-palyris-en-publisher",
+  "kind": "quick",
+  "phase": "done",
+  "branch": "feature/json-ld-id-de-palyris-en-publisher",
+  "baseCommit": "7196d710f467f5c34d9c01095846e6200de5bab9",
+  "revision": 2,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:e561e9a89babf995e60f1772415a0af7fbf3c40bd8e1f98744469cd6a6c2865f",
+    "at": "2026-11-28T20:29:52.185Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "8aca82a419c29b4859095c2f3df03c1db97787df",
+      "attempts": 2,
+      "startedAt": "2026-11-28T20:29:18.248Z",
+      "doneAt": "2026-11-28T20:29:56.795Z",
+      "summary": "Añadido \"@id\": \"https://palyris.com/#empresa\" (primero) en los dos publisher del JSON-LD de web/public/index.html (MobileApplication y WebSite); web/verificar.sh exige ese @id en el publisher esperado (se vio fallar antes del cambio en index.html).",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "T": 1
+  }
+}

@@ -535,7 +535,8 @@ class RoomNotification {
     } on Object catch (e, st) {
       AppLogger.w('Could not paint the room artwork: $e', e, st);
     }
-    // Pocas carátulas distintas: quien habla, el estado y poco más.
+    // Pocas carátulas distintas: quien habla, el estado y poco más. La misma
+    // carátula sale como el mismo PNG, y así el servicio no la reenvía.
     if (_arts.length >= 12) _arts.remove(_arts.keys.first);
     _arts[art] = png;
     return png;

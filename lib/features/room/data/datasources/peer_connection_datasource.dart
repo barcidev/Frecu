@@ -8,9 +8,12 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/data/datasources/microphone_constraints.dart';
 import 'package:frecu/features/room/data/datasources/opus_sdp.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
+import 'package:frecu/features/room/data/datasources/voice_peer_configuration.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
+import 'package:frecu/features/room/domain/repositories/room_diagnostics.dart';
 
+part 'peer_connection_diagnostics.dart';
 part 'peer_connection_links.dart';
 part 'peer_connection_signaling.dart';
 
@@ -102,11 +105,8 @@ class PeerConnectionDataSource {
   /// Si el micrófono se pide con las restricciones de Android.
   final bool _isAndroid;
 
-  Map<String, dynamic> get _config => {
-    'iceServers': iceServers,
-    'sdpSemantics': 'unified-plan',
-    if (forceRelay) 'iceTransportPolicy': 'relay',
-  };
+  Map<String, dynamic> get _config =>
+      voicePeerConfiguration(iceServers: iceServers, forceRelay: forceRelay);
 
   bool get _hasTurn => iceServers.any((server) {
     final urls = server['urls'];
@@ -186,9 +186,12 @@ class PeerConnectionDataSource {
   /// Decide el micrófono de esta frecu, una sola vez: con [capture] lo
   /// captura (silenciado); sin él la malla solo escucha.
   Future<void> prepareMedia({required bool capture}) {
+    // La espera de esta frecu: si se sale antes de que llegue el micrófono,
+    // la de la siguiente sigue esperando al suyo.
+    final settled = _mediaSettled;
     final media = _media ??= capture ? _setupLocalMedia() : Future.value();
     return media.whenComplete(() {
-      if (!_mediaSettled.isCompleted) _mediaSettled.complete();
+      if (!settled.isCompleted) settled.complete();
     });
   }
 
@@ -319,6 +322,10 @@ class PeerConnectionDataSource {
       return (peerId, const <StatsReport>[]);
     }
   }
+
+  /// Contadores de la lectura de diagnóstico anterior, para las tasas.
+  final Map<String, ({num tx, num rx, DateTime at})> _diagPrevious = {};
+  ({double energy, double duration})? _micPrevious;
 
   /// `audioLevel` de un informe de audio, entre 0 y 1, o nulo si no lo es.
   static double? _audioLevel(StatsReport report) {

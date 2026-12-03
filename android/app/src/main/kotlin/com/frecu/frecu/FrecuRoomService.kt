@@ -23,6 +23,8 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Servicio en primer plano de la frecu activa (canal `frecu/room_service`).
@@ -35,7 +37,10 @@ import io.flutter.plugin.common.MethodChannel
  *
  * La app manda todo ya traducido y dibujado: `start` con el nombre del canal
  * de notificaciones y el contenido, `update` con el contenido nuevo,
- * `setLocation` y `stop`.
+ * `setLocation` y `stop`. Si el servicio se detiene sin que la app lo pida
+ * (Android no lo deja pasar a primer plano en su primer arranque, o lo
+ * destruye), avisa `stopped` con el motivo (`promote` o `destroyed`): la app
+ * lo vuelve a intentar al volver al frente.
  *
  * Mientras se comparte el audio del teléfono ([FrecuShareAudio]), el servicio
  * lleva también el tipo `mediaProjection` ([setMediaProjection]), y el botón
@@ -63,6 +68,23 @@ class FrecuRoomService : Service() {
         private var channelName = "Frecu"
         private var channelDescription = ""
         private var instance: FrecuRoomService? = null
+
+        /** Hilo que decodifica las carátulas nuevas, fuera del principal. */
+        private var decoder: ExecutorService? = null
+
+        /**
+         * Turno de la última carátula pedida: una decodificación solo se
+         * aplica si nadie pidió otra (o ninguna) después.
+         */
+        @Volatile
+        private var artRequest = 0
+
+        /**
+         * `ACTION_START` pedidos con `startForegroundService` que el servicio
+         * aún no atendió. Mientras haya alguno, pararlo sin `startForeground`
+         * cierra la app (`ForegroundServiceDidNotStartInTimeException`).
+         */
+        private var pendingStarts = 0
 
         /** Id del botón «Detener» del audio compartido. */
         private const val STOP_SHARE = "stopShare"
@@ -98,12 +120,16 @@ class FrecuRoomService : Service() {
                             channelDescription =
                                 args?.get("channelDescription") as? String ?: channelDescription
                             location = args?.get("location") == true
-                            content = RoomContent.from(args?.get("content") as? Map<*, *>)
+                            content = read(args?.get("content") as? Map<*, *>, previous = null)
                             result.success(start(app))
                         }
                         "update" -> {
-                            content = RoomContent.from(args)
+                            content = read(args, previous = content)
                             instance?.render()
+                            result.success(null)
+                        }
+                        "refresh" -> {
+                            instance?.repost()
                             result.success(null)
                         }
                         "setLocation" -> {
@@ -142,6 +168,7 @@ class FrecuRoomService : Service() {
                 context,
                 Intent(context, FrecuRoomService::class.java).setAction(ACTION_START),
             )
+            pendingStarts++
             true
         } catch (e: Exception) {
             Log.e(TAG, "Could not start the room service", e)
@@ -149,12 +176,53 @@ class FrecuRoomService : Service() {
         }
 
         private fun stop(context: Context) {
+            // Lo pidió la app: al destruirse no avisa `stopped`.
+            instance?.stoppedByApp = true
             // Sin frecu no se comparte: la captura se va con el servicio.
             if (mediaProjection) onStopShare?.invoke()
             content = null
             location = false
             mediaProjection = false
-            context.stopService(Intent(context, FrecuRoomService::class.java))
+            // Una carátula que aún se decodifica ya no cuenta.
+            artRequest++
+            decoder?.shutdown()
+            decoder = null
+            // Con un arranque sin atender, `stopService` cerraría la app: ese
+            // `ACTION_START`, ya sin contenido, pasa a primer plano y se para.
+            if (pendingStarts == 0) {
+                context.stopService(Intent(context, FrecuRoomService::class.java))
+            }
+        }
+
+        /**
+         * Lee el contenido de la app. Con `keepArt` sigue la carátula de
+         * [previous], ya decodificada; una nueva se decodifica en [decoder] y,
+         * mientras tanto, también sigue la de [previous].
+         */
+        private fun read(map: Map<*, *>?, previous: RoomContent?): RoomContent {
+            val bytes = map?.get("art") as? ByteArray
+            val keep = map?.get("keepArt") == true
+            // `keepArt` es la última que llegó: si aún se decodifica, se
+            // queda con ella al terminar.
+            if (!keep) artRequest++
+            if (bytes != null) decode(bytes, artRequest)
+            return RoomContent.from(map, art = if (keep || bytes != null) previous?.art else null)
+        }
+
+        /** Decodifica [bytes] fuera del hilo principal y la aplica en él. */
+        private fun decode(bytes: ByteArray, request: Int) {
+            val executor = decoder ?: Executors.newSingleThreadExecutor().also { decoder = it }
+            executor.execute {
+                // Ya hay otra más nueva: esta no se ve.
+                if (request != artRequest) return@execute
+                val art = RoomContent.decode(bytes)
+                main.post {
+                    if (request != artRequest) return@post
+                    val current = content ?: return@post
+                    content = current.copy(art = art)
+                    instance?.render()
+                }
+            }
         }
 
         private fun dispatch(id: String) {
@@ -178,6 +246,22 @@ class FrecuRoomService : Service() {
 
     /** Ya pasó a primer plano alguna vez (las siguientes son re-promociones). */
     private var foreground = false
+
+    /** La app pidió detenerlo (`stop`): no hace falta avisarle. */
+    private var stoppedByApp = false
+
+    /** Por qué se detiene solo, para el aviso `stopped` a la app. */
+    private var stopReason = "destroyed"
+
+    /** Lo último que se publicó en la tarjeta, para no repetirlo. */
+    private var shown: RoomContent? = null
+
+    /** Lo que abre la tarjeta: sin y con la hoja del QR (extras fijos). */
+    private val openIntents = arrayOfNulls<PendingIntent>(2)
+
+    /** Ids de los botones de [buttonIntents], por posición. */
+    private var buttonIds: List<String> = emptyList()
+    private var buttonIntents: List<PendingIntent> = emptyList()
 
     override fun onCreate() {
         super.onCreate()
@@ -214,15 +298,25 @@ class FrecuRoomService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_START) {
+            pendingStarts = maxOf(0, pendingStarts - 1)
+            // Una frecu nueva: si Android lo detiene, la app debe saberlo.
+            if (content != null) stoppedByApp = false
+            // Lo arrancó `startForegroundService`: pasa a primer plano antes
+            // de cualquier `stopSelf`, también sin frecu (con la tarjeta
+            // vacía), o Android cierra la app.
+            promote()
+        }
         if (intent?.action == ACTION_BUTTON) {
             intent.getStringExtra(EXTRA_BUTTON)?.let { dispatch(it) }
         }
         if (content == null) {
-            // Un botón de una notificación vieja, sin frecu: nada que mostrar.
-            stopSelf()
-            return START_NOT_STICKY
+            // Sin frecu (la app ya la cerró, o un botón de una notificación
+            // vieja): nada que mostrar. Si falta otro `ACTION_START`, para
+            // ese, ya en primer plano.
+            stoppedByApp = true
+            if (pendingStarts == 0) stopSelf()
         }
-        if (intent?.action != ACTION_BUTTON) promote()
         // Si Android mata la app, la frecu no vuelve sola.
         return START_NOT_STICKY
     }
@@ -236,7 +330,8 @@ class FrecuRoomService : Service() {
     }
 
     override fun onDestroy() {
-        instance = null
+        if (instance === this) instance = null
+        if (!stoppedByApp) notifyStopped(stopReason)
         wakeLock?.run { if (isHeld) release() }
         wakeLock = null
         wifiLock?.run { if (isHeld) release() }
@@ -266,6 +361,7 @@ class FrecuRoomService : Service() {
             try {
                 ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types)
                 foreground = true
+                shown = content
                 showInPlayer()
                 return hasProjection(types)
             } catch (e: Exception) {
@@ -280,8 +376,15 @@ class FrecuRoomService : Service() {
             return false
         }
         Log.e(TAG, "Could not start the room service in the foreground")
+        stopReason = "promote"
         stopSelf()
         return false
+    }
+
+    /** Avisa a la app que el servicio se detuvo sin que lo pidiera. */
+    private fun notifyStopped(reason: String) {
+        val channel = methods ?: return
+        main.post { channel.invokeMethod("stopped", reason) }
     }
 
     private fun types(withLocation: Boolean, withProjection: Boolean): Int {
@@ -296,9 +399,13 @@ class FrecuRoomService : Service() {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             (types and ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) != 0
 
-    /** Cambia lo que se ve sin volver a pasar a primer plano. */
+    /**
+     * Cambia lo que se ve sin volver a pasar a primer plano. Si nada cambió
+     * (el reloj de Dart refresca cada segundo), no hace nada.
+     */
     private fun render() {
-        if (content == null) return
+        val current = content ?: return
+        if (current == shown) return
         val manager = NotificationManagerCompat.from(this)
         if (manager.areNotificationsEnabled()) {
             try {
@@ -307,7 +414,18 @@ class FrecuRoomService : Service() {
                 Log.w(TAG, "Notifications not allowed", e)
             }
         }
+        shown = current
         showInPlayer()
+    }
+
+    /**
+     * Vuelve a publicar la tarjeta aunque no haya cambiado: la que se publicó
+     * sin el permiso de notificaciones no se vio (la app lo pide al conceder
+     * el permiso).
+     */
+    private fun repost() {
+        shown = null
+        render()
     }
 
     private fun showInPlayer() {
@@ -344,8 +462,9 @@ class FrecuRoomService : Service() {
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        val intents = buttonIntents(current.buttons)
         current.buttons.forEachIndexed { index, button ->
-            builder.addAction(button.icon, button.label, buttonIntent(button.id, index))
+            builder.addAction(button.icon, button.label, intents[index])
         }
         val style = androidx.media.app.NotificationCompat.MediaStyle()
             .setShowActionsInCompactView(*IntArray(minOf(3, current.buttons.size)) { it })
@@ -354,8 +473,13 @@ class FrecuRoomService : Service() {
         return builder.build()
     }
 
-    /** Abre la frecu; con [invite], con la hoja del QR. */
+    /** Abre la frecu; con [invite], con la hoja del QR. Se crea una vez. */
     private fun openIntent(invite: Boolean): PendingIntent {
+        val slot = if (invite) 1 else 0
+        return openIntents[slot] ?: createOpenIntent(invite).also { openIntents[slot] = it }
+    }
+
+    private fun createOpenIntent(invite: Boolean): PendingIntent {
         val intent = Intent(this, MainActivity::class.java)
             .setAction(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
@@ -373,6 +497,20 @@ class FrecuRoomService : Service() {
         )
     }
 
+    /**
+     * Los toques de [buttons]. Comparten token por posición (código
+     * `100 + índice`) y `FLAG_UPDATE_CURRENT` les cambia el id: se recrean
+     * todos solo si cambia algún id.
+     */
+    private fun buttonIntents(buttons: List<RoomButton>): List<PendingIntent> {
+        val ids = buttons.map { it.id }
+        if (ids != buttonIds) {
+            buttonIntents = ids.mapIndexed { index, id -> buttonIntent(id, index) }
+            buttonIds = ids
+        }
+        return buttonIntents
+    }
+
     private fun buttonIntent(id: String, index: Int): PendingIntent = PendingIntent.getService(
         this,
         100 + index,
@@ -383,8 +521,11 @@ class FrecuRoomService : Service() {
     )
 }
 
-/** Lo que muestra la frecu, tal como lo manda la app. */
-private class RoomContent(
+/**
+ * Lo que muestra la frecu, tal como lo manda la app. [art] compara por
+ * instancia (`Bitmap` no redefine `equals`): la misma carátula es la misma.
+ */
+private data class RoomContent(
     val title: String,
     val subtitle: String,
     val note: String?,
@@ -410,16 +551,17 @@ private class RoomContent(
             "close" to R.drawable.ic_nt_close,
         )
 
-        fun from(map: Map<*, *>?): RoomContent {
+        /** Decodifica la carátula en PNG; lento, fuera del hilo principal. */
+        fun decode(bytes: ByteArray): Bitmap? = try {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        } catch (e: Exception) {
+            Log.w("FrecuRoomService", "Bad artwork", e)
+            null
+        }
+
+        /** Lee el contenido de la app, con [art] ya decodificada. */
+        fun from(map: Map<*, *>?, art: Bitmap?): RoomContent {
             if (map == null) return empty
-            val art = (map["art"] as? ByteArray)?.let {
-                try {
-                    BitmapFactory.decodeByteArray(it, 0, it.size)
-                } catch (e: Exception) {
-                    Log.w("FrecuRoomService", "Bad artwork", e)
-                    null
-                }
-            }
             val buttons = (map["buttons"] as? List<*>).orEmpty().mapNotNull { raw ->
                 val button = raw as? Map<*, *> ?: return@mapNotNull null
                 val id = button["id"] as? String ?: return@mapNotNull null

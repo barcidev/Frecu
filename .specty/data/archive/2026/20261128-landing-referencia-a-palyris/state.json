@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "20261128-landing-referencia-a-palyris",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/landing-referencia-a-palyris",
+  "baseCommit": "ba5699b058a255251bc0e01a3895a60dbd7e2b33",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:3e0e468098b621574f14d0632b639dd8f56c388cfc23a146aab8c5165ab36ff2",
+    "at": "2026-11-28T20:02:06.669Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:a80c1920bd77aa42b40a1e01b413cb1bedb53852ee7597896aec6f91311a938b",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:42357336166f8b3dd8cc21ee4213f8348cf4c5452685337af0622bcb444f1759",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:6c7949184aa9d4c857323e406d430a2159c933f4ee2accdf440749370a2b695e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "9794cb30542576e4a42e844d0526cab51824c8a0",
+      "attempts": 1,
+      "startedAt": "2026-11-28T20:02:07.350Z",
+      "doneAt": "2026-11-28T20:02:17.696Z",
+      "summary": "El pie de la plantilla de generar_privacidad.py nombra a Palyris con enlace a https://palyris.com/; privacidad.html regenerada: solo cambia la línea del pie, el cuerpo de la política queda igual y --comprobar pasa.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "4157016433272ca2c2d69ca9629a8e0661bce7f1",
+      "attempts": 1,
+      "startedAt": "2026-11-28T20:02:18.044Z",
+      "doneAt": "2026-11-28T20:04:30.696Z",
+      "summary": "Pie de index, unirse y 404 (y del generador) con «Un producto de Palyris» enlazado y espacios duros para partir bien a 375 px; estilo del enlace en landing.css y comprobación de las cuatro páginas en verificar.sh. Revisado en claro y oscuro, a 800 y 375 px.",
+      "scopeExtra": [
+        "web/generar_privacidad.py",
+        "web/public/privacidad.html"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "645de48cc186220b0ee848312f9688b6e4f5807d",
+      "attempts": 1,
+      "startedAt": "2026-11-28T20:04:31.051Z",
+      "doneAt": "2026-11-28T20:04:51.485Z",
+      "summary": "JSON-LD de index.html: MobileApplication y WebSite con publisher Palyris (Organization, https://palyris.com/), author intacto; verificar.sh lo comprueba (se vio fallar antes) y sitemap.xml pasa a lastmod 2026-11-28.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 3,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-28T20:05:03.739Z"
+}

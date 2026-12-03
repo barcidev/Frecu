@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "20261117-sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/sondeo-de-voz-y-calidad-segun-el-ciclo-de-vida",
+  "baseCommit": "8c3f4123fdf665cf7b9c914d593db8d1c3581108",
+  "revision": 3,
+  "approved": {
+    "revision": 2,
+    "hash": "sha256:50f3d42c71d1d2116d4a70fd61d3624247163a991147f04d997d7fffcc30af8a",
+    "at": "2026-11-17T19:27:41.157Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 11,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:05ce61b6bf13ee219a062ebff45c814aea2f5e3209535667dfc6181266e0c3bc",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:7f163e528656ed0f7db796036043ba4a2ed04220c85daedbc9d8a44152192ceb",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:b2c7afb4bc00f021ce0f98884f38809579968869a3edff082c6b6d623f37ba88",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:4a74c058d8da652d56a17ddb3f474d5564f72f3fc7d8557c0e844def3fd1b515",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:979b7bce54b26a1df7dd8d009deb0f8ffb837ef4f264b8d8a0ccab6bcf6efc32",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "80a31dbe25480002ca5a583a3c645ee02b061451",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:24:37.959Z",
+      "doneAt": "2026-11-17T19:53:56.016Z",
+      "summary": "Muestreo de niveles a 100 ms en primer plano y 500 ms en segundo (setInBackground); el monitor de calidad se pausa en segundo plano sin olvidar y mide al volver; la retención del detector se alarga a 1100 ms en segundo plano.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "059fb447583c665893affdd936bd3504840454cc",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:53:56.344Z",
+      "doneAt": "2026-11-17T19:56:56.330Z",
+      "summary": "VoiceRepository.setInBackground mueve muestreo, monitor y retención del detector; RoomNotifier lo llama desde un AppLifecycleListener (paused/hidden = segundo plano) y al crear la voz.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 2,
+    "T": 2,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-17T19:57:09.513Z",
+  "integration": {
+    "target": "develop",
+    "commit": "4199db46ddc667b89521096b75df5e07c2f0bb06",
+    "reason": "verify",
+    "conflicts": [],
+    "paths": [
+      ".flutter-plugins-dependencies",
+      ".gitignore",
+      "android/app/build.gradle.kts",
+      "android/app/src/main/AndroidManifest.xml",
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/HotspotNetworkDetector.kt",
+      "android/settings.gradle.kts",
+      "cloud/README.md",
+      "cloud/guest/call.ts",
+      "cloud/guest/mesh.ts",
+      "cloud/guest/session.ts",
+      "cloud/src/index.ts",
+      "cloud/src/room.ts",
+      "cloud/src/turn.ts",
+      "cloud/test/alias.test.ts",
+      "cloud/test/call_turn.test.ts",
+      "cloud/test/handover.test.ts",
+      "cloud/test/host_close.test.ts",
+      "cloud/test/session.test.ts",
+      "cloud/test/worker.test.ts",
+      "cloud/worker-configuration.d.ts",
+      "cloud/wrangler.toml",
+      "docs/fases.md",
+      "docs/plataforma.md",
+      "docs/protocolo.md",
+      "docs/tiendas.md",
+      "integration_test/app_test.dart",
+      "ios/Podfile.lock",
+      "ios/Runner.xcodeproj/project.pbxproj",
+      "ios/Runner/Info.plist",
+      "lib/app/router/app_router.dart",
+      "lib/app/router/app_router.gr.dart",
+      "lib/bootstrap.dart",
+      "lib/core/design/motion/reduced_motion.dart",
+      "lib/core/logging/crash_reporter.dart",
+      "lib/core/logging/firebase_crash_sink.dart",
+      "lib/features/permissions/presentation/pages/permissions_page.dart",
+      "lib/features/permissions/presentation/widgets/permissions_step.dart",
+      "lib/features/room/data/datasources/foreground_service_datasource.dart",
+      "lib/features/room/data/datasources/signaling_client_datasource.dart",
+      "lib/features/room/data/repositories/link_quality_monitor.dart",
+      "lib/features/room/data/repositories/voice_activity_detector.dart",
+      "lib/features/room/data/repositories/voice_level_sampler.dart",
+      "lib/features/room/data/repositories/voice_repository_impl.dart",
+      "lib/features/room/domain/repositories/voice_repository.dart",
+      "lib/features/room/presentation/pages/room_notification.dart",
+      "lib/features/room/presentation/pages/room_page.dart",
+      "lib/features/room/presentation/pages/room_state.dart",
+      "lib/features/room/presentation/providers/room_provider.dart",
+      "lib/features/room/presentation/providers/room_provider.g.dart",
+      "lib/features/room/presentation/providers/voice_provider.dart",
+      "lib/features/room/presentation/widgets/ptt_core.dart",
+      "lib/features/room/presentation/widgets/room_mesh.dart",
+      "pubspec.lock",
+      "pubspec.yaml",
+      "test/bootstrap_crash_test.dart",
+      "test/core/design/motion/fr_loop_test.dart",
+      "test/core/logging/crash_reporter_test.dart",
+      "test/features/permissions/presentation/permissions_step_test.dart",
+      "test/features/room/data/cloud_guest_beat_test.dart",
+      "test/features/room/data/link_quality_test.dart",
+      "test/features/room/data/room_handover_test.dart",
+      "test/features/room/data/room_repository_test.dart",
+      "test/features/room/data/seat_hold_test.dart",
+      "test/features/room/data/voice_background_test.dart",
+      "test/features/room/data/voice_level_sampler_test.dart",
+      "test/features/room/data/voice_noise_test.dart",
+      "test/features/room/presentation/host_silence_handover_test.dart",
+      "test/features/room/presentation/host_silence_test.dart",
+      "test/features/room/presentation/room_notification_test.dart",
+      "test/features/room/presentation/room_rebuilds_test.dart",
+      "test/features/room/presentation/voice_polling_lifecycle_test.dart",
+      "test/features/room/presentation/voice_state_equality_test.dart"
+    ],
+    "at": "2026-11-17T19:57:26.088Z",
+    "resolved": {
+      "commit": "6908ae7",
+      "at": "2026-11-17T19:59:14.119Z"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "20261117-prueba-de-integracion-minima-que-arranca-la-app",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/prueba-de-integracion-minima-que-arranca-la-app",
+  "baseCommit": "a929b3f9c1c6f330a41d29a77b597dcbbb0b78ef",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0b525c7fa27ef5d45d90a4f32cd9fd880344d4700914b0c15896578b584f4bc3",
+    "at": "2026-11-17T19:36:47.978Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos",
+      "cambia dependencias"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:524d9ffc177b3fd5c4e7df32e9a4a368da1ba2de6bdb560be18ffcf3e98470bc",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:b566b9e73c48254b887ace9870f744ee34839481b1e6602d4c4e1b934cda7484",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:484ea17c205ae4dc429c34bb3b405d0fdb0f780e5cd6ee03a453e39aa7e802b7",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:c2f888f272ace20a5843771fe442d495c4ba40b901ffd5ffdb639211a797230e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "fd6da6577250eb29415826a9a1d01e627d09c1d4",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:36:49.913Z",
+      "doneAt": "2026-11-17T19:42:37.076Z",
+      "summary": "integration_test (sdk) en dev_dependencies e integration_test/app_test.dart: arranca main(), avanza con pump hasta 20 s y encuentra PermissionsPage o LobbyPage; restaura FlutterError.onError. Pasó en el simulador iPhone 17 Pro",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "8dfb97ae0f68651f09da1ca50880b28a3010b7f2",
+      "attempts": 1,
+      "startedAt": "2026-11-17T19:42:37.477Z",
+      "doneAt": "2026-11-17T19:42:57.495Z",
+      "summary": "docs/fases.md: cómo correr la prueba de integración (comando, dispositivo, puerto 47800 y Podfile.lock)",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 3,
+    "T": 2,
+    "R": 1,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-17T19:43:06.165Z"
+}

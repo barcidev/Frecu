@@ -5,13 +5,14 @@
  * con «Entrar a la frecu» y muestra a dónde llegó al terminar.
  */
 
+import { CallDiag, browserSocket, diagFetch } from "./call_diag";
 import { relink } from "./handover";
 import type { Lang, Strings } from "./i18n";
 import { shareContent, shareLink, type Invite, type StorageLike } from "./invite";
-import { Mesh, fetchIceServers, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
+import { LazyIceServers, Mesh, relayRequested, withRelay, type IceServer, type LinkState, type PeerLike, type StreamLike } from "./mesh";
 import { Messages } from "./messages";
 import type { IceMessage, RelayMessage, SdpMessage } from "./protocol";
-import { GuestSession, guestSocketUrl, type GuestSocket, type Phase, type SessionEvent, type SocketEvents } from "./session";
+import { GuestSession, guestSocketUrl, type Phase, type SessionEvent } from "./session";
 import { SharedAudio } from "./share";
 import { Talk, type MicAudioContextLike } from "./talk";
 import { showNotice } from "./ui/notice";
@@ -46,7 +47,7 @@ export async function requestMic(): Promise<MediaStream | null> {
 export class Call {
   private readonly session: GuestSession;
   private readonly screen: RoomScreen;
-  private readonly iceServers: Promise<IceServer[]>;
+  private readonly iceServers: LazyIceServers;
   private readonly links = new Map<string, LinkState>();
   private readonly early: (SdpMessage | IceMessage)[] = [];
   private readonly page = browserPage();
@@ -68,6 +69,14 @@ export class Call {
   /** `relay=1` en el enlace: solo candidatos del relé TURN (pruebas de consumo). */
   private readonly relayOnly = relayRequested(location.hash, location.search);
   private relayTag: HTMLElement | null = null;
+  /** Diagnóstico (`?diag=1`): no hace nada si está apagado. */
+  private readonly diag = new CallDiag({
+    state: () => this.session.state,
+    talk: () => this.talk?.state ?? null,
+    links: this.links,
+    mic: () => this.stream?.getAudioTracks()[0]?.readyState ?? "none",
+    speaking: () => this.someoneSpeaking(),
+  });
 
   constructor(
     private readonly app: HTMLElement,
@@ -86,7 +95,7 @@ export class Call {
       // Fuera de la pestaña (o recién de vuelta) una caída espera para volver con su id.
       holdDrop: () => this.tab.away,
     });
-    this.iceServers = fetchIceServers((url, init) => fetch(url, init), invite.id);
+    this.iceServers = new LazyIceServers(invite.id, diagFetch);
     this.screen = new RoomScreen(app, ui.t, ui.lang, {
       press: () => this.talk?.press(),
       release: () => this.talk?.release(),
@@ -116,6 +125,7 @@ export class Call {
     this.session.subscribe((e) => this.onEvent(e));
     this.session.start();
     this.tab.start();
+    this.diag.start();
   }
 
   /** Etiqueta discreta y una línea de log: la opción `relay=1` está activa. */
@@ -135,6 +145,7 @@ export class Call {
 
   private onEvent(e: SessionEvent): void {
     if (this.done) return;
+    this.diag.event(e);
     switch (e.type) {
       case "welcome":
         return this.joined(e.others);
@@ -167,7 +178,9 @@ export class Call {
     this.buildExtras();
     this.refresh();
     if (firstTabTip(localStore())) showNotice(this.app, { kind: "tabTip", wakeLock: !!this.page.requestWakeLock }, this.ui.t);
-    void this.iceServers.then((iceServers) => {
+    // Con el socket ya abierto: el Worker solo da TURN a quien está en la sala.
+    this.iceServers.start();
+    void this.iceServers.servers.then((iceServers) => {
       if (this.done) return;
       this.ice = iceServers;
       // Si volvió a su lugar antes de tener malla, ofrece a quienes había al volver.
@@ -190,8 +203,8 @@ export class Call {
     });
     this.share = new SharedAudio({
       localId: peerId,
-      iceServers: this.iceServers,
-      createPeer: (config) => new RTCPeerConnection(withRelay(config, this.relayOnly)) as unknown as PeerLike,
+      iceServers: this.iceServers.servers,
+      createPeer: (config) => this.diag.track("share", new RTCPeerConnection(withRelay(config, this.relayOnly))) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onStream: (stream) => {
         if (stream) this.sharedOut.attach(stream as MediaStream | MediaStreamTrack);
@@ -234,7 +247,7 @@ export class Call {
       localId: this.session.state.peerId ?? "",
       iceServers: this.ice,
       localStream: this.stream as StreamLike | null,
-      createPeer: (config) => new RTCPeerConnection(withRelay(config, this.relayOnly)) as unknown as PeerLike,
+      createPeer: (config) => this.diag.track("mesh", new RTCPeerConnection(withRelay(config, this.relayOnly))) as unknown as PeerLike,
       send: (m) => this.session.send(m),
       onTrack: (id, stream) => this.audio.attach(id, stream as MediaStream),
       onLink: (id, link) => {
@@ -379,6 +392,7 @@ export class Call {
 
   private refresh(): void {
     if (this.done) return;
+    this.diag.state();
     if (this.session.state.reconnecting) this.share?.clear();
     this.share?.setSpeaking(this.someoneSpeaking());
     const phase = this.session.state.phase;
@@ -409,6 +423,7 @@ export class Call {
   /** Suelta el micrófono, los enlaces y el audio, y avisa a dónde llegó. */
   private end(phase: Phase): void {
     this.done = true;
+    this.diag.stop(phase);
     this.tab.stop();
     this.talk?.dispose();
     this.mesh?.closeAll();
@@ -466,19 +481,6 @@ function localStore(): StorageLike | null {
   } catch {
     return null;
   }
-}
-
-/** El WebSocket del navegador, con los avisos que espera la sesión. */
-function browserSocket(url: string, on: SocketEvents): GuestSocket {
-  const ws = new WebSocket(url);
-  ws.onopen = () => on.open();
-  ws.onmessage = (e) => on.message(e.data);
-  ws.onclose = () => on.close();
-  ws.onerror = () => on.close();
-  return {
-    send: (data) => ws.send(data),
-    close: () => ws.close(),
-  };
 }
 
 /**

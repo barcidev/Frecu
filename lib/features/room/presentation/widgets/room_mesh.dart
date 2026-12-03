@@ -28,7 +28,8 @@ class RoomMesh extends StatefulWidget {
     this.localParticipantId,
     this.speakingPeers = const {},
     this.localTalking = false,
-    this.levels = const {},
+    this._levels = const {},
+    this.liveLevels,
     this.status,
     this.onInvite,
     this.distances = const {},
@@ -52,8 +53,14 @@ class RoomMesh extends StatefulWidget {
   final bool localTalking;
 
   /// Nivel real de la voz de cada persona por id, la propia incluida, de 0
-  /// a 1.
-  final Map<String, double> levels;
+  /// a 1: el de [liveLevels] si lo hay.
+  Map<String, double> get levels => liveLevels?.value ?? _levels;
+
+  final Map<String, double> _levels;
+
+  /// Niveles que cambian sin reconstruir la malla: con animación, el bucle
+  /// los pinta en su siguiente cuadro.
+  final ValueListenable<Map<String, double>>? liveLevels;
 
   /// Estado de la frecu.
   final RoomStatus? status;
@@ -89,16 +96,41 @@ class _RoomMeshState extends State<RoomMesh> {
   final Map<String, double> _bornAt = {};
   MeshMotion _motion = MeshMotion();
 
+  /// El bucle pinta la malla (hay nodos y no hay movimiento reducido).
+  bool _looping = false;
+
   @override
   void initState() {
     super.initState();
+    widget.liveLevels?.addListener(_onLevels);
     _update();
   }
 
   @override
   void didUpdateWidget(RoomMesh oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.liveLevels != widget.liveLevels) {
+      oldWidget.liveLevels?.removeListener(_onLevels);
+      widget.liveLevels?.addListener(_onLevels);
+    }
     _update();
+  }
+
+  @override
+  void dispose() {
+    widget.liveLevels?.removeListener(_onLevels);
+    super.dispose();
+  }
+
+  /// Llegan niveles nuevos: con el bucle en marcha, cambia el nivel de los
+  /// nodos sin reconstruir (el pintor y las firmas lo leen en el siguiente
+  /// cuadro); sin bucle, se reconstruye para mostrarlos a saltos.
+  void _onLevels() {
+    if (!_looping) {
+      setState(_update);
+      return;
+    }
+    _nodes.setAll(0, _buildNodes());
   }
 
   void _update() {
@@ -107,26 +139,29 @@ class _RoomMeshState extends State<RoomMesh> {
       participants: widget.participants,
       localId: widget.localParticipantId,
     );
-    _nodes = buildMeshNodes(
-      participants: widget.participants,
-      slots: _slots,
-      localId: widget.localParticipantId,
-      speakingPeers: widget.speakingPeers,
-      localTalking: widget.localTalking,
-      levels: widget.levels,
-      status: widget.status,
-      distances: widget.distances,
-      behind: widget.behind,
-      cutRemotes: widget.cutRemotes,
-    );
+    _nodes = _buildNodes();
     _bornAt.removeWhere((id, _) => !_slots.containsKey(id));
     // Sin nodos, el bucle se desmonta y su tiempo vuelve a empezar.
     if (_slots.isEmpty) _motion = MeshMotion();
   }
 
+  List<MeshNode?> _buildNodes() => buildMeshNodes(
+    participants: widget.participants,
+    slots: _slots,
+    localId: widget.localParticipantId,
+    speakingPeers: widget.speakingPeers,
+    localTalking: widget.localTalking,
+    levels: widget.levels,
+    status: widget.status,
+    distances: widget.distances,
+    behind: widget.behind,
+    cutRemotes: widget.cutRemotes,
+  );
+
   @override
   Widget build(BuildContext context) {
     final reduced = context.reduceMotion;
+    _looping = _slots.isNotEmpty && !reduced;
     final scene = _slots.isEmpty
         ? _scene(context, _still, reduced: reduced)
         : FrLoop(

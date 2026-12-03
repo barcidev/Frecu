@@ -5,10 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/logging/diagnostic_log.dart';
 import 'package:frecu/core/result/result.dart';
+import 'package:frecu/core/usecase/usecase.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/network/presentation/providers/local_hotspot_provider.dart';
 import 'package:frecu/features/network/presentation/providers/network_provider.dart';
+import 'package:frecu/features/permissions/presentation/providers/permission_provider.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -25,7 +28,9 @@ import 'package:frecu/features/room/domain/repositories/room_alias_source.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
+import 'package:frecu/features/room/domain/usecases/ask_room_notifications.dart';
 import 'package:frecu/features/room/domain/usecases/assign_room_note.dart';
+import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -56,6 +61,18 @@ ForegroundServiceDataSource foregroundServiceDataSource(Ref ref) {
   final dataSource = ForegroundServiceDataSource(texts: roomNotificationTexts);
   unawaited(dataSource.init());
   ref.onDispose(dataSource.dispose);
+  if (dataSource.isAvailable) {
+    // Android 14+ no deja arrancarlo desde segundo plano: al volver al
+    // frente se reintenta si hay frecu y no está en primer plano.
+    try {
+      final lifecycle = AppLifecycleListener(
+        onResume: () => unawaited(dataSource.onResumed()),
+      );
+      ref.onDispose(lifecycle.dispose);
+    } on Object {
+      // Sin `WidgetsBinding`: sin reintento al volver al frente.
+    }
+  }
   return dataSource;
 }
 
@@ -153,6 +170,10 @@ Future<String?> localIp(Ref ref) {
 @riverpod
 DateTime Function() roomClock(Ref ref) => DateTime.now;
 
+/// Cada cuánto se renuevan las credenciales TURN de una frecu por internet:
+/// el punto de encuentro las da por 4 h.
+const Duration turnRenewalInterval = Duration(hours: 3, minutes: 30);
+
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;
 
@@ -162,10 +183,68 @@ class RoomNotifier extends _$RoomNotifier {
   /// Sigue el alias de la frecu por internet que da el punto de encuentro.
   StreamSubscription<String?>? _alias;
 
+  /// Avisa a la voz de cada cambio de primer a segundo plano, para espaciar
+  /// sus sondeos ([VoiceRepository.setInBackground]).
+  AppLifecycleListener? _lifecycle;
+
+  /// Sube al empezar a unir la voz a una frecu y al salir: lo que llega
+  /// tarde de la anterior (sus credenciales TURN) se descarta.
+  int _voiceSession = 0;
+
+  /// Renueva las credenciales TURN de la frecu por internet antes de que
+  /// venzan ([turnRenewalInterval]).
+  Timer? _turnTimer;
+
+  /// Cada `welcome` de la frecu por internet, que también las renueva.
+  StreamSubscription<RoomStatus>? _welcomes;
+
   @override
   Room? build() {
-    ref.onDispose(_stopFollowingAlias);
+    ref
+      ..onDispose(_stopFollowingAlias)
+      ..onDispose(_stopTurnRenewal);
+    _listenLifecycle();
+    _sampleDiagnostics();
     return null;
+  }
+
+  /// En debug y profile escribe el estado de la frecu en el registro de
+  /// diagnóstico ([DiagnosticSampler]); en release y en pruebas, nada.
+  void _sampleDiagnostics() {
+    if (!diagnosticLogActive) return;
+    final sampler = DiagnosticSampler(ref);
+    listenSelf((_, room) => sampler.onRoom(room));
+    ref.onDispose(sampler.dispose);
+  }
+
+  void _listenLifecycle() {
+    try {
+      final listener = AppLifecycleListener(
+        onStateChange: (state) {
+          if (ref.exists(voiceRepositoryProvider)) {
+            _pollVoiceFor(ref.read(voiceRepositoryProvider), state);
+          }
+        },
+      );
+      _lifecycle = listener;
+      ref.onDispose(() {
+        listener.dispose();
+        if (identical(_lifecycle, listener)) _lifecycle = null;
+      });
+    } on Object catch (error, stackTrace) {
+      // Sin `WidgetsBinding` (p. ej. una prueba sin él) la voz sondea al
+      // ritmo de primer plano.
+      AppLogger.w('Could not follow the app lifecycle', error, stackTrace);
+    }
+  }
+
+  /// Ajusta los sondeos de [voice] al estado [state] de la app.
+  void _pollVoiceFor(VoiceRepository voice, AppLifecycleState? state) {
+    try {
+      voice.setInBackground(reconnectsInBackground(state));
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not set the voice polling', error, stackTrace);
+    }
   }
 
   /// Crea una nueva frecu como anfitrión.
@@ -362,6 +441,7 @@ class RoomNotifier extends _$RoomNotifier {
   /// Deja de transmitir y cierra los enlaces de voz ya; soltar el micrófono
   /// y la sesión de audio termina por su cuenta.
   void _leaveVoice() {
+    _newVoiceSession();
     if (!ref.exists(voiceRepositoryProvider)) return;
     try {
       unawaited(
@@ -405,7 +485,11 @@ class RoomNotifier extends _$RoomNotifier {
   /// `welcome` y las offers desde el principio.
   VoiceRepository? _voiceListening() {
     try {
-      return ref.read(voiceRepositoryProvider);
+      final voice = ref.read(voiceRepositoryProvider);
+      if (_lifecycle != null) {
+        _pollVoiceFor(voice, WidgetsBinding.instance.lifecycleState);
+      }
+      return voice;
     } on Object catch (error, stackTrace) {
       AppLogger.w('Voice is not available', error, stackTrace);
       return null;
@@ -417,29 +501,133 @@ class RoomNotifier extends _$RoomNotifier {
   /// idempotente: si la voz ya entró con ese id, no hace nada.
   ///
   /// En una frecu por internet, antes pide los STUN y TURN (como mucho unos
-  /// segundos; si no llegan, queda el STUN público).
+  /// segundos; si no llegan, queda el STUN público). Si mientras tanto se
+  /// salió o se entró a otra frecu, la voz no entra; si se reconectó, entra
+  /// con el id nuevo.
   Future<void> _joinVoice(
     RoomRepository rooms,
     VoiceRepository? voice,
     Room room,
   ) async {
-    final localId = rooms.localParticipantId;
-    if (voice == null || localId == null) return;
+    final session = _newVoiceSession();
+    if (voice == null || rooms.localParticipantId == null) return;
     final internetId = room.internetId;
     final iceServers = internetId == null
         ? const <IceServer>[]
         : await ref.read(turnCredentialsProvider).fetch(internetId);
-    unawaited(_joinMesh(rooms, voice, localId, iceServers));
+    if (!_isVoiceSession(session)) return;
+    final localId = rooms.localParticipantId;
+    if (localId == null) return;
+    // Android muestra un permiso a la vez: el de notificaciones va después
+    // del micrófono, que se pide al unirse la voz.
+    unawaited(
+      _joinMesh(
+        rooms,
+        voice,
+        localId,
+        iceServers,
+        session,
+      ).then((_) => _askNotifications(session)),
+    );
+    if (internetId != null) _renewTurn(rooms, voice, internetId, session);
   }
+
+  /// Pide el permiso de notificaciones si falta, una vez por frecu ([session]
+  /// es su sesión de voz): sin él, Android no muestra la tarjeta de la frecu
+  /// aunque el servicio corra (p. ej. si se negó en la bienvenida o Android
+  /// restauró la copia de seguridad sin los permisos). Si la persona lo
+  /// concede, la tarjeta se vuelve a publicar; si lo niega, la frecu sigue
+  /// igual. Sin tarjeta (iOS) no se pide.
+  Future<void> _askNotifications(int session) async {
+    try {
+      if (!_isVoiceSession(session)) return;
+      final card = ref.read(foregroundServiceDataSourceProvider);
+      if (!card.isAvailable) return;
+      final asked = await AskRoomNotifications(
+        ref.read(permissionRepositoryProvider),
+      )(const NoParams());
+      if (asked.dataOrNull != RoomNotificationsAsk.granted) return;
+      if (_isVoiceSession(session)) await card.refreshCard();
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not ask for notifications', error, stackTrace);
+    }
+  }
+
+  /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca y
+  /// su renovación de TURN se para.
+  int _newVoiceSession() {
+    _stopTurnRenewal();
+    return ++_voiceSession;
+  }
+
+  /// Si [session] sigue siendo la sesión de voz de la frecu activa.
+  bool _isVoiceSession(int session) => ref.mounted && session == _voiceSession;
+
+  /// Mientras dure la sesión de voz [session] de la frecu por internet
+  /// [internetId], pide credenciales TURN nuevas cada [turnRenewalInterval]
+  /// y en cada `welcome` (al reconectar o al tomar la frecu), y se las da a
+  /// [voice] para los enlaces que se creen después; los vivos siguen igual.
+  /// Una respuesta sin TURN (el punto de encuentro falló) no reemplaza las
+  /// que había.
+  void _renewTurn(
+    RoomRepository rooms,
+    VoiceRepository voice,
+    String internetId,
+    int session,
+  ) {
+    Future<void> renew() async {
+      try {
+        final servers = await ref
+            .read(turnCredentialsProvider)
+            .fetch(internetId);
+        if (_isVoiceSession(session) && _carriesTurn(servers)) {
+          voice.useIceServers(servers);
+        }
+      } on Object catch (error, stackTrace) {
+        AppLogger.w('Could not renew the TURN credentials', error, stackTrace);
+      }
+    }
+
+    _turnTimer = Timer.periodic(turnRenewalInterval, (_) => unawaited(renew()));
+    try {
+      // `watchStatus` empieza con el estado actual; después, cada
+      // `connected` es un `welcome`.
+      _welcomes = rooms.watchStatus().skip(1).listen(
+        (status) {
+          if (status == const RoomStatus.connected()) unawaited(renew());
+        },
+        onError: (Object error) =>
+            AppLogger.w('Room status error while renewing TURN: $error'),
+      );
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not follow the room welcomes', error, stackTrace);
+    }
+  }
+
+  void _stopTurnRenewal() {
+    _turnTimer?.cancel();
+    _turnTimer = null;
+    unawaited(_welcomes?.cancel());
+    _welcomes = null;
+  }
+
+  /// Si [servers] trae algún TURN (`turn:` o `turns:`).
+  static bool _carriesTurn(List<IceServer> servers) => servers.any(
+    (server) => server.urls.any(
+      (url) => url.startsWith('turn:') || url.startsWith('turns:'),
+    ),
+  );
 
   Future<void> _joinMesh(
     RoomRepository rooms,
     VoiceRepository voice,
     String localId,
     List<IceServer> iceServers,
+    int session,
   ) async {
     try {
       final present = await rooms.watchParticipants().first;
+      if (!_isVoiceSession(session)) return;
       // Quien llega ofrece a los que ya estaban, que van antes en la lista.
       final earlier = [for (final participant in present) participant.id]
           .takeWhile((id) => id != localId)

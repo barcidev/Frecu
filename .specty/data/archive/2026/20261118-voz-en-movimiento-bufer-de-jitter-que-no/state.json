@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "20261118-voz-en-movimiento-bufer-de-jitter-que-no",
+  "kind": "epic",
+  "phase": "done",
+  "branch": "bugfix/voz-en-movimiento-bufer-de-jitter-que-no",
+  "baseCommit": "30d2fe150de2bc97ca201dc0af05e4ec6de33878",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3c1eba70224d5fae04a1bc2205e3fec2c48e9dd9666e95229a92c51816f5f054",
+    "at": "2026-11-18T16:06:00.038Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:96273e0fe93fb56df82b52e1e62aa82202d1c5833d715ef786a16a0c1d546de6",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f51a0b71c7279f03b791704df0fc691f64c2aa874e3523d9b35f655bc3a009c0",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:81c6460003065483e4bddefb54c95a1aa7e9ac60a47ba0ff12d2e9c086b1676c",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:a6da46f6f5136b067847908cd7e26356cdef672bba75d657f252e348070976c7",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:ce43877836227bb55343e86887293b6af296f669af0a753acdefa7012ec180bc",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:556f38b4b029e942ef77232ae2a03d4eaefac25eb0c5f7d8626a5c510930de89",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 7,
+    "C": 4,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-11-18T16:31:41.221Z"
+}

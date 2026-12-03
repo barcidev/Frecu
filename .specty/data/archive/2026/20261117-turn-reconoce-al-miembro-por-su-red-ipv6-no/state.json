@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "20261117-turn-reconoce-al-miembro-por-su-red-ipv6-no",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/turn-reconoce-al-miembro-por-su-red-ipv6-no",
+  "baseCommit": "41008b0ba50ea7b25285f06940ec70fae7c132ca",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:4814fc649faf1f2e800a765f4694efb8a65e552d6abf74a7c28ac7e9789259fd",
+    "at": "2026-11-17T20:16:09.275Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:65940f8d5c0f14477f7747bfbbeaacd3883e51ea38d1cd85e8d4b7ddc5d129fb",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:c60b3c7a4627df400ae66f2abbf88e351a9d47f867a13e19dd281ac911769c35",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:640ee4fac540260602098da6b045be6234f1b389597c3c2cf3f6e3dc8afc05cf",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "779650cf9745048a7ac5761e5c37b62acf4105a2",
+      "attempts": 1,
+      "startedAt": "2026-11-17T20:16:10.013Z",
+      "doneAt": "2026-11-17T20:18:15.166Z",
+      "summary": "ipNetwork (cloud/src/ip.ts) da la red de la IP (/64 en IPv6, IPv4 exacta, mapeada como IPv4); el Attachment guarda hashes k, n (red) y f (familia); turnAccess compara por red y el 403 registra familia y si hay sockets de la otra, sin IP.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "59d96030393be25cef80a4cdf048c26974f0f153",
+      "attempts": 1,
+      "startedAt": "2026-11-17T20:18:15.442Z",
+      "doneAt": "2026-11-17T20:18:29.742Z",
+      "summary": "README del Worker y docs/protocolo.md describen la pertenencia por red (IPv4 exacta, /64 en IPv6, mapeada como IPv4), los hashes k/n/f y el registro del 403 con la familia.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-17T20:20:26.817Z"
+}

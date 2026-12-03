@@ -5,6 +5,8 @@ import peerJoinedWeb from "./fixtures/protocolo/peer_joined_web.json";
 import welcomeWeb from "./fixtures/protocolo/welcome_web.json";
 import { PROTOCOL_VERSION, decode, encode, joinMessage, type TalkStateMessage } from "../guest/protocol";
 import {
+  BEAT,
+  BEAT_ACK,
   GuestSession,
   formatDuration,
   guestSocketUrl,
@@ -306,6 +308,61 @@ describe("AC2: malla, participantes y latido", () => {
     clock.advance(2_000);
     expect(session.state.phase).toEqual({ kind: "offAir" });
     expect(socket.closed).toBe(true);
+  });
+
+  it("AC6: ya dentro prueba el beat; con beat_ack manda beat cada 5 s y ping cada 30 s", () => {
+    expect(BEAT).toBe('{"type":"beat"}');
+    expect(BEAT_ACK).toBe('{"type":"beat_ack"}');
+    const { socket, clock } = joined();
+    expect(socket.types()).toEqual(["join", "beat"]);
+    socket.receive(BEAT_ACK);
+    socket.sent = [];
+    for (let i = 0; i < 6; i++) {
+      clock.advance(5_000);
+      socket.receive(BEAT_ACK);
+    }
+    expect(socket.types()).toEqual(["beat", "beat", "beat", "beat", "beat", "beat", "ping"]);
+  });
+
+  it("AC6: sin beat_ack (Worker anterior) sigue con ping cada 5 s y sin beat", () => {
+    const { socket, clock } = joined();
+    socket.sent = [];
+    clock.advance(5_000);
+    socket.receive({ type: "pong", timestamp: 1 });
+    clock.advance(5_000);
+    expect(socket.types()).toEqual(["ping", "ping"]);
+  });
+
+  it("AC7: el beat_ack mantiene vivo el socket, pero 45 s sin el anfitrión cuentan como caída", () => {
+    const { socket, session, clock } = joined();
+    socket.receive(BEAT_ACK);
+    for (let i = 0; i < 8; i++) {
+      clock.advance(5_000);
+      socket.receive(BEAT_ACK);
+    }
+    expect(session.state.phase.kind).toBe("joined");
+    clock.advance(6_000);
+    expect(session.state.phase).toEqual({ kind: "offAir" });
+  });
+
+  it("AC7: con beat_ack, 15 s sin ningún mensaje siguen contando como caída", () => {
+    const { socket, session, clock } = joined();
+    socket.receive(BEAT_ACK);
+    clock.advance(14_000);
+    expect(session.state.phase.kind).toBe("joined");
+    clock.advance(2_000);
+    expect(session.state.phase).toEqual({ kind: "offAir" });
+  });
+
+  it("AC7: el pong del ping de 30 s mantiene al anfitrión vivo", () => {
+    const { socket, session, clock } = joined();
+    socket.receive(BEAT_ACK);
+    for (let i = 0; i < 24; i++) {
+      clock.advance(5_000);
+      socket.receive(BEAT_ACK);
+      if (socket.sent.at(-1)?.type === "ping") socket.receive({ type: "pong", timestamp: 1 });
+    }
+    expect(session.state.phase.kind).toBe("joined");
   });
 
   it("AC2: send solo escribe mientras está en la frecu", () => {

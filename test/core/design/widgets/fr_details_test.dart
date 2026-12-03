@@ -279,34 +279,31 @@ void main() {
       expect(find.byType(Icon), findsNothing);
     });
 
-    testWidgets('P135: el grano es blanco al 4,5 % fundido en overlay', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: const FrScaffold(body: SizedBox()),
-        ),
-      );
+    testWidgets(
+      'P135: el grano es blanco al 4,5 % fundido en overlay, ya mezclado en su mosaico',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: const FrScaffold(body: SizedBox()),
+          ),
+        );
 
-      expect(FrBackdrop.grainOpacity, 0.045);
-      expect(
-        find.byType(FrBackdrop),
-        paints
-          ..rect(color: FrColors.light.bg0)
-          ..something(
+        // La mezcla en `overlay` se hace una vez sobre el fondo, en el mosaico:
+        // el fondo lo pinta con `srcOver` y sin filtro de color.
+        expect(FrBackdrop.grainOpacity, 0.045);
+        expect(
+          find.byType(FrBackdrop),
+          paints..something(
             (method, arguments) =>
                 method == #drawRect &&
                 (arguments[1] as Paint).shader != null &&
-                (arguments[1] as Paint).blendMode == BlendMode.overlay &&
-                (arguments[1] as Paint).colorFilter ==
-                    const ColorFilter.mode(
-                      Color.fromRGBO(255, 255, 255, 0.045),
-                      BlendMode.modulate,
-                    ),
+                (arguments[1] as Paint).blendMode == BlendMode.srcOver &&
+                (arguments[1] as Paint).colorFilter == null,
           ),
-      );
-    });
+        );
+      },
+    );
 
     test('P135: el tema no dibuja la tinta de Material al tocar', () {
       expect(AppTheme.dark.splashFactory, NoSplash.splashFactory);

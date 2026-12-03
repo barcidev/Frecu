@@ -29,9 +29,36 @@ import flutter_webrtc
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuWifi") {
       FrecuWifi.install(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuAudioRoute") {
+      FrecuAudioRoute.install(messenger: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FrecuShareAudio") {
       ShareAudioReceiver.install(messenger: registrar.messenger())
     }
+  }
+}
+
+/// Dispositivos de audio en uso por `frecu/audio_route` (`devices`), para el
+/// registro de diagnóstico: `{in, out}` de `currentRoute` como `tipo` o
+/// `tipo:nombre` unidos con `+` (de los Bluetooth solo el tipo: su nombre
+/// puede ser personal). `setRoute` es solo de Android.
+enum FrecuAudioRoute {
+  static func install(messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "frecu/audio_route", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "devices" else { return result(FlutterMethodNotImplemented) }
+        let route = AVAudioSession.sharedInstance().currentRoute
+        result(["in": describe(route.inputs), "out": describe(route.outputs)])
+      }
+  }
+
+  private static func describe(_ ports: [AVAudioSessionPortDescription]) -> String? {
+    let bluetooth: Set<AVAudioSession.Port> = [.bluetoothHFP, .bluetoothA2DP, .bluetoothLE]
+    let names = ports.map { port in
+      bluetooth.contains(port.portType)
+        ? port.portType.rawValue : "\(port.portType.rawValue):\(port.portName)"
+    }
+    return names.isEmpty ? nil : names.joined(separator: "+")
   }
 }
 
@@ -114,14 +141,79 @@ enum FrecuWifi {
   }
 }
 
+/// Permiso de vibrar y sonar con el micrófono abierto, fijado una vez por
+/// sesión de audio: pedirlo llama al servidor de audio, y hacerlo en cada
+/// vibración ocupaba el hilo principal. Se vuelve a pedir cuando la sesión
+/// cambia de categoría, se interrumpe o se reinician los servicios de medios.
+final class HapticsDuringRecording {
+  private let center: NotificationCenter
+  private let apply: () throws -> Void
+  private let lock = NSLock()
+  private var observers: [NSObjectProtocol] = []
+  /// Sube con cada sesión de audio nueva; bajo `lock`.
+  private var session = 0
+  /// Sesión en la que se fijó el permiso; bajo `lock`.
+  private var appliedIn: Int?
+
+  init(
+    center: NotificationCenter = .default,
+    apply: @escaping () throws -> Void = {
+      try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    }
+  ) {
+    self.center = center
+    self.apply = apply
+    let categoryChange = AVAudioSession.RouteChangeReason.categoryChange.rawValue
+    observers = [
+      center.addObserver(
+        forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil
+      ) { [weak self] note in
+        let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+        if reason == categoryChange { self?.newSession() }
+      },
+      center.addObserver(
+        forName: AVAudioSession.interruptionNotification, object: nil, queue: nil
+      ) { [weak self] _ in self?.newSession() },
+      center.addObserver(
+        forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil
+      ) { [weak self] _ in self?.newSession() },
+    ]
+  }
+
+  deinit {
+    for observer in observers { center.removeObserver(observer) }
+  }
+
+  /// Fija el permiso si esta sesión de audio aún no lo tiene. Si falla, iOS
+  /// calla esta vibración y la siguiente lo reintenta.
+  func ensure() {
+    guard let current = locked({ appliedIn == session ? nil : session }) else { return }
+    do { try apply() } catch { return }
+    locked { appliedIn = current }
+  }
+
+  private func newSession() {
+    locked { session += 1 }
+  }
+
+  private func locked<T>(_ body: () -> T) -> T {
+    lock.lock()
+    defer { lock.unlock() }
+    return body()
+  }
+}
+
 /// Vibración de la frecu por el canal `frecu/haptics`.
 ///
 /// Con el micrófono abierto iOS calla la vibración, así que antes de vibrar
-/// se permite durante la grabación. Con la app al frente los toques cortos
+/// se permite durante la grabación (`HapticsDuringRecording`, una vez por
+/// sesión de audio). Con la app al frente los toques cortos
 /// usan el motor háptico; en segundo plano, y para los avisos fuertes, la
 /// vibración del sistema, que sí suena con la pantalla apagada mientras la
 /// sesión de audio sigue activa.
 enum FrecuHaptics {
+  private static let permission = HapticsDuringRecording()
+
   static func install(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "frecu/haptics", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
@@ -135,7 +227,7 @@ enum FrecuHaptics {
   }
 
   private static func play(_ pattern: String) {
-    try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    permission.ensure()
     let active = UIApplication.shared.applicationState == .active
     switch pattern {
     case "tick" where active:
@@ -221,18 +313,16 @@ final class FrecuProximity: NSObject, FlutterStreamHandler {
 }
 
 /// Cadena del micrófono por `frecu/wind_filter`, después del procesado de
-/// WebRTC: paso alto Butterworth de 4.º orden a 150 Hz contra el viento y el
-/// motor (solo si está encendido) y luego `VoiceEq`, que ecualiza la voz y la
-/// limita. `setEnabled` engancha la cadena la primera vez y desde ahí solo
-/// enciende o apaga el paso alto; la ecualización queda siempre activa.
+/// WebRTC: `WindSuppressor` contra el viento y el soplido (solo si está
+/// encendido) y luego `VoiceEq`, que ecualiza la voz y la limita.
+/// `setEnabled` engancha la cadena la primera vez y desde ahí solo enciende
+/// o apaga el supresor; la ecualización queda siempre activa. `stats`
+/// devuelve y pone a cero la estadística del supresor para el diagnóstico.
 final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private static let shared = WindFilter()
-  private static let cutoff = 150.0
-  /// Q de las dos secciones de un Butterworth de 4.º orden.
-  private static let qs = [0.5411961, 1.3065630]
 
   private let lock = NSLock()
-  private var sections: [Biquad] = []
+  private var suppressor: WindSuppressor?
   private var eq: VoiceEq?
   private var sampleRate = 0.0
   private var enabled = false
@@ -241,11 +331,11 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   static func install(messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(name: "frecu/wind_filter", binaryMessenger: messenger)
       .setMethodCallHandler { call, result in
-        guard call.method == "setEnabled" else {
-          result(FlutterMethodNotImplemented)
-          return
+        switch call.method {
+        case "setEnabled": result(shared.setEnabled(call.arguments as? Bool ?? false))
+        case "stats": result(shared.stats())
+        default: result(FlutterMethodNotImplemented)
         }
-        result(shared.setEnabled(call.arguments as? Bool ?? false))
       }
   }
 
@@ -253,8 +343,8 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
     lock.lock()
     if on != enabled {
       enabled = on
-      // Al volver a encender, el paso alto arranca sin memoria vieja.
-      if on, sampleRate > 0 { sections = Self.highPasses(sampleRate) }
+      // Al volver a encender, el supresor arranca sin memoria vieja.
+      if on, sampleRate > 0 { suppressor = WindSuppressor(sampleRate: sampleRate) }
     }
     let attach = !attached
     attached = true
@@ -263,6 +353,21 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
       AudioManager.sharedInstance().capturePostProcessingAdapter.addProcessing(self)
     }
     return true
+  }
+
+  /// Tramos, tramos con viento y energía en estos desde la última lectura.
+  private func stats() -> [String: Any] {
+    lock.lock()
+    defer { lock.unlock() }
+    let w = suppressor
+    let result: [String: Any] = [
+      "frames": enabled ? (w?.frames ?? 0) : 0,
+      "windFrames": w?.windFrames ?? 0,
+      "inEnergy": w?.inEnergy ?? 0.0,
+      "outEnergy": w?.outEnergy ?? 0.0,
+    ]
+    w?.resetStats()
+    return result
   }
 
   func audioProcessingInitialize(withSampleRate sampleRateHz: Int, channels: Int) {
@@ -277,12 +382,9 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
     if rate != sampleRate { configureLocked(rate) }
     guard var voice = eq, audioBuffer.channels > 0 else { return }
     let samples = audioBuffer.rawBuffer(forChannel: 0)
+    if enabled { suppressor?.process(samples, count: audioBuffer.frames) }
     for i in 0..<audioBuffer.frames {
-      var x = Double(samples[i])
-      if enabled {
-        for s in 0..<sections.count { x = sections[s].next(x) }
-      }
-      samples[i] = Float(voice.next(x))
+      samples[i] = Float(voice.next(Double(samples[i])))
     }
     eq = voice
   }
@@ -298,12 +400,8 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
   private func configureLocked(_ rate: Double) {
     guard rate > 0 else { return }
     sampleRate = rate
-    sections = Self.highPasses(rate)
+    suppressor = WindSuppressor(sampleRate: rate)
     eq = VoiceEq(sampleRate: rate)
-  }
-
-  private static func highPasses(_ rate: Double) -> [Biquad] {
-    qs.map { Biquad.highPass(cutoff: cutoff, sampleRate: rate, q: $0) }
   }
 }
 
@@ -422,6 +520,16 @@ struct Biquad {
     let a0 = 1 + alpha
     return Biquad(
       b0: (1 + c) / 2 / a0, b1: -(1 + c) / a0, b2: (1 + c) / 2 / a0,
+      a1: -2 * c / a0, a2: (1 - alpha) / a0)
+  }
+
+  static func lowPass(cutoff: Double, sampleRate: Double, q: Double) -> Biquad {
+    let w0 = 2 * Double.pi * cutoff / sampleRate
+    let alpha = sin(w0) / (2 * q)
+    let c = cos(w0)
+    let a0 = 1 + alpha
+    return Biquad(
+      b0: (1 - c) / 2 / a0, b1: (1 - c) / a0, b2: (1 - c) / 2 / a0,
       a1: -2 * c / a0, a2: (1 - alpha) / a0)
   }
 

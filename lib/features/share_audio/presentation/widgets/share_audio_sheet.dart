@@ -68,9 +68,14 @@ class _ShareAudioSheetState extends ConsumerState<ShareAudioSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(sharedAudioProvider);
+    // Solo lo que pinta: el nivel, las personas y el volumen no la tocan.
+    final view = ref.watch(
+      sharedAudioProvider.select(
+        (s) => (mine: s.mine, sharer: s.theirs?.sharerId, starting: s.starting),
+      ),
+    );
     final copy = t.shareAudio.sheet;
-    final theirs = state.theirs;
+    final sharer = view.sharer;
     return SingleChildScrollView(
       child: FrSheet(
         children: [
@@ -80,31 +85,39 @@ class _ShareAudioSheetState extends ConsumerState<ShareAudioSheet> {
             message: copy.message,
           ),
           const _ShareAudioList(),
-          if (_failed && theirs == null)
+          if (_failed && sharer == null)
             FrBanner.drawn(
               key: const Key('share_audio_failed'),
               icon: FrIcons.cast,
               tone: FrBannerTone.alert,
               title: t.shareAudio.failed,
             ),
-          if (theirs != null)
+          if (sharer != null)
             FrBanner.drawn(
               key: const Key('share_audio_busy'),
               icon: FrIcons.music,
               tone: FrBannerTone.info,
-              title: copy.busyTitle(name: widget.nameOf(theirs.sharerId)),
+              title: copy.busyTitle(name: widget.nameOf(sharer)),
               message: copy.busyMessage,
             ),
-          _action(state),
+          _action(
+            mine: view.mine,
+            busy: sharer != null,
+            starting: view.starting,
+          ),
         ],
       ),
     );
   }
 
-  /// Botón de compartir (o detener) y, si se puede compartir, el aviso del
-  /// permiso debajo.
-  Widget _action(SharedAudioState state) {
-    if (state.mine) {
+  /// Botón de compartir (o detener, si este teléfono comparte: [mine]) y, si
+  /// no comparte otra persona ([busy]), el aviso del permiso debajo.
+  Widget _action({
+    required bool mine,
+    required bool busy,
+    required bool starting,
+  }) {
+    if (mine) {
       return FrButton.drawn(
         key: const Key('share_audio_start'),
         label: t.shareAudio.stop,
@@ -114,13 +127,12 @@ class _ShareAudioSheetState extends ConsumerState<ShareAudioSheet> {
         onPressed: _stop,
       );
     }
-    final busy = state.theirs != null;
     final button = FrButton.drawn(
       key: const Key('share_audio_start'),
       label: t.shareAudio.sheet.start,
       icon: FrIcons.cast,
       expand: true,
-      loading: state.starting,
+      loading: starting,
       onPressed: busy ? null : _start,
     );
     if (busy) return button;

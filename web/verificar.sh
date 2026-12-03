@@ -117,6 +117,32 @@ echo "Marca"
 # La palabra de marca junto al logo va con mayúscula: «Frecu».
 minuscula=$(grep -Hn '<b>frecu</b>' "$PUB"/*.html og/og.html generar_privacidad.py 2>/dev/null || true)
 if [ -n "$minuscula" ]; then mal "marca en minúscula (<b>frecu</b>):"; echo "$minuscula"; else ok "la marca dice <b>Frecu</b>"; fi
+# Frecu es un producto de Palyris: el pie de cada página lo enlaza (privacidad.html, desde generar_privacidad.py).
+for f in index.html unirse.html 404.html privacidad.html; do
+  if python3 - "$PUB/$f" <<'PY3'
+import re, sys
+pies = re.findall(r'<footer class="lp-foot">(.*?)</footer>', open(sys.argv[1], encoding='utf-8').read(), re.S)
+linea = 'Hecho en Colombia&nbsp;· Un producto de <a href="https://palyris.com/">Palyris</a>&nbsp;· ©&nbsp;2026&nbsp;Frecu'
+sys.exit(0 if len(pies) == 1 and linea in pies[0] else 1)
+PY3
+  then ok "$f: el pie enlaza Palyris"; else mal "$f: el pie no dice «Un producto de Palyris» con enlace a https://palyris.com/"; fi
+done
+# En el JSON-LD, Palyris publica la app y el sitio; el autor sigue siendo la persona.
+if editor=$(python3 - "$PUB/index.html" 2>&1 <<'PY4'
+import json, re, sys
+bloques = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(sys.argv[1], encoding='utf-8').read(), re.S)
+grafo = [d for b in bloques for d in json.loads(b).get('@graph', [])]
+palyris = {'@id': 'https://palyris.com/#empresa', '@type': 'Organization', 'name': 'Palyris', 'url': 'https://palyris.com/'}
+for tipo in ('MobileApplication', 'WebSite'):
+    d = next((d for d in grafo if d.get('@type') == tipo), None)
+    if d is None or d.get('publisher') != palyris:
+        sys.exit(f'{tipo} sin publisher Palyris (Organization, https://palyris.com/)')
+app = next(d for d in grafo if d.get('@type') == 'MobileApplication')
+if app.get('author', {}).get('@type') != 'Person':
+    sys.exit('el author de MobileApplication debe seguir siendo una Person')
+print('MobileApplication y WebSite publicados por Palyris')
+PY4
+); then ok "JSON-LD: $editor"; else mal "JSON-LD: $(echo "$editor" | tail -1)"; fi
 
 echo "Unirse"
 # /unirse: canonical, en el sitemap, enlazada desde la landing y su validación probada con node --test.

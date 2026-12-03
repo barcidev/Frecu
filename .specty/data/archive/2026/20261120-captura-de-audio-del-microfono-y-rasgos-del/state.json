@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "20261120-captura-de-audio-del-microfono-y-rasgos-del",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/captura-de-audio-del-microfono-y-rasgos-del",
+  "baseCommit": "9beacd4e535da7883cf40423716fd2f55dbcb04b",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a5997633cb79a40ecde3e12cf5a9e61bc163cfc62b1614f0d5d470c0879b980a",
+    "at": "2026-11-20T23:29:53.863Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 13,
+    "adjust": 0,
+    "reasons": [
+      "11 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:2308e43e079e914e724daf7309f4192e80f61087f4af832c1870f5df00c25ce9",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:f28b26bf1fade86eadbe463a5f7537406ee1257a1ad3ad3b97be496e8b61042e",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:703502d395f9891368451f9c3fa9df6199692da2556a79e06ff886ead68b261a",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6cb73ea18bd19baa15e8768b6aa007f6b0b97d86a40a56ae6305c220fbf9b33e",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:f063bbcee6d1b951bff331f280b2d5fd79e5ab1799c5075d6855489e437fb8b4",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "fb4cca7dbe962ae3a84406ddb8e380f489b8e11f",
+      "attempts": 1,
+      "startedAt": "2026-11-20T23:29:54.244Z",
+      "doneAt": "2026-11-20T23:32:18.567Z",
+      "summary": "WindFeatures.kt mide energía sobre 2 kHz y cruces por cero y acumula histogramas (parte grave, tono, voz, nivel); stats los entrega y el datasource saca mediana/p90 (lowMed, lowP90, pitchMed, pitchP90, voiced, inDbMed, inDbMax, hfMed, hfP90, zcrMed, zcrP90); réplica Dart y pruebas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "2b8d2301947c5c576d9b35acd01b8ab850dab99c",
+      "attempts": 1,
+      "startedAt": "2026-11-20T23:32:18.894Z",
+      "doneAt": "2026-11-20T23:34:08.446Z",
+      "summary": "WindCapture.kt: con la app debuggable y files/wind-capture-request, al entrar a una frecu graba 60 s (entrada tras WebRTC y salida final) en búferes preasignados y escribe wind-capture.wav y wind-capture-out.wav en un hilo aparte; captureEvent y eventos wind_capture en el registro; docs/audio.md",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 5,
+    "AC": 5,
+    "T": 2,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-11-20T23:35:37.352Z"
+}

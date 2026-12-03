@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "20261118-servicio-de-la-frecu-que-se-reintenta-si",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/servicio-de-la-frecu-que-se-reintenta-si",
+  "baseCommit": "3264ab3327ec0c7e6a273240a237a9a9e6a9fbda",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b1c27148ee5205252d4c8763afd8178f3902034828349b360c03cfed6c50caf3",
+    "at": "2026-11-19T04:08:41.908Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:77ef38163ea4a6c25983ccdb01368976857e430fa85219cad235ac56c0881c9c",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:423dcbf8f00b748a798479d61051b54a962fcf11849a694c1081be56a2010862",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:5e0085b57d35962a2592cc324600adaa0f55760740fd2146c4042e9c5c16c658",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:697e7b60009ce4405acf21b92b894827ac638fd182e44724d96e08e8f9c9a1bb",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "e935b2c0538d5540ada85dc88a7f379fb8a9f7d2",
+      "attempts": 1,
+      "startedAt": "2026-11-19T04:08:42.580Z",
+      "doneAt": "2026-11-19T04:10:23.209Z",
+      "summary": "El datasource separa frecu activa de servicio en primer plano: start que devuelve false o aviso stopped lo dejan sin correr, onResumed reintenta una vez, eventos fg_service en el registro; 7 pruebas nuevas",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "7ce95bb79db05974d8568cee0a621f5b8c5cc4ff",
+      "attempts": 1,
+      "startedAt": "2026-11-19T04:10:23.570Z",
+      "doneAt": "2026-11-19T04:12:54.440Z",
+      "summary": "FrecuRoomService avisa stopped (promote/destroyed) si se detiene sin que la app lo pida, por instancia; el proveedor reintenta con AppLifecycleListener.onResume; docs/plataforma.md describe el aviso, el reintento y los eventos fg_service",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 7,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-11-19T04:14:43.492Z"
+}

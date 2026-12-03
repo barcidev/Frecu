@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "20261120-supresor-de-viento-calibrado-con-la-grabacion",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/supresor-de-viento-calibrado-con-la-grabacion",
+  "baseCommit": "108dd7f6bef6c67b7e503040d7b96bbf76c86a48",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b181b5753e09d2ee3957c982669f1742c83daeb9c415398f5e087d76d2d7bd32",
+    "at": "2026-11-20T23:45:57.776Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:bfe7ebdeab757c23e963f40cfdcffa55719d5d5fc500572d7b899b3e94be93f9",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:8266ec678ec9f67b1e2f107e004dab7be3b0d2296c9998c6e8c9d6fbc3e6770a",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:18515804a898fbad4f249c9a8ea84e54ad3761c18030bb3ab3b99d4f97c4cd37",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "a0763190396c00a0c87e94d48671d727e6121468",
+      "attempts": 2,
+      "startedAt": "2026-11-20T23:45:58.135Z",
+      "doneAt": "2026-11-20T23:47:52.038Z",
+      "summary": "Réplica en Dart, Kotlin y Swift con la regla de 3 de 5, espera de 250 ms, compuerta a −45 dBFS y vuelta de 10 ms; pruebas de la regla y del soplido y la voz sintéticos",
+      "scopeExtra": [
+        "android/app/src/main/kotlin/com/frecu/frecu/WindSuppressor.kt",
+        "ios/Runner/WindSuppressor.swift"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "4c16aa2aacc8df5470f05e38f514db2e24399108",
+      "attempts": 1,
+      "startedAt": "2026-11-20T23:47:52.328Z",
+      "doneAt": "2026-11-20T23:53:34.536Z",
+      "summary": "Kotlin y Swift con la regla de 3 de 5, espera de 250 ms y compuerta a −45 dBFS que no se cierra en tramos con tono y se abre de golpe con voz (igual en la réplica); XCTest del soplido sin tono (5 pruebas pasan); estadística por la compuerta",
+      "scopeExtra": [
+        "test/features/room/data/wind_suppressor_model.dart",
+        "test/features/room/data/wind_suppressor_test.dart",
+        "ios/Podfile.lock"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "48a54d31a8bfb0c702f26da30e0539db5e19913a",
+      "attempts": 2,
+      "startedAt": "2026-11-20T23:53:34.871Z",
+      "doneAt": "2026-11-20T23:54:31.962Z",
+      "summary": "docs/audio.md: regla de 3 de 5, compuerta, lowRatio solo para el paso alto, cifras contra la grabación del Samsung y significado de wind/voiced; aviso del analizador corregido",
+      "scopeExtra": [
+        "test/features/room/data/wind_suppressor_test.dart"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 6,
+    "T": 3,
+    "R": 2,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-11-20T23:56:49.007Z"
+}

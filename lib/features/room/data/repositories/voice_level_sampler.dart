@@ -4,8 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/data/datasources/peer_connection_datasource.dart';
 
-/// Cada cuánto se leen los niveles de voz: unas 10 veces por segundo.
+/// Cada cuánto se leen los niveles de voz con la app en primer plano: unas
+/// 10 veces por segundo, lo que pide el detector de voz para no cortar las
+/// pausas entre palabras.
 const Duration voiceLevelInterval = Duration(milliseconds: 100);
+
+/// Cada cuánto se leen con la app en segundo plano: más espaciado, pero sin
+/// apagarse, porque el detector de voz y quién habla siguen haciendo falta
+/// con la pantalla apagada (atenuar el audio compartido y otras apps).
+const Duration backgroundVoiceLevelInterval = Duration(milliseconds: 500);
 
 /// Lee los niveles de voz con un solo temporizador mientras alguien escucha
 /// el nivel propio o el de los pares, y emite cada flujo solo cuando cambia.
@@ -27,6 +34,7 @@ class VoiceLevelSampler {
   Timer? _timer;
   bool _reading = false;
   bool _disposed = false;
+  bool _inBackground = false;
   double _local = 0;
   Map<String, double> _peers = const {};
 
@@ -42,13 +50,29 @@ class VoiceLevelSampler {
     yield* _peersController.stream;
   }
 
+  /// Lee cada [backgroundVoiceLevelInterval] con [inBackground] y cada
+  /// [voiceLevelInterval] sin él. Al volver a primer plano lee al instante.
+  void setInBackground(bool inBackground) {
+    if (inBackground == _inBackground) return;
+    _inBackground = inBackground;
+    if (_timer == null) return;
+    _timer!.cancel();
+    _timer = _startTimer();
+    if (!inBackground) unawaited(_tick());
+  }
+
+  Timer _startTimer() => Timer.periodic(
+    _inBackground ? backgroundVoiceLevelInterval : voiceLevelInterval,
+    (_) => unawaited(_tick()),
+  );
+
   /// Arranca el temporizador con el primer oyente y lo para, con los niveles
   /// en 0, cuando ya no queda ninguno o al liberarlo.
   void _sync() {
     final listening =
         _localController.hasListener || _peersController.hasListener;
     if (listening && !_disposed) {
-      _timer ??= Timer.periodic(voiceLevelInterval, (_) => unawaited(_tick()));
+      _timer ??= _startTimer();
       return;
     }
     _stop();

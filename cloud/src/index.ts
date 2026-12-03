@@ -3,8 +3,9 @@ export { Room } from "./room";
 import { esc, noteFromSemitone } from "../guest/invite";
 import { normalizeAlias, releaseAlias } from "./alias";
 import { wellKnownRoute } from "./app_links";
-import type { RoomInfo } from "./room";
+import { ipOf, type Room, type RoomInfo } from "./room";
 import { turnCredentials } from "./turn";
+import type { IpFamily } from "./ip";
 
 /** Id de sala: 32 hex (128 bits). */
 const ROOM_ID = /^[0-9a-f]{32}$/;
@@ -76,14 +77,48 @@ async function roomsRoute(
     return room.fetch(request);
   }
 
-  if (action === "turn") {
-    if (request.method !== "POST") return methodNotAllowed("POST");
-    if (!(await room.hasHost())) {
-      return new Response("La sala no tiene anfitrión", { status: 404 });
-    }
-    return turnCredentials(env);
-  }
+  if (action === "turn") return turnRoute(request, env, room);
   return undefined;
+}
+
+/**
+ * `POST /rooms/<id>/turn`: credenciales solo para quien tiene un socket en la
+ * sala, con un límite por IP que se comprueba antes de despertarla.
+ */
+async function turnRoute(
+  request: Request,
+  env: Env,
+  room: DurableObjectStub<Room>,
+): Promise<Response> {
+  if (request.method !== "POST") return methodNotAllowed("POST");
+  const ip = ipOf(request);
+  // El límite va antes de despertar a la sala.
+  const { success } = await env.TURN_LIMITER.limit({ key: ip });
+  if (!success) {
+    return new Response("Demasiadas peticiones", {
+      status: 429,
+      headers: { "Retry-After": "60" },
+    });
+  }
+  const access = await room.turnAccess(ip);
+  if (access.kind === "no_host") {
+    return new Response("La sala no tiene anfitrión", { status: 404 });
+  }
+  if (access.kind === "stranger") {
+    // Sin la IP: mide cuántos miembros llegan por una familia con su socket
+    // en la otra (IPv4↔IPv6), que la regla del /64 no cubre.
+    console.warn(strangerLog(access.family, access.otherFamilyInRoom));
+    return new Response("Solo para quien está en la frecu", { status: 403 });
+  }
+  return turnCredentials(env);
+}
+
+/** El `console.warn` de un `403` en `/turn`: familia de la petición, nunca la IP. */
+function strangerLog(family: IpFamily | undefined, otherFamilyInRoom: boolean): string {
+  const base = "TURN negado: la IP no tiene socket en la sala";
+  if (family === undefined) return `${base} (petición con IP ilegible)`;
+  const other = family === 4 ? 6 : 4;
+  return `${base} (petición IPv${family}; la sala tiene sockets IPv${other}: ${otherFamilyInRoom ? "sí" : "no"})`;
 }
 
 /** `GET /<alias>`: el enlace corto, con la vista previa de la frecu. */

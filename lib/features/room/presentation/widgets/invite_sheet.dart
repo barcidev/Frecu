@@ -258,8 +258,13 @@ class InviteNfc extends StatelessWidget {
 /// QR de la invitación (`.qr-frame` y `drawQR`): módulos redondos y ojos de
 /// esquina suave en tinta sobre un marco claro en los dos temas, con
 /// corrección H y la marca de Frecu al centro, y un haz que lo recorre
-/// (quieto con movimiento reducido).
-class InviteQr extends StatelessWidget {
+/// (quieto con movimiento reducido). El código se codifica una vez por
+/// invitación y el haz se repinta aparte, sin volver a pintar el QR ni la
+/// sombra del marco con cada tic. Los módulos se pintan una vez por
+/// invitación, tamaño y densidad en una imagen (`SnapshotWidget`), así que en
+/// pantalla el QR es un solo `drawImageRect` y no cientos de círculos que el
+/// raster (Impeller, sin caché de raster) reproduciría en cada cuadro.
+class InviteQr extends StatefulWidget {
   /// Crea el QR de [data].
   const InviteQr({required this.data, super.key});
 
@@ -282,13 +287,40 @@ class InviteQr extends StatelessWidget {
   static const Color ink = Color(0xFF0B0D0F);
 
   @override
+  State<InviteQr> createState() => _InviteQrState();
+}
+
+class _InviteQrState extends State<InviteQr> {
+  /// Módulos de la invitación actual: se rehacen solo si cambia `data`.
+  late QrImage _image = InviteQrPainter.encode(widget.data);
+
+  /// Imagen de los módulos: el `SnapshotWidget` la rehace solo si cambian la
+  /// densidad o el tamaño, o si se limpia aquí al cambiar la invitación.
+  final _snapshot = SnapshotController(allowSnapshotting: true);
+
+  @override
+  void didUpdateWidget(InviteQr oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _image = InviteQrPainter.encode(widget.data);
+      _snapshot.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _snapshot.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.fr.colors;
     return Container(
-      width: size,
-      height: size,
+      width: InviteQr.size,
+      height: InviteQr.size,
       decoration: BoxDecoration(
-        color: paper,
+        color: InviteQr.paper,
         borderRadius: BorderRadius.circular(34),
         border: Border.all(color: c.line2),
         boxShadow: [
@@ -305,29 +337,38 @@ class InviteQr extends StatelessWidget {
           Semantics(
             image: true,
             label: t.room.sheets.invite.qr,
-            child: CustomPaint(
-              key: const Key('invite_qr_code'),
-              size: const Size.square(_code),
-              painter: InviteQrPainter(
-                image: InviteQrPainter.encode(data),
-                ink: ink,
-                hole: _mark,
-              ),
-            ),
-          ),
-          const _FrecuMark(side: _mark),
-          if (!context.reduceMotion)
-            Positioned.fill(
-              child: FrLoop(
-                builder: (context, seconds) => CustomPaint(
-                  painter: _ScanBeamPainter(seconds: seconds, color: c.signal),
+            child: RepaintBoundary(
+              child: SnapshotWidget(
+                controller: _snapshot,
+                autoresize: true,
+                child: CustomPaint(
+                  key: const Key('invite_qr_code'),
+                  size: const Size.square(InviteQr._code),
+                  painter: InviteQrPainter(
+                    image: _image,
+                    ink: InviteQr.ink,
+                    hole: InviteQr._mark,
+                  ),
                 ),
               ),
             ),
+          ),
+          const _FrecuMark(side: InviteQr._mark),
+          if (!context.reduceMotion) Positioned.fill(child: _beam(c.signal)),
         ],
       ),
     );
   }
+
+  /// Haz que recorre el QR, tras su propio `RepaintBoundary` para que cada
+  /// tic no repinte el QR ni la sombra del marco.
+  Widget _beam(Color color) => RepaintBoundary(
+    child: FrLoop(
+      builder: (context, seconds) => CustomPaint(
+        painter: _ScanBeamPainter(seconds: seconds, color: color),
+      ),
+    ),
+  );
 }
 
 /// Pintor del QR de la invitación (`drawQR` del prototipo) sobre el `QrCode`
@@ -347,7 +388,9 @@ class InviteQrPainter extends CustomPainter {
     QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.H),
   );
 
-  /// Módulos del código.
+  /// Módulos del código: la misma instancia mientras no cambie la
+  /// invitación (`QrImage` no define `==`, así que [shouldRepaint] compara
+  /// por identidad).
   final QrImage image;
 
   /// Color de los módulos.

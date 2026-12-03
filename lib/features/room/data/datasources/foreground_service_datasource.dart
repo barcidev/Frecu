@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/logging/diagnostic_log.dart';
 
 /// Estado de la frecu que muestra la notificación mientras la app todavía no
 /// mandó su contenido completo ([RoomNotificationContent]).
@@ -143,13 +144,14 @@ class RoomNotificationContent {
   /// Tocar la tarjeta abre la frecu con el QR (anfitrión solo).
   final bool tapInvites;
 
-  /// Forma en que viaja al servicio nativo.
-  Map<String, Object?> toMap() => {
+  /// Forma en que viaja al servicio nativo. Con [keepArt] la carátula no
+  /// viaja: el servicio reutiliza la que ya tiene decodificada.
+  Map<String, Object?> toMap({bool keepArt = false}) => {
     'title': title,
     'subtitle': subtitle,
     'note': note,
     'accent': accent,
-    'art': art,
+    if (keepArt) 'keepArt': true else 'art': art,
     'buttons': [for (final button in buttons) button.toMap()],
     'tapInvites': tapInvites,
   };
@@ -202,6 +204,10 @@ class ForegroundNotificationTexts {
   };
 }
 
+/// Escribe un evento `fg_service` en el registro de diagnóstico.
+void _logServiceEvent(Map<String, Object?> fields) =>
+    DiagnosticLog.event('fg_service', fields);
+
 /// Servicio en primer plano de la frecu activa (solo Android), por el canal
 /// `frecu/room_service` (`FrecuRoomService.kt`).
 ///
@@ -210,14 +216,23 @@ class ForegroundNotificationTexts {
 /// pantalla de la frecu le manda el contenido completo con [show]. En iOS no
 /// hace nada: no hay notificaciones fijas y la voz sigue por el modo de audio
 /// en segundo plano.
+///
+/// Android 14+ no deja arrancarlo desde segundo plano: si `start` devuelve
+/// `false` o el servicio avisa `stopped` ([handleStopped]), [isRunning]
+/// vuelve a falso y se reintenta al volver la app al frente ([onResumed]).
+/// Cada arranque, rechazo y reintento queda como evento `fg_service` en el
+/// registro de diagnóstico.
 class ForegroundServiceDataSource {
   /// Crea la fuente; [texts] da los textos de arranque en el idioma de cada
   /// momento. [invoke] reemplaza al canal en pruebas, y con él la fuente
-  /// funciona en cualquier plataforma.
+  /// funciona en cualquier plataforma. [logEvent] recibe los campos de cada
+  /// evento `fg_service` (por defecto, el registro de diagnóstico).
   ForegroundServiceDataSource({
     ForegroundNotificationTexts Function()? texts,
     Future<Object?> Function(String method, Object? arguments)? invoke,
+    void Function(Map<String, Object?> fields)? logEvent,
   }) : _texts = texts ?? (() => ForegroundNotificationTexts.empty),
+       _logEvent = logEvent ?? _logServiceEvent,
        _invoke = invoke ?? _channelInvoke,
        _usesChannel = invoke == null && _isAndroidApp,
        _native = invoke != null || _isAndroidApp;
@@ -234,6 +249,7 @@ class ForegroundServiceDataSource {
 
   final ForegroundNotificationTexts Function() _texts;
   final Future<Object?> Function(String method, Object? arguments) _invoke;
+  final void Function(Map<String, Object?> fields) _logEvent;
 
   /// Hay servicio nativo al que hablar.
   final bool _native;
@@ -241,7 +257,21 @@ class ForegroundServiceDataSource {
   /// Habla por el canal de plataforma (no por un [_invoke] de prueba).
   final bool _usesChannel;
 
+  /// El servicio está en primer plano (Android lo aceptó).
   bool _isRunning = false;
+
+  /// Hay frecu: el servicio debería estar en primer plano.
+  bool _wanted = false;
+
+  /// Un `start` espera respuesta de lo nativo.
+  bool _starting = false;
+
+  /// Lo nativo avisó `stopped` mientras un `start` esperaba respuesta.
+  String? _stoppedWhileStarting;
+
+  /// Sube con cada [stopService]: la respuesta de un `start` de una frecu ya
+  /// cerrada no cuenta.
+  int _generation = 0;
 
   /// Con la ubicación compartida el servicio también es de tipo `location`:
   /// sin ese tipo Android no da la ubicación con la pantalla apagada.
@@ -252,6 +282,11 @@ class ForegroundServiceDataSource {
   /// Último contenido completo de la app; mientras no hay, se muestra el de
   /// arranque con [_roomName] y [_status].
   RoomNotificationContent? _content;
+
+  /// Última carátula que tiene el servicio nativo ([_artSent]): si la
+  /// siguiente es la misma, no se reenvía ni se vuelve a decodificar.
+  Uint8List? _sentArt;
+  bool _artSent = false;
 
   final StreamController<int> _leaveRequests =
       StreamController<int>.broadcast();
@@ -266,7 +301,7 @@ class ForegroundServiceDataSource {
   /// Los demás botones de la tarjeta (y el play/pausa de los audífonos).
   Stream<RoomNotificationAction> get actions => _actions.stream;
 
-  /// Whether the foreground service is active.
+  /// Si el servicio está de verdad en primer plano.
   bool get isRunning => _isRunning;
 
   /// Hay servicio nativo (Android, o un canal de prueba): solo entonces
@@ -295,6 +330,8 @@ class ForegroundServiceDataSource {
       _channel.setMethodCallHandler((call) async {
         if (call.method == 'action' && call.arguments is String) {
           handleAction(call.arguments as String);
+        } else if (call.method == 'stopped') {
+          handleStopped(call.arguments as String? ?? 'destroyed');
         }
       });
     } on Object catch (e, st) {
@@ -319,21 +356,89 @@ class ForegroundServiceDataSource {
     required String roomName,
     required ForegroundStatus status,
   }) async {
-    final wasRunning = _isRunning;
-    _isRunning = true;
+    _wanted = true;
     _roomName = roomName;
     _status = status;
-    if (wasRunning) {
+    if (_isRunning) {
       if (_content == null) await _send('update', _baseContent().toMap());
       return;
     }
+    await _start('welcome');
+  }
+
+  /// La app volvió al frente: si hay frecu y el servicio no está en primer
+  /// plano, lo intenta una vez más (Android solo lo deja con la app al
+  /// frente).
+  Future<void> onResumed() async {
+    if (!_wanted || _isRunning || _starting) return;
+    _logEvent({'state': 'retry', 'reason': 'resumed'});
+    await _start('resumed');
+  }
+
+  /// Lo nativo avisa que el servicio se detuvo sin que la app lo pidiera
+  /// (Android no lo dejó pasar a primer plano, o lo destruyó).
+  void handleStopped(String reason) {
+    if (_starting) {
+      _stoppedWhileStarting = reason;
+      return;
+    }
+    if (!_isRunning) return;
+    _isRunning = false;
+    _logEvent({'state': 'refused', 'reason': reason});
+  }
+
+  Future<void> _start(String reason) async {
+    if (_starting) return;
+    if (!_native) {
+      // iOS: no hay servicio que arrancar.
+      _isRunning = true;
+      return;
+    }
+    _starting = true;
+    _stoppedWhileStarting = null;
+    final generation = _generation;
+    // Tras arrancar, la primera tarjeta lleva su carátula completa.
+    _forgetArt();
     final texts = _texts();
-    await _send('start', {
+    final sent = _content;
+    final sentLocation = _locationActive;
+    final sentBase = (_roomName, _status);
+    final started = await _send('start', {
       'channelName': texts.channelName,
       'channelDescription': texts.channelDescription,
-      'location': _locationActive,
-      'content': (_content ?? _baseContent()).toMap(),
+      'location': sentLocation,
+      'content': (sent ?? _baseContent()).toMap(),
     });
+    // Una frecu que ya se cerró: su respuesta no cuenta.
+    if (generation != _generation) return;
+    _starting = false;
+    final stopped = _stoppedWhileStarting;
+    _stoppedWhileStarting = null;
+    if (started == false || stopped != null) {
+      _logEvent({'state': 'refused', 'reason': stopped ?? 'start'});
+      return;
+    }
+    _isRunning = true;
+    _logEvent({'state': 'started', 'reason': reason});
+    await _catchUp(sent, sentLocation, sentBase);
+  }
+
+  /// Manda lo que cambió mientras el servicio arrancaba: la ubicación, el
+  /// contenido de la app o el estado de arranque.
+  Future<void> _catchUp(
+    RoomNotificationContent? sent,
+    bool sentLocation,
+    (String, ForegroundStatus) sentBase,
+  ) async {
+    if (_locationActive != sentLocation) {
+      await _send('setLocation', _locationActive);
+    }
+    final latest = _content;
+    if (latest != null && !identical(latest, sent)) {
+      await show(latest);
+    } else if (latest == null && sentBase != (_roomName, _status)) {
+      await _send('update', _baseContent().toMap());
+    }
   }
 
   /// Cambia el estado de arranque; no pisa el contenido de la app.
@@ -341,19 +446,33 @@ class ForegroundServiceDataSource {
     required String roomName,
     required ForegroundStatus status,
   }) async {
-    if (!_isRunning) return;
+    if (!_wanted) return;
     _roomName = roomName;
     _status = status;
-    if (_content != null) return;
+    if (_content != null || !_isRunning) return;
     await _send('update', _baseContent().toMap());
   }
 
-  /// Muestra [content] en la tarjeta de la frecu.
+  /// Muestra [content] en la tarjeta de la frecu. Si el servicio no corre,
+  /// lo guarda para el próximo arranque.
   Future<void> show(RoomNotificationContent content) async {
     // Fuera de la frecu no se guarda: la próxima empezaría con este.
-    if (!_isRunning) return;
+    if (!_wanted) return;
     _content = content;
-    await _send('update', content.toMap());
+    if (!_isRunning) return;
+    final keepArt = _artSent && identical(content.art, _sentArt);
+    _sentArt = content.art;
+    _artSent = true;
+    await _send('update', content.toMap(keepArt: keepArt));
+  }
+
+  /// Vuelve a publicar la tarjeta tal como está, p. ej. al conceder el
+  /// permiso de notificaciones: la que se publicó sin él no se vio, y lo
+  /// nativo no rehace una tarjeta sin cambios. Sin el servicio en primer
+  /// plano no hace nada: su próximo arranque ya la publica.
+  Future<void> refreshCard() async {
+    if (!_isRunning) return;
+    await _send('refresh', null);
   }
 
   /// Suma o quita el tipo `location` al servicio. Android solo deja sumarlo
@@ -367,10 +486,20 @@ class ForegroundServiceDataSource {
 
   /// Stops the foreground service.
   Future<void> stopService() async {
+    _generation++;
+    _wanted = false;
     _isRunning = false;
+    _starting = false;
+    _stoppedWhileStarting = null;
     _locationActive = false;
     _content = null;
+    _forgetArt();
     await _send('stop', null);
+  }
+
+  void _forgetArt() {
+    _sentArt = null;
+    _artSent = false;
   }
 
   /// Contenido de arranque: el nombre de la frecu, su estado y «Salir».
@@ -393,12 +522,15 @@ class ForegroundServiceDataSource {
     );
   }
 
-  Future<void> _send(String method, Object? arguments) async {
-    if (!_native) return;
+  /// Llama a [method] en lo nativo; devuelve su respuesta, o `false` si
+  /// falló.
+  Future<Object?> _send(String method, Object? arguments) async {
+    if (!_native) return null;
     try {
-      await _invoke(method, arguments);
+      return await _invoke(method, arguments);
     } on Object catch (e, st) {
       AppLogger.w('Room service call "$method" failed: $e', e, st);
+      return false;
     }
   }
 }

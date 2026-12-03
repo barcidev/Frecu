@@ -213,7 +213,7 @@ final class ForegroundServiceDataSourceProvider
 }
 
 String _$foregroundServiceDataSourceHash() =>
-    r'a963c648e1ae10bae2de89398365e0188529abb7';
+    r'033f744c0d8d98b3a52df78002cceabc8acd7045';
 
 /// Toques en «Salir» de la tarjeta de la frecu (Android).
 
@@ -660,7 +660,7 @@ final class RoomNotifierProvider
   }
 }
 
-String _$roomNotifierHash() => r'1388da69a795253a0b960474693b5edd438ac93e';
+String _$roomNotifierHash() => r'e292e9a3a636ac96aed1022771532551c97af608';
 
 /// Gestor del ciclo de vida y estado de la sala activa.
 

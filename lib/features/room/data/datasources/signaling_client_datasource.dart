@@ -14,8 +14,27 @@ class SignalingClientDataSource {
     this.heartbeatInterval = NetworkConstants.heartbeatInterval,
     this.peerTimeout = NetworkConstants.peerTimeout,
     this.connectTimeout = defaultConnectTimeout,
+    this.cloudPingInterval = defaultCloudPingInterval,
+    this.hostSilenceTimeout = defaultHostSilenceTimeout,
+    this.watchdogInterval = const Duration(seconds: 1),
     WebSocketChannel Function(Uri uri)? channelFactory,
   }) : _channelFactory = channelFactory ?? WebSocketChannel.connect;
+
+  /// Latido corto del invitado por internet: el Durable Object lo responde
+  /// solo con [beatAck], sin despertarse ni pasarlo al anfitrión. Cadenas
+  /// exactas, como en `cloud/src/room.ts`.
+  static const String beatSignal = '{"type":"beat"}';
+
+  /// Respuesta del Durable Object a [beatSignal].
+  static const String beatAck = '{"type":"beat_ack"}';
+
+  /// Con `beat_ack`, cada cuánto va el `ping` de aplicación al anfitrión:
+  /// el anfitrión de la app suelta a un invitado tras 60 s sin mensajes.
+  static const Duration defaultCloudPingInterval = Duration(seconds: 30);
+
+  /// Con `beat_ack`, sin ningún mensaje del anfitrión en este tiempo (el
+  /// `pong` de su `ping` cada 30 s) el socket también se da por caído.
+  static const Duration defaultHostSilenceTimeout = Duration(seconds: 45);
 
   /// Límite por defecto para abrir el WebSocket: sin él, una IP sin
   /// anfitrión deja la conexión colgada hasta el límite del sistema (75 s o
@@ -31,6 +50,16 @@ class SignalingClientDataSource {
   /// Tiempo máximo para que el WebSocket quede abierto.
   final Duration connectTimeout;
 
+  /// Intervalo del `ping` por internet una vez que llega `beat_ack`.
+  final Duration cloudPingInterval;
+
+  /// Silencio máximo del anfitrión por internet una vez que llega
+  /// `beat_ack`.
+  final Duration hostSilenceTimeout;
+
+  /// Cada cuánto se miran los plazos.
+  final Duration watchdogInterval;
+
   final WebSocketChannel Function(Uri uri) _channelFactory;
 
   WebSocketChannel? _channel;
@@ -38,6 +67,13 @@ class SignalingClientDataSource {
   Timer? _heartbeatTimer;
   Timer? _watchdogTimer;
   DateTime? _lastReceivedTime;
+
+  /// Socket de invitado del Worker (`/rooms/<id>/guest`): usa `beat`.
+  bool _viaCloud = false;
+  bool _beatSent = false;
+  bool _beatAcked = false;
+  DateTime? _lastFromHostTime;
+  DateTime? _lastPingTime;
 
   /// Sube con cada `connect`: un intento que abre cuando ya hay otro más
   /// nuevo se descarta en lugar de pisar al canal nuevo.
@@ -52,6 +88,10 @@ class SignalingClientDataSource {
   /// Indica si el cliente está conectado activamente al servidor: solo
   /// después de que el WebSocket quedó abierto.
   bool get isConnected => _channel != null;
+
+  /// Cuándo llegó el último mensaje o `pong` del anfitrión (el latido), o
+  /// nulo sin conexión.
+  DateTime? get lastReceivedAt => _lastReceivedTime;
 
   /// Stream reactivo de mensajes recibidos desde el servidor.
   Stream<SignalingMessage> get messages => _messagesController.stream;
@@ -88,6 +128,11 @@ class SignalingClientDataSource {
     }
     _channel = channel;
     _lastReceivedTime = DateTime.now();
+    _lastFromHostTime = _lastReceivedTime;
+    _lastPingTime = _lastReceivedTime;
+    _viaCloud = isCloudGuestUri(uri);
+    _beatSent = false;
+    _beatAcked = false;
     _startHeartbeatTimers();
     _connectionStateController.add(true);
     AppLogger.i('Connected to signaling server at $uri');
@@ -109,37 +154,72 @@ class SignalingClientDataSource {
     _heartbeatTimer?.cancel();
     _watchdogTimer?.cancel();
 
-    _heartbeatTimer = Timer.periodic(heartbeatInterval, (_) {
-      if (isConnected) {
-        send(
-          SignalingMessage.ping(
-            timestamp: DateTime.now().millisecondsSinceEpoch,
-          ),
-        );
-      }
-    });
+    _heartbeatTimer = Timer.periodic(heartbeatInterval, (_) => _beat());
 
-    _watchdogTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+    _watchdogTimer = Timer.periodic(watchdogInterval, (_) {
       _checkWatchdogTimeout();
     });
+  }
+
+  /// Con `beat_ack`, `beat` en cada latido y `ping` cada
+  /// [cloudPingInterval]; sin él (red local o un Worker anterior), `ping` en
+  /// cada latido como siempre.
+  void _beat() {
+    if (!isConnected) return;
+    final now = DateTime.now();
+    if (_beatAcked) {
+      _sendRaw(beatSignal);
+      final last = _lastPingTime;
+      if (last != null && now.difference(last) < cloudPingInterval) return;
+    }
+    _lastPingTime = now;
+    send(SignalingMessage.ping(timestamp: now.millisecondsSinceEpoch));
   }
 
   void _checkWatchdogTimeout() {
     final channel = _channel;
     if (channel == null || _lastReceivedTime == null) return;
-    final elapsed = DateTime.now().difference(_lastReceivedTime!);
+    final now = DateTime.now();
+    final elapsed = now.difference(_lastReceivedTime!);
+    final fromHost = now.difference(_lastFromHostTime ?? now);
     if (elapsed > peerTimeout) {
       AppLogger.w(
         'Signaling client heartbeat watchdog timeout: '
         '$elapsed > $peerTimeout',
       );
-      channel.sink.close().ignore();
-      _handleDisconnected(channel);
+    } else if (_beatAcked && fromHost > hostSilenceTimeout) {
+      AppLogger.w(
+        'Signaling client host silence timeout: '
+        '$fromHost > $hostSilenceTimeout',
+      );
+    } else {
+      return;
     }
+    channel.sink.close().ignore();
+    _handleDisconnected(channel);
+  }
+
+  /// Si [uri] es el socket de invitado del Worker (`…/rooms/<id>/guest`).
+  static bool isCloudGuestUri(Uri uri) {
+    final segments = uri.pathSegments;
+    return segments.length >= 3 &&
+        segments.last == 'guest' &&
+        segments[segments.length - 3] == 'rooms';
   }
 
   void _onDataReceived(dynamic data) {
     _lastReceivedTime = DateTime.now();
+    if (data == beatAck) {
+      _beatAcked = true;
+      return;
+    }
+    _lastFromHostTime = _lastReceivedTime;
+    // Ya con respuesta del anfitrión, prueba una vez el latido corto: si el
+    // Worker responde `beat_ack`, se usa.
+    if (_viaCloud && !_beatSent) {
+      _beatSent = true;
+      _sendRaw(beatSignal);
+    }
     try {
       final jsonMap = jsonDecode(data as String) as Map<String, dynamic>;
       if (jsonMap['t'] == hostLostSignal) {
@@ -181,6 +261,16 @@ class SignalingClientDataSource {
       channel.sink.add(payload);
     } on Object catch (e, stackTrace) {
       AppLogger.e('Failed to send signaling message', e, stackTrace);
+    }
+  }
+
+  void _sendRaw(String payload) {
+    final channel = _channel;
+    if (channel == null) return;
+    try {
+      channel.sink.add(payload);
+    } on Object catch (e, stackTrace) {
+      AppLogger.e('Failed to send signaling beat', e, stackTrace);
     }
   }
 

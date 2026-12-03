@@ -26,6 +26,12 @@ abstract interface class VoiceRepository {
     List<IceServer> iceServers = const [],
   });
 
+  /// Renueva los STUN y TURN de la frecu activa por [iceServers]: los usan
+  /// los enlaces que se creen desde ahora (al reconectar, alguien que llega,
+  /// la toma de la frecu); los vivos siguen sin renegociar. Fuera de una
+  /// frecu, o con la lista vacía, no hace nada.
+  void useIceServers(List<IceServer> iceServers);
+
   /// Sale de la malla: cierra los enlaces, suelta el micrófono y la sesión
   /// de audio, deja de transmitir y olvida quién habla.
   Future<void> leaveMesh();
@@ -79,6 +85,11 @@ abstract interface class VoiceRepository {
   /// Nivel de la voz recibida de cada participante remoto por su id, de 0 a
   /// 1, medido por WebRTC. Se lee solo mientras alguien escucha.
   Stream<Map<String, double>> watchPeerLevels();
+
+  /// Con [inBackground] (la app en segundo plano o con la pantalla apagada)
+  /// lee los niveles de voz más espaciados y deja de medir la calidad de
+  /// enlace; sin él vuelve al ritmo de primer plano al instante.
+  void setInBackground(bool inBackground);
 
   /// Stream reactivo del modo de habla actual.
   Stream<TalkMode> watchTalkMode();

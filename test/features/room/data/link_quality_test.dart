@@ -4,6 +4,12 @@
 // malas seguidas, el enlace pasa a débil; tras tres buenas seguidas vuelve a
 // bueno. Sin paquetes nuevos la pérdida no cuenta, y los enlaces que
 // desaparecen se olvidan. El monitor solo mide mientras alguien escucha.
+// AC2 (sondeo según el ciclo de vida): CUANDO la app pasa a segundo plano
+// (`paused` o `hidden`) ENTONCES los niveles se leen como mucho cada 500 ms y
+// la calidad de enlace deja de medirse; CUANDO vuelve a `resumed` ENTONCES
+// ambos vuelven al ritmo de AC1 de inmediato.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:frecu/features/room/data/datasources/peer_connection_datasource.dart';
@@ -181,5 +187,62 @@ void main() {
         expect(reads, readsWhileListening);
       },
     );
+
+    testWidgets('AC2: en segundo plano deja de medir sin olvidar lo medido y '
+        'al volver mide al instante y cada linkQualityInterval', (
+      tester,
+    ) async {
+      var reads = 0;
+      final monitor = LinkQualityMonitor(() async {
+        reads++;
+        return {'a': _sample(rttMs: 900)};
+      });
+      final seen = <Map<String, LinkQuality>>[];
+      final sub = monitor.watch().listen(seen.add);
+      await tester.pump();
+
+      await tester.pump(linkQualityInterval * 2);
+      expect(reads, 2);
+      expect(seen.last['a'], LinkQuality.weak);
+
+      monitor.setInBackground(true);
+      await tester.pump(linkQualityInterval * 5);
+      expect(reads, 2);
+      expect(seen.last['a'], LinkQuality.weak);
+
+      monitor.setInBackground(false);
+      await tester.pump();
+      expect(reads, 3);
+      await tester.pump(linkQualityInterval);
+      expect(reads, 4);
+      // Lo medido antes se conservó: nunca volvió a vacío ni a bueno.
+      expect(seen.map((q) => q['a']).toList(), [
+        null,
+        LinkQuality.good,
+        LinkQuality.weak,
+      ]);
+
+      unawaited(sub.cancel());
+      await tester.runAsync(monitor.dispose);
+    });
+
+    testWidgets('AC2: quien escucha en segundo plano no arranca la medida '
+        'hasta volver', (tester) async {
+      var reads = 0;
+      final monitor = LinkQualityMonitor(() async {
+        reads++;
+        return {'a': _sample(rttMs: 10)};
+      })..setInBackground(true);
+      final sub = monitor.watch().listen((_) {});
+      await tester.pump(linkQualityInterval * 3);
+      expect(reads, 0);
+
+      monitor.setInBackground(false);
+      await tester.pump();
+      expect(reads, 1);
+
+      unawaited(sub.cancel());
+      await tester.runAsync(monitor.dispose);
+    });
   });
 }

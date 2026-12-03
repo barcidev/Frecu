@@ -152,6 +152,8 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-foot nav { display: flex; gap: 18px; color: var(--tx-2); font: 500 14px/1 var(--f-ui); }
 .lp-foot nav a:hover { color: var(--tx-1); }
 .lp-foot > div > span { margin-left: auto; }
+.lp-foot-in > span a { color: var(--tx-1); text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: text-decoration-color var(--t-quick); }
+.lp-foot-in > span a:hover { text-decoration-color: currentColor; }
 .lp-foot .lp-brand canvas { width: 24px; height: 24px; }
 .lp-foot .lp-brand b { font-size: 19px; }
 

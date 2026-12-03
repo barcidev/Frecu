@@ -268,12 +268,15 @@ class FrSheetRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final media = MediaQuery.of(context);
+    // Solo los rellenos y el teclado: otro cambio del `MediaQuery` no
+    // reconstruye la transición.
     final padding = EdgeInsets.fromLTRB(
       8,
-      media.padding.top + 8,
+      MediaQuery.paddingOf(context).top + 8,
       8,
-      8 + media.viewPadding.bottom + media.viewInsets.bottom,
+      8 +
+          MediaQuery.viewPaddingOf(context).bottom +
+          MediaQuery.viewInsetsOf(context).bottom,
     );
     if (context.reduceMotion) {
       return FadeTransition(opacity: animation, child: _layout(padding, child));
