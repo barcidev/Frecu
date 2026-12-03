@@ -178,6 +178,7 @@ Resultados en la frecu BT5D6S:
 
 - El invitado web obtuvo credenciales (`turn status=200`). Su diagnóstico muestra los dos enlaces, con el Samsung y con el simulador, en `pair=relay/udp(udp)->relay`.
 - El simulador entró con el enlace `frecu://` («EN LÍNEA · 3/6»). Su registro muestra `FRECU_FORCE_RELAY=true` y ningún `TURN credentials refused` ni `Could not fetch TURN`.
+- El Samsung no deja registro: la versión profile no escribe en logcat. Pero con el relé forzado solo podía conectar por el relé, y su enlace con la web quedó en `relay` en las dos puntas. Eso prueba que obtuvo credenciales (supuesto A4 de la spec).
 - La voz pasa entre los tres:
   - con el PTT del Samsung, la web muestra «JORGE · HABLANDO» y el simulador lo ve hablando, con su medidor de salida en movimiento;
   - con el PTT del simulador, el Samsung muestra «SIM IOS · HABLANDO».

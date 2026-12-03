@@ -62,7 +62,7 @@ Comprobar en el Samsung SM-S948B que la épica cumple AC19, con develop al día 
   - files: docs/rendimiento.md
   - ac: AC1, AC2
   - verify: grep -q 'Batería' docs/rendimiento.md
-- [ ] T2: Probar TURN con el relé forzado (Samsung, simulador iOS y web) y a mano la voz, el indicador, el micrófono abierto, la atenuación y la notificación
+- [x] T2: Probar TURN con el relé forzado (Samsung, simulador iOS y web) y a mano la voz, el indicador, el micrófono abierto, la atenuación y la notificación
   - files: docs/rendimiento.md
   - ac: AC3, AC4
   - verify: grep -q 'TURN' docs/rendimiento.md

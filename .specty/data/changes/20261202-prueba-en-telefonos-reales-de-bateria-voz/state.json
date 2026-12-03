@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "22e32aaaf1aeed61a890e7e8a0976be90665e1df",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:33:31.962Z",
       "doneAt": "2026-12-03T07:29:08.736Z",
-      "summary": "Batería medida en el Samsung con la pantalla apagada: en 30 min develop gasta −85 % de CPU y −48 % de carga frente a 8c3f412; con audio compartido 10 min la web oye a 96 kbps, la carga queda igual y el CPU sube un 81 % (P486)."
+      "summary": "Batería medida en el Samsung con la pantalla apagada: en 30 min develop gasta −85 % de CPU y −48 % de carga frente a 8c3f412; con audio compartido 10 min la web oye a 96 kbps, la carga queda igual y el CPU sube un 81 % (P486).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "19892d472210d0c0434c5b4bbd29ba18304e048b",
+      "startedAt": "2026-12-03T07:29:09.236Z",
+      "doneAt": "2026-12-03T07:29:19.402Z",
+      "summary": "Con relé forzado, el Samsung, el simulador iOS y la web conectan por TURN y la voz pasa entre los tres. PTT y Abierto, con la pantalla encendida y apagada, llegan a la web con el indicador; la música baja solo al hablar; la tarjeta funciona desde la pantalla de bloqueo."
     }
   },
   "pending": {
