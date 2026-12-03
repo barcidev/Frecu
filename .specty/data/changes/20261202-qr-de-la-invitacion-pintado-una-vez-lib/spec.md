@@ -42,7 +42,7 @@ Que la hoja Invitar deje de repintar el QR (unos 1.200–2.100 círculos) y su s
 
 ## Tareas
 
-- [ ] T1: QR codificado una vez por invitación y aislado del haz
+- [x] T1: QR codificado una vez por invitación y aislado del haz
   - files: lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_qr_paint_once_test.dart
   - ac: AC2
   - verify: flutter test test/features/room/presentation/invite_qr_paint_once_test.dart test/features/room/presentation/invite_qr_painter_test.dart test/features/room/presentation/invite_qr_dialog_test.dart test/features/room/presentation/room_sheets_test.dart
