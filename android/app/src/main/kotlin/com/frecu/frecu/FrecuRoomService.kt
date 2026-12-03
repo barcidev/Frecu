@@ -128,6 +128,10 @@ class FrecuRoomService : Service() {
                             instance?.render()
                             result.success(null)
                         }
+                        "refresh" -> {
+                            instance?.repost()
+                            result.success(null)
+                        }
                         "setLocation" -> {
                             location = call.arguments == true
                             instance?.promote()
@@ -412,6 +416,16 @@ class FrecuRoomService : Service() {
         }
         shown = current
         showInPlayer()
+    }
+
+    /**
+     * Vuelve a publicar la tarjeta aunque no haya cambiado: la que se publicó
+     * sin el permiso de notificaciones no se vio (la app lo pide al conceder
+     * el permiso).
+     */
+    private fun repost() {
+        shown = null
+        render()
     }
 
     private fun showInPlayer() {

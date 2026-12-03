@@ -62,7 +62,7 @@ Hoy Frecu solo pide el permiso de notificaciones en la bienvenida. Si la persona
   - files: lib/features/room/domain/usecases/ask_room_notifications.dart, test/features/room/domain/ask_room_notifications_test.dart
   - ac: AC4
   - verify: flutter test test/features/room/domain/ask_room_notifications_test.dart
-- [ ] T2: Volver a publicar la tarjeta de la frecu
+- [x] T2: Volver a publicar la tarjeta de la frecu
   - files: lib/features/room/data/datasources/foreground_service_datasource.dart, test/features/room/data/foreground_service_refresh_test.dart, android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt
   - ac: AC3, AC7
   - verify: flutter build apk --debug && flutter test test/features/room/data/foreground_service_refresh_test.dart test/features/room/data/foreground_service_datasource_test.dart

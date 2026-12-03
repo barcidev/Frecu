@@ -47,12 +47,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "d8bb872b6e461377bcdf76e6dff8923793c2189b",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:06:10.441Z",
       "doneAt": "2026-12-03T03:07:52.707Z",
-      "summary": "Caso de uso AskRoomNotifications (dominio de room): no pide si ya está concedido (también limitado o provisional) ni si está negado para siempre o restringido; si falta, lo pide y dice granted o denied; los fallos vuelven como fallo."
+      "summary": "Caso de uso AskRoomNotifications (dominio de room): no pide si ya está concedido (también limitado o provisional) ni si está negado para siempre o restringido; si falta, lo pide y dice granted o denied; los fallos vuelven como fallo.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "a95b69a2fa0a52f3c35d24f64a1446a551bfd9bd",
+      "startedAt": "2026-12-03T03:07:53.046Z",
+      "doneAt": "2026-12-03T03:08:58.680Z",
+      "summary": "ForegroundServiceDataSource.refreshCard() manda refresh por frecu/room_service solo con el servicio en primer plano; FrecuRoomService.kt lo atiende con repost(), que olvida lo mostrado y vuelve a publicar la tarjeta."
     }
   },
   "pending": {

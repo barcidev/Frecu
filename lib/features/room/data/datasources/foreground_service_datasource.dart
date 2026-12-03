@@ -466,6 +466,15 @@ class ForegroundServiceDataSource {
     await _send('update', content.toMap(keepArt: keepArt));
   }
 
+  /// Vuelve a publicar la tarjeta tal como está, p. ej. al conceder el
+  /// permiso de notificaciones: la que se publicó sin él no se vio, y lo
+  /// nativo no rehace una tarjeta sin cambios. Sin el servicio en primer
+  /// plano no hace nada: su próximo arranque ya la publica.
+  Future<void> refreshCard() async {
+    if (!_isRunning) return;
+    await _send('refresh', null);
+  }
+
   /// Suma o quita el tipo `location` al servicio. Android solo deja sumarlo
   /// con la app al frente (al tocar «Compartir mi ubicación»).
   Future<void> setLocationActive({required bool active}) async {
