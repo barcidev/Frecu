@@ -53,7 +53,7 @@ Corregir los hallazgos nativos de seguridad, fiabilidad y preparacion de tiendas
 
 ## Tareas
 
-- [ ] T1: Deshabilitar Auto Backup y endurecer NFC HCE en Android
+- [x] T1: Deshabilitar Auto Backup y endurecer NFC HCE en Android
   - files: android/app/src/main/AndroidManifest.xml, android/app/src/main/res/xml/frecu_apdu_service.xml, android/app/src/main/kotlin/com/frecu/frecu/FrecuNfcHost.kt, android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt
   - ac: AC1, AC2
   - verify: xmllint --noout android/app/src/main/AndroidManifest.xml android/app/src/main/res/xml/frecu_apdu_service.xml && (cd android && (test -x ./gradlew && ./gradlew :app:compileDebugKotlin --console=plain || "$HOME"/.gradle/wrapper/dists/gradle-9.3.1-all/*/gradle-9.3.1/bin/gradle :app:compileDebugKotlin --console=plain))

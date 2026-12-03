@@ -2,7 +2,7 @@
 <!-- La invitación de Frecu como etiqueta NDEF tipo 4 (FrecuNfcHostService). -->
 <host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/nfc_host_description"
-    android:requireDeviceUnlock="false">
+    android:requireDeviceUnlock="true">
     <aid-group
         android:category="other"
         android:description="@string/nfc_host_description">
