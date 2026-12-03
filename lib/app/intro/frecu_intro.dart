@@ -209,17 +209,13 @@ class FrecuIntro extends ConsumerWidget {
               // La intro va encima del navegador, fuera de todo `Material`:
               // sin este estilo, sus textos heredan el de error de
               // `MaterialApp`, con subrayado doble amarillo.
+              // Se construye una vez: la portadora se repinta con [seconds] y
+              // la marca y el pie cambian solo en sus tramos.
               child: DefaultTextStyle(
                 style: fr.type.body.copyWith(color: fr.colors.tx1),
-                child: AnimatedBuilder(
-                  animation: seconds,
-                  builder: (context, _) {
-                    final t = still ? stillAt : seconds.value;
-                    return LayoutBuilder(
-                      builder: (context, constraints) =>
-                          _frame(fr, constraints.biggest, t, version),
-                    );
-                  },
+                child: LayoutBuilder(
+                  builder: (context, constraints) =>
+                      _frame(fr, constraints.biggest, version),
                 ),
               ),
             );
@@ -229,65 +225,109 @@ class FrecuIntro extends ConsumerWidget {
     );
   }
 
-  Widget _frame(FrTheme fr, Size size, double t, String? version) {
+  Widget _frame(FrTheme fr, Size size, String? version) {
     final c = fr.colors;
     final center = IntroCurve.centerOf(size);
-    final mark = still ? 1.0 : _keyframe(fr, t, 2.08, 2.704);
-    final foot = still ? 1.0 : _keyframe(fr, t, 2.6, 3.12, ease: false);
+    final time = still
+        ? const AlwaysStoppedAnimation<double>(stillAt)
+        : seconds;
     return Stack(
       fit: StackFit.expand,
       children: [
-        CustomPaint(
-          key: const Key('frecu_intro_carrier'),
-          painter: _IntroPainter(
-            seconds: t,
-            ink: c.signalFg,
-            glow: c.glowOf(c.signalFg),
-            ticks: c.ink,
+        RepaintBoundary(
+          child: CustomPaint(
+            key: const Key('frecu_intro_carrier'),
+            painter: _IntroPainter(
+              seconds: time,
+              ink: c.signalFg,
+              glow: c.glowOf(c.signalFg),
+              ticks: c.ink,
+            ),
           ),
         ),
         Positioned(
           left: 0,
           right: 0,
           top: center.dy + 132,
-          child: _Mark(progress: mark),
+          child: _Mark(
+            progress: still
+                ? kAlwaysCompleteAnimation
+                : time.drive(_Keyframe(2.08, 2.704, fr.motion.easeOut)),
+          ),
         ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 44,
-          child: Opacity(
-            opacity: foot,
+          child: FadeTransition(
+            opacity: still
+                ? kAlwaysCompleteAnimation
+                : time.drive(const _Keyframe(2.6, 3.12, Curves.ease)),
             child: _Foot(version: version, style: fr.type.labelS, color: c.tx3),
           ),
         ),
       ],
     );
   }
-
-  /// Avance de 0 a 1 entre [from] y [to] segundos, con `ease-out` (o
-  /// `ease` si no [ease]).
-  static double _keyframe(
-    FrTheme fr,
-    double t,
-    double from,
-    double to, {
-    bool ease = true,
-  }) {
-    final k = ((t - from) / (to - from)).clamp(0.0, 1.0);
-    return ease ? fr.motion.easeOut.transform(k) : Curves.ease.transform(k);
-  }
 }
 
-/// «frecu» y «Voz de grupo. Sin internet.», que suben 14 px y se enfocan.
-class _Mark extends StatelessWidget {
+/// Avance de 0 a 1 entre [from] y [to] segundos, con [curve].
+class _Keyframe extends Animatable<double> {
+  const _Keyframe(this.from, this.to, this.curve);
+
+  final double from;
+  final double to;
+  final Curve curve;
+
+  @override
+  double transform(double t) =>
+      curve.transform(((t - from) / (to - from)).clamp(0.0, 1.0));
+}
+
+/// «frecu» y «Voz de grupo. Sin internet.», que suben 14 px y se enfocan
+/// con [progress]; solo se reconstruye cuando ese avance cambia.
+class _Mark extends StatefulWidget {
   const _Mark({required this.progress});
 
-  final double progress;
+  final Animation<double> progress;
+
+  @override
+  State<_Mark> createState() => _MarkState();
+}
+
+class _MarkState extends State<_Mark> {
+  late double _progress = widget.progress.value;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.progress.addListener(_onTick);
+  }
+
+  @override
+  void didUpdateWidget(_Mark oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.progress == widget.progress) return;
+    oldWidget.progress.removeListener(_onTick);
+    widget.progress.addListener(_onTick);
+    _progress = widget.progress.value;
+  }
+
+  @override
+  void dispose() {
+    widget.progress.removeListener(_onTick);
+    super.dispose();
+  }
+
+  void _onTick() {
+    final progress = widget.progress.value;
+    if (progress != _progress) setState(() => _progress = progress);
+  }
 
   @override
   Widget build(BuildContext context) {
     final fr = context.fr;
+    final progress = _progress;
     final blur = 8 * (1 - progress);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -429,23 +469,24 @@ abstract final class IntroCurve {
   }
 }
 
-/// Pinta la curva con su brillo verde y el dial de 90 marcas.
+/// Pinta la curva con su brillo verde y el dial de 90 marcas; se repinta
+/// con cada cambio de [seconds], sin reconstruir widgets.
 class _IntroPainter extends CustomPainter {
   _IntroPainter({
     required this.seconds,
     required this.ink,
     required this.glow,
     required this.ticks,
-  });
+  }) : super(repaint: seconds);
 
-  final double seconds;
+  final Animation<double> seconds;
   final Color ink;
   final Color glow;
   final Color ticks;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = seconds;
+    final t = seconds.value;
     final path = Path();
     for (var i = 0; i <= IntroCurve.points; i++) {
       final point = IntroCurve.pointAt(i, t, size);

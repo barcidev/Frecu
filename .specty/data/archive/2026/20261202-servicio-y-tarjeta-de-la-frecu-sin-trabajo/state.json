@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "20261202-servicio-y-tarjeta-de-la-frecu-sin-trabajo",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/servicio-y-tarjeta-de-la-frecu-sin-trabajo",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b3004ae3e3a611191f15f3b2a78aefab99f2b508d815d13e31c9b6a95cd3c39b",
+    "at": "2026-12-03T01:23:33.075Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c3513eac409e20ff78489bf0448b3e5633e173770f41a99223731ed4695c5b41",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:a09533743ee74e38941d69cad709f6235b1c4249db0f9e29e30f4d5ecbbb39fb",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:b427b97897503043db86508ff0273739d75e338fc4559e7a8a12d26f25f2d0b0",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:51383383978401a7788c1ab63a6f0684fd7a72d667fd71f7d1c683a7fe393ec1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "8dfb0afd2cbe1272616bc9b5a37e786aba6fce26",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:23:33.637Z",
+      "doneAt": "2026-12-03T01:30:45.195Z",
+      "summary": "La tarjeta solo rehace lo que cambió (notificación, PendingIntent, setMetadata, setPlaybackState, setSessionActivity) y la carátula nueva se decodifica en un hilo aparte, aplicada en el principal si sigue vigente (artRequest).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "c6738cacb252e315a97b77c16078d4982c5df5ea",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:30:45.866Z",
+      "doneAt": "2026-12-03T01:34:25.054Z",
+      "summary": "Todo ACTION_START pasa a primer plano antes de cualquier stopSelf (vacío si no hay frecu) y stop no llama a stopService mientras haya un ACTION_START pendiente (pendingStarts); documentado en plataforma.md.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 2,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-12-03T01:34:43.035Z"
+}

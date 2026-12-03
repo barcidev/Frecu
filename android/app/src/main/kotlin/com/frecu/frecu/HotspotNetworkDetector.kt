@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.util.Log
 import androidx.core.content.ContextCompat
 import java.net.Inet4Address
@@ -38,19 +38,30 @@ import org.webrtc.NetworkMonitorAutoDetect
  * mirar cuando Android avisa que cambió (zona Wi-Fi, anclaje o sus redes), por
  * si se enciende o se apaga con la frecu abierta, y como respaldo cada
  * [RESCAN_MS].
+ *
+ * Esas miradas (recorrer las interfaces y preguntar a ConnectivityManager)
+ * van en un hilo propio, no en el principal, para no costarle frames a la
+ * interfaz. WebRTC acepta los avisos desde cualquier hilo: los pasa a su hilo
+ * de red, y los de Android ya le llegan desde el hilo de ConnectivityManager.
  */
 internal class HotspotNetworkDetector(
     private val observer: NetworkChangeDetector.Observer,
     private val context: Context,
 ) : NetworkChangeDetector {
     // Antes de [inner]: sus avisos pueden llegar mientras se construye.
-    private val handler = Handler(Looper.getMainLooper())
+    private val thread = HandlerThread(THREAD_NAME).apply { start() }
+    private val handler = Handler(thread.looper)
 
     /** Miradas tras un aviso: la interfaz tarda un poco en tener su IPv4. */
     private val soon = Runnable { if (!destroyed) refresh() }
     private val later = Runnable { if (!destroyed) refresh() }
 
-    private val inner = NetworkMonitorAutoDetect(ForwardingObserver(), context)
+    private val inner = try {
+        NetworkMonitorAutoDetect(ForwardingObserver(), context)
+    } catch (error: Throwable) {
+        thread.quit()
+        throw error
+    }
 
     @Volatile
     private var hotspot: List<NetworkInformation> = scan()
@@ -131,12 +142,14 @@ internal class HotspotNetworkDetector(
             }
         }
         inner.destroy()
+        thread.quitSafely()
     }
 
     /** Vuelve a mirar las interfaces y avisa a WebRTC si la zona Wi-Fi cambió. */
     @Synchronized
     private fun refresh() {
         val current = scan()
+        if (destroyed) return
         if (current.map(::signature) == hotspot.map(::signature)) return
         hotspot.map { it.handle }.distinct().forEach(observer::onNetworkDisconnect)
         hotspot = current
@@ -216,6 +229,9 @@ internal class HotspotNetworkDetector(
 
     companion object {
         private const val TAG = "Frecu"
+
+        /** Hilo de las miradas a la zona Wi-Fi. */
+        private const val THREAD_NAME = "FrecuHotspotScan"
 
         /** Red sin especificar: WebRTC no ata los sockets de esta interfaz. */
         const val UNSPECIFIED_HANDLE = 0L

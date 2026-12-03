@@ -74,9 +74,8 @@ void main() {
   test('AC4: Kotlin usa las mismas constantes que la réplica', () {
     final kotlin = {
       for (final m in RegExp(r'const val (\w+) = (-?[\d.]+)').allMatches(
-        File(
-          'android/app/src/main/kotlin/com/frecu/frecu/WindFeatures.kt',
-        ).readAsStringSync(),
+        File('android/app/src/main/kotlin/com/frecu/frecu/WindFeatures.kt')
+            .readAsStringSync(),
       ))
         m[1]!: double.parse(m[2]!),
     };
