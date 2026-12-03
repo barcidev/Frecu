@@ -260,7 +260,10 @@ class InviteNfc extends StatelessWidget {
 /// corrección H y la marca de Frecu al centro, y un haz que lo recorre
 /// (quieto con movimiento reducido). El código se codifica una vez por
 /// invitación y el haz se repinta aparte, sin volver a pintar el QR ni la
-/// sombra del marco con cada tic.
+/// sombra del marco con cada tic. Los módulos se pintan una vez por
+/// invitación, tamaño y densidad en una imagen (`SnapshotWidget`), así que en
+/// pantalla el QR es un solo `drawImageRect` y no cientos de círculos que el
+/// raster (Impeller, sin caché de raster) reproduciría en cada cuadro.
 class InviteQr extends StatefulWidget {
   /// Crea el QR de [data].
   const InviteQr({required this.data, super.key});
@@ -291,12 +294,23 @@ class _InviteQrState extends State<InviteQr> {
   /// Módulos de la invitación actual: se rehacen solo si cambia `data`.
   late QrImage _image = InviteQrPainter.encode(widget.data);
 
+  /// Imagen de los módulos: el `SnapshotWidget` la rehace solo si cambian la
+  /// densidad o el tamaño, o si se limpia aquí al cambiar la invitación.
+  final _snapshot = SnapshotController(allowSnapshotting: true);
+
   @override
   void didUpdateWidget(InviteQr oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.data != widget.data) {
       _image = InviteQrPainter.encode(widget.data);
+      _snapshot.clear();
     }
+  }
+
+  @override
+  void dispose() {
+    _snapshot.dispose();
+    super.dispose();
   }
 
   @override
@@ -324,14 +338,17 @@ class _InviteQrState extends State<InviteQr> {
             image: true,
             label: t.room.sheets.invite.qr,
             child: RepaintBoundary(
-              child: CustomPaint(
-                key: const Key('invite_qr_code'),
-                size: const Size.square(InviteQr._code),
-                isComplex: true,
-                painter: InviteQrPainter(
-                  image: _image,
-                  ink: InviteQr.ink,
-                  hole: InviteQr._mark,
+              child: SnapshotWidget(
+                controller: _snapshot,
+                autoresize: true,
+                child: CustomPaint(
+                  key: const Key('invite_qr_code'),
+                  size: const Size.square(InviteQr._code),
+                  painter: InviteQrPainter(
+                    image: _image,
+                    ink: InviteQr.ink,
+                    hole: InviteQr._mark,
+                  ),
                 ),
               ),
             ),

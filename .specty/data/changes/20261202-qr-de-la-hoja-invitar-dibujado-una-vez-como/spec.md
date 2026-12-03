@@ -49,7 +49,7 @@ Que la hoja Invitar abierta deje de costarle al raster lo que cuestan los ~1.200
 
 ## Tareas
 
-- [ ] T1: QR de la hoja Invitar pintado una vez en una imagen
+- [x] T1: QR de la hoja Invitar pintado una vez en una imagen
   - files: lib/features/room/presentation/widgets/invite_sheet.dart, test/features/room/presentation/invite_qr_snapshot_test.dart
   - ac: AC1, AC2, AC3, AC4, AC5
   - verify: flutter test test/features/room/presentation/invite_qr_snapshot_test.dart test/features/room/presentation/invite_qr_paint_once_test.dart test/features/room/presentation/invite_qr_painter_test.dart test/features/room/presentation/invite_qr_dialog_test.dart test/features/room/presentation/room_sheets_test.dart test/features/lobby/presentation/room_note_flow_test.dart
