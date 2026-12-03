@@ -39,6 +39,7 @@ declare const UI: {
 };
 declare const I: (name: string, cls?: string) => string;
 declare const st: (state: object) => string;
+declare function releaseStates(root: ParentNode): void;
 declare function hydrate(root: ParentNode): void;
 declare function placeSeg(seg: Element, animate?: boolean): void;
 declare function sigParams(name: string): SigParams;
@@ -215,10 +216,11 @@ export class RoomScreen {
     if (this.ptt.mode === "open") this.ptt.level = this.ptt.tx && !this.ptt.dis ? this.micLevel : 0;
   }
 
-  /** Suelta los oyentes de la ventana y el reloj. */
+  /** Suelta los oyentes de la ventana, el reloj y las entradas en `STATES`. */
   destroy(): void {
     clearInterval(this.timer);
     for (const fn of this.cleanup.splice(0)) fn();
+    if (typeof releaseStates === "function") releaseStates(this.root);
     this.root.querySelectorAll(".gw-sheet, .gw-scrim, .gw-toast").forEach((n) => n.remove());
   }
 

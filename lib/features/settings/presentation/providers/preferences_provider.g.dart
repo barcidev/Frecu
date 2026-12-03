@@ -59,7 +59,7 @@ final class PreferencesRepositoryProvider
 }
 
 String _$preferencesRepositoryHash() =>
-    r'ef2dfec5d49e2dd41d3cea5e976a7153501a63ea';
+    r'ca67da0ec077a61f64e39118695c35c84816ba2d';
 
 /// Preferencias guardadas del usuario: nombre visible, tema, modo de habla
 /// por defecto e idioma.
@@ -105,7 +105,7 @@ final class PreferencesNotifierProvider
 }
 
 String _$preferencesNotifierHash() =>
-    r'04c0715ef76515fd36ba96ba14dd25c3600a9337';
+    r'8ccb452bd1249a6324950ac2ea2bb72cda11edc2';
 
 /// Preferencias guardadas del usuario: nombre visible, tema, modo de habla
 /// por defecto e idioma.

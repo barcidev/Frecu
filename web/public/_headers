@@ -4,6 +4,7 @@
 
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
@@ -24,10 +25,14 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
-# /unirse lee el QR de la invitación con la cámara: se quita la política
-# heredada de /* y se pone la misma con la cámara para el propio sitio.
+# /unirse y /unirse.html leen el QR de la invitación con la cámara: se quita la
+# política heredada de /* y se pone la misma con la cámara para el propio sitio.
 # La imagen se procesa solo en el navegador (ver docs/privacidad.md).
 /unirse
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
+
+/unirse.html
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()
 

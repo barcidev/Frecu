@@ -156,74 +156,86 @@ class _TalkModeGroup extends ConsumerWidget {
     final android = defaultTargetPlatform == TargetPlatform.android;
     return SettingsGroup(
       children: [
-        SettingsRow(
-          title: t.settings.defaultTalkMode,
-          subtitle: t.settings.defaultTalkModeHelp,
-          below: FrSegmented<TalkMode>(
-            value: value,
-            onChanged: (mode) => _saveOrWarn(
-              context,
-              () => ref
-                  .read(preferencesProvider.notifier)
-                  .setDefaultTalkMode(mode),
-            ),
-            segments: [
-              FrSegment(
-                value: TalkMode.pushToTalk,
-                label: t.settings.talkMode.pushToTalk,
-                icon: const FrIcon(FrIcons.walkie),
-              ),
-              FrSegment(
-                value: TalkMode.openMic,
-                label: t.settings.talkMode.openMic,
-                icon: const FrIcon(FrIcons.openMic),
-              ),
-            ],
-          ),
-        ),
-        SettingsRow(
+        _defaultTalkModeRow(context, notifier),
+        _toggleRow(
+          context,
+          key: const Key('wind_filter_toggle'),
           title: t.settings.windFilter.title,
           subtitle: t.settings.windFilter.subtitle,
-          trailing: FrToggle(
-            key: const Key('wind_filter_toggle'),
-            value: preferences.windFilter,
-            semanticLabel: t.settings.windFilter.title,
-            onChanged: (enabled) => _saveOrWarn(
-              context,
-              () => notifier.setWindFilter(enabled: enabled),
-            ),
-          ),
+          value: preferences.windFilter,
+          onSave: (enabled) => notifier.setWindFilter(enabled: enabled),
         ),
-        SettingsRow(
+        _toggleRow(
+          context,
+          key: const Key('earpiece_on_raise_toggle'),
           title: t.settings.earpieceOnRaise.title,
           subtitle: t.settings.earpieceOnRaise.subtitle,
-          trailing: FrToggle(
-            key: const Key('earpiece_on_raise_toggle'),
-            value: preferences.earpieceOnRaise,
-            semanticLabel: t.settings.earpieceOnRaise.title,
-            onChanged: (enabled) => _saveOrWarn(
-              context,
-              () => notifier.setEarpieceOnRaise(enabled: enabled),
-            ),
-          ),
+          value: preferences.earpieceOnRaise,
+          onSave: (enabled) => notifier.setEarpieceOnRaise(enabled: enabled),
         ),
         if (android)
-          SettingsRow(
+          _toggleRow(
+            context,
+            key: const Key('volume_ptt_toggle'),
             title: t.settings.volumePtt.title,
             subtitle: t.settings.volumePtt.subtitle,
-            trailing: FrToggle(
-              key: const Key('volume_ptt_toggle'),
-              value: preferences.volumePtt,
-              semanticLabel: t.settings.volumePtt.title,
-              onChanged: (enabled) => _saveOrWarn(
-                context,
-                () => notifier.setVolumePtt(enabled: enabled),
-              ),
-            ),
+            value: preferences.volumePtt,
+            onSave: (enabled) => notifier.setVolumePtt(enabled: enabled),
           ),
+        _toggleRow(
+          context,
+          key: const Key('lock_screen_controls_toggle'),
+          title: t.settings.lockScreenControls.title,
+          subtitle: t.settings.lockScreenControls.subtitle,
+          value: preferences.lockScreenControls,
+          onSave: notifier.setLockScreenControls,
+        ),
       ],
     );
   }
+
+  SettingsRow _defaultTalkModeRow(
+    BuildContext context,
+    PreferencesNotifier notifier,
+  ) => SettingsRow(
+    title: t.settings.defaultTalkMode,
+    subtitle: t.settings.defaultTalkModeHelp,
+    below: FrSegmented<TalkMode>(
+      value: value,
+      onChanged: (mode) =>
+          _saveOrWarn(context, () => notifier.setDefaultTalkMode(mode)),
+      segments: [
+        FrSegment(
+          value: TalkMode.pushToTalk,
+          label: t.settings.talkMode.pushToTalk,
+          icon: const FrIcon(FrIcons.walkie),
+        ),
+        FrSegment(
+          value: TalkMode.openMic,
+          label: t.settings.talkMode.openMic,
+          icon: const FrIcon(FrIcons.openMic),
+        ),
+      ],
+    ),
+  );
+
+  SettingsRow _toggleRow(
+    BuildContext context, {
+    required Key key,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required Future<Result<void>> Function(bool enabled) onSave,
+  }) => SettingsRow(
+    title: title,
+    subtitle: subtitle,
+    trailing: FrToggle(
+      key: key,
+      value: value,
+      semanticLabel: title,
+      onChanged: (enabled) => _saveOrWarn(context, () => onSave(enabled)),
+    ),
+  );
 }
 
 /// General: el idioma de la app, la vibración, los permisos, la guía del

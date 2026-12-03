@@ -554,6 +554,10 @@
       "title": "Hablar con el botón de volumen",
       "subtitle": "Mantén pulsado para hablar. Con la pantalla apagada, pulsa para empezar y otra vez para terminar."
     },
+    "lockScreenControls": {
+      "title": "Controles en pantalla bloqueada",
+      "subtitle": "Permite hablar y silenciar sin desbloquear el teléfono."
+    },
     "vibration": {
       "title": "Vibración",
       "subtitle": "Al transmitir, cuando alguien empieza a hablar y si se pierde la conexión."

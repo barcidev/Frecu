@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "20261203-c2-flutter-storage-ble-settings",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/c2-flutter-storage-ble-settings",
+  "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:626ffc4ed73141cc59d3cb5fc9c7a1162e7dc5405fb3e430bb3737c695fc3b25",
+    "at": "2026-12-03T10:40:33.470Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 17,
+    "adjust": 0,
+    "reasons": [
+      "12 archivos",
+      "2 módulos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:87fc3acbc37cdee1c1af7e70a50cf276cf0b3ed24c88eaa0176c941a46f30e48",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:84c8a3cc57017661c4aa3d02a2eed446231c17f33038935e36a75eda97962c13",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:1c6e6c8d885afe93b718fe235ca2de47e0a7ce6af64f0d6a76f23f3e54f3b64c",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "5f8c117c5bdd2ee091362380df5e7289c8a14d46",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:40:37.978Z",
+      "doneAt": "2026-12-03T10:45:19.266Z",
+      "summary": "Añadidos flutter_secure_storage ^11.2.0 y crypto ^3.0.8, mock global en flutter_test_config.dart y verificado SEC-016 (freezed/riverpod_analyzer_utils retenidos por analyzer 12.1.0).",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "bf1ef491fc0b8fd2364ce2f812f484c6e6144152",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:45:19.644Z",
+      "doneAt": "2026-12-03T10:48:05.802Z",
+      "summary": "Creado SecureKeyValueStore sobre FlutterSecureStorage y migrado settings.hotspot en PreferencesRepositoryImpl con migración automática desde SharedPreferencesAsync, borrado dual y pruebas.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "30cb5f1d1b77c2cf3e97ca09a3ecfde97ad9cbf2",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:48:06.187Z",
+      "doneAt": "2026-12-03T10:53:47.146Z",
+      "summary": "Añadido Preferences.lockScreenControls (@Default(true)), persistencia en settings.lock_screen_controls, setLockScreenControls(bool enabled) en repositorio/notifier y pruebas.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "635453f31fbeb6b2ce1440c3dc21585cf14d6a52",
+      "attempts": 2,
+      "startedAt": "2026-12-03T10:53:47.679Z",
+      "doneAt": "2026-12-03T11:03:24.321Z",
+      "summary": "Añadidas traducciones ES/EN (slang) para controles en pantalla bloqueada, interruptor FrToggle en SettingsPage conectado a preferencesProvider y pruebas de widget.",
+      "scopeExtra": [
+        "lib/features/settings/data/datasources/secure_key_value_store.dart"
+      ]
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 5,
+    "T": 4,
+    "R": 2,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-12-03T11:04:15.219Z"
+}
