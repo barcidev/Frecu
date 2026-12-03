@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-prueba-de-rendimiento-en-telefono-formato-y",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/prueba-de-rendimiento-en-telefono-formato-y",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -61,12 +61,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b7c791c333ef2713ee1008aa7d1dbd3f60269cbe",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:34:14.700Z",
       "doneAt": "2026-12-03T01:45:06.996Z",
-      "summary": "perf_test.dart mide 8 escenas con nombre (FrameTiming por frameNumber; p50/p90/p99 de build y raster, % >8/>16 ms) y se salta sin fallar con el recorrido de la primera vez; perf_driver.dart escribe build/perf_frames.json. Probado en el simulador iPhone Air en debug."
+      "summary": "perf_test.dart mide 8 escenas con nombre (FrameTiming por frameNumber; p50/p90/p99 de build y raster, % >8/>16 ms) y se salta sin fallar con el recorrido de la primera vez; perf_driver.dart escribe build/perf_frames.json. Probado en el simulador iPhone Air en debug.",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5d9516b885abfc6c1790b94b2519c55ca048c09b",
+      "startedAt": "2026-12-03T01:45:07.391Z",
+      "doneAt": "2026-12-03T01:47:43.995Z",
+      "summary": "docs/fases.md explica la prueba de rendimiento: escenas, métricas, que se mide con flutter drive --profile en un teléfono real que ya pasó el recorrido de la primera vez, y que el resultado queda en build/perf_frames.json."
     }
   },
   "pending": {

@@ -68,7 +68,7 @@ Dejar una prueba de rendimiento que se repite en cualquier teléfono: recorre la
   - files: integration_test/perf_test.dart, test_driver/perf_driver.dart
   - ac: AC1, AC2, AC4
   - verify: flutter analyze integration_test test_driver && dart format --output=none --set-exit-if-changed lib test integration_test test_driver
-- [ ] T4: Cómo correr la prueba en `docs/fases.md`
+- [x] T4: Cómo correr la prueba en `docs/fases.md`
   - files: docs/fases.md
   - ac: AC3
   - verify: grep -q 'perf_driver.dart' docs/fases.md
