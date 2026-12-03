@@ -1,6 +1,7 @@
 // AC10: el invitado web pide TURN después del `welcome` (socket ya abierto), con un reintento a 1 s si recibe 403.
 // AC5 (SEC-017): tope de 128 entradas por par en pendingIce (Mesh, SharedAudio) y early (BoundedSignalQueue).
 // AC7 (FUNC-001): renovación automática TURN cada 50 min y al reconectar (`rejoined`), actualizando Mesh y SharedAudio, y limpieza al salir.
+import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import {
   BoundedSignalQueue,
@@ -340,5 +341,21 @@ describe("AC5: tope de 128 entradas por par en pendingIce y early", () => {
     await offered;
     expect(peers[0].candidates).toHaveLength(128);
     share.close();
+  });
+});
+
+describe("AC6: limpieza de STATES en components.js y RoomScreen", () => {
+  it("AC6: components.js expone releaseState y limpia STATES al hidratar; invitado.js libera claves al destruir RoomScreen", async () => {
+    const componentsRes = await env.ASSETS.fetch("https://join.frecu.app/vendor/components.js");
+    expect(componentsRes.status).toBe(200);
+    const componentsJs = await componentsRes.text();
+    expect(componentsJs).toContain("releaseState");
+    expect(componentsJs).toContain("releaseStates");
+    expect(componentsJs).toContain("STATES.delete(");
+
+    const guestRes = await env.ASSETS.fetch("https://join.frecu.app/invitado.js");
+    expect(guestRes.status).toBe(200);
+    const guestJs = await guestRes.text();
+    expect(guestJs).toContain("releaseStates");
   });
 });

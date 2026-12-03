@@ -69,7 +69,7 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
   - files: cloud/guest/mesh.ts, cloud/guest/share.ts, cloud/guest/call.ts, cloud/test/call_turn.test.ts
   - ac: AC5, AC7
   - verify: cd cloud && npm run typecheck && npx vitest run test/mesh.test.ts test/call_turn.test.ts test/share.test.ts
-- [ ] T3: Limpiar claves de `STATES` en `components.js` y al desmontar `RoomScreen`
+- [x] T3: Limpiar claves de `STATES` en `components.js` y al desmontar `RoomScreen`
   - files: web/public/vendor/components.js, cloud/guest/ui/room.ts, cloud/test/call_turn.test.ts
   - ac: AC6
   - verify: cd cloud && npm run typecheck && npm run build && npx vitest run test/call_turn.test.ts

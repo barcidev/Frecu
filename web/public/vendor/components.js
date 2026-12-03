@@ -124,6 +124,8 @@ const ROUTES = {
 /* ---------- Hidratación de canvas declarativos ---------- */
 const STATES = new Map(); let _stN = 0;
 const st = (obj) => { const id = 's' + (++_stN); STATES.set(id, obj); return id; };
+const releaseState = (id) => { if (id) STATES.delete(id); };
+const releaseStates = (root) => { root?.querySelectorAll?.('canvas[data-st]').forEach((cv) => releaseState(cv.dataset.st)); };
 function levelFrom(spec, t, seed) {
   if (spec === 'voice') return voice(t, seed);
   if (spec === 'soft') return voice(t, seed) * .55;
@@ -177,7 +179,7 @@ function hydrate(root) {
   root.querySelectorAll('canvas[data-c]').forEach((cv) => {
     if (cv.__hyd) return; cv.__hyd = true;
     const fn = DRAW[cv.dataset.c]; if (!fn) return;
-    if (cv.dataset.st) cv.__st = STATES.get(cv.dataset.st);
+    if (cv.dataset.st) { cv.__st = STATES.get(cv.dataset.st); STATES.delete(cv.dataset.st); }
     if (cv.dataset.c === 'splash') cv.__t0 = Loop.t;
     animate(cv, (t) => fn(cv, t));
   });

@@ -49,12 +49,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "248c79e6a19b7c9d118bf9acc10c32766b16a738",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:48:08.591Z",
       "doneAt": "2026-12-03T10:53:36.708Z",
-      "summary": "Acotadas colas pendingIce y early a 128 por par e implementada renovacion TURN cada 50 min y en rejoined con propagacion a Mesh y SharedAudio y limpieza al cerrar"
+      "summary": "Acotadas colas pendingIce y early a 128 por par e implementada renovacion TURN cada 50 min y en rejoined con propagacion a Mesh y SharedAudio y limpieza al cerrar",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "730638b180278c8893867b8ecd4a8109a876d3a4",
+      "startedAt": "2026-12-03T10:53:37.099Z",
+      "doneAt": "2026-12-03T10:57:40.707Z",
+      "summary": "Expuestas releaseState y releaseStates con limpieza al hidratar en components.js y liberacion de STATES en RoomScreen.destroy"
     }
   },
   "pending": {
