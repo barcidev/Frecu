@@ -48,3 +48,21 @@ Acotar a 64 KB la lectura HTTP y enviar la cabecera `X-Frecu-App-Version` en `Tu
   - files: lib/features/room/data/datasources/turn_credentials_datasource.dart, lib/features/room/data/datasources/foreground_service_datasource.dart, lib/features/room/presentation/providers/room_provider.dart, test/features/room/data/turn_credentials_datasource_test.dart, test/features/room/presentation/turn_renewal_test.dart, test/features/room/data/foreground_service_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+Se implemento el tope de lectura HTTP de 64 KB (`Content-Length` y flujo chunked), la cabecera `X-Frecu-App-Version` cacheada con respaldo `'1.0.0'` y el manejo de respuestas no `200` (incluido `426`) en `TurnCredentialsDataSource` (`PERF-002`, `FUNC-003`). Se redujo `turnRenewalInterval` a `Duration(minutes: 50)` para alinearlo con el TTL de 1 hora de `frecu-cloud` (`SEC-001`). Se enlazo `Preferences.lockScreenControls` en `foregroundServiceDataSource` enviando `"lockScreenControls"` en `start` y `update` del canal `frecu/room_service` (`SEC-017`, resuelve `P489`).
+
+### Desviaciones
+
+Ninguna.
+
+### Decisiones
+
+- `room_provider.dart` lee `next.asData?.value.lockScreenControls` en `ref.listen(..., fireImmediately: true)` para evitar propagar excepciones en pruebas donde `preferencesProvider` no tiene datos disponibles.
+
+### Pendientes
+
+Ninguno.
