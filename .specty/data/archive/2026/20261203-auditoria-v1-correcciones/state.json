@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-auditoria-v1-correcciones",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "bugfix/auditoria-v1-correcciones",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 4,
+  "revision": 5,
   "approved": {
     "revision": 4,
     "hash": "sha256:fc02ed45be5b7e79f3dc737e590373a1795e7097c15285b30ea7179681307dad",
@@ -49,5 +49,6 @@
     "AC": 13,
     "C": 12,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T19:01:24.955Z"
 }

@@ -88,3 +88,25 @@ La epica divide los 25 hallazgos en 9 cortes verticales (cada uno <= 14 archivos
 - R1: Cambios de protocolo entre `frecu-cloud` (`C1`) y la app Flutter (`C4`) pueden romper clientes existentes si divergen los nombres de campos - mitigacion: fijar el contrato en `A1` y validar en `C4` contra `cloud/src/room.ts` ya integrado en la rama de la epica.
 - R2: `flutter_secure_storage` o actualizacion de dev_dependencies en `C2` puede afectar tests de `preferences_repository_impl` o `build_runner` - mitigacion: abstraer almacenamiento seguro inyectable para tests y verificar `flutter analyze` + `flutter test` antes de cerrar `C2`.
 - R3: Fijar `bundleRelease` para fallar sin `key.properties` en `C3` no debe romper `assembleDebug` ni `flutter test` - mitigacion: aplicar la validacion solo a tareas `Release` en `android/app/build.gradle.kts`.
+
+## Cierre
+
+### Resumen
+
+- Se cerraron e integraron en `develop` los 12 cortes verticales (`C1` a `C12`) que resuelven en codigo, configuracion y documentacion los 25 hallazgos de `AUDIT_REPORT.md` (3 criticos, 8 altos, 9 medios, 4 bajos, 1 informativo): `SEC-001` a `SEC-017`, `PERF-001`, `PERF-002`, `FUNC-001` a `FUNC-003`, `OPS-001`, `OPS-002` y `STORE-001`.
+- Verificacion final integrada en `develop` (`f21cd2e`): `cloud` (`npm run typecheck`, `npm test` 22 archivos / 333 pruebas PASS, `npm audit` 0 vulnerabilidades, sin `invitado.js.map`), `web` (`node --test web/test/*.test.mjs` 32/32 PASS, `bash web/verificar.sh` OK), `osv-scanner` (0 vulnerabilidades en `pubspec.lock` y `cloud/package-lock.json`), y Flutter (`flutter analyze && flutter test` 1,836/1,836 PASS en `e312fbe` mas `signaling_message_test.dart` 5/5 PASS tras `C5`).
+- Se resolvieron en memoria `P489`, `P492`, `P493`, `P494` (reemplazado por `P503`), `P497`, `P501` y `P502`.
+
+### Desviaciones
+
+- La epica se ajusto hasta la revision 4 (12 cortes en lugar de los iniciales) para respetar los topes de tamaño y modulos por corte de Specty (separando `C6`, `C8`, `C9`, `C10`, `C11` y `C12`).
+- Tras errores de cuota `429` en subagentes paralelos, los cortes restantes se ejecutaron de forma secuencial en la sesion principal.
+- En `C2`, `freezed 3.2.6-dev.1` y `riverpod_analyzer_utils 1.0.0-dev.10` no se actualizaron porque `analyzer 12.1.0` las retiene (`flutter pub upgrade --dry-run` sin cambios); quedo anotado en `P498`.
+
+### Decisiones
+
+- Se conservaron las 4 decisiones aprobadas por el usuario antes de editar: `ANDROID_CERT_SHA256` por variable de entorno (vacio en produccion), PIN de 4 digitos endurecido con hash de red IPv6 `/64` + rate limiting + lockout por sala, TURN endurecido con `admit` + TTL de `3600` s y renovacion a 50 min (sin cuentas ni Turnstile en V1), y controles en pantalla bloqueada activos por defecto con ajuste `Preferences.lockScreenControls`.
+
+### Pendientes
+
+- Ninguno en codigo ni documentacion; las acciones externas de lanzamiento (Cloudflare Paid/alertas/WAF/deploy, `ANDROID_CERT_SHA256` real, Firebase Crashlytics opcional, matriz en 2 telefonos reales y videos de tiendas) quedaron registradas en memoria (`P490`, `P491`, `P495`, `P496`, `P498`, `P499`, `P500`, `P503`, `P504`, `P505`).
