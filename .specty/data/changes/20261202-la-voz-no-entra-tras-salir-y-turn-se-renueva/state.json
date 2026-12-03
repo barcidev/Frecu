@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20261202-la-voz-no-entra-tras-salir-y-turn-se-renueva",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/la-voz-no-entra-tras-salir-y-turn-se-renueva",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4c4c6c472f568f8c8c31772638a42c30e117c2b57e5e13d8ca4fb15c7b8cb11d",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:25d65285d1505ff8156e8e2fbc4438754758bb12f51f7e458b0408278ce76e9d",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:c6926f5f6d3cee22ca19525dce9bb803f92d292df27d5916503c4b5e41817781",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:cb9d65363329dad5fa7813c5e180ead2ddfd78cd808c57d87738e72bb8d33e85",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:5231d96cdb65fe6fd901a757e5ff22b1ec0ce173bcd6e5d53743f495fe2305b9",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:0b76200e66f7c3320efe48e83a1d177ed9795f2049d8fe64e84df6d05640d4f8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 9,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ece7b42fbf8b80576e6e5e4f1d54d99a1f0bc0c920296adcd0f283961e96327a",
+    "at": "2026-12-03T01:25:18.457Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
