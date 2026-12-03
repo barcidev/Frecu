@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261202-medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
+  "baseCommit": "3fc652576d298989430811a4508dbf21dbfff503",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b9ccc21d4686fe4dc785ac0ce57cf2f948130453db1ea3ad8741f076764d351c",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:f78f9c668f2dd33a03b0030919db0347bed876b140cf7b01c6d80d97395273b6",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 3,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6b83c275d43c0343cdba48dec70f1f1c33d3d1e4ed935ef66ff83a05a0e0ea20",
+    "at": "2026-12-03T02:18:43.236Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
