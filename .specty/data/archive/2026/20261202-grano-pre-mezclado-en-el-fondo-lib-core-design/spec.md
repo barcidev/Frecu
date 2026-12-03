@@ -50,3 +50,25 @@ El fondo de Portadora (`FrBackdrop`) deja de fundir el grano en `BlendMode.overl
 ## Riesgos
 
 - R1: En la transición de tema `bg0` cambia en cada frame y se crea un mosaico por color. Mitigación: la caché guarda 4 colores y un `toImageSync` de 128 px es barato; la transición dura 200 ms.
+
+## Cierre
+
+### Resumen
+
+`FrBackdrop` ya no funde el grano en `BlendMode.overlay` con `colorFilter` en cada frame. `FrGrain.on(ground)` hornea una vez por color de fondo, con `toImageSync`, un mosaico translúcido de 128 px con lo que el blanco al 4,5 % en `overlay` le suma a ese fondo: por canal, el doble del fondo si es oscuro y blanco si es claro, con la alfa del grano. El pintor lo dibuja con `srcOver` y sin filtros, después de `bg0` y de la retícula. La prueba nueva `fr_backdrop_grain_test.dart` renderiza con `toImage` el pintor de develop y el nuevo en 800 × 600, en los dos temas. Fuera de la retícula coinciden byte a byte, sobre ella difieren como mucho en 1/255, y ninguna llamada usa `overlay` ni `colorFilter`. `flutter test test/core/design/widgets/` pasa (127 pruebas) y `flutter analyze` no da avisos.
+
+### Desviaciones
+
+- El mosaico no es opaco ni va debajo de la retícula, como decía el Diseño. La prueba AC1 que ya existía en `fr_scaffold_test.dart` exige pintar el grano después de la retícula, así que es una capa translúcida encima, en el mismo orden que antes. A2 deja de aplicar: los puntos conservan el grano. Con un experimento en 390 × 844, el tema oscuro sale idéntico y el claro difiere en 56 canales, todos a 1/255 y sobre puntos de la retícula, por el redondeo de Skia (con el mosaico opaco eran 487).
+- La mezcla `overlay` ya no se ejecuta ni una vez: el mosaico se obtiene con un `ColorFilter` `modulate` del color equivalente sobre la máscara blanca.
+
+### Decisiones
+
+- El grano en `overlay` blanco equivale a `srcOver` del color B(fondo) = 2·fondo (canal ≤ 0,5) o blanco (canal > 0,5), con la misma alfa. Es exacto sobre el fondo y, en tema claro, también sobre la retícula.
+- Caché de los 4 últimos fondos (`LinkedHashMap`, se descarta el más antiguo), porque la transición de tema interpola `bg0` en cada frame.
+- Se mantienen el rectángulo de `bg0` en la capa, para que sea autónoma, y `FrGrain.tile`, la máscara de la que sale el mosaico y la referencia de la prueba.
+- P135 de `fr_details_test.dart` pasa a comprobar el mosaico en `srcOver` sin filtro, como preveía la spec.
+
+### Pendientes
+
+- Ninguno propio. La medición de raster y la revisión visual en el SM-S948B corresponden al corte C13 de la épica.

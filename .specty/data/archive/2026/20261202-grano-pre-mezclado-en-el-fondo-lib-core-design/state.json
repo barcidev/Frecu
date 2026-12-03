@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-grano-pre-mezclado-en-el-fondo-lib-core-design",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/grano-pre-mezclado-en-el-fondo-lib-core-design",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:9b19c3af6d3f1b26f135ae4c4582635ccf6b62692bbcff4a69c1035ace1144b4",
@@ -38,12 +38,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4b215bc13c69d6a0464f50c1014835f6ead16398",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:27:01.940Z",
       "doneAt": "2026-12-03T01:34:12.830Z",
-      "summary": "FrGrain.on(ground) hornea una vez por fondo un mosaico translúcido equivalente al overlay blanco al 4,5 %; FrBackdrop lo pinta con srcOver tras la retícula (no opaco debajo, por la prueba AC1 existente). Imágenes iguales a develop salvo ≤1/255 en puntos."
+      "summary": "FrGrain.on(ground) hornea una vez por fondo un mosaico translúcido equivalente al overlay blanco al 4,5 %; FrBackdrop lo pinta con srcOver tras la retícula (no opaco debajo, por la prueba AC1 existente). Imágenes iguales a develop salvo ≤1/255 en puntos.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -55,5 +55,6 @@
     "AC": 3,
     "T": 1,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:34:37.501Z"
 }
