@@ -77,6 +77,19 @@ if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
 else
   mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
 fi
+# Declaraciones obligatorias de privacidad v1.0 (STORE-001) y copy sin Frecu Pro / registro.
+for patron in 'mediaProjection' 'AudioPlaybackCapture' 'Google ML Kit' 'mobile_scanner' 'Firebase Crashlytics' 'localStorage'; do
+  if grep -qF "$patron" "$PUB/privacidad.html" 2>/dev/null; then
+    ok "privacidad.html declara $patron"
+  else
+    mal "privacidad.html no declara $patron"
+  fi
+done
+if grep -qiE 'frecu pro|requiere registro' "$PUB/index.html" "$PUB/landing.js" 2>/dev/null; then
+  mal "index.html o landing.js todavía mencionan Frecu Pro o registro"
+else
+  ok "landing alineada con v1.0 (sin Frecu Pro ni registro)"
+fi
 
 echo "SEO"
 # Imagen para compartir, ícono de iPhone, robots y sitemap (python3 web/generar_og.py).

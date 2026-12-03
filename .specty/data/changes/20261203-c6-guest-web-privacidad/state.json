@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261203-c6-guest-web-privacidad",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c6-guest-web-privacidad",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
@@ -67,12 +67,21 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b6b3548edf9970bbe5cc3d3b4ead12a29b75ae9a",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:57:41.465Z",
       "doneAt": "2026-12-03T10:58:57.488Z",
-      "summary": "Desactivados workers_dev y preview_urls con entorno staging en web/wrangler.jsonc, anadidos HSTS y camera=(self) en /unirse.html y actualizadas comprobaciones en web/verificar.sh"
+      "summary": "Desactivados workers_dev y preview_urls con entorno staging en web/wrangler.jsonc, anadidos HSTS y camera=(self) en /unirse.html y actualizadas comprobaciones en web/verificar.sh",
+      "scopeExtra": []
+    },
+    "T5": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "c6826ff2e3464c4517b3322f9cb75c77cd8699fe",
+      "startedAt": "2026-12-03T10:58:57.868Z",
+      "doneAt": "2026-12-03T11:00:36.300Z",
+      "summary": "Actualizada politica de privacidad (audio compartido, Google ML Kit, Firebase Crashlytics, localStorage), regenerado privacidad.html y alineado copy de landing sin Frecu Pro ni registro"
     }
   },
   "pending": {

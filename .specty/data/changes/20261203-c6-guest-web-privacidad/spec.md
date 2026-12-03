@@ -77,7 +77,7 @@ Corregir los hallazgos de auditoria v1.0 correspondientes al invitado web (`clou
   - files: web/wrangler.jsonc, web/public/_headers, web/verificar.sh
   - ac: AC1, AC2
   - verify: node --test web/test/*.test.mjs && bash web/verificar.sh
-- [ ] T5: Actualizar politica de privacidad (`docs/privacidad.md` y `privacidad.html`) y copy de landing (`index.html` y `landing.js`)
+- [x] T5: Actualizar politica de privacidad (`docs/privacidad.md` y `privacidad.html`) y copy de landing (`index.html` y `landing.js`)
   - files: docs/privacidad.md, web/public/privacidad.html, web/public/index.html, web/public/landing.js, web/verificar.sh
   - ac: AC8
   - verify: python3 web/generar_privacidad.py --comprobar && node --test web/test/*.test.mjs && bash web/verificar.sh && (cd cloud && npm run typecheck && npm test)
