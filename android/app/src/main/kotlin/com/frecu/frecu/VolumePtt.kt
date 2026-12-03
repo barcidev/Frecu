@@ -57,6 +57,18 @@ object VolumePtt {
         })
     }
 
+    /**
+     * La app soltó su motor (se deslizó desde recientes): sin nadie que
+     * escuche, se desactiva y la sesión de medios suelta su volumen, así los
+     * botones vuelven a cambiar el volumen del sistema. Sin nada activo, no
+     * hace nada.
+     */
+    fun uninstall() {
+        enabled = false
+        stopSession()
+        sink = null
+    }
+
     private fun setEnabled(on: Boolean) {
         enabled = on
         if (on) startSession() else stopSession()
