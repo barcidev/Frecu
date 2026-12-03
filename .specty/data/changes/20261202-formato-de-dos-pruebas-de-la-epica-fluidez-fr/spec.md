@@ -28,7 +28,7 @@ kind: standard
 
 ## Tareas
 
-- [ ] T1: Aplicar `dart format` a las dos pruebas
+- [x] T1: Aplicar `dart format` a las dos pruebas
   - files: test/core/design/widgets/fr_details_test.dart, test/features/room/data/signaling_join_deadline_test.dart
   - ac: AC1
   - verify: dart format --output=none --set-exit-if-changed lib test integration_test && flutter test test/core/design/widgets/fr_details_test.dart test/features/room/data/signaling_join_deadline_test.dart

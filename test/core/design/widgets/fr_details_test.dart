@@ -294,14 +294,13 @@ void main() {
         expect(FrBackdrop.grainOpacity, 0.045);
         expect(
           find.byType(FrBackdrop),
-          paints
-            ..something(
-              (method, arguments) =>
-                  method == #drawRect &&
-                  (arguments[1] as Paint).shader != null &&
-                  (arguments[1] as Paint).blendMode == BlendMode.srcOver &&
-                  (arguments[1] as Paint).colorFilter == null,
-            ),
+          paints..something(
+            (method, arguments) =>
+                method == #drawRect &&
+                (arguments[1] as Paint).shader != null &&
+                (arguments[1] as Paint).blendMode == BlendMode.srcOver &&
+                (arguments[1] as Paint).colorFilter == null,
+          ),
         );
       },
     );

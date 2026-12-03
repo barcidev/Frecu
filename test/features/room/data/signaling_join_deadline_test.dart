@@ -103,10 +103,7 @@ void main() {
     }
     expect(ana.received.whereType<SignalingWelcomeMessage>(), hasLength(1));
 
-    expect(
-      await ana.closesWithin(const Duration(milliseconds: 900)),
-      isFalse,
-    );
+    expect(await ana.closesWithin(const Duration(milliseconds: 900)), isFalse);
     expect(server.participants.map((p) => p.displayName), ['Ana']);
   });
 

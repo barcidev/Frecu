@@ -2,10 +2,17 @@
   "schema": 1,
   "id": "20261202-formato-de-dos-pruebas-de-la-epica-fluidez-fr",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/formato-de-dos-pruebas-de-la-epica-fluidez-fr",
   "baseCommit": "485749bf2da0b449909a3cb802d857d7ed511a24",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f9085f6daafbe49f2ffb99cf1386c18b147f994dfbc8aa9b4bf828a9189580b9",
+    "at": "2026-12-03T02:52:43.425Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 2,
@@ -20,7 +27,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "232981980335406632d9d7700293a7296ec78e69",
+      "startedAt": "2026-12-03T02:52:43.860Z",
+      "doneAt": "2026-12-03T02:53:03.482Z",
+      "summary": "dart format en fr_details_test.dart y signaling_join_deadline_test.dart: solo saltos de línea y sangría; dart format del repo vuelve a pasar sin cambios."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -29,12 +46,5 @@
     "A": 1,
     "AC": 1,
     "T": 1
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f9085f6daafbe49f2ffb99cf1386c18b147f994dfbc8aa9b4bf828a9189580b9",
-    "at": "2026-12-03T02:52:43.425Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
