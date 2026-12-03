@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261202-servidor-local-con-plazo-para-el-join-y-poda-de",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/servidor-local-con-plazo-para-el-join-y-poda-de",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c7c6043cf48db07f61cc6f27402ccdb632ceccfea63d89646e5ff965fbb54ae3",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:5a6b5eb02e4a438789c5caa43322a4b424fe6eedf9683505eaecd31e1d7fd4c8",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:d3ad492f01399889592530fc1e74ed34f1202e6a1392370e55da643fdc85ca22",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:7f0281116f568997eadb8feb51a2b35ba9c4bd48cd73923127b87413b6b5430a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 4,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:2f0f462369717d178000ed4abac2adcc72782ad2c67e00bc99c175166a0646e5",
+    "at": "2026-12-03T01:22:06.870Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
