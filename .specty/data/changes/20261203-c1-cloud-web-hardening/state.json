@@ -6,6 +6,13 @@
   "branch": "bugfix/c1-cloud-web-hardening",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c2a4bdc1763df36314388f23ed969f1a47c88889bb0286e27ed280de9b0f63fe",
+    "at": "2026-12-03T10:36:01.354Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "L",
     "score": 18,
@@ -26,7 +33,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b45f2922eba3ac402251d37274f935b60f4cd7e8",
+      "startedAt": "2026-12-03T10:36:02.260Z",
+      "doneAt": "2026-12-03T10:37:22.041Z",
+      "summary": "Configurados ratelimits, TTL 3600, env.staging, workers_dev=false, HSTS en _headers, build sin sourcemaps y override ws>=8.22.3"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -35,12 +52,5 @@
     "A": 2,
     "AC": 12,
     "T": 4
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:c2a4bdc1763df36314388f23ed969f1a47c88889bb0286e27ed280de9b0f63fe",
-    "at": "2026-12-03T10:36:01.354Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
