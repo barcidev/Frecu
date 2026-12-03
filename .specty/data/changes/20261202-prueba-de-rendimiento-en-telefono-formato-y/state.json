@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261202-prueba-de-rendimiento-en-telefono-formato-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/prueba-de-rendimiento-en-telefono-formato-y",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:f7abc000f88b54b2ea1a4b982b00bb7eb44c5ff2dd12b486cd668e9e28596419",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:6c577f382ca821cfb53f568f9ebab41e0db0651cb83049381b3cdb179e3c3034",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:85ae3271de47391bbc8abd40f9ac8f26027d0043a4f3f4c1c75e820630dd1e00",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:9818c5d5bf3c22d362d22fd57b642936c37d4028ebfdff56f602ec7764edec6a",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:543029414c60f5aa56ca64270472356ef5322fc1b5d100b0bf1bb1f0f2f71ed9",
+    "at": "2026-12-03T01:24:40.646Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
