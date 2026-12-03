@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-fluidez-60-fps-y-fallos",
   "kind": "epic",
-  "phase": "implementing",
+  "phase": "done",
   "branch": "feature/fluidez-60-fps-y-fallos",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 2,
+  "revision": 4,
   "approved": {
     "revision": 2,
     "hash": "sha256:8e73440a486726555439ac88e0d733bf1d5846c70532df1b46f8310111958e66",
@@ -61,5 +61,6 @@
     "AC": 18,
     "C": 14,
     "R": 4
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T02:50:31.603Z"
 }

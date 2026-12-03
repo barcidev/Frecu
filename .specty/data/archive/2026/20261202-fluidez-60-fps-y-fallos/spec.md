@@ -114,3 +114,66 @@ Además deja una prueba de rendimiento que se puede repetir en cualquier teléfo
 - R2: La medición es en un teléfono de gama alta, y en gama media el raster cuesta de 3 a 5 veces más. Mitigación: la prueba de C12 se repite en cualquier teléfono, y P51 sigue abierto para la gama media.
 - R3: Renovar TURN a mitad de la frecu podría perturbar los enlaces vivos. Mitigación: solo lo usan los enlaces nuevos, sin `setConfiguration` sobre los vivos.
 - R4: Mover el repaso de `HotspotNetworkDetector` a otro hilo podría crear una carrera con el observador de red de WebRTC. Mitigación: confirmar que sus callbacks aceptan cualquier hilo, y si no, volver a publicar el resultado en el hilo principal.
+
+## Cierre
+
+### Resumen
+
+Los 14 cortes quedaron en develop.
+
+- Rendimiento de la UI (C1–C4, C14):
+  - Aro de la onda con un degradado radial en vez de `MaskFilter.blur`.
+  - QR de la invitación codificado una vez.
+  - Grano del fondo mezclado de antemano.
+  - Menos reconstrucciones en la sala, la intro, las hojas y el audio compartido.
+- Fiabilidad en Dart (C5–C8):
+  - La voz no entra a una frecu de la que ya se salió.
+  - TURN se renueva a las 3,5 h.
+  - La ruta de audio solo se toca dentro de una frecu.
+  - El audio compartido y la ubicación no pasan a la frecu siguiente.
+  - El servidor local cierra a quien no envía `join` en 10 s.
+- Nativo (C9–C11):
+  - Vibración en Android 7.
+  - Limpieza al deslizar desde recientes.
+  - La tarjeta no se republica sin cambios y la app no se cierra por `startForeground`.
+  - El repaso de red va fuera del hilo principal.
+  - Vibración en iOS con el micrófono abierto.
+- Prueba de rendimiento y formato (C12): `perf_test.dart` y `dart format`.
+- Medición en el SM-S948B (C13), en `docs/rendimiento.md`:
+  - La onda de inicio a Crear frecu pasó del 37,8 % al 0,9 % de frames por encima de 16 ms.
+  - Abrir la frecu, del 5,0 % al 0,2 %.
+  - El reposo sigue en 1,8–2,0 ms de raster p90.
+  - La prueba a mano de AC17 pasó.
+
+### Desviaciones
+
+- C14 se añadió porque C4 no cabía en el límite de 2 módulos por corte. C13 pasó a depender también de C14.
+- AC6 se cumple a medias: la hoja Invitar sigue con raster p50 de 5,8 ms, frente a ≤ 3 ms. Con Impeller, `RepaintBoundary` no guarda el raster y el QR se vuelve a dibujar en cada frame del barrido. Cabe a 120 Hz, y el arreglo queda en P446.
+- En C13, `flutter drive` desinstaló la app del teléfono al terminar. Se reinstaló y el usuario volvió a conceder los permisos. El aviso quedó en `docs/fases.md`.
+- Al cerrar, develop pasa `flutter analyze` sin avisos y `flutter test` con 1772 pruebas, pero AC18 volvió a fallar.
+  - `dart format` cambiaría dos pruebas que entraron en la épica: `fr_details_test.dart` (C3) y `signaling_join_deadline_test.dart` (C8).
+  - Se arregla en el cambio aparte `20261202-formato-de-dos-pruebas-de-la-epica-fluidez-fr`.
+
+### Decisiones
+
+- No se limitó la app a 60 Hz ni se congelaron las animaciones de ambiente bajo las hojas: cambian lo que se ve y los decide el usuario.
+- La renovación de TURN usa un intervalo fijo de 3,5 h para credenciales de 4 h, sin leer su vida real (P471).
+- El brillo `colorDodge` de la onda se mantuvo: con él la onda ya cabe en el presupuesto (raster p90 de 8,3 ms). Su costo aislado no se midió (P448).
+
+### Pendientes
+
+- Pruebas en teléfonos:
+  - Android 7 (P445).
+  - iPhone, para la vibración con el micrófono abierto (P453).
+  - Gama media (P51, P32).
+  - Frecu por internet de más de 4 h (P470).
+  - Bluetooth tras salir de la frecu (P473).
+  - El nombre de otra persona hablando en la tarjeta (P478).
+  - Las comprobaciones finas de la tarjeta (P452).
+- Mejoras:
+  - QR de Invitar en una sola llamada (P446).
+  - Pedir el permiso de notificaciones al abrir una frecu si falta (P477).
+  - Sintonizador en pausa (P456).
+  - Intervalo de TURN según la vida real de las credenciales (P471).
+- Archivos largos: P447, P454, P455, P458, P459, P466, P472, P474, P475.
+- Duplicados o entradas sin contenido propio que el usuario puede descartar: P449, P451, P460, P461, P462, P463.
