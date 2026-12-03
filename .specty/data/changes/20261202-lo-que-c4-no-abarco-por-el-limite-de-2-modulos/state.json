@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-lo-que-c4-no-abarco-por-el-limite-de-2-modulos",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/lo-que-c4-no-abarco-por-el-limite-de-2-modulos",
   "baseCommit": "17e713d7afbd6c13b69218796eb2a3a83e009acf",
   "revision": 1,
@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b4eaffc84e604dd2163e0d1e8862772607b8f14c",
+      "attempts": 1,
       "startedAt": "2026-12-03T02:09:27.819Z",
       "doneAt": "2026-12-03T02:13:47.945Z",
-      "summary": "La hoja y las franjas del audio compartido vigilan con select solo lo que pintan; el nivel va por un ValueNotifier que solo repinta el medidor (OwnSharedAudioStrip recibe levels; level es getter)."
+      "summary": "La hoja y las franjas del audio compartido vigilan con select solo lo que pintan; el nivel va por un ValueNotifier que solo repinta el medidor (OwnSharedAudioStrip recibe levels; level es getter).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b911a9a58abf443a3f6bf955db3e6c758e617e11",
+      "startedAt": "2026-12-03T02:13:48.278Z",
+      "doneAt": "2026-12-03T02:14:33.124Z",
+      "summary": "La transición de FrSheetRoute usa MediaQuery.paddingOf, viewPaddingOf y viewInsetsOf: otro cambio del MediaQuery ya no la reconstruye y la hoja se coloca igual."
     }
   },
   "pending": {

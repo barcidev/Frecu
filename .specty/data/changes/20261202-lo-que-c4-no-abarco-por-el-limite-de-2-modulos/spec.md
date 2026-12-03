@@ -51,7 +51,7 @@ Que la hoja «Compartir audio», la franja del audio compartido y las hojas de P
   - files: lib/features/share_audio/presentation/widgets/share_audio_sheet.dart, lib/features/share_audio/presentation/widgets/shared_audio_strip.dart, test/features/share_audio/presentation/share_audio_rebuilds_test.dart
   - ac: AC1, AC2
   - verify: flutter test test/features/share_audio/presentation/ test/features/room/presentation/share_audio_ui_test.dart
-- [ ] T2: Transición de las hojas con el `MediaQuery` por aspecto
+- [x] T2: Transición de las hojas con el `MediaQuery` por aspecto
   - files: lib/core/design/widgets/fr_sheet.dart, test/core/design/widgets/fr_sheet_media_test.dart
   - ac: AC3
   - verify: flutter test test/core/design/widgets/fr_sheet_test.dart test/core/design/widgets/fr_sheet_media_test.dart
