@@ -35,17 +35,19 @@ sealed class SignalingMessage with _$SignalingMessage {
     @JsonKey(includeIfNull: false) String? peerId,
     @JsonKey(includeIfNull: false) int? term,
     @JsonKey(includeIfNull: false) String? client,
+    @JsonKey(includeIfNull: false) String? sessionToken,
     @Default('join') String type,
   }) = SignalingJoinMessage;
 
   /// Bienvenida enviada por el anfitrión al participante aceptado, con el
   /// nombre de la frecu (`roomName`, aditivo: nulo si el anfitrión es de una
-  /// versión anterior).
+  /// versión anterior) y su [sessionToken] secreto para reconexión.
   const factory SignalingMessage.welcome({
     required String peerId,
     required List<Participant> participants,
     @RoomNoteConverter() RoomNote? note,
     @JsonKey(includeIfNull: false) String? roomName,
+    @JsonKey(includeIfNull: false) String? sessionToken,
     @Default('welcome') String type,
   }) = SignalingWelcomeMessage;
 

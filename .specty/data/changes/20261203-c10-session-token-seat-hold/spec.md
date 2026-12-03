@@ -46,7 +46,7 @@ Impedir que un invitado malicioso con el PIN suplante o expulse a otro participa
 
 ## Tareas
 
-- [ ] T1: Anadir `sessionToken` en `SignalingMessage`, proteger `_heldSeat`, propagarlo en `RoomRepositoryImpl` y verificar la suite completa
+- [x] T1: Anadir `sessionToken` en `SignalingMessage`, proteger `_heldSeat`, propagarlo en `RoomRepositoryImpl` y verificar la suite completa
   - files: lib/features/room/data/models/signaling_message.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_messages.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, test/features/room/data/signaling_message_test.dart, test/features/room/data/signaling_server_test.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze && flutter test

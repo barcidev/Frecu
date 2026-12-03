@@ -96,6 +96,15 @@ extension _Routing on SignalingServerDataSource {
     );
   }
 
+  static String _newSessionToken() {
+    final rng = Random.secure();
+    final buffer = StringBuffer();
+    for (var i = 0; i < 16; i++) {
+      buffer.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
+  }
+
   void _completeJoin(
     SignalingConnection channel,
     Participant participant, {
@@ -103,6 +112,7 @@ extension _Routing on SignalingServerDataSource {
     required String? held,
   }) {
     _seat(participant, channel);
+    final token = _sessionTokens[participant.id] ??= _newSessionToken();
     _sendToChannel(
       channel,
       SignalingMessage.welcome(
@@ -110,6 +120,7 @@ extension _Routing on SignalingServerDataSource {
         participants: _participants.values.toList(),
         note: _note,
         roomName: _roomName,
+        sessionToken: token,
       ),
     );
     channel.admit();

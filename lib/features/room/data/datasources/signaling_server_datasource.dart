@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/logging/app_logger.dart';
@@ -94,6 +95,7 @@ class SignalingServerDataSource {
   final Map<String, List<DateTime>> _messageTimestamps = {};
   final Map<String, DateTime> _lastQuickMessage = {};
   final Map<String, DateTime> _lastSosMessage = {};
+  final Map<String, String> _sessionTokens = {};
   late final CodeGuard _codes = CodeGuard(
     maxAttempts: maxCodeAttempts,
     lockout: codeLockout,
@@ -215,6 +217,7 @@ class SignalingServerDataSource {
     _messageTimestamps.clear();
     _lastQuickMessage.clear();
     _lastSosMessage.clear();
+    _sessionTokens.clear();
     _codes.clear();
     succession.clear();
     _peerCounter = 0;
@@ -479,9 +482,17 @@ class SignalingServerDataSource {
     if (participant == null || participant.isHost) return null;
     if (participant.displayName != join.displayName) return null;
     if (_seats.contains(peerId)) return null;
+    if (!_matchesSessionToken(peerId, join.sessionToken)) return null;
     final known =
         _held.containsKey(peerId) || _clientChannels.containsKey(peerId);
     return known ? peerId : null;
+  }
+
+  bool _matchesSessionToken(String peerId, String? provided) {
+    final expected = _sessionTokens[peerId];
+    return expected != null &&
+        provided != null &&
+        constantTimeStringEquals(provided, expected);
   }
 
   /// [peerId] perdió el socket ([channel], si sigue siendo el suyo): a un
@@ -520,6 +531,7 @@ class SignalingServerDataSource {
     _messageTimestamps.remove(peerId);
     _lastQuickMessage.remove(peerId);
     _lastSosMessage.remove(peerId);
+    _sessionTokens.remove(peerId);
     _seats.remove(peerId);
     if (_sharing?.peerId == peerId) _sharing = null;
     final removed = _participants.remove(peerId);
@@ -585,6 +597,7 @@ class SignalingServerDataSource {
     _messageTimestamps.clear();
     _lastQuickMessage.clear();
     _lastSosMessage.clear();
+    _sessionTokens.clear();
     _seats.clear();
     for (final timer in _held.values) {
       timer.cancel();

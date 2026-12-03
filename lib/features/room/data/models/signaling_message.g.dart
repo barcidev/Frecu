@@ -16,6 +16,7 @@ SignalingJoinMessage _$SignalingJoinMessageFromJson(
   peerId: json['peerId'] as String?,
   term: (json['term'] as num?)?.toInt(),
   client: json['client'] as String?,
+  sessionToken: json['sessionToken'] as String?,
   type: json['type'] as String? ?? 'join',
 );
 
@@ -28,6 +29,7 @@ Map<String, dynamic> _$SignalingJoinMessageToJson(
   'peerId': ?instance.peerId,
   'term': ?instance.term,
   'client': ?instance.client,
+  'sessionToken': ?instance.sessionToken,
   'type': instance.type,
 };
 
@@ -40,6 +42,7 @@ SignalingWelcomeMessage _$SignalingWelcomeMessageFromJson(
       .toList(),
   note: const RoomNoteConverter().fromJson((json['note'] as num?)?.toInt()),
   roomName: json['roomName'] as String?,
+  sessionToken: json['sessionToken'] as String?,
   type: json['type'] as String? ?? 'welcome',
 );
 
@@ -50,6 +53,7 @@ Map<String, dynamic> _$SignalingWelcomeMessageToJson(
   'participants': instance.participants,
   'note': const RoomNoteConverter().toJson(instance.note),
   'roomName': ?instance.roomName,
+  'sessionToken': ?instance.sessionToken,
   'type': instance.type,
 };
 

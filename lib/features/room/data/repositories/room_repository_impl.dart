@@ -186,6 +186,7 @@ class RoomRepositoryImpl
   int _session = 0;
   int? _reconnectSession;
   String? _localParticipantId;
+  String? _sessionToken;
   String _roomName = '';
 
   /// Id por internet de la frecu de esta sesión, si tiene.
