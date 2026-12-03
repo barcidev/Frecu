@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261203-c3-nativo-android-ios",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c3-nativo-android-ios",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
@@ -59,12 +59,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "38e3b47af7a61da23f71eb1d62ce211ac791d382",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:36:10.245Z",
       "doneAt": "2026-12-03T10:37:21.987Z",
-      "summary": "Garantiza invocacion unica de FlutterResult con cancelled/superseded en ShareAudioReceiver.swift (setRemoteDescription, answer, setLocalDescription y close) y agrega tests en RunnerTests.swift"
+      "summary": "Garantiza invocacion unica de FlutterResult con cancelled/superseded en ShareAudioReceiver.swift (setRemoteDescription, answer, setLocalDescription y close) y agrega tests en RunnerTests.swift",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b806ac4444d5fd5598dfcc2519f1aa942e048f43",
+      "startedAt": "2026-12-03T10:37:22.464Z",
+      "doneAt": "2026-12-03T10:38:33.159Z",
+      "summary": "Declara ITSAppUsesNonExemptEncryption=false en Info.plist y bloquea fallback a firma debug en release Android con GradleException cuando falta android/key.properties"
     }
   },
   "pending": {

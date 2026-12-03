@@ -65,7 +65,7 @@ Corregir los hallazgos nativos de seguridad, fiabilidad y preparacion de tiendas
   - files: ios/Runner/ShareAudioReceiver.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC4
   - verify: swiftc -parse ios/Runner/ShareAudioReceiver.swift ios/RunnerTests/RunnerTests.swift
-- [ ] T4: Declarar ITSAppUsesNonExemptEncryption en iOS y bloquear fallback debug en release Android
+- [x] T4: Declarar ITSAppUsesNonExemptEncryption en iOS y bloquear fallback debug en release Android
   - files: ios/Runner/Info.plist, android/app/build.gradle.kts
   - ac: AC5, AC6
   - verify: plutil -lint ios/Runner/Info.plist && (cd android && GRADLE=$(test -x ./gradlew && echo ./gradlew || echo "$HOME"/.gradle/wrapper/dists/gradle-9.3.1-all/*/gradle-9.3.1/bin/gradle) && $GRADLE :app:compileDebugKotlin --console=plain && out=$($GRADLE :app:bundleRelease --dry-run --console=plain 2>&1); rc=$?; test $rc -ne 0 && echo "$out" | grep -q "key.properties") && flutter analyze
