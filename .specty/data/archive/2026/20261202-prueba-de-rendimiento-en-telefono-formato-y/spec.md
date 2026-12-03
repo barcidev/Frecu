@@ -77,3 +77,30 @@ Dejar una prueba de rendimiento que se repite en cualquier teléfono: recorre la
 
 - R1: Si cambian los textos de `t.` o los pasos de «Crear frecu», la prueba deja de encontrar un botón — falla con el nombre del botón y la escena, en vez de medir otra cosa.
 - R2: El motor entrega los `FrameTiming` en lotes; si el último lote no llega, la última escena quedaría corta — se espera hasta tener el último frame y el resumen dice cuántos frames tiene cada escena.
+
+## Cierre
+
+### Resumen
+
+- `integration_test/perf_test.dart` arranca la app real con `framePolicy = fullyLive` y recorre 8 escenas con nombre: `inicio_reposo`, `onda_crear_frecu`, `paso1_a_paso2`, `volver_a_paso1`, `volver_al_inicio`, `ajustes_entrar`, `ajustes_desplazar` y `ajustes_volver`. Por escena deja en `reportData` y en una tabla de consola el número de frames, p50/p90/p99 de build y raster en ms y el % de frames por encima de 8 y de 16 ms, con el modo, la plataforma y los Hz.
+- Si la primera pantalla es el recorrido de la primera vez, lo dice en la consola y en el resultado (`skipped: onboarding`) y termina sin fallar.
+- `test_driver/perf_driver.dart` usa `integrationDriver` y escribe `build/perf_frames.json`.
+- `docs/fases.md` explica cómo correrla en un teléfono real en modo profile.
+- `test/features/room/data/wind_features_test.dart` quedó con `dart format`, y `ios/Podfile.lock` añade solo el pod `integration_test` (P399).
+- Verificado en el simulador iPhone Air en debug. Recién instalada, la prueba se salta sin fallar. Con el recorrido marcado como hecho (preferencias escritas con `simctl`), recorre las 8 escenas; `inicio_reposo` da 119–126 frames en 2 s a 60 Hz, y `flutter drive` escribe el JSON.
+
+### Desviaciones
+
+- `flutter analyze` de los archivos nuevos se corrió antes de completar T3, no antes de `specty propose`: la guarda de Specty no deja escribir código con la spec en borrador.
+
+### Decisiones
+
+- Cada escena toma sus `FrameTiming` por número de frame: `PlatformDispatcher.frameData.frameNumber` al empezar y al terminar. Así no se mezclan los lotes que entrega el motor. En el simulador, la cuenta de frames coincide con la duración (A1).
+- Un frame pasa de 8 o 16 ms si su build o su raster lo pasa. El JSON también da el % por fase por encima de 16 ms.
+- Cada escena dura un tiempo fijo de reloj (su transición más un margen). La espera de cada botón queda fuera de la escena.
+- El driver escribe el JSON también si la prueba falla (`writeResponseOnFailure`).
+- `flutter test integration_test -d <id>` corre también esta prueba; en un simulador recién instalado se salta.
+
+### Pendientes
+
+- Correrla en modo profile en un teléfono real y medir: es C13 de la épica, en el SM-S948B.
