@@ -80,3 +80,30 @@ Endurecer el almacenamiento y los ajustes del cliente Flutter: mover las credenc
 
 - R1: Pruebas existentes de widgets que usan `PreferencesRepositoryImpl` sin mockear `FlutterSecureStorage` podrían lanzar `MissingPluginException` — se inicializa `FlutterSecureStorage.setMockInitialValues({})` en `test/flutter_test_config.dart`.
 - R2: Actualizar `freezed` a 4.x alteraría archivos generados fuera del alcance de C2 — se verifica con actualización selectiva y solo se conservan cambios compatibles con el alcance.
+
+## Cierre
+
+### Resumen
+
+- **SEC-004 (almacenamiento seguro):** Se añadieron `flutter_secure_storage` (`^11.2.0`) y `crypto` (`^3.0.8`) en `pubspec.yaml`, se creó `SecureKeyValueStore` y `FlutterSecureKeyValueStore` (con `AndroidOptions.defaultOptions` KeyStore RSA-OAEP + AES-GCM y `IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device)`), y se actualizó `PreferencesRepositoryImpl` para guardar, leer y borrar `settings.hotspot` exclusivamente en almacenamiento seguro con migración automática y borrado dual de copias heredadas en `SharedPreferencesAsync`. Se inicializó `FlutterSecureStorage.setMockInitialValues({})` en `test/flutter_test_config.dart`.
+- **SEC-017 (controles en pantalla bloqueada):** Se añadió `@Default(true) bool lockScreenControls` en `Preferences`, la clave `'settings.lock_screen_controls'` y `setLockScreenControls(bool enabled)` en `PreferencesRepository`, `PreferencesRepositoryImpl` y `PreferencesNotifier`, las claves `settings.lockScreenControls.{title,subtitle}` en español e inglés regeneradas con `dart run slang`, y el interruptor `FrToggle(key: Key('lock_screen_controls_toggle'))` en `SettingsPage` (`_TalkModeGroup`).
+- **SEC-016 (dependencias):** `flutter pub upgrade --dry-run freezed riverpod_generator riverpod_analyzer_utils` confirmó `No dependencies would change`; el solver mantiene `freezed 3.2.6-dev.1` y `riverpod_analyzer_utils 1.0.0-dev.10` por la restricción `freezed: ^3.1.0` y `analyzer 12.1.0` (los estables `freezed 4.0.x` y `riverpod_analyzer_utils 1.0.0` requieren salto mayor a Freezed 4 y `analyzer 13.3.0`).
+- **Verificación:** `dart run slang`, `dart run build_runner build -d`, `flutter analyze` (0 issues) y `flutter test` completo pasaron sin fallos, incluyendo pruebas unitarias de almacenamiento seguro, migración automática, borrado dual, `PreferencesNotifier.setLockScreenControls` y pruebas de widget de `SettingsPage` en ES/EN y error de guardado.
+
+### Desviaciones
+
+- Se aprobó `.flutter-plugins-dependencies` en T1 (solicitud S1) por ser regenerado automáticamente por `flutter pub get` al añadir el plugin `flutter_secure_storage`.
+- En `FlutterSecureKeyValueStore.defaultStorage` se omitió el argumento redundante `aOptions: AndroidOptions()` para cumplir `avoid_redundant_argument_values` y `use_named_constants`, manteniendo el valor por defecto `AndroidOptions.defaultOptions` (KeyStore RSA-OAEP + AES-GCM).
+- Se extrajeron `_readBool`/`_readEnum` en `PreferencesRepositoryImpl` y `_defaultTalkModeRow`/`_toggleRow` en `_TalkModeGroup` para cumplir los límites de complejidad ciclomática y longitud de función de `specty check`.
+
+### Decisiones
+
+- En `flutter_secure_storage` 11.2.0 `AndroidOptions.defaultOptions` (RSA-OAEP + AES-GCM en Android KeyStore, sin respaldo) reemplaza el antiguo `encryptedSharedPreferences` eliminado en v10+.
+- En la migración automática de `settings.hotspot`, primero se escribe en `SecureKeyValueStore` y solo después se borra de `SharedPreferencesAsync` para evitar pérdida de credenciales ante fallos de escritura; si la entrada heredada está corrupta, solo se elimina sin escribir basura en el almacén seguro.
+- Se conservó el lockfile funcional en Freezed 3 (`freezed 3.2.6-dev.1`, `riverpod_analyzer_utils 1.0.0-dev.10`) en lugar de forzar un salto mayor a Freezed 4 fuera del alcance de C2.
+
+### Pendientes
+
+- Cablear `Preferences.lockScreenControls` hacia `ForegroundServiceDataSource` y controles nativos en pantalla bloqueada (planificado en C4).
+- Evaluar en una tarea dedicada la migración mayor a `freezed` 4.x / `analyzer` 13+ para salir de `freezed 3.2.6-dev.1` y `riverpod_analyzer_utils 1.0.0-dev.10`.
+- `lib/features/settings/presentation/pages/settings_page.dart` quedó en 305 líneas de código (aviso > 300 de Specty); no se dividió aquí por mantenerse cohesionado.

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c2-flutter-storage-ble-settings",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c2-flutter-storage-ble-settings",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:626ffc4ed73141cc59d3cb5fc9c7a1162e7dc5405fb3e430bb3737c695fc3b25",
@@ -70,14 +70,14 @@
     },
     "T4": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/settings/data/datasources/secure_key_value_store.dart"
-      ],
-      "attempts": 2,
       "baseCommit": "635453f31fbeb6b2ce1440c3dc21585cf14d6a52",
+      "attempts": 2,
       "startedAt": "2026-12-03T10:53:47.679Z",
       "doneAt": "2026-12-03T11:03:24.321Z",
-      "summary": "Añadidas traducciones ES/EN (slang) para controles en pantalla bloqueada, interruptor FrToggle en SettingsPage conectado a preferencesProvider y pruebas de widget."
+      "summary": "Añadidas traducciones ES/EN (slang) para controles en pantalla bloqueada, interruptor FrToggle en SettingsPage conectado a preferencesProvider y pruebas de widget.",
+      "scopeExtra": [
+        "lib/features/settings/data/datasources/secure_key_value_store.dart"
+      ]
     }
   },
   "pending": {
@@ -90,5 +90,6 @@
     "T": 4,
     "R": 2,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T11:04:15.219Z"
 }
