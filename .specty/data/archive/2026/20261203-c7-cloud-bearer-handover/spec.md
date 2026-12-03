@@ -65,3 +65,27 @@ Alinear la app Flutter con el protocolo endurecido de `frecu-cloud` (`C1`, resue
   - files: lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_takeover.dart, test/features/room/data/room_succession_test.dart, test/features/room/data/internet_handover_test.dart, test/features/room/data/internet_outranked_test.dart, test/features/room/data/internet_successor_refused_test.dart, test/features/room/data/web_seat_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+- Se movio el secreto de anfitrion fuera de la query string de `/rooms/<id>/host` hacia la cabecera `Authorization: Bearer <secret>`, junto con `X-Frecu-App-Version` (`SEC-010`, `FUNC-003`).
+- Se generaron secretos de relevo individuales (128 bits hex) por heredero no web en `SuccessionLedger`, manteniendo el secreto maestro solo para el anfitrion, entregando `null` a invitados web y publicando hashes SHA-256 mediante `{"t":"successors","hashes":[...]}` y `{"t":"handover","nextTerm":...,"nextHash":...}` (`SEC-002`).
+- En `_takeOver` se conecta el loopback (`127.0.0.1`) y se ocupa el asiento `isHost` antes de abrir el rele (`openRelay`), anunciando el traspaso solo tras exito y restaurando snapshot local (`_sessionToken`, `_succession`, `_participants`, `_status`, `_probe`) si `openRelay` falla (`SEC-008`).
+- En `_yieldUri` se construye la URI local con `Uri(scheme: 'ws', host: rival.address, port: rival.port)` para compatibilidad con IPv6 (`SEC-013`).
+- Se resolvieron las pruebas de traspaso por internet con autenticacion Bearer y `successors`/`handover`, verificadas con `flutter analyze && flutter test` en verde. Resuelve `P492`.
+
+### Desviaciones
+
+- En T2 se amplio el alcance con `specty scope add` para reordenar el parametro nombrado requerido `onGuest` antes de `headers` en `CloudRelayDataSource.start` por la regla `always_put_required_named_parameters_first`.
+- En `_takeOver` se anadio `_TakeoverSnapshot` para restaurar `_sessionToken`, `_succession`, `_participants`, `_status` y detener `_probe` cuando `openRelay` falla con `409` o por red tras haber completado `_claimHostSeat` en loopback.
+
+### Decisiones
+
+- Se mantuvo `CloudRelayDataSource.isOutranked` acotado a `409` para preservar el contrato de reconexion ante `403`/`404`/`503`.
+- No se particionaron los archivos con aviso > 300 lineas porque conservan una responsabilidad cohesiva y estan por debajo del tope de 500 lineas.
+
+### Pendientes
+
+- Ninguno en este corte; la sincronizacion de documentacion de protocolo y `cloud/README.md` sigue en `C5`.

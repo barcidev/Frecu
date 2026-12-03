@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c7-cloud-bearer-handover",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c7-cloud-bearer-handover",
   "baseCommit": "c820e423ee90f1443599efaf484e8afffebee16f",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:cfc6c06c3953d723f866cd12bbf7a3294541a16db8fe9a040a47c5a5acd82321",
@@ -44,14 +44,14 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "lib/features/room/data/datasources/cloud_relay_datasource.dart"
-      ],
-      "attempts": 3,
       "baseCommit": "bdb0a14cc534d8a220a885c96e8bccb50f96c525",
+      "attempts": 3,
       "startedAt": "2026-12-03T18:41:03.640Z",
       "doneAt": "2026-12-03T18:53:15.198Z",
-      "summary": "Enlazados Authorization Bearer, publishSuccessors y authorizeHandover en RoomRepositoryImpl; loopback antes de openRelay en _takeOver con restauracion de snapshot al fallar; Uri IPv6 en _yieldUri y pruebas de traspaso actualizadas"
+      "summary": "Enlazados Authorization Bearer, publishSuccessors y authorizeHandover en RoomRepositoryImpl; loopback antes de openRelay en _takeOver con restauracion de snapshot al fallar; Uri IPv6 en _yieldUri y pruebas de traspaso actualizadas",
+      "scopeExtra": [
+        "lib/features/room/data/datasources/cloud_relay_datasource.dart"
+      ]
     }
   },
   "pending": {
@@ -62,5 +62,6 @@
     "A": 2,
     "AC": 4,
     "T": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T18:53:47.504Z"
 }
