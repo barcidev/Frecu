@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-prueba-en-telefonos-reales-de-bateria-voz",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/prueba-en-telefonos-reales-de-bateria-voz",
   "baseCommit": "9df1f055fecaa303f8ecc051aff7146e1ba0707c",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:3a53a92246ccfc78b4f87a314221982c77dc35de212473d0e0fad177ee17efa6",
@@ -60,12 +60,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "3f3ffb204d970d16d024eb27ea013eaea99cefe3",
+      "attempts": 1,
       "startedAt": "2026-12-03T07:29:19.712Z",
       "doneAt": "2026-12-03T07:29:28.474Z",
-      "summary": "docs/rendimiento.md documenta el método, las tablas de antes y después (30 min y audio compartido), TURN con relé forzado, las pruebas a mano y lo que no cubre un solo teléfono."
+      "summary": "docs/rendimiento.md documenta el método, las tablas de antes y después (30 min y audio compartido), TURN con relé forzado, las pruebas a mano y lo que no cubre un solo teléfono.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -77,5 +77,6 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T07:29:44.629Z"
 }

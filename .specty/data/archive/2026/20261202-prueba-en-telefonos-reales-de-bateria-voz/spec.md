@@ -76,3 +76,34 @@ Comprobar en el Samsung SM-S948B que la épica cumple AC19, con develop al día 
 - R1: Con un solo teléfono, el ruido de otras apps afecta la caída de carga. Mitigación: comparar sobre todo el tiempo de CPU de Frecu, que no depende de las demás apps, y medir las dos corridas seguidas.
 - R2: El APK de 8c3f412 puede no leer bien los datos que dejó develop. Mitigación: si falla al abrir, anotarlo y reinstalar develop al terminar.
 - R3: El simulador iOS no responde a toques inyectados. Mitigación: pedirle a la persona que entre a la frecu desde el simulador.
+
+## Cierre
+
+### Resumen
+
+- AC1: en 30 min con la pantalla apagada e invitado web, develop 9df1f05 gasta 30,7 s de CPU de Frecu (1,0 s/min) y 45 mAh (1,46 mAh/min). 8c3f412 gasta 198,9 s (6,6 s/min) y 85 mAh (2,83 mAh/min): −85 % de CPU y −48 % de carga. La versión de antes enviaba audio sin parar aunque nadie hablara.
+- AC2: con audio compartido de YouTube Music durante 10 min, la web lo oye a 96 kbps. La carga queda igual (4,49 frente a 4,41 mAh/min) y el CPU de develop sube (13,8 frente a 7,65 s/min).
+- AC3: con relé forzado, el Samsung, el simulador iOS y la web conectan por `relay` en las dos puntas, la web obtiene `turn status=200` y la voz pasa entre los tres. El simulador no registra «TURN credentials refused».
+- AC4: PTT y Abierto, con la pantalla encendida y apagada, llegan a la web con «JORGE · HABLANDO». La música de otra app baja a 0,2 solo mientras alguien habla. La tarjeta funciona desde la pantalla de bloqueo: silenciar, salida de audio y cerrar la frecu.
+- AC5: todo queda en docs/rendimiento.md, sección «Batería, voz, notificación y TURN».
+
+### Desviaciones
+
+- Dos corridas de 30 min se repitieron porque la pantalla se encendió.
+- Tres fotos finales llegaron tarde por caídas de ADB, así que todo se compara por minuto.
+- En la corrida de antes con audio compartido, la canción terminó unos 55 s antes de la foto final.
+- La Grabadora de Voz de Samsung no deja captar su audio: se usó YouTube Music.
+- La versión profile del Samsung no escribe en logcat. «Sin TURN credentials refused» se comprobó en el registro del simulador. Para el Samsung vale el supuesto A4: con el relé forzado su enlace quedó en `relay`.
+- El PTT con la pantalla apagada se probó con el botón de audífonos (`KEYCODE_HEADSETHOOK` por `adb`). La voz del Samsung y del simulador fue una voz sintetizada del Mac, porque el navegador no tiene micrófono.
+
+### Decisiones
+
+- Con audio compartido la meta «baja la batería» no se cumple, pero tampoco empeora. Se deja medido y anotado (P486) en lugar de investigarlo aquí, porque la spec deja fuera arreglar fallos.
+
+### Pendientes
+
+- P483: con la pantalla apagada y el relé forzado, el enlace del Samsung con la web cayó 10 s y se rehízo solo.
+- P484: en iOS se pide `captureEvent` a `frecu/wind_filter` cada 2 s sin implementación.
+- P485: en Abierto, la atenuación se soltó hasta 5 s después de la voz.
+- P486: el CPU con audio compartido fue más alto en develop, con la misma carga.
+- Siguen abiertos los pendientes que necesitan dos teléfonos o un iPhone real, o encender y apagar la zona Wi-Fi con la frecu abierta (P379, P380, P406, P408, P409, P410).
