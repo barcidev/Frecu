@@ -102,3 +102,129 @@ Hallazgos:
   - Al concederlo, la tarjeta («Frecu de Jorge · Al aire · esperando a tu grupo», con sus tres botones) aparece en el panel en ese momento.
   - Al cerrar la frecu desaparece.
 - `flutter drive` desinstala la app al terminar (ver [fases.md](fases.md)).
+
+## Batería, voz, notificación y TURN (épica de eficiencia, C9)
+
+Prueba de AC19 de la épica `20261117-eficiencia-seguridad-del-worker-y-diagnostico`, en el mismo SM-S948B, del 2026-12-02 al 2026-12-03.
+
+- Después: develop 9df1f05.
+- Antes: develop 8c3f412, el del 2026-11-17 justo antes del primer commit de la épica. No tiene `setInBackground` (C1) en `libapp.so`.
+- Las dos se compilaron igual: APK profile con `--dart-define=FRECU_CLOUD_URL=https://join.frecu.app`, sin relé forzado, instalado con `adb install -r`.
+- El Worker en producción es la versión 2e9b4cd7 del 2026-11-17, que ya tiene C4 y C5. No se desplegó nada.
+
+### Cómo se mide la batería
+
+1. El Samsung, desenchufado, abre una frecu «Por internet» y entra un invitado web desde el navegador del Mac. El navegador no tiene micrófono, así que el invitado solo escucha. Nadie habla.
+2. Se apaga la pantalla con `adb shell input keyevent KEYCODE_SLEEP` y, 15 s después, se toma la foto inicial:
+   - el tiempo de CPU del proceso de Frecu (utime + stime de `/proc/<pid>/stat`, en ticks de 10 ms);
+   - el contador de carga de `dumpsys battery`, en pasos de 5 mAh.
+3. A los 30 min se toma la foto final, sin encender la pantalla.
+4. Con `dumpsys batterystats --history` se comprueba que nadie encendió la pantalla durante la corrida. No se reinician las estadísticas del sistema.
+
+Dos corridas se descartaron y se repitieron:
+
+- En la primera de develop, el teléfono se usó 16 de los 30 min.
+- En la primera de antes, la pantalla quedó encendida 10 min.
+
+Con la pantalla encendida y Frecu al frente, el CPU de Frecu fue de 385–521 s en 30 min. Con la pantalla apagada fue 10–15 veces menor.
+
+### Batería: 30 min con la pantalla apagada
+
+| | Antes (8c3f412) | Después (9df1f05) | Cambio |
+|---|---|---|---|
+| Duración | 30,0 min | 30,8 min | |
+| CPU de Frecu | 198,9 s (6,6 s/min) | 30,7 s (1,0 s/min) | −85 % |
+| Caída de carga | 85 mAh (2,83 mAh/min) | 45 mAh (1,46 mAh/min) | −48 % |
+| Temperatura | 27,3 → 26,8 °C | 27,5 → 25,5 °C | |
+
+- Hubo un encendido breve en cada corrida:
+  - con develop, 4 s;
+  - con la versión de antes, 37 s en la pantalla de bloqueo.
+- Con develop, la foto final llegó 46 s tarde porque se cayó ADB. Por eso se compara por minuto.
+- Hay una sola corrida por versión y el contador de carga va en pasos de 5 mAh.
+- Por qué baja: la versión de antes envía audio sin parar aunque nadie hable. El invitado web recibió de ella 8,8 MB (94 000 paquetes) en 31 min. Con develop llegaron unos 1 424 paquetes en una hora.
+
+### Batería: 10 min con audio compartido y la pantalla apagada
+
+Se usó la misma frecu «Por internet» con el invitado web. Frecu compartía el audio de YouTube Music, que reproducía una canción local de 11 min al frente. La pantalla estaba apagada. La web recibió la canción a 96 kbps, con nivel 0,43 y 0,3 % de audio ocultado.
+
+| | Antes (8c3f412) | Después (9df1f05) | Cambio |
+|---|---|---|---|
+| Duración | 11,35 min | 10,0 min | |
+| CPU de Frecu | 86,9 s (7,65 s/min) | 138,3 s (13,8 s/min) | +81 % |
+| Caída de carga | 50 mAh (4,41 mAh/min) | 45 mAh (4,49 mAh/min) | igual |
+| Temperatura | 32,0 → 28,6 °C | 31,1 → 28,4 °C | |
+
+- Con audio compartido la batería no baja: la caída de carga es la misma, dentro del paso de 5 mAh.
+- El CPU de Frecu sube, pero con una corrida por versión no se puede atribuir:
+  - Con develop, lo que más gasta es el hilo `AudioRecordJava` de la captura compartida: 66 s, un 9 % de un núcleo.
+  - Esa captura (`FrecuShareAudio.kt`) no cambió entre las dos versiones y no pasa por la cadena de la voz.
+- Problemas en la corrida de antes:
+  - La foto final llegó 80 s tarde porque se cayó ADB.
+  - La canción terminó unos 55 s antes de esa foto.
+  - La pantalla estuvo encendida 26 s (3 veces) entre las dos fotos.
+- En la corrida de develop no se encendió la pantalla.
+- La Grabadora de Voz de Samsung no deja captar su audio: llegaba en silencio. Por eso se usó YouTube Music.
+
+### TURN con relé forzado
+
+Se probó con tres participantes, todos forzados al relé:
+
+- el Samsung, como anfitrión, con un APK de develop que añade `--dart-define=FRECU_FORCE_RELAY=true`;
+- un simulador iOS (iPhone 17 Pro Max, debug) con los mismos dos defines, como invitado de app;
+- el invitado web, con `&relay=1` después del código.
+
+Resultados en la frecu BT5D6S:
+
+- El invitado web obtuvo credenciales (`turn status=200`). Su diagnóstico muestra los dos enlaces, con el Samsung y con el simulador, en `pair=relay/udp(udp)->relay`.
+- El simulador entró con el enlace `frecu://` («EN LÍNEA · 3/6»). Su registro muestra `FRECU_FORCE_RELAY=true` y ningún `TURN credentials refused` ni `Could not fetch TURN`.
+- La voz pasa entre los tres:
+  - con el PTT del Samsung, la web muestra «JORGE · HABLANDO» y el simulador lo ve hablando, con su medidor de salida en movimiento;
+  - con el PTT del simulador, el Samsung muestra «SIM IOS · HABLANDO».
+
+### Voz, indicador, atenuación y tarjeta
+
+Se probó en la misma frecu con relé forzado. Como el navegador no tiene micrófono, la voz del Samsung y del simulador fue una voz sintetizada del Mac (`say` y `afplay`), cerca de ellos.
+
+Voz e indicador:
+
+| Prueba | Pantalla encendida | Pantalla apagada |
+|---|---|---|
+| PTT del Samsung | La web muestra «JORGE · HABLANDO». | Se abre y se cierra con el botón play/pausa de audífonos (`KEYCODE_HEADSETHOOK`, por `adb`). La web muestra «JORGE · HABLANDO» y recibe 7–14 kbps. `dumpsys audio` muestra la grabación `VOICE_COMMUNICATION` «not silenced». |
+| Abierto del Samsung | La web muestra «JORGE · HABLANDO» solo mientras suena la voz y recibe 33–45 kbps (13–16 kbps de ruido del cuarto entre frases). | Igual. |
+
+- En Abierto, la voz del Mac en el simulador pone la tarjeta del Samsung en «Sim iOS · hablando».
+
+Atenuación de la música:
+
+- La música fue YouTube Music, que reproducía un archivo local en el Samsung.
+- Cuando alguien empieza a hablar, Frecu pide el foco con `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` (`req=3`) y lo suelta al callar.
+- El sistema baja la música a 0,2 en 500 ms y la sube al soltar el foco. Pasa igual con el PTT y con el micrófono abierto del simulador.
+- En 15 s de silencio en Abierto no atenuó. Con la voz del Mac, la atenuación se soltó hasta 5 s después de que terminó la voz.
+- Dos efectos del montaje, no de la app:
+  - Con la música alta, el micrófono del Mac la captaba y el simulador en Abierto la tomaba como voz, así que atenuaba sin que nadie hablara.
+  - La vista previa de YouTube Music (abrir un archivo local) se detiene cuando otra app pasa al frente: hay que dejarla al frente.
+
+Tarjeta:
+
+- Muestra «Frecu de Jorge», con «Sim iOS · hablando» mientras habla el simulador y «En línea · 3/6» si nadie habla.
+- Desde la pantalla de bloqueo (Now Bar de One UI) y desde el panel de notificaciones:
+  - «Silenciarme» la cambia a «Silenciado · 3/6» y la web ve a Jorge «SILENCIADO»; «Activar micrófono» lo devuelve.
+  - «Salida de audio» recorre Altavoz → Auricular → reloj Bluetooth → Altavoz.
+  - «Cerrar la frecu» la cierra, y la web muestra «El anfitrión cerró la frecu».
+
+Enlace con la pantalla apagada:
+
+- Con relé forzado y la pantalla apagada desde hacía un minuto, el enlace del Samsung con la web pasó a `disconnected`. A los 10 s pasó a `failed`, y el Samsung lo volvió a ofrecer y quedó conectado en menos de 1 s.
+
+### Lo que no cubre esta prueba
+
+- Hubo un solo teléfono real. El segundo participante fue el simulador iOS o el invitado web.
+  - Sigue pendiente oír la voz entre dos teléfonos.
+  - Sigue pendiente la atenuación en un iPhone, donde la hace el procesado de voz (VPIO).
+  - Sigue pendiente la batería de un invitado Android con la pantalla apagada.
+- El navegador integrado no da micrófono, así que el invitado web solo escuchó. Su PTT no se probó.
+- La versión profile no escribe registros de la app en logcat. Los datos salen del diagnóstico de la web (`?diag=1`), del registro del simulador y de `dumpsys`.
+- La batería se midió en PTT sin hablar. El consumo en micrófono abierto con la pantalla apagada no se midió.
+- AC19 pide otra frecu de 30 min con audio compartido. Se midieron 10 min con cada versión, como acota la spec.
+- No se probó Firebase Crashlytics real, ni encender y apagar la zona Wi-Fi con la frecu abierta.

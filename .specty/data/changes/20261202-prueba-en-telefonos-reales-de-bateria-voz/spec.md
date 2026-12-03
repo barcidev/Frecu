@@ -58,7 +58,7 @@ Comprobar en el Samsung SM-S948B que la épica cumple AC19, con develop al día 
 
 ## Tareas
 
-- [ ] T1: Medir 30 min con la pantalla apagada y 10 min con audio compartido, con develop y con 8c3f412
+- [x] T1: Medir 30 min con la pantalla apagada y 10 min con audio compartido, con develop y con 8c3f412
   - files: docs/rendimiento.md
   - ac: AC1, AC2
   - verify: grep -q 'Batería' docs/rendimiento.md

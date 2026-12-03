@@ -6,6 +6,13 @@
   "branch": "feature/prueba-en-telefonos-reales-de-bateria-voz",
   "baseCommit": "9df1f055fecaa303f8ecc051aff7146e1ba0707c",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3a53a92246ccfc78b4f87a314221982c77dc35de212473d0e0fad177ee17efa6",
+    "at": "2026-12-03T03:33:31.503Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -32,7 +39,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "22e32aaaf1aeed61a890e7e8a0976be90665e1df",
+      "startedAt": "2026-12-03T03:33:31.962Z",
+      "doneAt": "2026-12-03T07:29:08.736Z",
+      "summary": "Batería medida en el Samsung con la pantalla apagada: en 30 min develop gasta −85 % de CPU y −48 % de carga frente a 8c3f412; con audio compartido 10 min la web oye a 96 kbps, la carga queda igual y el CPU sube un 81 % (P486)."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -42,12 +59,5 @@
     "AC": 5,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:3a53a92246ccfc78b4f87a314221982c77dc35de212473d0e0fad177ee17efa6",
-    "at": "2026-12-03T03:33:31.503Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }
