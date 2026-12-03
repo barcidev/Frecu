@@ -271,6 +271,76 @@ class WindSuppressorTests: XCTestCase {
   }
 }
 
+/// Permiso de vibrar con el micrófono abierto (épica 20261202, corte C11):
+/// se fija una vez por sesión de audio, con un centro de avisos propio.
+class HapticsDuringRecordingTests: XCTestCase {
+  /// AC2: varias vibraciones en la misma sesión de audio lo fijan una sola vez.
+  func testAC2_appliesOncePerAudioSession() {
+    var calls = 0
+    let permission = HapticsDuringRecording(center: NotificationCenter()) { calls += 1 }
+    permission.ensure()
+    permission.ensure()
+    permission.ensure()
+    XCTAssertEqual(calls, 1)
+  }
+
+  /// AC2: un cambio de categoría, una interrupción o el reinicio de los
+  /// servicios de medios lo vuelven a fijar; otros cambios de ruta no.
+  func testAC2_reappliesAfterCategoryChangeInterruptionOrReset() {
+    let center = NotificationCenter()
+    var calls = 0
+    let permission = HapticsDuringRecording(center: center) { calls += 1 }
+    permission.ensure()
+
+    postRouteChange(center, reason: .newDeviceAvailable)
+    postRouteChange(center, reason: .oldDeviceUnavailable)
+    permission.ensure()
+    XCTAssertEqual(calls, 1)
+
+    postRouteChange(center, reason: .categoryChange)
+    permission.ensure()
+    permission.ensure()
+    XCTAssertEqual(calls, 2)
+
+    center.post(name: AVAudioSession.interruptionNotification, object: nil)
+    permission.ensure()
+    permission.ensure()
+    XCTAssertEqual(calls, 3)
+
+    center.post(name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+    permission.ensure()
+    permission.ensure()
+    XCTAssertEqual(calls, 4)
+  }
+
+  /// AC2: si fijarlo falla, la vibración siguiente lo reintenta.
+  func testAC2_retriesAfterFailure() {
+    struct Refused: Error {}
+    var calls = 0
+    var refuse = true
+    let permission = HapticsDuringRecording(center: NotificationCenter()) {
+      calls += 1
+      if refuse { throw Refused() }
+    }
+    permission.ensure()
+    refuse = false
+    permission.ensure()
+    permission.ensure()
+    XCTAssertEqual(calls, 2)
+  }
+
+  private func postRouteChange(
+    _ center: NotificationCenter,
+    reason: AVAudioSession.RouteChangeReason
+  ) {
+    center.post(
+      name: AVAudioSession.routeChangeNotification,
+      object: nil,
+      userInfo: [AVAudioSessionRouteChangeReasonKey: reason.rawValue]
+    )
+  }
+}
+
 /// Generador determinista para las pruebas.
 private struct SplitMix {
   private var state: UInt64

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "20261202-onda-sin-desenfoque-por-frame-lib-core-design",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/onda-sin-desenfoque-por-frame-lib-core-design",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:871775fa293ef7f74cd6dae2c6758684425daffea6730370e280b3e6e275a5cc",
+    "at": "2026-12-03T01:23:34.678Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:714e5333eee88363a39dd24a81f27b290bd6bcacff448c4e6ed93862254bdaa3",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:9c2897414ccfa1ceae90a5319c5f6242a2eb79f0eda469d993c98ed5042c36c1",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:10c4af70124f168e9d306c012a7d01890a4e61384816e105872416c0310ef083",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:6c90ea6b081ec7ab31920d8f4c8d7a62cedca5a191765c9ed79ba317adf1c0c8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "2298f75171c28b17be562e81610c0acaf609e615",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:23:35.336Z",
+      "doneAt": "2026-12-03T01:29:36.599Z",
+      "summary": "El halo de la onda es un anillo con RadialGradient que sigue el perfil exacto del desenfoque gaussiano, sin MaskFilter.blur; el aro nítido queda igual. La prueba compara con el pintor de develop a 0,25/0,5/0,75: máx. 2/255.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 1,
+    "T": 1,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-12-03T01:29:55.449Z"
+}

@@ -157,10 +157,11 @@ Una persona comparte con la frecu lo que suena en su teléfono, en un enlace Web
 ### Control de acceso del anfitrión
 
 - Mientras un socket no hizo un `join` aceptado, el servidor ignora todo lo demás que mande; un segundo `join` del mismo socket también se ignora.
+- Un socket (local o del relé) que no hace un `join` aceptado en 10 s se cierra, aunque mande otros mensajes. Al detenerse, el servidor cierra también los que aún no se unieron.
 - El remitente lo pone el servidor: `from` de `offer`, `answer`, `ice`, `share_offer`, `share_answer` y `share_ice`, y `peerId` de `talk_state` y `share_audio`, son siempre el id asignado a ese socket, diga lo que diga el mensaje. Solo se enruta a participantes que ya se unieron.
 - Un `join` con otra `protocolVersion` se rechaza con `rejected(versionMismatch)`.
 - Un `join` con un `term` mayor que el turno del servidor se rechaza con `rejected(stale_term)`: otra persona ya tomó la frecu. Sin `term` (app anterior) entra como hoy.
-- Tras 5 códigos incorrectos desde la misma IP en un minuto, esa IP queda bloqueada hasta que pase el minuto: sus `join` se rechazan con `invalidAccessCode` aunque traigan el código correcto. Cada código incorrecto cierra el socket.
+- Tras 5 códigos incorrectos desde la misma IP en un minuto, esa IP queda bloqueada hasta que pase el minuto: sus `join` se rechazan con `invalidAccessCode` aunque traigan el código correcto. Cada código incorrecto cierra el socket. Las IP cuyos intentos ya pasaron del minuto se olvidan en cada consulta, así que el registro no crece en una frecu larga.
 - El tope sigue en 6 participantes (`rejected(roomFull)`).
 - Abrir una frecu con el servidor de otra aún en marcha lo reinicia: quienes estaban reciben `room_closed` y la nueva usa solo su código.
 
