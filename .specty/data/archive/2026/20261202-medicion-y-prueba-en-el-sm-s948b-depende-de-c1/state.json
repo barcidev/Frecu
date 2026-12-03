@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "20261202-medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
+  "baseCommit": "3fc652576d298989430811a4508dbf21dbfff503",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6b83c275d43c0343cdba48dec70f1f1c33d3d1e4ed935ef66ff83a05a0e0ea20",
+    "at": "2026-12-03T02:18:43.236Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:b9ccc21d4686fe4dc785ac0ce57cf2f948130453db1ea3ad8741f076764d351c",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:f78f9c668f2dd33a03b0030919db0347bed876b140cf7b01c6d80d97395273b6",
+      "decision": "confirmed"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "56a0483c8ebe497555eae697f7c14865b5257e05",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:18:43.671Z",
+      "doneAt": "2026-12-03T02:30:24.009Z",
+      "summary": "Medido en el SM-S948B: onda a Crear frecu 37,8 % → 0,9 % de frames > 16 ms, abrir la frecu 5,0 % → 0,2 %, reposo raster p90 ≤ 2 ms; la hoja Invitar sigue en 5,8 ms p50 (P446). Tabla en docs/rendimiento.md y aviso en docs/fases.md.",
+      "scopeExtra": [
+        "docs/fases.md"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "8cd265fb7f9968503cd717bbba31c75d74f9b1c2",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:30:24.320Z",
+      "doneAt": "2026-12-03T02:46:00.565Z",
+      "summary": "Probado en el SM-S948B con la red de Frecu: PTT, hoja Invitar, los tres botones de la tarjeta y deslizar desde recientes (zona local apagada, tarjeta y sesión fuera, volumen del sistema de vuelta). Falta ver a otra persona hablando (P477 anotado).",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "db23607af75fc5322710814196e18a0ba3b580e7",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:46:01.001Z",
+      "doneAt": "2026-12-03T02:46:07.098Z",
+      "summary": "docs/rendimiento.md con el método, la tabla de antes y después por escena, perf_test.dart y el resultado de la prueba a mano.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 3,
+    "T": 3,
+    "R": 2,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-12-03T02:46:27.525Z"
+}

@@ -161,6 +161,10 @@ class VoiceRepositoryImpl
   /// Permiso, sesión de audio y micrófono de la frecu, una sola vez.
   Future<Result<void>>? _audio;
 
+  /// La voz está en una frecu (o entrando): solo entonces se toca la salida
+  /// de audio del sistema.
+  bool get _inRoom => _meshPeerId != null || _audio != null;
+
   /// Sube al salir de la frecu: lo que estaba en curso se descarta.
   int _epoch = 0;
 
@@ -237,14 +241,7 @@ class VoiceRepositoryImpl
       _iceServers = iceServers;
     }
     // Los enlaces nuevos (también los de quien llega después) los usan.
-    _peerConnection.iceServers = [
-      for (final server in _iceServers)
-        {
-          'urls': server.urls,
-          if (server.username != null) 'username': server.username,
-          if (server.credential != null) 'credential': server.credential,
-        },
-    ];
+    _peerConnection.iceServers = _iceMaps(_iceServers);
     if (localPeerId.isEmpty) return;
     if (localPeerId == _meshPeerId) {
       if (upgradedIce) await _upgradeIceLinks(localPeerId, peerIds);
@@ -281,8 +278,30 @@ class VoiceRepositoryImpl
   }
 
   @override
+  void useIceServers(List<IceServer> iceServers) {
+    if (_meshPeerId == null || iceServers.isEmpty) return;
+    // Sin `setConfiguration`: solo los enlaces que se creen desde ahora.
+    _iceServers = iceServers;
+    _peerConnection.iceServers = _iceMaps(iceServers);
+  }
+
+  /// [servers] como los pide `RTCPeerConnection`.
+  static List<Map<String, dynamic>> _iceMaps(List<IceServer> servers) => [
+    for (final server in servers)
+      {
+        'urls': server.urls,
+        if (server.username != null) 'username': server.username,
+        if (server.credential != null) 'credential': server.credential,
+      },
+  ];
+
+  @override
   Future<void> leaveMesh() async {
     _epoch++;
+    // Ni la reaplicación pendiente ni lo que espera en la cola vuelven a fijar
+    // la ruta después de soltar la sesión.
+    _reapplyRoute?.cancel();
+    _routeTicket++;
     _meshPeerId = null;
     _iceServers = const [];
     _peerConnection.iceServers = const [];
@@ -421,6 +440,7 @@ class VoiceRepositoryImpl
     }
   }
 
+  /// Sin frecu solo se recuerda la ruta: la aplica `_prepareAudio` al entrar.
   @override
   Future<Result<void>> setAudioRoute(AudioRoute route) {
     _reapplyRoute?.cancel();
@@ -430,6 +450,7 @@ class VoiceRepositoryImpl
   }
 
   Future<Result<void>> _enqueueAudioRoute(AudioRoute route) {
+    if (!_inRoom) return Future.value(const Result.success(null));
     final ticket = ++_routeTicket;
     final completer = Completer<Result<void>>();
     _routeQueue = _routeQueue.whenComplete(() async {
@@ -461,6 +482,7 @@ class VoiceRepositoryImpl
   /// misma salida no genera otro cambio, así que no se repite.
   void _reapplyRouteSoon() {
     _reapplyRoute?.cancel();
+    if (!_inRoom) return;
     _reapplyRoute = Timer(const Duration(milliseconds: 250), () {
       unawaited(_enqueueAudioRoute(_activeAudioRoute));
     });

@@ -103,7 +103,7 @@ final class LocationSharingProvider
   }
 }
 
-String _$locationSharingHash() => r'35d8db46907d7c3f4399adfb447ad8ee253ebb66';
+String _$locationSharingHash() => r'cea631d2b8f3d05485ab3ba178da318ae222ec1e';
 
 /// Comparte la ubicación propia (si se activa), recibe la de los demás y
 /// decide quién se quedó atrás. La pantalla de la frecu deja de compartir

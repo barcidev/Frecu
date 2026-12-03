@@ -89,6 +89,10 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   bool _capturing = false;
   bool _starting = false;
   int _sendEpoch = 0;
+
+  /// Sube con cada [stop], también sin captura: un permiso concedido
+  /// después (la frecu ya se cerró) no empieza a compartir.
+  int _stops = 0;
   final Set<String> _senders = {};
   final Set<String> _answered = {};
 
@@ -142,6 +146,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
   bool get _othersShare => _share != null && !_share!.mine;
 
   Future<Result<void>> _begin() async {
+    final stops = _stops;
     if (!await _capture.supported()) {
       return const Result.failure(Failure.audio(message: 'unsupported'));
     }
@@ -149,6 +154,12 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       return const Result.failure(
         Failure.permissionDenied(permission: 'mediaProjection'),
       );
+    }
+    // Mientras se pedía el permiso se cerró la frecu (o se salió de ella):
+    // sin soltar la captura, la frecu siguiente compartiría sin pedirlo.
+    if (stops != _stops || !_signaling.isConnected) {
+      await _capture.stop();
+      return const Result.failure(Failure.network());
     }
     // Mientras se pedía el permiso empezó a compartir otra persona.
     if (_othersShare) {
@@ -221,6 +232,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
 
   @override
   Future<void> stop() async {
+    _stops++;
     if (!_capturing) return;
     if (_signaling.isConnected) {
       _signaling.send(
@@ -514,6 +526,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
 
   /// Deja de compartir y de escuchar.
   Future<void> dispose() async {
+    _stops++;
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }

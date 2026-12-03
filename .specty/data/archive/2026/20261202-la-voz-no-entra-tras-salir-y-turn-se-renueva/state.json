@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "id": "20261202-la-voz-no-entra-tras-salir-y-turn-se-renueva",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/la-voz-no-entra-tras-salir-y-turn-se-renueva",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ece7b42fbf8b80576e6e5e4f1d54d99a1f0bc0c920296adcd0f283961e96327a",
+    "at": "2026-12-03T01:25:18.457Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "8 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4c4c6c472f568f8c8c31772638a42c30e117c2b57e5e13d8ca4fb15c7b8cb11d",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:25d65285d1505ff8156e8e2fbc4438754758bb12f51f7e458b0408278ce76e9d",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:c6926f5f6d3cee22ca19525dce9bb803f92d292df27d5916503c4b5e41817781",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:cb9d65363329dad5fa7813c5e180ead2ddfd78cd808c57d87738e72bb8d33e85",
+      "decision": "implicit"
+    },
+    "A5": {
+      "hash": "sha256:5231d96cdb65fe6fd901a757e5ff22b1ec0ce173bcd6e5d53743f495fe2305b9",
+      "decision": "implicit"
+    },
+    "A6": {
+      "hash": "sha256:0b76200e66f7c3320efe48e83a1d177ed9795f2049d8fe64e84df6d05640d4f8",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "36a4ea05bb9886f6d9004e3449f70eac31b70c40",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:25:19.186Z",
+      "doneAt": "2026-12-03T01:29:18.792Z",
+      "summary": "prepareMedia completa la espera (_mediaSettled) de su propia frecu, capturada antes de esperar; prueba con micrófonos que tardan",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "7aaf62641728201b2db8c7a03d22a66e0a2a5694",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:29:20.362Z",
+      "doneAt": "2026-12-03T01:34:22.716Z",
+      "summary": "RoomNotifier lleva una sesión de voz (_voiceSession) que suben _joinVoice y _leaveVoice; tras el fetch de TURN y tras watchParticipants().first sale si cambió o !ref.mounted, y relee localParticipantId antes de joinMesh",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "8ee9ba97fe43c27b518c3669751d4132e9c337fe",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:34:23.059Z",
+      "doneAt": "2026-12-03T01:48:45.713Z",
+      "summary": "VoiceRepository.useIceServers cambia los ICE solo para enlaces nuevos; RoomNotifier renueva TURN cada 3,5 h y en cada welcome por internet, y descarta respuestas sin TURN o de otra sesión (pruebas con reloj falso)",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 6,
+    "AC": 9,
+    "T": 3,
+    "R": 3
+  },
+  "closingSubmittedAt": "2026-12-03T01:49:22.764Z",
+  "integration": {
+    "target": "develop",
+    "commit": "0c6703e256ec5e22952799fce70cc2c9da8bb3c8",
+    "reason": "conflicts",
+    "conflicts": [
+      "lib/features/room/presentation/providers/room_provider.g.dart"
+    ],
+    "paths": [
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuHaptics.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuMediaSession.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/FrecuWifi.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/HotspotNetworkDetector.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/LocalHotspot.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/MainActivity.kt",
+      "android/app/src/main/kotlin/com/frecu/frecu/VolumePtt.kt",
+      "docs/fases.md",
+      "docs/plataforma.md",
+      "docs/protocolo.md",
+      "integration_test/perf_test.dart",
+      "ios/Podfile.lock",
+      "ios/Runner/AppDelegate.swift",
+      "ios/RunnerTests/RunnerTests.swift",
+      "lib/app/intro/frecu_intro.dart",
+      "lib/core/design/motion/fr_transitions.dart",
+      "lib/core/design/widgets/fr_scaffold.dart",
+      "lib/features/location/presentation/providers/location_provider.dart",
+      "lib/features/location/presentation/providers/location_provider.g.dart",
+      "lib/features/room/data/datasources/peer_connection_datasource.dart",
+      "lib/features/room/data/datasources/signaling_connection.dart",
+      "lib/features/room/data/datasources/signaling_server_datasource.dart",
+      "lib/features/room/data/repositories/voice_repository_impl.dart",
+      "lib/features/room/domain/repositories/voice_repository.dart",
+      "lib/features/room/presentation/providers/room_provider.dart",
+      "lib/features/room/presentation/providers/room_provider.g.dart",
+      "lib/features/room/presentation/widgets/invite_sheet.dart",
+      "lib/features/room/presentation/widgets/mic_control_section.dart",
+      "lib/features/share_audio/data/repositories/share_audio_repository_impl.dart",
+      "test/app/intro_rebuilds_test.dart",
+      "test/core/design/motion/fr_wave_ring_test.dart",
+      "test/core/design/widgets/fr_backdrop_grain_test.dart",
+      "test/core/design/widgets/fr_details_test.dart",
+      "test/features/location/presentation/location_sharing_test.dart",
+      "test/features/room/data/code_guard_test.dart",
+      "test/features/room/data/foreground_service_datasource_test.dart",
+      "test/features/room/data/media_settled_test.dart",
+      "test/features/room/data/signaling_join_deadline_test.dart",
+      "test/features/room/data/turn_renewal_voice_test.dart",
+      "test/features/room/data/wind_features_test.dart",
+      "test/features/room/presentation/audio_route_bars_test.dart",
+      "test/features/room/presentation/invite_qr_paint_once_test.dart",
+      "test/features/room/presentation/turn_renewal_test.dart",
+      "test/features/room/presentation/voice_join_race_test.dart",
+      "test/features/share_audio/data/share_audio_fakes.dart",
+      "test/features/share_audio/data/share_audio_sender_test.dart",
+      "test_driver/perf_driver.dart"
+    ],
+    "at": "2026-12-03T01:58:27.987Z",
+    "resolved": {
+      "commit": "62c3795",
+      "at": "2026-12-03T02:00:24.167Z"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "20261202-ruta-de-audio-solo-dentro-de-una-frecu-depende",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/ruta-de-audio-solo-dentro-de-una-frecu-depende",
+  "baseCommit": "17e713d7afbd6c13b69218796eb2a3a83e009acf",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:32d078a1af3e69588f46b3b5ed85854537ec5596d59012aff3d06d75c8405a54",
+    "at": "2026-12-03T02:05:32.793Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "S",
+    "score": 4,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c71b4a9722e771428e61fc84631450a21aa439f963114145468051e1cf24aef3",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:94def94767f0b8dd1e65b2f3e7b25face063e40998ff833b2207e1518f28670d",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:7e172d9e4662189a9272ce9c283a861afc4e546c738a2c731796bc39db6e05ef",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:0fb6241db042d5dd8920cb8cee9b39ef783f79f1acacd94fab0ac18c0320ed6d",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "5ff9a5c10ba9ff1573521195a2bbc357c2fc0e98",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:05:33.208Z",
+      "doneAt": "2026-12-03T02:08:14.742Z",
+      "summary": "La ruta de audio solo se aplica dentro de una frecu (_inRoom); fuera se recuerda y _prepareAudio la aplica al entrar. leaveMesh cancela _reapplyRoute y sube _routeTicket. Prueba nueva; F13/reloj y AC1 de setAudioRoute entran antes a la frecu",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 10,
+    "T": 1,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-12-03T02:08:35.957Z"
+}

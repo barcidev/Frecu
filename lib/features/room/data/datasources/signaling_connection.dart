@@ -65,7 +65,11 @@ abstract final class RejectReason {
 /// dirección en [lockout], esa dirección queda bloqueada hasta que pase.
 class CodeGuard {
   /// Crea el bloqueo con su umbral y su duración.
-  CodeGuard({required this.maxAttempts, required this.lockout});
+  CodeGuard({
+    required this.maxAttempts,
+    required this.lockout,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   /// Códigos incorrectos que se toleran desde una misma dirección.
   final int maxAttempts;
@@ -73,29 +77,43 @@ class CodeGuard {
   /// Tiempo que una dirección queda bloqueada tras agotar los intentos.
   final Duration lockout;
 
+  /// Reloj del bloqueo (`DateTime.now`, salvo en pruebas).
+  final DateTime Function() _now;
+
   final Map<String, List<DateTime>> _failed = {};
 
+  /// Direcciones con intentos fallidos aún vigentes.
+  int get trackedAddresses => _failed.length;
+
   /// Si [address] no está bloqueada y trae el código [expected]; si trae
-  /// otro, cuenta el intento.
+  /// otro, cuenta el intento. Antes olvida los intentos vencidos de todas
+  /// las direcciones, para que el registro no crezca en una frecu larga.
   bool admits(String? address, String code, {required String expected}) {
+    _prune();
     if (_isLockedOut(address)) {
       AppLogger.w('Too many wrong access codes from $address');
       return false;
     }
     if (code == expected) return true;
-    if (address != null) (_failed[address] ??= []).add(DateTime.now());
+    if (address != null) (_failed[address] ??= []).add(_now());
     return false;
   }
 
   /// Olvida los intentos (frecu nueva).
   void clear() => _failed.clear();
 
+  /// Quita los intentos anteriores a [lockout] y las direcciones sin
+  /// intentos vigentes.
+  void _prune() {
+    final since = _now().subtract(lockout);
+    _failed.removeWhere((_, attempts) {
+      attempts.removeWhere((at) => at.isBefore(since));
+      return attempts.isEmpty;
+    });
+  }
+
   bool _isLockedOut(String? address) {
     if (address == null) return false;
-    final attempts = _failed[address];
-    if (attempts == null) return false;
-    final since = DateTime.now().subtract(lockout);
-    attempts.removeWhere((at) => at.isBefore(since));
-    return attempts.length >= maxAttempts;
+    return (_failed[address]?.length ?? 0) >= maxAttempts;
   }
 }

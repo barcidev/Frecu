@@ -26,6 +26,12 @@ abstract interface class VoiceRepository {
     List<IceServer> iceServers = const [],
   });
 
+  /// Renueva los STUN y TURN de la frecu activa por [iceServers]: los usan
+  /// los enlaces que se creen desde ahora (al reconectar, alguien que llega,
+  /// la toma de la frecu); los vivos siguen sin renegociar. Fuera de una
+  /// frecu, o con la lista vacía, no hace nada.
+  void useIceServers(List<IceServer> iceServers);
+
   /// Sale de la malla: cierra los enlaces, suelta el micrófono y la sesión
   /// de audio, deja de transmitir y olvida quién habla.
   Future<void> leaveMesh();

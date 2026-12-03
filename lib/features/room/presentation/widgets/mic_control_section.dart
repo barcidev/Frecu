@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/core/design/fr_theme.dart';
@@ -287,7 +288,7 @@ class AudioRoutePill extends StatelessWidget {
                 ),
               ),
             ),
-            _RouteBars(active: active),
+            _RouteBars(key: const Key('audio_route_bars'), active: active),
             FrIcon(FrIcons.down, size: 16, color: c.tx3),
           ],
         ),
@@ -298,10 +299,45 @@ class AudioRoutePill extends StatelessWidget {
 
 /// Tres barras de 3 × 14 (`.bars`): suben y bajan mientras llega audio y
 /// quedan al 30 % en `tx4` en reposo o con movimiento reducido.
+///
+/// Animadas, el bucle solo las repinta (detrás de su `RepaintBoundary`), sin
+/// reconstruir widgets en cada tic.
 class _RouteBars extends StatelessWidget {
-  const _RouteBars({required this.active});
+  const _RouteBars({required this.active, super.key});
 
   final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fr.colors;
+    if (!active || context.reduceMotion) {
+      return CustomPaint(
+        size: _RouteBarsPainter.size,
+        painter: _RouteBarsPainter(color: active ? c.signalFg : c.tx4),
+      );
+    }
+    return RepaintBoundary(
+      child: FrLoop(
+        builder: (context, seconds) => CustomPaint(
+          size: _RouteBarsPainter.size,
+          painter: _RouteBarsPainter(color: c.signalFg, seconds: seconds),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pinta las tres barras de [_RouteBars], apoyadas abajo y separadas 2 px;
+/// con [seconds] van y vuelven, sin él quedan al 30 %.
+class _RouteBarsPainter extends CustomPainter {
+  _RouteBarsPainter({required this.color, this.seconds})
+    : super(repaint: seconds);
+
+  /// Tres barras de 3 px con 2 px entre ellas, de 14 px de alto.
+  static const Size size = Size(3 * _width + 2 * _gap, 14);
+
+  static const double _width = 3;
+  static const double _gap = 2;
 
   /// Duración y desfase de cada barra (`.bars i`).
   static const List<(double, double)> _timing = [
@@ -310,21 +346,8 @@ class _RouteBars extends StatelessWidget {
     (1.1, -0.6),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fr.colors;
-    if (!active || context.reduceMotion) {
-      return _bars([0.3, 0.3, 0.3], active ? c.signalFg : c.tx4);
-    }
-    return FrLoop(
-      builder: (context, seconds) => ValueListenableBuilder<double>(
-        valueListenable: seconds,
-        builder: (context, time, _) => _bars([
-          for (final (period, delay) in _timing) _height(time, period, delay),
-        ], c.signalFg),
-      ),
-    );
-  }
+  final Color color;
+  final ValueListenable<double>? seconds;
 
   /// Alto de 25 % a 100 % que va y vuelve en [period] segundos.
   static double _height(double time, double period, double delay) {
@@ -334,23 +357,29 @@ class _RouteBars extends StatelessWidget {
     return 0.25 + 0.75 * eased;
   }
 
-  Widget _bars(List<double> heights, Color color) => SizedBox(
-    height: 14,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 2,
-      children: [
-        for (final height in heights)
-          Container(
-            width: 3,
-            height: 14 * height,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(2),
-            ),
+  @override
+  void paint(Canvas canvas, Size size) {
+    final time = seconds?.value;
+    final paint = Paint()..color = color;
+    for (final (i, (period, delay)) in _timing.indexed) {
+      final scale = time == null ? 0.3 : _height(time, period, delay);
+      final height = size.height * scale;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            i * (_width + _gap),
+            size.height - height,
+            _width,
+            height,
           ),
-      ],
-    ),
-  );
+          const Radius.circular(2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RouteBarsPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.seconds != seconds;
 }

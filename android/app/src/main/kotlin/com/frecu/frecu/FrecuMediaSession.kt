@@ -33,6 +33,15 @@ object FrecuMediaSession {
     private var player = false
 
     /**
+     * Lo último que se le mandó a la sesión. El reloj de Dart refresca la
+     * tarjeta cada segundo: lo que no cambió no se vuelve a mandar (la
+     * carátula viaja a SystemUI con cada `setMetadata`).
+     */
+    private var shownText: PlayerText? = null
+    private var shownButtons: List<RoomButton>? = null
+    private var shownActivity: PendingIntent? = null
+
+    /**
      * Botones del reproductor y de los audífonos, por id (`mic`, `route`,
      * `leave`…). Lo atiende el servicio de la frecu.
      */
@@ -56,24 +65,42 @@ object FrecuMediaSession {
 
     /** Lo que abre la tarjeta al tocarla. */
     fun setActivity(intent: PendingIntent) {
-        session?.setSessionActivity(intent)
+        val current = session ?: return
+        if (intent === shownActivity) return
+        current.setSessionActivity(intent)
+        shownActivity = intent
     }
 
     /**
      * Muestra la frecu en el reproductor: [title] y [subtitle] como título y
      * artista, [art] como carátula (sin duración: no hay barra de progreso) y
-     * [buttons] como acciones propias, con sus íconos.
+     * [buttons] como acciones propias, con sus íconos. Solo manda lo que
+     * cambió desde la vez anterior.
      */
     fun show(title: String, subtitle: String, note: String?, art: Bitmap?, buttons: List<RoomButton>) {
         val current = session ?: return
         if (!player) return
-        val metadata = MediaMetadataCompat.Builder()
-            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle)
-        if (note != null) metadata.putString(MediaMetadataCompat.METADATA_KEY_ALBUM, note)
-        if (art != null) metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
-        current.setMetadata(metadata.build())
-        current.setPlaybackState(state(buttons))
+        val text = PlayerText(title, subtitle, note, art)
+        if (text != shownText) {
+            val metadata = MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle)
+            if (note != null) metadata.putString(MediaMetadataCompat.METADATA_KEY_ALBUM, note)
+            if (art != null) metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
+            current.setMetadata(metadata.build())
+            shownText = text
+        }
+        if (buttons != shownButtons) {
+            current.setPlaybackState(state(buttons))
+            shownButtons = buttons
+        }
+    }
+
+    /** Lo mandado ya no está en la sesión: lo próximo va entero. */
+    private fun forget() {
+        shownText = null
+        shownButtons = null
+        shownActivity = null
     }
 
     private fun sync(context: Context) {
@@ -93,6 +120,7 @@ object FrecuMediaSession {
         if (!player) {
             current.setMetadata(null)
             current.setPlaybackState(state(emptyList()))
+            forget()
         }
     }
 
@@ -123,6 +151,7 @@ object FrecuMediaSession {
             setPlaybackState(state(emptyList()))
             isActive = true
         }
+        forget()
         session = created
         return created
     }
@@ -133,6 +162,7 @@ object FrecuMediaSession {
             release()
         }
         session = null
+        forget()
     }
 
     private val callback = object : MediaSessionCompat.Callback() {
@@ -163,6 +193,12 @@ object FrecuMediaSession {
         }
     }
 }
+
+/**
+ * Texto y carátula del reproductor. [art] compara por instancia (`Bitmap` no
+ * redefine `equals`): la misma carátula, ya decodificada, es la misma.
+ */
+private data class PlayerText(val title: String, val subtitle: String, val note: String?, val art: Bitmap?)
 
 /** Botón de la frecu: [id] para la app, [label] accesible e [icon] dibujable. */
 data class RoomButton(val id: String, val label: String, val icon: Int)

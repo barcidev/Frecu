@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "20261202-lo-que-c4-no-abarco-por-el-limite-de-2-modulos",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/lo-que-c4-no-abarco-por-el-limite-de-2-modulos",
+  "baseCommit": "17e713d7afbd6c13b69218796eb2a3a83e009acf",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:0ca4ab290fa9521e5a9748af602c762f44c2f21484c8039f9a3ce2ad3cd621e5",
+    "at": "2026-12-03T02:09:27.073Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 7,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:df8a94e77fa8454b166bbdb67a2adac499df9d7e4510353a5436a9343edf8b8a",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:fb3bb7ede02d2ad32e5e35bda062fdd1e92a0715ebb54023a60baffa6b08f444",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:95e85b8706da5df2b72bf625ac3e3e58cf6836983d9bbfb523306a518d51f8c5",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:f2778ce84295808ded1487f318a5e80a7be9c9aa59150fc652e73c5d4ad5f26e",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "b4eaffc84e604dd2163e0d1e8862772607b8f14c",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:09:27.819Z",
+      "doneAt": "2026-12-03T02:13:47.945Z",
+      "summary": "La hoja y las franjas del audio compartido vigilan con select solo lo que pintan; el nivel va por un ValueNotifier que solo repinta el medidor (OwnSharedAudioStrip recibe levels; level es getter).",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "b911a9a58abf443a3f6bf955db3e6c758e617e11",
+      "attempts": 1,
+      "startedAt": "2026-12-03T02:13:48.278Z",
+      "doneAt": "2026-12-03T02:14:33.124Z",
+      "summary": "La transición de FrSheetRoute usa MediaQuery.paddingOf, viewPaddingOf y viewInsetsOf: otro cambio del MediaQuery ya no la reconstruye y la hoja se coloca igual.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 3,
+    "T": 2,
+    "R": 2
+  },
+  "closingSubmittedAt": "2026-12-03T02:15:05.458Z"
+}
