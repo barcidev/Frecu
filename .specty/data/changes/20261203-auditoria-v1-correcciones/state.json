@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261203-auditoria-v1-correcciones",
+  "kind": "epic",
+  "phase": "implementing",
+  "branch": "bugfix/auditoria-v1-correcciones",
+  "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9ada9afb2978ee9238376d7d19d3aef50499afa5c1f8e3dc23d33036122ca767",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:79d6543749ae80381146573080ae5fec07b6c2704f65649386634417c69499ba",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:a3c56ab9593993fe74bccd6360303ff210d49ab5577aa35c0cfa4e2b142619ec",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:050770e97edd83dc1ec5fee799e5ceaaf902a26354e615b8fd0a4f3c88ddfc33",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 13,
+    "C": 5,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:1d558ec18b1a3ab5c289442dfac279188878439188151ff6999b90124d193b70",
+    "at": "2026-12-03T10:24:06.256Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
