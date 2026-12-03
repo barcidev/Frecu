@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261202-prueba-en-telefonos-reales-de-bateria-voz",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/prueba-en-telefonos-reales-de-bateria-voz",
+  "baseCommit": "9df1f055fecaa303f8ecc051aff7146e1ba0707c",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:2ba666ab9f5e8610aebd3e6b1a00e1a1a727c4eb40f9a12cc96b5f03a7305e85",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:4e50913312379a9f293c37d614916fe715ae2bb2dc52fae41870f8a08fcd57ad",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:475494d38847e03f5c9e3a4ddfe7107f8fdcc10a991afdcd4192bc4d396cbfa7",
+      "decision": "confirmed"
+    },
+    "A4": {
+      "hash": "sha256:2b576b3135ab445de1664590608ba8df72953b2b4a088fc1bb4daffeb5c037b0",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 5,
+    "T": 3,
+    "R": 3
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:3a53a92246ccfc78b4f87a314221982c77dc35de212473d0e0fad177ee17efa6",
+    "at": "2026-12-03T03:33:31.503Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
