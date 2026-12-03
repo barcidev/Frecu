@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261203-c9-lobby-http-version",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c9-lobby-http-version",
   "baseCommit": "f53c78dc4883fc933e1192f23dc4db46f338d46e",
   "revision": 1,
@@ -38,12 +38,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 3,
       "baseCommit": "6141f438bcd12e30a5e91a232115940dfc1c04e9",
+      "attempts": 3,
       "startedAt": "2026-12-03T11:00:03.961Z",
       "doneAt": "2026-12-03T17:38:54.087Z",
-      "summary": "Tope de 64 KB en lectura HTTP, cabecera X-Frecu-App-Version cacheada y manejo de 426 en InviteAliasDataSource con pruebas unitarias"
+      "summary": "Tope de 64 KB en lectura HTTP, cabecera X-Frecu-App-Version cacheada y manejo de 426 en InviteAliasDataSource con pruebas unitarias",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "88ca30f9df39ef25d1c38928554426502afab315",
+      "startedAt": "2026-12-03T17:38:54.452Z",
+      "doneAt": "2026-12-03T17:42:16.253Z",
+      "summary": "Mapeado Failure.versionMismatch() al toast en LobbyPage y verificada la suite completa"
     }
   },
   "pending": {

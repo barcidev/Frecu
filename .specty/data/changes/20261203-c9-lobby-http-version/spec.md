@@ -54,7 +54,7 @@ Corregir los hallazgos PERF-002 (tope de 64 KB al leer el cuerpo HTTP) y FUNC-00
   - files: lib/features/lobby/domain/repositories/invite_alias_lookup.dart, lib/features/lobby/data/datasources/invite_alias_datasource.dart, test/features/lobby/data/invite_alias_datasource_test.dart
   - ac: AC1, AC2, AC3, AC4
   - verify: flutter analyze && flutter test test/features/lobby/data/invite_alias_datasource_test.dart
-- [ ] T2: Mapear `Failure.versionMismatch()` en `LobbyPage` y verificar la suite completa
+- [x] T2: Mapear `Failure.versionMismatch()` en `LobbyPage` y verificar la suite completa
   - files: lib/features/lobby/presentation/pages/lobby_page.dart, test/features/lobby/presentation/invite_https_link_test.dart
   - ac: AC4
   - verify: flutter analyze && flutter test

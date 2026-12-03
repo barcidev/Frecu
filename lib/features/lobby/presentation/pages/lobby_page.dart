@@ -130,10 +130,11 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
   }
 
   /// Por qué no se pudo abrir el enlace: la frecu ya no está al aire, no
-  /// hay internet o al enlace le falta el código.
+  /// hay internet, la versión es incompatible o al enlace le falta el código.
   static String _linkFailure(Failure failure) => failure.maybeWhen(
     hostUnreachable: () => t.lobby.join.link.offAir,
     network: (_) => t.lobby.join.link.unreachable,
+    versionMismatch: () => t.lobby.join.versionMismatch,
     orElse: () => t.lobby.join.link.missingCode,
   );
 
