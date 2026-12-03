@@ -53,7 +53,7 @@ El servidor de señalización del anfitrión deja de acumular conexiones y direc
   - files: lib/features/room/data/datasources/signaling_server_datasource.dart, test/features/room/data/signaling_join_deadline_test.dart, docs/protocolo.md
   - ac: AC1, AC2, AC3
   - verify: flutter test test/features/room/data/signaling_join_deadline_test.dart test/features/room/data/signaling_server_test.dart test/features/room/data/signaling_access_test.dart test/features/room/data/host_probe_test.dart
-- [ ] T2: Poda de `CodeGuard` con reloj inyectable, con sus pruebas
+- [x] T2: Poda de `CodeGuard` con reloj inyectable, con sus pruebas
   - files: lib/features/room/data/datasources/signaling_connection.dart, test/features/room/data/code_guard_test.dart, docs/protocolo.md
   - ac: AC4
   - verify: flutter test test/features/room/data/code_guard_test.dart test/features/room/data/signaling_access_test.dart test/features/room/data/host_probe_test.dart

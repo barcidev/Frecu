@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-servidor-local-con-plazo-para-el-join-y-poda-de",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/servidor-local-con-plazo-para-el-join-y-poda-de",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -42,12 +42,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "07248476cb08360b77d608813b43d1000eeb0524",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:22:07.383Z",
       "doneAt": "2026-12-03T01:28:38.947Z",
-      "summary": "Cada conexión de accept tiene un plazo joinTimeout (10 s) para su join aceptado; si vence, se cierra. stop() cancela esos plazos y cierra las conexiones sin join. Prueba signaling_join_deadline_test.dart (AC1–AC3) y nota en docs/protocolo.md."
+      "summary": "Cada conexión de accept tiene un plazo joinTimeout (10 s) para su join aceptado; si vence, se cierra. stop() cancela esos plazos y cierra las conexiones sin join. Prueba signaling_join_deadline_test.dart (AC1–AC3) y nota en docs/protocolo.md.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "4cfd5e9e7e917502995e7aafa2626583e0c129e1",
+      "startedAt": "2026-12-03T01:28:39.830Z",
+      "doneAt": "2026-12-03T01:34:09.782Z",
+      "summary": "CodeGuard recibe un reloj inyectable, poda en cada admits los intentos vencidos y las direcciones sin intentos, y expone trackedAddresses. Prueba code_guard_test.dart (AC4) con reloj falso y nota en docs/protocolo.md."
     }
   },
   "pending": {
