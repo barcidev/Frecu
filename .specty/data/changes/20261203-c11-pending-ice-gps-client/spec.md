@@ -42,7 +42,7 @@ Acotar en memoria la cola `_pendingIceCandidates` a 128 entradas por par en `Pee
 
 ## Tareas
 
-- [ ] T1: Acotar `_pendingIceCandidates` a 128, validar GPS en `LocationRepositoryImpl` y proteger `CompassPoint.of` con pruebas y verificacion completa
+- [x] T1: Acotar `_pendingIceCandidates` a 128, validar GPS en `LocationRepositoryImpl` y proteger `CompassPoint.of` con pruebas y verificacion completa
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, lib/features/location/data/repositories/location_repository_impl.dart, lib/features/location/domain/entities/geo_point.dart, test/features/room/data/peer_connection_datasource_test.dart, test/features/location/data/location_repository_test.dart, test/features/location/domain/geo_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze && flutter test

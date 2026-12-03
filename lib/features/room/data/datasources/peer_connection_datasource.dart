@@ -510,12 +510,16 @@ class PeerConnectionDataSource {
     await _flushPendingIce(from, pc);
   }
 
+  /// Máximo de candidatos ICE en cola por par antes de fijar SDP remoto.
+  static const int maxPendingIceCandidates = 128;
+
   Future<void> _handleIce(String from, RTCIceCandidate candidate) async {
     final pc = _peerConnections[from];
     if (pc != null && _hasRemoteDescription.contains(from)) {
       await pc.addCandidate(candidate);
     } else {
-      (_pendingIceCandidates[from] ??= []).add(candidate);
+      final queue = _pendingIceCandidates[from] ??= [];
+      if (queue.length < maxPendingIceCandidates) queue.add(candidate);
     }
   }
 

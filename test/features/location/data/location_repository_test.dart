@@ -125,4 +125,34 @@ void main() {
       expect(foreground.locationTypes, [true, false]);
     },
   );
+
+  test('AC2: ignora coordenadas no finitas o fuera de rango sin romper el '
+      'mapa de pares', () async {
+    final seen = <Map<String, GeoPoint>>[];
+    final sub = repository.watchPeers().listen(seen.add);
+    await flush();
+
+    incoming
+      ..add(const SignalingMessage.position(peerId: 'ana', lat: 4.6, lon: -74))
+      ..add(
+        const SignalingMessage.position(
+          peerId: 'bad1',
+          lat: double.infinity,
+          lon: 0,
+        ),
+      )
+      ..add(
+        const SignalingMessage.position(
+          peerId: 'bad2',
+          lat: double.nan,
+          lon: 0,
+        ),
+      )
+      ..add(const SignalingMessage.position(peerId: 'bad3', lat: 95, lon: 0))
+      ..add(const SignalingMessage.position(peerId: 'bad4', lat: 0, lon: -181));
+    await flush();
+
+    expect(seen.last, {'ana': const GeoPoint(lat: 4.6, lon: -74)});
+    await sub.cancel();
+  });
 }

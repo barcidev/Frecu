@@ -39,6 +39,12 @@ void main() {
       expect(CompassPoint.of(225), CompassPoint.sw);
       expect(CompassPoint.of(350), CompassPoint.n);
     });
+
+    test('AC3: CompassPoint.of devuelve norte ante NaN o infinito', () {
+      expect(CompassPoint.of(double.nan), CompassPoint.n);
+      expect(CompassPoint.of(double.infinity), CompassPoint.n);
+      expect(CompassPoint.of(double.negativeInfinity), CompassPoint.n);
+    });
   });
 
   group('BehindTracker', () {

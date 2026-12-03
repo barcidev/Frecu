@@ -70,7 +70,9 @@ enum CompassPoint {
   /// Noroeste.
   nw;
 
-  /// Rumbo más cercano a [degrees] (0 = norte).
-  static CompassPoint of(double degrees) =>
-      values[((degrees % 360) / 45).round() % values.length];
+  /// Rumbo más cercano a [degrees] (0 = norte); ante valores no finitos
+  /// devuelve [CompassPoint.n].
+  static CompassPoint of(double degrees) => degrees.isFinite
+      ? values[((degrees % 360) / 45).round() % values.length]
+      : CompassPoint.n;
 }
