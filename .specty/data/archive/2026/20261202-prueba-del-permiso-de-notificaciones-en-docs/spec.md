@@ -17,3 +17,9 @@ kind: quick
 - [x] T1: Actualizar el hallazgo del permiso de notificaciones con la prueba tras P477
   - files: docs/rendimiento.md
   - verify: grep -q 'P477' docs/rendimiento.md
+
+## Cierre
+
+### Resumen
+
+Hallazgo del permiso de notificaciones en docs/rendimiento.md marcado como resuelto por P477, con su prueba en el SM-S948B: diálogo al abrir la frecu y tarjeta al concederlo.

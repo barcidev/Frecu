@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-prueba-del-permiso-de-notificaciones-en-docs",
   "kind": "quick",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/prueba-del-permiso-de-notificaciones-en-docs",
   "baseCommit": "1c975a869855004d5e82c3ce7a71cb3a1387f06f",
   "revision": 1,
@@ -25,12 +25,12 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "e699171e3b576b1d804c754b437bf66c7ee442c7",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:24:52.358Z",
       "doneAt": "2026-12-03T03:24:56.409Z",
-      "summary": "Hallazgo del permiso de notificaciones en docs/rendimiento.md marcado como resuelto por P477, con su prueba en el SM-S948B: diálogo al abrir la frecu y tarjeta al concederlo."
+      "summary": "Hallazgo del permiso de notificaciones en docs/rendimiento.md marcado como resuelto por P477, con su prueba en el SM-S948B: diálogo al abrir la frecu y tarjeta al concederlo.",
+      "scopeExtra": []
     }
   },
   "pending": {
