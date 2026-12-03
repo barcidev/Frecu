@@ -126,6 +126,24 @@ void main() {
       expect(calls.length, 2);
     });
 
+    test('AC3: parar el servicio quita la ubicación: la frecu siguiente '
+        'arranca sin el tipo location', () async {
+      await service.startService(
+        roomName: 'Ruta 40',
+        status: ForegroundStatus.connected,
+      );
+      await service.setLocationActive(active: true);
+      await service.stopService();
+      expect(service.locationActive, isFalse);
+
+      await service.startService(
+        roomName: 'Ruta 41',
+        status: ForegroundStatus.connected,
+      );
+      expect(calls.last.$1, 'start');
+      expect(args(calls.length - 1)['location'], isFalse);
+    });
+
     test('sin servicio nativo (pruebas, iOS) no llama a nadie', () async {
       final quiet = ForegroundServiceDataSource();
       expect(quiet.isAvailable, isFalse);

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "20261202-el-audio-compartido-y-la-ubicacion-no-pasan-a",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "feature/el-audio-compartido-y-la-ubicacion-no-pasan-a",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cc34d286bc606b1a08057f4661f90ac57639d00c087c87174ec4f7964a752648",
+    "at": "2026-12-03T01:22:14.399Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9f6a64c1ef6cb95476c86a61628c5cf56166f782941e4584b0c69157d15114fe",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:2d0302a72738fbc7ac1f71c5de016d7f2905e4f67d78ba46d682bea4bb2f91a6",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:ef5d7c66a26cbb4f570b681777cc5d05536bad6a51733dd85a5ea16269b68486",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "cca400cd7c68860d381e83cd3e9d30c218c1432d",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:22:14.956Z",
+      "doneAt": "2026-12-03T01:28:43.783Z",
+      "summary": "_stops sube en cada stop(); si cambió mientras se pedía el permiso o la señalización no está conectada al conceder, se suelta la captura y start falla sin marcar _capturing (la frecu siguiente no retoma nada). Pruebas AC1 con permiso que espera.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "6960bb74fd934a4d1d9ce103b03961313b987c28",
+      "attempts": 1,
+      "startedAt": "2026-12-03T01:28:44.634Z",
+      "doneAt": "2026-12-03T01:34:19.257Z",
+      "summary": "LocationSharing: _stops sube en cada stop(); setSharing(on: true) exige frecu y el mismo contador antes del permiso, antes de startSharing y después (si no, stopSharing y failed). Pruebas AC2/AC3; .g.dart regenerados.",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "closingSubmittedAt": "2026-12-03T01:34:41.830Z"
+}
