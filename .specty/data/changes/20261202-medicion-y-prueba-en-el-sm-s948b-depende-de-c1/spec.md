@@ -51,7 +51,7 @@ Medir en el Samsung SM-S948B, con la épica completa en develop, si las transici
   - files: docs/rendimiento.md
   - ac: AC2
   - verify: test -f docs/rendimiento.md
-- [ ] T3: Dejar en `docs/rendimiento.md` el método, la tabla y el resultado de la prueba a mano
+- [x] T3: Dejar en `docs/rendimiento.md` el método, la tabla y el resultado de la prueba a mano
   - files: docs/rendimiento.md
   - ac: AC3
   - verify: grep -q 'Antes' docs/rendimiento.md && grep -q 'Después' docs/rendimiento.md && grep -q 'recientes' docs/rendimiento.md

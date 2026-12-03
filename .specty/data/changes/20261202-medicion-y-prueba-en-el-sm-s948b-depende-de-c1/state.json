@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
   "baseCommit": "3fc652576d298989430811a4508dbf21dbfff503",
   "revision": 1,
@@ -45,12 +45,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "8cd265fb7f9968503cd717bbba31c75d74f9b1c2",
+      "attempts": 1,
       "startedAt": "2026-12-03T02:30:24.320Z",
       "doneAt": "2026-12-03T02:46:00.565Z",
-      "summary": "Probado en el SM-S948B con la red de Frecu: PTT, hoja Invitar, los tres botones de la tarjeta y deslizar desde recientes (zona local apagada, tarjeta y sesión fuera, volumen del sistema de vuelta). Falta ver a otra persona hablando (P477 anotado)."
+      "summary": "Probado en el SM-S948B con la red de Frecu: PTT, hoja Invitar, los tres botones de la tarjeta y deslizar desde recientes (zona local apagada, tarjeta y sesión fuera, volumen del sistema de vuelta). Falta ver a otra persona hablando (P477 anotado).",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "db23607af75fc5322710814196e18a0ba3b580e7",
+      "startedAt": "2026-12-03T02:46:01.001Z",
+      "doneAt": "2026-12-03T02:46:07.098Z",
+      "summary": "docs/rendimiento.md con el método, la tabla de antes y después por escena, perf_test.dart y el resultado de la prueba a mano."
     }
   },
   "pending": {
