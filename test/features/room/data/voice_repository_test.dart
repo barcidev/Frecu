@@ -309,6 +309,9 @@ void main() {
     test('AC1: setAudioRoute switches audio routing between speaker, earpiece and bluetooth', () async {
       final pcDataSource = createPeerConnectionDataSource();
       final repository = createRepository(pcDataSource);
+      // Solo dentro de la frecu se toca la salida del sistema.
+      await repository.initializeAudio();
+      clearInteractions(mockAudioSession);
 
       final resSpeaker = await repository.setAudioRoute(AudioRoute.speaker);
       expect(resSpeaker.isSuccess, isTrue);
