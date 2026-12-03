@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "20261203-c8-ble-crypto-bootstrap",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/c8-ble-crypto-bootstrap",
+  "baseCommit": "d230f40af1d82040a8ff855b8ee9dca96d5d05fd",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9514c541f0178c109ef14ceb76ecdbacc89be116b0d624d991587d02ac8983f8",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:619fb15d7fc24856c712d5f2559ae73646b5c246d57126ecfe6cdef8244447b1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c8f6deee555de502da8f3a8dddf020de3a990406d01dc3467a6534c6d8626fd1",
+    "at": "2026-12-03T17:45:56.233Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
