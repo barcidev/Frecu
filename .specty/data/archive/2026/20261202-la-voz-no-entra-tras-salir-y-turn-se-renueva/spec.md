@@ -73,3 +73,30 @@ Que salir de una frecu, o entrar a otra, mientras la voz aún se prepara no deje
 - R1: Los enlaces que se rehacen en el instante del `welcome` usan aún las credenciales anteriores — el temporizador periódico garantiza que nunca tienen más de 3,5 h, y los reintentos de enlace caído toman las nuevas.
 - R2: Un temporizador de 3,5 h pendiente al final de una prueba de widgets hace fallar la prueba — solo se arma con voz, id local y frecu por internet, y `onDispose` lo cancela; se corre la suite completa.
 - R3: El doble `FakeVoice` de `VoiceRepository` lanza en `useIceServers` — la llamada va en `try`/`catch` con registro.
+
+## Cierre
+
+### Resumen
+
+- `PeerConnectionDataSource.prepareMedia` completa la espera del micrófono de su propia frecu: un `getUserMedia` tardío de la frecu anterior ya no suelta los enlaces de la nueva, que esperan a su micrófono (AC8).
+- `RoomNotifier` lleva una sesión de voz (`_voiceSession`) que suben `_joinVoice` y `_leaveVoice`. Tras pedir TURN y tras leer los participantes, la voz no entra si se salió, se cambió de frecu o el notifier ya no existe, y entra con el `localParticipantId` releído (AC7).
+- Contrato `VoiceRepository.useIceServers`: cambia los STUN y TURN solo para los enlaces que se creen desde ahora, dentro de una malla y con una lista no vacía, sin cerrar ni reconfigurar los vivos. `RoomNotifier` renueva las credenciales cada 3,5 h (`turnRenewalInterval`) y en cada `welcome` de una frecu por internet (AC9).
+- Pruebas nuevas: `media_settled_test.dart`, `voice_join_race_test.dart`, `turn_renewal_voice_test.dart` y `turn_renewal_test.dart` (reloj falso de `testWidgets`). La suite completa pasa (1735 pruebas) y `flutter analyze` no da avisos.
+
+### Desviaciones
+
+- Ninguna respecto al plan. `turn_credentials_datasource.dart` no se tocó: las pruebas lo sustituyen con una subclase.
+- `room_provider.g.dart` se regeneró porque cambió el hash del notifier.
+
+### Decisiones
+
+- El temporizador es periódico desde la entrada de la voz y no se reinicia con cada `welcome`: así ninguna credencial pasa de 3,5 h de vida, se renueve o no por un `welcome`.
+- Un `welcome` se detecta como cada `RoomStatus.connected` después del estado actual que entrega `watchStatus`, sin ampliar el contrato de `RoomRepository`.
+- Una renovación sin ningún `turn:`/`turns:` (fallo del punto de encuentro) no reemplaza las credenciales que había.
+- La renovación solo se arma con voz, id local y frecu por internet, y `onDispose` la cancela, para no dejar temporizadores en las pruebas de widgets.
+
+### Pendientes
+
+- Probar en teléfonos reales una frecu por internet de más de 4 h por TURN: que la reconexión y quien llega después de las 3,5 h conecten por relé.
+- El intervalo de 3,5 h es fijo y no lee la vida real de las credenciales (`TURN_TTL_SECONDS` del Worker): si se baja por debajo de 3,5 h, la app no las renueva a tiempo.
+- `room_provider.dart` (451 líneas) mezcla el ciclo de la frecu con la renovación de TURN: se puede sacar la renovación a una clase propia en `presentation/providers`.
