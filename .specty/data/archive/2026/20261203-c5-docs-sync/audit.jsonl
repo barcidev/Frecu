@@ -4,3 +4,6 @@
 {"ts":"2026-12-03T18:54:52.716Z","actor":"agent","event":"task.started","data":{"task":"T1","baseCommit":"7139d34599b9f7faf02114724b97f73a99a71727"}}
 {"ts":"2026-12-03T18:58:44.440Z","actor":"specty","event":"task.verified","data":{"task":"T1","cmd":"python3 web/generar_privacidad.py --comprobar && grep -q 'welcome' docs/protocolo.md && grep -q 'note' docs/protocolo.md","exit":0,"ms":57,"tree":"sha256:194c8485c8ea4e4c962047c28e3c8c481fd24c7baac9daa0f6e84b954a14f18c"}}
 {"ts":"2026-12-03T18:58:44.441Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"task.completed","data":{"task":"T1","summary":"Sincronizados docs/plataforma.md, docs/tiendas.md, docs/protocolo.md y cloud/README.md con los cambios de auditoria v1.0 (OPS-002 y STORE-001)"}}
+{"ts":"2026-12-03T18:59:10.339Z","actor":"human","by":"Jorge Palacio Barcinilla","event":"spec.proposed","data":{"revision":2,"hash":"sha256:6f1740a239bf2909439c5af758b5bec7e51de3d2fff7a2105be35860245d6111","size":"S","warnings":1}}
+{"ts":"2026-12-03T18:59:10.952Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.accepted","data":{"revision":2,"delegated":true}}
+{"ts":"2026-12-03T18:59:10.983Z","actor":"agent","by":"Jorge Palacio Barcinilla","event":"change.closed","data":{"delegated":true}}

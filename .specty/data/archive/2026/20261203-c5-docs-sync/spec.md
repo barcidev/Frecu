@@ -45,3 +45,25 @@ Sincronizar la documentacion tecnica y operativa del repositorio (`docs/platafor
   - files: docs/plataforma.md, docs/tiendas.md, docs/protocolo.md, cloud/README.md
   - ac: AC1, AC2, AC3, AC4
   - verify: python3 web/generar_privacidad.py --comprobar && grep -q 'welcome' docs/protocolo.md && grep -q 'note' docs/protocolo.md
+
+## Cierre
+
+### Resumen
+
+- Se sincronizo `docs/plataforma.md` con `PERMISSION_BLUETOOTH=1` en `ios/Podfile`, Crashlytics solo con `kReleaseMode` (`shouldCollectCrashReports()`), `android:allowBackup="false"`, `android:requireDeviceUnlock="true"` y `FrecuNfcHostService.uninstall()`, almacenamiento seguro de zona Wi-Fi (`flutter_secure_storage`) y ajuste `Preferences.lockScreenControls`.
+- Se sincronizo `docs/tiendas.md` con la referencia a `web/public/privacidad.html`, mencion de Google ML Kit (`mobile_scanner`) en Play Data Safety, fallo explicito `GradleException` en release sin `android/key.properties` e `ITSAppUsesNonExemptEncryption = false` ya declarado en `ios/Runner/Info.plist`.
+- Se sincronizo `docs/protocolo.md` con el handshake BLE cifrado (`nonce` + PBKDF2-HMAC-SHA256 + prueba HMAC + Encrypt-then-MAC), `sessionToken` aditivo en `join`/`welcome`, limites de WebSocket, validacion de `position`, cooldowns de `quick_message`/`sos`, reglas de `host_probe`, `Authorization: Bearer`, `X-Frecu-App-Version`, sobres `admit`/`successors`/`handover`/`open.w`, secretos individuales por heredero, loopback previo a `openRelay` y TURN de 1 h renovado cada 50 min.
+- Se sincronizo `cloud/README.md` con `Authorization: Bearer`, `MIN_APP_VERSION` (`426`), `ROOM_LIMITER`/`ALIAS_LIMITER`, `admit` previo a `/turn`, `TURN_TTL_SECONDS = 3600` con renovacion cada 50 min, `open.k` por red `/64`, `open.w`, bloqueo por sala, `GET /healthz`, `/invitado.html` -> `404`, `ANDROID_CERT_SHA256` por variable de entorno, `ALLOW_DIAG`, `[env.staging]` y `workers_dev = false`.
+- Se marco resuelto `P493` (implementado en `C6`) y `P502` (documentacion `C5`).
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- Se mantuvo `docs/privacidad.md` sin cambios para preservar la paridad exacta verificada con `python3 web/generar_privacidad.py --comprobar`.
+
+### Pendientes
+
+- Configurar `ANDROID_CERT_SHA256` con la huella SHA-256 real de Play App Signing en `cloud/wrangler.toml` antes del despliegue final a produccion (reemplaza `P494`, accion externa fuera del repositorio).
