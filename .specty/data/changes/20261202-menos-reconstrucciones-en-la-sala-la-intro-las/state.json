@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "20261202-menos-reconstrucciones-en-la-sala-la-intro-las",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/menos-reconstrucciones-en-la-sala-la-intro-las",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "4 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c44108d006b4f9fed75e893470bf791ef7aabe1def59c30cbe7f188fc9f16cba",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:3474689d799f250e95cb577089f0411cee6f013e1955eeecdc93ec9a6ebd8c90",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:d24cbcc46295118434d4d82dfb37f724b269a71c7a2d3de5dfdcd7d51f4a5baa",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:9fbf3b92cfa6a650edb4fcea1e125980e921c9a0ed11409bec847dce25c922b0",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 2,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f6c1b9d08303e9bfa417f681e46777775385f5b952dacacacf98e855df9443de",
+    "at": "2026-12-03T01:31:25.530Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
