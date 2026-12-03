@@ -59,7 +59,7 @@ Que salir de una frecu, o entrar a otra, mientras la voz aún se prepara no deje
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/media_settled_test.dart
   - ac: AC8
   - verify: flutter test test/features/room/data/media_settled_test.dart test/features/room/data/peer_connection_datasource_test.dart
-- [ ] T2: La voz no entra a la malla tras salir o cambiar de frecu
+- [x] T2: La voz no entra a la malla tras salir o cambiar de frecu
   - files: lib/features/room/presentation/providers/room_provider.dart, test/features/room/presentation/voice_join_race_test.dart
   - ac: AC7
   - verify: flutter test test/features/room/presentation/voice_join_race_test.dart test/features/room/presentation/voice_polling_lifecycle_test.dart

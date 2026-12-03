@@ -180,6 +180,10 @@ class RoomNotifier extends _$RoomNotifier {
   /// sus sondeos ([VoiceRepository.setInBackground]).
   AppLifecycleListener? _lifecycle;
 
+  /// Sube al empezar a unir la voz a una frecu y al salir: lo que llega
+  /// tarde de la anterior (sus credenciales TURN) se descarta.
+  int _voiceSession = 0;
+
   @override
   Room? build() {
     ref.onDispose(_stopFollowingAlias);
@@ -421,6 +425,7 @@ class RoomNotifier extends _$RoomNotifier {
   /// Deja de transmitir y cierra los enlaces de voz ya; soltar el micrófono
   /// y la sesión de audio termina por su cuenta.
   void _leaveVoice() {
+    _newVoiceSession();
     if (!ref.exists(voiceRepositoryProvider)) return;
     try {
       unawaited(
@@ -480,29 +485,42 @@ class RoomNotifier extends _$RoomNotifier {
   /// idempotente: si la voz ya entró con ese id, no hace nada.
   ///
   /// En una frecu por internet, antes pide los STUN y TURN (como mucho unos
-  /// segundos; si no llegan, queda el STUN público).
+  /// segundos; si no llegan, queda el STUN público). Si mientras tanto se
+  /// salió o se entró a otra frecu, la voz no entra; si se reconectó, entra
+  /// con el id nuevo.
   Future<void> _joinVoice(
     RoomRepository rooms,
     VoiceRepository? voice,
     Room room,
   ) async {
-    final localId = rooms.localParticipantId;
-    if (voice == null || localId == null) return;
+    final session = _newVoiceSession();
+    if (voice == null || rooms.localParticipantId == null) return;
     final internetId = room.internetId;
     final iceServers = internetId == null
         ? const <IceServer>[]
         : await ref.read(turnCredentialsProvider).fetch(internetId);
-    unawaited(_joinMesh(rooms, voice, localId, iceServers));
+    if (!_isVoiceSession(session)) return;
+    final localId = rooms.localParticipantId;
+    if (localId == null) return;
+    unawaited(_joinMesh(rooms, voice, localId, iceServers, session));
   }
+
+  /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca.
+  int _newVoiceSession() => ++_voiceSession;
+
+  /// Si [session] sigue siendo la sesión de voz de la frecu activa.
+  bool _isVoiceSession(int session) => ref.mounted && session == _voiceSession;
 
   Future<void> _joinMesh(
     RoomRepository rooms,
     VoiceRepository voice,
     String localId,
     List<IceServer> iceServers,
+    int session,
   ) async {
     try {
       final present = await rooms.watchParticipants().first;
+      if (!_isVoiceSession(session)) return;
       // Quien llega ofrece a los que ya estaban, que van antes en la lista.
       final earlier = [for (final participant in present) participant.id]
           .takeWhile((id) => id != localId)

@@ -50,12 +50,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "36a4ea05bb9886f6d9004e3449f70eac31b70c40",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:25:19.186Z",
       "doneAt": "2026-12-03T01:29:18.792Z",
-      "summary": "prepareMedia completa la espera (_mediaSettled) de su propia frecu, capturada antes de esperar; prueba con micrófonos que tardan"
+      "summary": "prepareMedia completa la espera (_mediaSettled) de su propia frecu, capturada antes de esperar; prueba con micrófonos que tardan",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "7aaf62641728201b2db8c7a03d22a66e0a2a5694",
+      "startedAt": "2026-12-03T01:29:20.362Z",
+      "doneAt": "2026-12-03T01:34:22.716Z",
+      "summary": "RoomNotifier lleva una sesión de voz (_voiceSession) que suben _joinVoice y _leaveVoice; tras el fetch de TURN y tras watchParticipants().first sale si cambió o !ref.mounted, y relee localParticipantId antes de joinMesh"
     }
   },
   "pending": {
