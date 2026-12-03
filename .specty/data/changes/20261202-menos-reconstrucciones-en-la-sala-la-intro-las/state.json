@@ -6,6 +6,13 @@
   "branch": "feature/menos-reconstrucciones-en-la-sala-la-intro-las",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:f6c1b9d08303e9bfa417f681e46777775385f5b952dacacacf98e855df9443de",
+    "at": "2026-12-03T01:31:25.530Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 6,
@@ -33,7 +40,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "1260ce177ebd0be7bd0332c35e0d7d3afbf29c2b",
+      "startedAt": "2026-12-03T01:31:27.292Z",
+      "doneAt": "2026-12-03T01:34:33.757Z",
+      "summary": "Barras de la pastilla de ruta pasan a _RouteBarsPainter (CustomPaint 13x14, repaint: seconds de FrLoop) dentro de RepaintBoundary; quietas al 30 % con el mismo pintor; clave audio_route_bars. Prueba audio_route_bars_test.dart: 0 builds por tic, repintado con el bucle y altos/colores quietos."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -43,12 +60,5 @@
     "AC": 2,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:f6c1b9d08303e9bfa417f681e46777775385f5b952dacacacf98e855df9443de",
-    "at": "2026-12-03T01:31:25.530Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

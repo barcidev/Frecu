@@ -45,7 +45,7 @@ Que la sala y la intro vayan más fluidas sin cambiar lo que se ve: las barras d
 
 ## Tareas
 
-- [ ] T1: Barras de la pastilla de ruta pintadas sin reconstruir
+- [x] T1: Barras de la pastilla de ruta pintadas sin reconstruir
   - files: lib/features/room/presentation/widgets/mic_control_section.dart, test/features/room/presentation/audio_route_bars_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/presentation/audio_route_bars_test.dart test/features/room/presentation/room_sheets_test.dart
