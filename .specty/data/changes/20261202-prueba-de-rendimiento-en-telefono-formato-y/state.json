@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "36eb22c6fee76bfa66706440841dbd52e0af760c",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:24:41.345Z",
       "doneAt": "2026-12-03T01:28:47.688Z",
-      "summary": "dart format de test/features/room/data/wind_features_test.dart: solo cambia el corte de líneas; dart format de lib y test ya no cambia nada"
+      "summary": "dart format de test/features/room/data/wind_features_test.dart: solo cambia el corte de líneas; dart format de lib y test ya no cambia nada",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b8de07fae69e5af951e01d2359728509f1cb77f9",
+      "startedAt": "2026-12-03T01:28:48.091Z",
+      "doneAt": "2026-12-03T01:34:14.344Z",
+      "summary": "flutter build ios --simulator --debug corrió pod install: ios/Podfile.lock añade solo integration_test (0.0.1) en PODS, DEPENDENCIES, EXTERNAL SOURCES y SPEC CHECKSUMS; resuelve P399"
     }
   },
   "pending": {

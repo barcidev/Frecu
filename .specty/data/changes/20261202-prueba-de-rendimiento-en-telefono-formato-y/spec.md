@@ -60,7 +60,7 @@ Dejar una prueba de rendimiento que se repite en cualquier teléfono: recorre la
   - files: test/features/room/data/wind_features_test.dart
   - ac: AC4
   - verify: dart format --output=none --set-exit-if-changed lib test
-- [ ] T2: `ios/Podfile.lock` con el pod `integration_test`
+- [x] T2: `ios/Podfile.lock` con el pod `integration_test`
   - files: ios/Podfile.lock
   - ac: AC5
   - verify: test "$(grep -c 'integration_test' ios/Podfile.lock)" -ge 4
