@@ -131,6 +131,18 @@ class PreferencesNotifier extends _$PreferencesNotifier {
     return result;
   }
 
+  /// Guarda si los controles de voz funcionan en pantalla bloqueada.
+  Future<Result<void>> setLockScreenControls(bool enabled) async {
+    await future;
+    final result = await _repository.setLockScreenControls(enabled);
+    if (result.isSuccess) {
+      _update(
+        (preferences) => preferences.copyWith(lockScreenControls: enabled),
+      );
+    }
+    return result;
+  }
+
   /// Guarda la zona Wi-Fi de este teléfono para invitar por Bluetooth, o la
   /// borra con `null`.
   Future<Result<void>> setHotspot(WifiCredentials? hotspot) async {

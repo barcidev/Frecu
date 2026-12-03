@@ -36,6 +36,9 @@ sealed class Preferences with _$Preferences {
     /// Quitar el retumbo grave del viento y del motor del micrófono.
     @Default(true) bool windFilter,
 
+    /// Permitir hablar y silenciar desde los controles en pantalla bloqueada.
+    @Default(true) bool lockScreenControls,
+
     /// La zona Wi-Fi de este teléfono (nombre y clave) que escribió el
     /// anfitrión para invitar por Bluetooth; nula si no la guardó. Solo
     /// queda en este teléfono.

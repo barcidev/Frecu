@@ -38,6 +38,9 @@ abstract interface class PreferencesRepository {
   /// Guarda si el filtro de viento está encendido.
   Future<Result<void>> saveWindFilter({required bool enabled});
 
+  /// Guarda si los controles de voz funcionan en pantalla bloqueada.
+  Future<Result<void>> setLockScreenControls(bool enabled);
+
   /// Guarda la zona Wi-Fi de este teléfono para invitar por Bluetooth, o la
   /// borra con `null`.
   Future<Result<void>> saveHotspot(WifiCredentials? hotspot);

@@ -4,6 +4,7 @@
 // AC4: CUANDO el almacenamiento falla al leer o escribir, o guarda un valor desconocido ENTONCES el repositorio devuelve `Result.failure` sin lanzar excepciones o usa el valor por defecto, y el provider conserva su estado anterior (o los valores por defecto si falla la lectura).
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
@@ -12,6 +13,7 @@ import 'package:frecu/features/settings/data/datasources/secure_key_value_store.
 import 'package:frecu/features/settings/data/repositories/preferences_repository_impl.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
 import 'package:frecu/features/settings/domain/entities/theme_preference.dart';
+import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -186,6 +188,53 @@ void main() {
       expect((await openRepository().load()).dataOrNull?.windFilter, isTrue);
     });
 
+    test('AC4: lockScreenControls viene encendido por defecto, se persiste en '
+        'settings.lock_screen_controls y se actualiza desde el notifier', () async {
+      expect(const Preferences().lockScreenControls, isTrue);
+      expect(
+        PreferencesRepositoryImpl.lockScreenControlsKey,
+        'settings.lock_screen_controls',
+      );
+      expect(
+        (await openRepository().load()).dataOrNull?.lockScreenControls,
+        isTrue,
+      );
+
+      final container = ProviderContainer.test();
+      final notifier = container.read(preferencesProvider.notifier);
+
+      expect((await notifier.setLockScreenControls(false)).isSuccess, isTrue);
+      expect(
+        container.read(preferencesProvider).value?.lockScreenControls,
+        isFalse,
+      );
+      expect(
+        await SharedPreferencesAsync().getString(
+          'settings.lock_screen_controls',
+        ),
+        'false',
+      );
+      expect(
+        (await openRepository().load()).dataOrNull?.lockScreenControls,
+        isFalse,
+      );
+
+      expect((await notifier.setLockScreenControls(true)).isSuccess, isTrue);
+      expect(
+        container.read(preferencesProvider).value?.lockScreenControls,
+        isTrue,
+      );
+
+      await SharedPreferencesAsync().setString(
+        PreferencesRepositoryImpl.lockScreenControlsKey,
+        'quizás',
+      );
+      expect(
+        (await openRepository().load()).dataOrNull?.lockScreenControls,
+        isTrue,
+      );
+    });
+
     test('Zona Wi-Fi para Bluetooth: sin guardar no hay; se guarda, se lee '
         'al reabrir y se borra; un valor roto cuenta como ninguna', () async {
       expect((await openRepository().load()).dataOrNull?.hotspot, isNull);
@@ -318,6 +367,10 @@ void main() {
         );
         expect(
           (await repository.saveDefaultTalkMode(TalkMode.openMic)).isFailure,
+          isTrue,
+        );
+        expect(
+          (await repository.setLockScreenControls(false)).isFailure,
           isTrue,
         );
       },

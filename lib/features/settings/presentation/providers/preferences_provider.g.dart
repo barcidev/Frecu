@@ -105,7 +105,7 @@ final class PreferencesNotifierProvider
 }
 
 String _$preferencesNotifierHash() =>
-    r'04c0715ef76515fd36ba96ba14dd25c3600a9337';
+    r'8ccb452bd1249a6324950ac2ea2bb72cda11edc2';
 
 /// Preferencias guardadas del usuario: nombre visible, tema, modo de habla
 /// por defecto e idioma.

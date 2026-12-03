@@ -49,6 +49,9 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   /// Clave del filtro de viento (`true` o `false`).
   static const windFilterKey = 'settings.windFilter';
 
+  /// Clave de los controles en pantalla bloqueada (`true` o `false`).
+  static const lockScreenControlsKey = 'settings.lock_screen_controls';
+
   /// Clave de la zona Wi-Fi guardada para invitar por Bluetooth (JSON).
   static const hotspotKey = 'settings.hotspot';
 
@@ -58,34 +61,40 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   @override
   Future<Result<Preferences>> load() async {
     try {
-      final displayName = await _storage.getString(displayNameKey);
-      final theme = await _storage.getString(themePreferenceKey);
-      final talkMode = await _storage.getString(defaultTalkModeKey);
-      final locale = await _storage.getString(localePreferenceKey);
-      final vibration = await _storage.getString(vibrationKey);
-      final volumePtt = await _storage.getString(volumePttKey);
-      final earpiece = await _storage.getString(earpieceOnRaiseKey);
-      final wind = await _storage.getString(windFilterKey);
-      final hotspot = await _loadHotspot();
       const defaults = Preferences();
+      final displayName = await _storage.getString(displayNameKey);
       return Result.success(
         Preferences(
           displayName: displayName == null
               ? null
               : Preferences.normalizeDisplayName(displayName),
-          themePreference:
-              ThemePreference.values.asNameMap()[theme] ??
-              defaults.themePreference,
-          defaultTalkMode:
-              TalkMode.values.asNameMap()[talkMode] ?? defaults.defaultTalkMode,
-          localePreference:
-              LocalePreference.values.asNameMap()[locale] ??
-              defaults.localePreference,
-          vibration: _boolOf(vibration) ?? defaults.vibration,
-          volumePtt: _boolOf(volumePtt) ?? defaults.volumePtt,
-          earpieceOnRaise: _boolOf(earpiece) ?? defaults.earpieceOnRaise,
-          windFilter: _boolOf(wind) ?? defaults.windFilter,
-          hotspot: hotspot,
+          themePreference: await _readEnum(
+            themePreferenceKey,
+            ThemePreference.values,
+            defaults.themePreference,
+          ),
+          defaultTalkMode: await _readEnum(
+            defaultTalkModeKey,
+            TalkMode.values,
+            defaults.defaultTalkMode,
+          ),
+          localePreference: await _readEnum(
+            localePreferenceKey,
+            LocalePreference.values,
+            defaults.localePreference,
+          ),
+          vibration: await _readBool(vibrationKey, defaults.vibration),
+          volumePtt: await _readBool(volumePttKey, defaults.volumePtt),
+          earpieceOnRaise: await _readBool(
+            earpieceOnRaiseKey,
+            defaults.earpieceOnRaise,
+          ),
+          windFilter: await _readBool(windFilterKey, defaults.windFilter),
+          lockScreenControls: await _readBool(
+            lockScreenControlsKey,
+            defaults.lockScreenControls,
+          ),
+          hotspot: await _loadHotspot(),
         ),
       );
     } on Object catch (e, st) {
@@ -139,6 +148,10 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   @override
   Future<Result<void>> saveWindFilter({required bool enabled}) =>
       _save(windFilterKey, '$enabled');
+
+  @override
+  Future<Result<void>> setLockScreenControls(bool enabled) =>
+      _save(lockScreenControlsKey, '$enabled');
 
   @override
   Future<Result<void>> saveHotspot(WifiCredentials? hotspot) async {
@@ -203,6 +216,15 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
     'false' => false,
     _ => null,
   };
+
+  Future<bool> _readBool(String key, bool fallback) async =>
+      _boolOf(await _storage.getString(key)) ?? fallback;
+
+  Future<T> _readEnum<T extends Enum>(
+    String key,
+    List<T> values,
+    T fallback,
+  ) async => values.asNameMap()[await _storage.getString(key)] ?? fallback;
 
   Future<Result<void>> _save(String key, String value) async {
     try {

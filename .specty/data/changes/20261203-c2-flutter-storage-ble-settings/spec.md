@@ -67,7 +67,7 @@ Endurecer el almacenamiento y los ajustes del cliente Flutter: mover las credenc
   - files: lib/features/settings/data/datasources/secure_key_value_store.dart, lib/features/settings/data/repositories/preferences_repository_impl.dart, lib/features/settings/presentation/providers/preferences_provider.dart, test/features/settings/data/preferences_repository_test.dart
   - ac: AC2, AC3
   - verify: flutter test test/features/settings/data/preferences_repository_test.dart test/features/lobby/presentation/local_network_step_test.dart test/features/lobby/presentation/new_room_test.dart
-- [ ] T3: Añadir `lockScreenControls` en `Preferences`, `PreferencesRepository`, `PreferencesRepositoryImpl` y `PreferencesNotifier` con pruebas (SEC-017)
+- [x] T3: Añadir `lockScreenControls` en `Preferences`, `PreferencesRepository`, `PreferencesRepositoryImpl` y `PreferencesNotifier` con pruebas (SEC-017)
   - files: lib/features/settings/domain/entities/preferences.dart, lib/features/settings/domain/repositories/preferences_repository.dart, lib/features/settings/data/repositories/preferences_repository_impl.dart, lib/features/settings/presentation/providers/preferences_provider.dart, test/features/settings/data/preferences_repository_test.dart
   - ac: AC4
   - verify: flutter test test/features/settings/domain/preferences_test.dart test/features/settings/data/preferences_repository_test.dart test/features/settings/presentation/preferences_provider_test.dart

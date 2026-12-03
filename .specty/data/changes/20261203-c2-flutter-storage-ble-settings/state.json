@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "bf1ef491fc0b8fd2364ce2f812f484c6e6144152",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:45:19.644Z",
       "doneAt": "2026-12-03T10:48:05.802Z",
-      "summary": "Creado SecureKeyValueStore sobre FlutterSecureStorage y migrado settings.hotspot en PreferencesRepositoryImpl con migración automática desde SharedPreferencesAsync, borrado dual y pruebas."
+      "summary": "Creado SecureKeyValueStore sobre FlutterSecureStorage y migrado settings.hotspot en PreferencesRepositoryImpl con migración automática desde SharedPreferencesAsync, borrado dual y pruebas.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "30cb5f1d1b77c2cf3e97ca09a3ecfde97ad9cbf2",
+      "startedAt": "2026-12-03T10:48:06.187Z",
+      "doneAt": "2026-12-03T10:53:47.146Z",
+      "summary": "Añadido Preferences.lockScreenControls (@Default(true)), persistencia en settings.lock_screen_controls, setLockScreenControls(bool enabled) en repositorio/notifier y pruebas."
     }
   },
   "pending": {

@@ -23,7 +23,8 @@ mixin _$Preferences {
  bool get vibration;/// Hablar con el botón de volumen (solo Android), apagado por defecto.
  bool get volumePtt;/// Pasar al auricular al llevarse el teléfono a la oreja.
  bool get earpieceOnRaise;/// Quitar el retumbo grave del viento y del motor del micrófono.
- bool get windFilter;/// La zona Wi-Fi de este teléfono (nombre y clave) que escribió el
+ bool get windFilter;/// Permitir hablar y silenciar desde los controles en pantalla bloqueada.
+ bool get lockScreenControls;/// La zona Wi-Fi de este teléfono (nombre y clave) que escribió el
 /// anfitrión para invitar por Bluetooth; nula si no la guardó. Solo
 /// queda en este teléfono.
  WifiCredentials? get hotspot;
@@ -37,16 +38,16 @@ $PreferencesCopyWith<Preferences> get copyWith => _$PreferencesCopyWithImpl<Pref
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.lockScreenControls, lockScreenControls) || other.lockScreenControls == lockScreenControls)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,hotspot);
+int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,lockScreenControls,hotspot);
 
 @override
 String toString() {
-  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, hotspot: $hotspot)';
+  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, lockScreenControls: $lockScreenControls, hotspot: $hotspot)';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $PreferencesCopyWith<$Res>  {
   factory $PreferencesCopyWith(Preferences value, $Res Function(Preferences) _then) = _$PreferencesCopyWithImpl;
 @useResult
 $Res call({
- String? displayName, ThemePreference themePreference, TalkMode defaultTalkMode, LocalePreference localePreference, bool vibration, bool volumePtt, bool earpieceOnRaise, bool windFilter, WifiCredentials? hotspot
+ String? displayName, ThemePreference themePreference, TalkMode defaultTalkMode, LocalePreference localePreference, bool vibration, bool volumePtt, bool earpieceOnRaise, bool windFilter, bool lockScreenControls, WifiCredentials? hotspot
 });
 
 
@@ -74,7 +75,7 @@ class _$PreferencesCopyWithImpl<$Res>
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? themePreference = null,Object? defaultTalkMode = null,Object? localePreference = null,Object? vibration = null,Object? volumePtt = null,Object? earpieceOnRaise = null,Object? windFilter = null,Object? hotspot = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? themePreference = null,Object? defaultTalkMode = null,Object? localePreference = null,Object? vibration = null,Object? volumePtt = null,Object? earpieceOnRaise = null,Object? windFilter = null,Object? lockScreenControls = null,Object? hotspot = freezed,}) {
   return _then(_self.copyWith(
 displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,themePreference: null == themePreference ? _self.themePreference : themePreference // ignore: cast_nullable_to_non_nullable
@@ -84,6 +85,7 @@ as LocalePreference,vibration: null == vibration ? _self.vibration : vibration /
 as bool,volumePtt: null == volumePtt ? _self.volumePtt : volumePtt // ignore: cast_nullable_to_non_nullable
 as bool,earpieceOnRaise: null == earpieceOnRaise ? _self.earpieceOnRaise : earpieceOnRaise // ignore: cast_nullable_to_non_nullable
 as bool,windFilter: null == windFilter ? _self.windFilter : windFilter // ignore: cast_nullable_to_non_nullable
+as bool,lockScreenControls: null == lockScreenControls ? _self.lockScreenControls : lockScreenControls // ignore: cast_nullable_to_non_nullable
 as bool,hotspot: freezed == hotspot ? _self.hotspot : hotspot // ignore: cast_nullable_to_non_nullable
 as WifiCredentials?,
   ));
@@ -179,10 +181,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  WifiCredentials? hotspot)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  bool lockScreenControls,  WifiCredentials? hotspot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Preferences() when $default != null:
-return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.hotspot);case _:
+return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.lockScreenControls,_that.hotspot);case _:
   return orElse();
 
 }
@@ -200,10 +202,10 @@ return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  WifiCredentials? hotspot)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  bool lockScreenControls,  WifiCredentials? hotspot)  $default,) {final _that = this;
 switch (_that) {
 case _Preferences():
-return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.hotspot);}
+return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.lockScreenControls,_that.hotspot);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -217,10 +219,10 @@ return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  WifiCredentials? hotspot)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? displayName,  ThemePreference themePreference,  TalkMode defaultTalkMode,  LocalePreference localePreference,  bool vibration,  bool volumePtt,  bool earpieceOnRaise,  bool windFilter,  bool lockScreenControls,  WifiCredentials? hotspot)?  $default,) {final _that = this;
 switch (_that) {
 case _Preferences() when $default != null:
-return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.hotspot);case _:
+return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_that.localePreference,_that.vibration,_that.volumePtt,_that.earpieceOnRaise,_that.windFilter,_that.lockScreenControls,_that.hotspot);case _:
   return null;
 
 }
@@ -232,7 +234,7 @@ return $default(_that.displayName,_that.themePreference,_that.defaultTalkMode,_t
 
 
 class _Preferences implements Preferences {
-  const _Preferences({this.displayName, this.themePreference = ThemePreference.auto, this.defaultTalkMode = TalkMode.pushToTalk, this.localePreference = LocalePreference.auto, this.vibration = true, this.volumePtt = false, this.earpieceOnRaise = true, this.windFilter = true, this.hotspot});
+  const _Preferences({this.displayName, this.themePreference = ThemePreference.auto, this.defaultTalkMode = TalkMode.pushToTalk, this.localePreference = LocalePreference.auto, this.vibration = true, this.volumePtt = false, this.earpieceOnRaise = true, this.windFilter = true, this.lockScreenControls = true, this.hotspot});
   
 
 /// Nombre visible en las frecus; nulo si aún no se pidió.
@@ -252,6 +254,8 @@ class _Preferences implements Preferences {
 @override@JsonKey() final  bool earpieceOnRaise;
 /// Quitar el retumbo grave del viento y del motor del micrófono.
 @override@JsonKey() final  bool windFilter;
+/// Permitir hablar y silenciar desde los controles en pantalla bloqueada.
+@override@JsonKey() final  bool lockScreenControls;
 /// La zona Wi-Fi de este teléfono (nombre y clave) que escribió el
 /// anfitrión para invitar por Bluetooth; nula si no la guardó. Solo
 /// queda en este teléfono.
@@ -267,16 +271,16 @@ _$PreferencesCopyWith<_Preferences> get copyWith => __$PreferencesCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.lockScreenControls, lockScreenControls) || other.lockScreenControls == lockScreenControls)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,hotspot);
+int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,lockScreenControls,hotspot);
 
 @override
 String toString() {
-  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, hotspot: $hotspot)';
+  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, lockScreenControls: $lockScreenControls, hotspot: $hotspot)';
 }
 
 
@@ -287,7 +291,7 @@ abstract mixin class _$PreferencesCopyWith<$Res> implements $PreferencesCopyWith
   factory _$PreferencesCopyWith(_Preferences value, $Res Function(_Preferences) _then) = __$PreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- String? displayName, ThemePreference themePreference, TalkMode defaultTalkMode, LocalePreference localePreference, bool vibration, bool volumePtt, bool earpieceOnRaise, bool windFilter, WifiCredentials? hotspot
+ String? displayName, ThemePreference themePreference, TalkMode defaultTalkMode, LocalePreference localePreference, bool vibration, bool volumePtt, bool earpieceOnRaise, bool windFilter, bool lockScreenControls, WifiCredentials? hotspot
 });
 
 
@@ -304,7 +308,7 @@ class __$PreferencesCopyWithImpl<$Res>
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? themePreference = null,Object? defaultTalkMode = null,Object? localePreference = null,Object? vibration = null,Object? volumePtt = null,Object? earpieceOnRaise = null,Object? windFilter = null,Object? hotspot = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? themePreference = null,Object? defaultTalkMode = null,Object? localePreference = null,Object? vibration = null,Object? volumePtt = null,Object? earpieceOnRaise = null,Object? windFilter = null,Object? lockScreenControls = null,Object? hotspot = freezed,}) {
   return _then(_Preferences(
 displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,themePreference: null == themePreference ? _self.themePreference : themePreference // ignore: cast_nullable_to_non_nullable
@@ -314,6 +318,7 @@ as LocalePreference,vibration: null == vibration ? _self.vibration : vibration /
 as bool,volumePtt: null == volumePtt ? _self.volumePtt : volumePtt // ignore: cast_nullable_to_non_nullable
 as bool,earpieceOnRaise: null == earpieceOnRaise ? _self.earpieceOnRaise : earpieceOnRaise // ignore: cast_nullable_to_non_nullable
 as bool,windFilter: null == windFilter ? _self.windFilter : windFilter // ignore: cast_nullable_to_non_nullable
+as bool,lockScreenControls: null == lockScreenControls ? _self.lockScreenControls : lockScreenControls // ignore: cast_nullable_to_non_nullable
 as bool,hotspot: freezed == hotspot ? _self.hotspot : hotspot // ignore: cast_nullable_to_non_nullable
 as WifiCredentials?,
   ));
