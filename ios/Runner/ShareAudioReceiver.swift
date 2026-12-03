@@ -91,30 +91,46 @@ final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
     }
     link.connection = connection
     links[peerId] = link
+    let pending = OnceFlutterResult(result)
+    link.track(pending)
     let remote = RTCSessionDescription(type: .offer, sdp: args.sdp)
     connection.setRemoteDescription(remote) { [weak self] error in
       DispatchQueue.main.async {
-        guard let self, self.links[peerId] === link else { return }
+        guard let self, self.links[peerId] === link else {
+          pending.cancel()
+          return
+        }
         if let error {
-          result(Self.failure(error))
+          link.release(pending)
+          pending.complete(Self.failure(error))
           return
         }
         link.remoteSet()
-        Self.answer(connection, result: result)
+        self.answer(connection, peerId: peerId, link: link, pending: pending)
       }
     }
   }
 
   /// Crea la respuesta y la devuelve sin ajustar: Dart la afina y la pone
   /// con `setLocalAnswer`.
-  private static func answer(_ connection: RTCPeerConnection, result: @escaping FlutterResult) {
+  private func answer(
+    _ connection: RTCPeerConnection,
+    peerId: String,
+    link: ReceiverLink,
+    pending: OnceFlutterResult
+  ) {
     let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
-    connection.answer(for: constraints) { answer, error in
+    connection.answer(for: constraints) { [weak self] answer, error in
       DispatchQueue.main.async {
+        guard let self, self.links[peerId] === link else {
+          pending.cancel()
+          return
+        }
+        link.release(pending)
         if let answer {
-          result(answer.sdp)
+          pending.complete(answer.sdp)
         } else {
-          result(failure(error))
+          pending.complete(Self.failure(error))
         }
       }
     }
@@ -125,17 +141,26 @@ final class ShareAudioReceiver: NSObject, FlutterStreamHandler {
   }
 
   private func setLocalAnswer(peerId: String, sdp: String, result: @escaping FlutterResult) {
-    guard let connection = links[peerId]?.connection else {
+    guard let link = links[peerId], let connection = link.connection else {
       result(FlutterError(code: "failed", message: "no peer \(peerId)", details: nil))
       return
     }
+    let pending = OnceFlutterResult(result)
+    link.track(pending)
     let answer = RTCSessionDescription(type: .answer, sdp: sdp)
-    connection.setLocalDescription(answer) { error in
+    connection.setLocalDescription(answer) { [weak self] error in
       DispatchQueue.main.async {
+        guard let self, self.links[peerId] === link else {
+          pending.cancel()
+          return
+        }
+        link.release(pending)
         if let error {
-          result(FlutterError(code: "failed", message: error.localizedDescription, details: nil))
+          pending.complete(
+            FlutterError(code: "failed", message: error.localizedDescription, details: nil)
+          )
         } else {
-          result(nil)
+          pending.complete(nil)
         }
       }
     }
@@ -228,6 +253,54 @@ private struct Arguments {
   }
 }
 
+/// Envuelve un `FlutterResult` para asegurar que se invoca exactamente una vez
+/// en el hilo principal. Si el enlace se reemplaza, se cierra o se libera antes
+/// de completar, devuelve `cancelled/superseded` para no dejar una `Future`
+/// colgada en Dart.
+final class OnceFlutterResult {
+  private let lock = NSLock()
+  private var result: FlutterResult?
+
+  init(_ result: @escaping FlutterResult) {
+    self.result = result
+  }
+
+  func complete(_ value: Any?) {
+    guard let callback = take() else { return }
+    Self.deliver(callback, value)
+  }
+
+  func cancel() {
+    complete(Self.supersededError())
+  }
+
+  static func supersededError() -> FlutterError {
+    FlutterError(code: "cancelled", message: "superseded", details: nil)
+  }
+
+  private func take() -> FlutterResult? {
+    lock.lock()
+    defer { lock.unlock() }
+    let callback = result
+    result = nil
+    return callback
+  }
+
+  private static func deliver(_ callback: @escaping FlutterResult, _ value: Any?) {
+    if Thread.isMainThread {
+      callback(value)
+    } else {
+      DispatchQueue.main.async { callback(value) }
+    }
+  }
+
+  deinit {
+    if let callback = take() {
+      Self.deliver(callback, Self.supersededError())
+    }
+  }
+}
+
 /// Un enlace de solo recepción con quien comparte. Guarda los candidatos que
 /// llegan antes de la oferta remota y los aplica al ponerla.
 private final class ReceiverLink: NSObject, RTCPeerConnectionDelegate {
@@ -235,11 +308,22 @@ private final class ReceiverLink: NSObject, RTCPeerConnectionDelegate {
   var connection: RTCPeerConnection?
   private let onIce: (RTCIceCandidate) -> Void
   private var pending: [RTCIceCandidate] = []
+  private var pendingResults: [OnceFlutterResult] = []
   private var hasRemote = false
 
   init(peerId: String, onIce: @escaping (RTCIceCandidate) -> Void) {
     self.peerId = peerId
     self.onIce = onIce
+  }
+
+  /// Solo en el hilo principal.
+  func track(_ result: OnceFlutterResult) {
+    pendingResults.append(result)
+  }
+
+  /// Solo en el hilo principal.
+  func release(_ result: OnceFlutterResult) {
+    pendingResults.removeAll { $0 === result }
   }
 
   /// Solo en el hilo principal.
@@ -266,6 +350,9 @@ private final class ReceiverLink: NSObject, RTCPeerConnectionDelegate {
   }
 
   func close() {
+    let toCancel = pendingResults
+    pendingResults = []
+    for result in toCancel { result.cancel() }
     connection?.close()
     connection = nil
     pending = []
