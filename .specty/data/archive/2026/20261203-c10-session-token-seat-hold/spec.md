@@ -50,3 +50,21 @@ Impedir que un invitado malicioso con el PIN suplante o expulse a otro participa
   - files: lib/features/room/data/models/signaling_message.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/datasources/signaling_server_routing.dart, lib/features/room/data/repositories/room_repository_impl.dart, lib/features/room/data/repositories/room_repository_messages.dart, lib/features/room/data/repositories/room_repository_reconnection.dart, test/features/room/data/signaling_message_test.dart, test/features/room/data/signaling_server_test.dart, test/features/room/data/seat_hold_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze && flutter test
+
+## Cierre
+
+### Resumen
+
+Se agrego el campo aditivo opcional `sessionToken` en `SignalingMessage.join` y `SignalingMessage.welcome`, emitido por `SignalingServerDataSource` con 128 bits aleatorios seguros (`Random.secure()`, 32 hex) sin difundirse a otros participantes, verificado en tiempo constante (`constantTimeStringEquals`) al reclamar un asiento en `_heldSeat` (`SEC-008`), y guardado/reenviado automaticamente por `RoomRepositoryImpl` al reconectar.
+
+### Desviaciones
+
+- Se extrajo `_matchesSessionToken` para mantener `_heldSeat` dentro del limite de complejidad ciclomatica.
+
+### Decisiones
+
+- Al salir o cerrar la sala se limpia `_sessionToken` en cliente y `_sessionTokens` en servidor.
+
+### Pendientes
+
+Ninguno.
