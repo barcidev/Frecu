@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261203-c1-cloud-web-hardening",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/c1-cloud-web-hardening",
   "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
   "revision": 1,
@@ -56,12 +56,21 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f3f7019220b29a470adeb474e9809b32242db4ea",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:45:43.862Z",
       "doneAt": "2026-12-03T10:48:04.334Z",
-      "summary": "Endurecidos index.ts, turn.ts y app_links.ts (ROOM/ALIAS_LIMITER, HSTS/nosniff global, Origin WS, 404 /invitado.html, data-debug ALLOW_DIAG, timeout 4s TURN, caché 5s GET /<alias>, X-Frecu-App-Version 426, /healthz, 404 alias inexistente y ANDROID_CERT_SHA256) y adaptadas pruebas"
+      "summary": "Endurecidos index.ts, turn.ts y app_links.ts (ROOM/ALIAS_LIMITER, HSTS/nosniff global, Origin WS, 404 /invitado.html, data-debug ALLOW_DIAG, timeout 4s TURN, caché 5s GET /<alias>, X-Frecu-App-Version 426, /healthz, 404 alias inexistente y ANDROID_CERT_SHA256) y adaptadas pruebas",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "d421a4f97efa71fefbfe9ee4b4a4b7f1d24a72ef",
+      "startedAt": "2026-12-03T10:48:04.741Z",
+      "doneAt": "2026-12-03T10:49:39.266Z",
+      "summary": "Agregada suite dedicada cloud/test/hardening.test.ts cubriendo AC1-AC12 y verificado typecheck, tests, npm audit y ausencia de sourcemaps"
     }
   },
   "pending": {

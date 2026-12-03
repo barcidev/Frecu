@@ -71,7 +71,7 @@ Endurecer la seguridad, estabilidad, rendimiento y observabilidad del Worker `fr
   - files: cloud/src/index.ts, cloud/src/turn.ts, cloud/src/app_links.ts, cloud/test/alias.test.ts, cloud/test/app_links.test.ts
   - ac: AC1, AC4, AC7, AC8, AC10, AC11, AC12
   - verify: cd cloud && npm run typecheck && npm test
-- [ ] T4: Añadir suite dedicada de pruebas de endurecimiento del Worker
+- [x] T4: Añadir suite dedicada de pruebas de endurecimiento del Worker
   - files: cloud/test/hardening.test.ts
   - ac: AC1, AC2, AC3, AC4, AC5, AC6, AC7, AC8, AC9, AC10, AC11, AC12
   - verify: cd cloud && npm run typecheck && npm test && npm audit && test ! -f build/public/invitado.js.map
