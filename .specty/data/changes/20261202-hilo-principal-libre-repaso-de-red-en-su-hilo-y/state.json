@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261202-hilo-principal-libre-repaso-de-red-en-su-hilo-y",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/hilo-principal-libre-repaso-de-red-en-su-hilo-y",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "3 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:8222a313e745bf2d91f578bcf2698fcf2618ae2b8558cdfbf9784e39c1c1ecf8",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:db708592e115a754a89df4a29071bb5859fc65125e77ddb895017f895db53ca6",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:5e4f599cb00fe9883f47ab7353528bd288a2588aea5ba341c7ac908d93f7f5ec",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 3,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:e34d806ae8697a34a20bb71a611a08fdb8ed46e9f4fecc15aa38f0661a946563",
+    "at": "2026-12-03T01:21:23.176Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
