@@ -71,11 +71,11 @@ internal object FrecuWifi {
         routeCallback = null
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) {
-                if (reaches(properties, target)) bind(manager, network)
+                onMain(this) { if (reaches(properties, target)) bind(manager, network) }
             }
 
             override fun onLost(network: Network) {
-                if (bound == network) bind(manager, null)
+                onMain(this) { if (bound == network) bind(manager, null) }
             }
         }
         val request = NetworkRequest.Builder()
@@ -83,7 +83,14 @@ internal object FrecuWifi {
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         try {
-            manager.registerNetworkCallback(request, callback, main)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                manager.registerNetworkCallback(request, callback, main)
+            } else {
+                // Android 7: sin la variante con Handler (Android 8), que
+                // cerraría la app con NoSuchMethodError; los avisos llegan en
+                // el hilo de la conectividad y onMain los pasa al principal.
+                manager.registerNetworkCallback(request, callback)
+            }
             routeCallback = callback
         } catch (error: RuntimeException) {
             Log.w(TAG, "Could not follow the room network", error)
@@ -169,6 +176,16 @@ internal object FrecuWifi {
         pendingJoin?.error("declined", "released", null)
         pendingJoin = null
         bind(manager, null)
+    }
+
+    /**
+     * Corre [block] en el hilo principal si [callback] sigue siendo el aviso
+     * de `route`: desde Android 8 ya llega ahí; antes, desde otro hilo, y
+     * puede llegar después de soltarlo.
+     */
+    private fun onMain(callback: ConnectivityManager.NetworkCallback, block: () -> Unit) {
+        val run = { if (routeCallback === callback) block() }
+        if (Looper.myLooper() == Looper.getMainLooper()) run() else main.post(run)
     }
 
     private fun bind(manager: ConnectivityManager, network: Network?) {

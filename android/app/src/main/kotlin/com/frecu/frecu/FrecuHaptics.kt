@@ -49,6 +49,13 @@ object FrecuHaptics {
     private fun vibrate(context: Context, timings: LongArray) {
         val vibrator = vibratorOf(context) ?: return
         if (!vibrator.hasVibrator()) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            // Android 7: sin VibrationEffect (Android 8), el patrón va directo;
+            // fuera de esta rama, la app se cerraría con NoClassDefFoundError.
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(timings, -1, communicationAudio())
+            return
+        }
         val effect = VibrationEffect.createWaveform(timings, -1)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(
@@ -59,14 +66,15 @@ object FrecuHaptics {
             )
         } else {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(
-                effect,
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_REQUEST)
-                    .build(),
-            )
+            vibrator.vibrate(effect, communicationAudio())
         }
     }
+
+    /** Aviso de comunicación para la vibración antes de Android 13. */
+    private fun communicationAudio(): AudioAttributes =
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_REQUEST)
+            .build()
 
     private fun vibratorOf(context: Context): Vibrator? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

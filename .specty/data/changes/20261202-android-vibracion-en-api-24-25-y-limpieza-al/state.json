@@ -6,6 +6,13 @@
   "branch": "feature/android-vibracion-en-api-24-25-y-limpieza-al",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c1e079c0a8f8a6ebb6b8ca4220f32b84db0eaf8fc4010c6c50da1c07cc2f81bf",
+    "at": "2026-12-03T01:20:44.438Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 5,
@@ -28,7 +35,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "80f5d47afed9fb3fb2d23a46616d9beca69046af",
+      "startedAt": "2026-12-03T01:20:44.831Z",
+      "doneAt": "2026-12-03T01:21:43.287Z",
+      "summary": "FrecuHaptics vibra con vibrate(timings, -1, AudioAttributes) antes de Android 8 (sin VibrationEffect); FrecuWifi.route registra sin Handler antes de Android 8 y pasa los avisos al hilo principal con onMain, que ignora avisos ya soltados"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -38,12 +55,5 @@
     "AC": 6,
     "T": 2,
     "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:c1e079c0a8f8a6ebb6b8ca4220f32b84db0eaf8fc4010c6c50da1c07cc2f81bf",
-    "at": "2026-12-03T01:20:44.438Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

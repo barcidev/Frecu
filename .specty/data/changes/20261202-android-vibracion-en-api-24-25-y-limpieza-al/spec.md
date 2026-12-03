@@ -57,7 +57,7 @@ En Android 7.x (API 24–25, el `minSdk` efectivo de Flutter) la app se cierra c
 
 ## Tareas
 
-- [ ] T1: Vibración y red del invitado sin APIs de Android 8 en Android 7.x
+- [x] T1: Vibración y red del invitado sin APIs de Android 8 en Android 7.x
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuHaptics.kt, android/app/src/main/kotlin/com/frecu/frecu/FrecuWifi.kt
   - ac: AC1, AC2
   - verify: flutter build apk --debug
