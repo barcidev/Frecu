@@ -59,3 +59,23 @@ Que la hoja Invitar abierta deje de costarle al raster lo que cuestan los ~1.200
 - R1: Si el raster no baja a ≤ 3 ms (A1 falso), el coste está en otra parte de la hoja (sombra de `blurRadius: 60` o el haz) — la medición de la sesión principal lo dirá y quedará como pendiente.
 - R2: `toImageSync` sin GPU disponible (iOS en segundo plano) da una imagen en error — la imagen solo se hace al pintar la hoja, con la app delante; es el mismo mecanismo que usan las transiciones de página de Android del framework.
 - R3: La imagen se dibuja con filtro medio: si el QR cae en una posición de píxel fraccionaria se suaviza un poco el borde de los puntos — imperceptible y no afecta al escaneo; AC4 comprueba la igualdad en posición entera.
+
+## Cierre
+
+### Resumen
+
+El `CustomPaint` del QR de `InviteQr` (misma `Key('invite_qr_code')` y mismo `InviteQrPainter`) va dentro de un `SnapshotWidget` con `autoresize`, cuyo `SnapshotController` vive en el `State`: se limpia (`clear()`) cuando cambia la invitación y se libera en `dispose`. Los módulos se pintan una vez por invitación, tamaño y densidad en una imagen y en pantalla quedan como un solo `drawImageRect`. La prueba nueva `invite_qr_snapshot_test.dart` comprueba 1 `drawImageRect` y 0 `drawCircle` en el QR, que el haz y la misma invitación no crean imágenes, que otra invitación u otro `devicePixelRatio` crean una sola (a esa densidad) y liberan la anterior, que al salir se liberan todas, y que los píxeles coinciden con `InviteQrPainter` antes y después de cambiar la invitación; quitando el `clear()` fallan AC2, AC3, AC4 y la AC2 de C2. Las pruebas aprobadas P110 e `invite_qr_paint_once_test.dart` siguen verdes sin cambios.
+
+### Desviaciones
+
+- Se quitó `isComplex: true` del `CustomPaint`: era una pista para la caché de raster, que dentro del `SnapshotWidget` ya no aplica (el pintor solo pinta al hacer la imagen).
+
+### Decisiones
+
+- `SnapshotWidget` del framework en lugar de una caché propia con `PictureRecorder` y `toImageSync`: hace lo mismo (imagen por tamaño y densidad, `drawImageRect`, `dispose` al rehacerla o desmontarse) sin código de imágenes propio, y deja el `CustomPaint` con `InviteQrPainter` en el árbol, así que no hubo que desbloquear P110 ni la prueba de C2.
+- Las pruebas observan las imágenes con `FlutterMemoryAllocations` (eventos de `ui.Image`) en lugar de leer el estado privado del `SnapshotWidget`.
+
+### Pendientes
+
+- P481: medir en el Samsung SM-S948B el raster p50 de la hoja Invitar en reposo (AC5, meta ≤ 3 ms); lo hace la sesión principal.
+- P447: `invite_sheet.dart` (658 líneas) sigue mezclando varias piezas; dividirlo en un cambio propio.
