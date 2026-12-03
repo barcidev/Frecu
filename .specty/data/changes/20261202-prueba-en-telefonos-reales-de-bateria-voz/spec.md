@@ -66,7 +66,7 @@ Comprobar en el Samsung SM-S948B que la épica cumple AC19, con develop al día 
   - files: docs/rendimiento.md
   - ac: AC3, AC4
   - verify: grep -q 'TURN' docs/rendimiento.md
-- [ ] T3: Dejar en `docs/rendimiento.md` el método, la tabla, los resultados y lo que no se pudo probar
+- [x] T3: Dejar en `docs/rendimiento.md` el método, la tabla, los resultados y lo que no se pudo probar
   - files: docs/rendimiento.md
   - ac: AC5
   - verify: grep -q '8c3f412' docs/rendimiento.md && grep -q 'relé forzado' docs/rendimiento.md

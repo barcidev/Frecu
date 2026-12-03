@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-prueba-en-telefonos-reales-de-bateria-voz",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/prueba-en-telefonos-reales-de-bateria-voz",
   "baseCommit": "9df1f055fecaa303f8ecc051aff7146e1ba0707c",
   "revision": 1,
@@ -51,12 +51,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "19892d472210d0c0434c5b4bbd29ba18304e048b",
+      "attempts": 1,
       "startedAt": "2026-12-03T07:29:09.236Z",
       "doneAt": "2026-12-03T07:29:19.402Z",
-      "summary": "Con relé forzado, el Samsung, el simulador iOS y la web conectan por TURN y la voz pasa entre los tres. PTT y Abierto, con la pantalla encendida y apagada, llegan a la web con el indicador; la música baja solo al hablar; la tarjeta funciona desde la pantalla de bloqueo."
+      "summary": "Con relé forzado, el Samsung, el simulador iOS y la web conectan por TURN y la voz pasa entre los tres. PTT y Abierto, con la pantalla encendida y apagada, llegan a la web con el indicador; la música baja solo al hablar; la tarjeta funciona desde la pantalla de bloqueo.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "3f3ffb204d970d16d024eb27ea013eaea99cefe3",
+      "startedAt": "2026-12-03T07:29:19.712Z",
+      "doneAt": "2026-12-03T07:29:28.474Z",
+      "summary": "docs/rendimiento.md documenta el método, las tablas de antes y después (30 min y audio compartido), TURN con relé forzado, las pruebas a mano y lo que no cubre un solo teléfono."
     }
   },
   "pending": {
