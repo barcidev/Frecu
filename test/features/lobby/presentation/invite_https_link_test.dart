@@ -430,6 +430,22 @@ void main() {
       expect(_toast('That frecu is no longer on the air.'), findsOneWidget);
       await letToastGo(tester);
     });
+
+    testWidgets('AC4: si el punto de encuentro responde versionMismatch, no '
+        'abre la tarjeta y muestra el aviso de versión', (tester) async {
+      await pumpLobby(tester);
+      lookup.failure = const Failure.versionMismatch();
+
+      links.add(Uri.parse(_short));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ScanQrPage), findsNothing);
+      expect(
+        _toast('Esta frecu usa otra versión de Frecu.'),
+        findsOneWidget,
+      );
+      await letToastGo(tester);
+    });
   });
 
   group('AC4: los enlaces que se ignoran', () {
