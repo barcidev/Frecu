@@ -52,12 +52,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "b8de07fae69e5af951e01d2359728509f1cb77f9",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:28:48.091Z",
       "doneAt": "2026-12-03T01:34:14.344Z",
-      "summary": "flutter build ios --simulator --debug corrió pod install: ios/Podfile.lock añade solo integration_test (0.0.1) en PODS, DEPENDENCIES, EXTERNAL SOURCES y SPEC CHECKSUMS; resuelve P399"
+      "summary": "flutter build ios --simulator --debug corrió pod install: ios/Podfile.lock añade solo integration_test (0.0.1) en PODS, DEPENDENCIES, EXTERNAL SOURCES y SPEC CHECKSUMS; resuelve P399",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "b7c791c333ef2713ee1008aa7d1dbd3f60269cbe",
+      "startedAt": "2026-12-03T01:34:14.700Z",
+      "doneAt": "2026-12-03T01:45:06.996Z",
+      "summary": "perf_test.dart mide 8 escenas con nombre (FrameTiming por frameNumber; p50/p90/p99 de build y raster, % >8/>16 ms) y se salta sin fallar con el recorrido de la primera vez; perf_driver.dart escribe build/perf_frames.json. Probado en el simulador iPhone Air en debug."
     }
   },
   "pending": {

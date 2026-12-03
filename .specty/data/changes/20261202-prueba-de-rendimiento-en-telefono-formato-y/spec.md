@@ -64,7 +64,7 @@ Dejar una prueba de rendimiento que se repite en cualquier teléfono: recorre la
   - files: ios/Podfile.lock
   - ac: AC5
   - verify: test "$(grep -c 'integration_test' ios/Podfile.lock)" -ge 4
-- [ ] T3: Prueba de rendimiento por escenas y su driver
+- [x] T3: Prueba de rendimiento por escenas y su driver
   - files: integration_test/perf_test.dart, test_driver/perf_driver.dart
   - ac: AC1, AC2, AC4
   - verify: flutter analyze integration_test test_driver && dart format --output=none --set-exit-if-changed lib test integration_test test_driver
