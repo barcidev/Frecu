@@ -61,7 +61,7 @@ Corregir los hallazgos nativos de seguridad, fiabilidad y preparacion de tiendas
   - files: android/app/src/main/kotlin/com/frecu/frecu/FrecuRoomService.kt
   - ac: AC3
   - verify: (cd android && (test -x ./gradlew && ./gradlew :app:compileDebugKotlin --console=plain || "$HOME"/.gradle/wrapper/dists/gradle-9.3.1-all/*/gradle-9.3.1/bin/gradle :app:compileDebugKotlin --console=plain))
-- [ ] T3: Evitar fugas de FlutterResult en ShareAudioReceiver.swift y agregar tests iOS
+- [x] T3: Evitar fugas de FlutterResult en ShareAudioReceiver.swift y agregar tests iOS
   - files: ios/Runner/ShareAudioReceiver.swift, ios/RunnerTests/RunnerTests.swift
   - ac: AC4
   - verify: swiftc -parse ios/Runner/ShareAudioReceiver.swift ios/RunnerTests/RunnerTests.swift

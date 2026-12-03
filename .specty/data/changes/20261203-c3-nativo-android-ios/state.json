@@ -50,12 +50,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "5312bd4720936a6180739362cdf684405a38cd41",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:35:06.670Z",
       "doneAt": "2026-12-03T10:36:09.823Z",
-      "summary": "Soporta lockScreenControls (default true) en start/update de FrecuRoomService y aplica VISIBILITY_PUBLIC o VISIBILITY_PRIVATE con publicVersion sin acciones"
+      "summary": "Soporta lockScreenControls (default true) en start/update de FrecuRoomService y aplica VISIBILITY_PUBLIC o VISIBILITY_PRIVATE con publicVersion sin acciones",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "38e3b47af7a61da23f71eb1d62ce211ac791d382",
+      "startedAt": "2026-12-03T10:36:10.245Z",
+      "doneAt": "2026-12-03T10:37:21.987Z",
+      "summary": "Garantiza invocacion unica de FlutterResult con cancelled/superseded en ShareAudioReceiver.swift (setRemoteDescription, answer, setLocalDescription y close) y agrega tests en RunnerTests.swift"
     }
   },
   "pending": {
