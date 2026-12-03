@@ -1,15 +1,16 @@
-// AC1 de abrir la app desde el enlace: el Worker publica en `/.well-known/` los archivos que asocian `join.frecu.app` a la app (App Links de Android y Universal Links de iOS).
+// AC4: `/.well-known/assetlinks.json` lee y valida huellas desde `env.ANDROID_CERT_SHA256` (vacío en producción, huella debug solo en staging).
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { assetLinksFor, parseAndroidCerts } from "../src/app_links";
 
 const BASE = "https://frecu.test";
 
 const ANDROID_PACKAGE = "com.frecu.frecu";
 const IOS_APP_ID = "6C8T355C66.com.frecu.frecu";
-/** Huella SHA-256 de la clave de depuración (supuesto A1). */
+const RELEASE_SHA256 =
+  "11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
 const DEBUG_SHA256 =
   "C4:B3:CB:95:FC:53:08:90:8E:B6:B6:26:A7:78:AE:EA:76:68:CB:9A:C2:4F:28:A6:DB:7B:77:46:0B:E5:87:64";
-/** 32 bytes en hexadecimal en mayúscula, separados por `:`. */
 const FINGERPRINT = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 
 const ASSET_LINKS = "/.well-known/assetlinks.json";
@@ -28,34 +29,48 @@ function worker(): Fetcher {
   return exports.default as unknown as Fetcher;
 }
 
-/** Pide [path] al Worker sin seguir redirecciones. */
 function fetchPath(path: string, method = "GET"): Promise<Response> {
   return worker().fetch(`${BASE}${path}`, { method, redirect: "manual" });
 }
 
-/** El tipo de contenido sin parámetros (`; charset=…`). */
 function mediaType(res: Response): string {
   return (res.headers.get("Content-Type") ?? "").split(";")[0].trim();
 }
 
 describe("/.well-known/assetlinks.json", () => {
-  it("AC1: responde 200 en JSON con la relación de App Links para el paquete y sus huellas", async () => {
+  it("AC4: en producción (ANDROID_CERT_SHA256 vacío) responde 200 JSON vacío sin huella debug", async () => {
     const res = await fetchPath(ASSET_LINKS);
     expect(res.status).toBe(200);
     expect(res.headers.get("Location")).toBeNull();
     expect(mediaType(res)).toBe("application/json");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Strict-Transport-Security")).toBe(
+      "max-age=31536000; includeSubDomains",
+    );
 
     const statements = (await res.json()) as AssetLinkStatement[];
-    const app = statements.find(
-      (s) => s.target.namespace === "android_app" && s.target.package_name === ANDROID_PACKAGE,
-    );
-    expect(app).toBeDefined();
-    expect(app!.relation).toContain("delegate_permission/common.handle_all_urls");
-    const fingerprints = app!.target.sha256_cert_fingerprints;
-    expect(fingerprints.length).toBeGreaterThan(0);
-    for (const f of fingerprints) expect(f).toMatch(FINGERPRINT);
-    expect(fingerprints).toContain(DEBUG_SHA256);
+    expect(statements).toEqual([]);
+    expect(JSON.stringify(statements)).not.toContain(DEBUG_SHA256);
+  });
+
+  it("AC4: parseAndroidCerts y assetLinksFor validan, sanean y deduplican huellas desde env", () => {
+    expect(parseAndroidCerts("")).toEqual([]);
+    expect(parseAndroidCerts(undefined)).toEqual([]);
+    expect(parseAndroidCerts("invalida, 12:34")).toEqual([]);
+    expect(
+      parseAndroidCerts(` ${RELEASE_SHA256.toLowerCase()} , mala , ${DEBUG_SHA256} , ${RELEASE_SHA256} `),
+    ).toEqual([RELEASE_SHA256, DEBUG_SHA256]);
+
+    const statements = assetLinksFor({
+      ANDROID_CERT_SHA256: `${RELEASE_SHA256}, invalida`,
+    }) as AssetLinkStatement[];
+    expect(statements).toHaveLength(1);
+    const app = statements[0];
+    expect(app.relation).toContain("delegate_permission/common.handle_all_urls");
+    expect(app.target.namespace).toBe("android_app");
+    expect(app.target.package_name).toBe(ANDROID_PACKAGE);
+    expect(app.target.sha256_cert_fingerprints).toEqual([RELEASE_SHA256]);
+    for (const f of app.target.sha256_cert_fingerprints) expect(f).toMatch(FINGERPRINT);
   });
 });
 

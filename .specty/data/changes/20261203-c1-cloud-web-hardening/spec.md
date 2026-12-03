@@ -67,7 +67,7 @@ Endurecer la seguridad, estabilidad, rendimiento y observabilidad del Worker `fr
   - files: cloud/src/room.ts, cloud/test/worker.test.ts, cloud/test/handover.test.ts, cloud/test/host_close.test.ts, cloud/test/turn_network.test.ts
   - ac: AC1, AC2, AC3, AC6, AC10
   - verify: cd cloud && npm run typecheck
-- [ ] T3: Endurecer Worker (`index.ts`, `turn.ts`, `app_links.ts`) y adaptar pruebas de alias y App Links
+- [x] T3: Endurecer Worker (`index.ts`, `turn.ts`, `app_links.ts`) y adaptar pruebas de alias y App Links
   - files: cloud/src/index.ts, cloud/src/turn.ts, cloud/src/app_links.ts, cloud/test/alias.test.ts, cloud/test/app_links.test.ts
   - ac: AC1, AC4, AC7, AC8, AC10, AC11, AC12
   - verify: cd cloud && npm run typecheck && npm test

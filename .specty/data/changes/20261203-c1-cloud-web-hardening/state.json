@@ -45,14 +45,23 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [
-        "cloud/src/room_auth.ts"
-      ],
-      "attempts": 1,
       "baseCommit": "93ba2ac8f104d0e93e565ab4028bc6cac3d5b69b",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:37:22.550Z",
       "doneAt": "2026-12-03T10:45:43.509Z",
-      "summary": "Endurecido Room y extraído room_auth.ts (Bearer, timingSafeEqual, admit+turnAccess, Origin w, handover/successors/checkTerm, k=n, lockout 15/min 30s, sin escrituras redundantes) y adaptadas pruebas"
+      "summary": "Endurecido Room y extraído room_auth.ts (Bearer, timingSafeEqual, admit+turnAccess, Origin w, handover/successors/checkTerm, k=n, lockout 15/min 30s, sin escrituras redundantes) y adaptadas pruebas",
+      "scopeExtra": [
+        "cloud/src/room_auth.ts"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "f3f7019220b29a470adeb474e9809b32242db4ea",
+      "startedAt": "2026-12-03T10:45:43.862Z",
+      "doneAt": "2026-12-03T10:48:04.334Z",
+      "summary": "Endurecidos index.ts, turn.ts y app_links.ts (ROOM/ALIAS_LIMITER, HSTS/nosniff global, Origin WS, 404 /invitado.html, data-debug ALLOW_DIAG, timeout 4s TURN, caché 5s GET /<alias>, X-Frecu-App-Version 426, /healthz, 404 alias inexistente y ANDROID_CERT_SHA256) y adaptadas pruebas"
     }
   },
   "pending": {
