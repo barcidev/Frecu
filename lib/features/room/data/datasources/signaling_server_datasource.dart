@@ -185,6 +185,15 @@ class SignalingServerDataSource {
   /// ([yieldTo]).
   void Function(HostRival rival)? onRival;
 
+  /// Se llama al cambiar la sucesión de una frecu por internet con los hashes
+  /// SHA-256 vigentes de los secretos individuales de cada heredero.
+  void Function(List<String> hashes)? onSuccessorHashesChanged;
+
+  /// Se llama justo antes de emitir `host_handover` voluntario para autorizar
+  /// en la nube el turno siguiente y el hash del heredero elegido.
+  void Function({required int nextTerm, required String nextHash})?
+  onAuthorizeHandover;
+
   /// Frecu que tomará el próximo [start] (que la consume): guarda un lugar
   /// a cada persona heredada, y quien se une con su `host` es el anfitrión.
   /// Se fija antes de [start], como [succession].
@@ -552,9 +561,12 @@ class SignalingServerDataSource {
     if (!isRunning || heir == null || heir.isHost || heir.web) return false;
     if (!_clientChannels.containsKey(to)) return false;
     final host = _participants.values.where((p) => p.isHost).firstOrNull;
-    _broadcast(
-      SignalingMessage.hostHandover(to: to, term: succession.term + 1),
-    );
+    final nextTerm = succession.term + 1;
+    final nextHash = succession.hashFor(to);
+    if (nextHash != null) {
+      onAuthorizeHandover?.call(nextTerm: nextTerm, nextHash: nextHash);
+    }
+    _broadcast(SignalingMessage.hostHandover(to: to, term: nextTerm));
     if (host != null) _broadcast(SignalingMessage.peerLeft(peerId: host.id));
     await _stopHandingOver();
     return true;

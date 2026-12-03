@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:frecu/features/room/data/repositories/current_then.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_note.dart';
@@ -19,9 +22,37 @@ class SuccessionLedger {
   String? _hostId;
   final Map<String, RoomMember> _members = {};
   final Set<String> _knownAddresses = {};
+  final Map<String, String> _heirSecrets = {};
 
   /// Si [address] perteneció alguna vez a la sucesión de esta sesión.
   bool knowsAddress(String address) => _knownAddresses.contains(address);
+
+  /// Resumen SHA-256 en hexadecimal minúsculas de [value].
+  static String sha256Hex(String value) =>
+      sha256.convert(utf8.encode(value)).toString();
+
+  /// Secreto que corresponde a [peerId] en `room_state`: el secreto maestro
+  /// únicamente para el anfitrión vigente, y un secreto de relevo individual
+  /// para cada heredero no web.
+  String? secretFor(String peerId) {
+    if (_hostSecret == null) return null;
+    if (peerId == _hostId) return _hostSecret;
+    return _heirSecrets[peerId];
+  }
+
+  /// Hash SHA-256 del secreto individual de [peerId], o `null` si no es
+  /// heredero elegible con secreto asignado.
+  String? hashFor(String peerId) {
+    final secret = _heirSecrets[peerId];
+    return secret == null ? null : sha256Hex(secret);
+  }
+
+  /// Hashes SHA-256 de los herederos activos (en orden de llegada, máx. 16).
+  List<String> get successorHashes => List<String>.unmodifiable([
+    for (final id in _members.keys)
+      if (id != _hostId && _heirSecrets[id] != null)
+        sha256Hex(_heirSecrets[id]!),
+  ].take(16));
 
   /// Turno vigente del anfitrión.
   int get term => _term;
@@ -52,7 +83,12 @@ class SuccessionLedger {
   /// IPv4 de la invitación; un invitado, la de su socket local ([address]).
   /// Quien vuelve a su lugar heredado lo conserva, con su hora de llegada.
   void add(Participant participant, {String? address}) {
-    if (participant.isHost) _hostId = participant.id;
+    if (participant.isHost) {
+      _hostId = participant.id;
+      _heirSecrets.remove(participant.id);
+    } else if (_hostSecret != null) {
+      _heirSecrets[participant.id] ??= _newHeirSecret();
+    }
     final memberAddress = participant.isHost ? _hostAddress : address;
     _rememberAddress(memberAddress);
     _rememberAddress(address);
@@ -69,16 +105,32 @@ class SuccessionLedger {
   void seed(RoomMember member) {
     _rememberAddress(member.address);
     _members[member.id] = member;
+    if (_hostSecret != null && member.id != _hostId) {
+      _heirSecrets[member.id] ??= _newHeirSecret();
+    }
   }
 
   /// Saca a [peerId] de la sucesión.
-  void remove(String peerId) => _members.remove(peerId);
+  void remove(String peerId) {
+    _members.remove(peerId);
+    _heirSecrets.remove(peerId);
+  }
 
   /// Vacía la sucesión al abrir una frecu nueva.
   void clear() {
     _members.clear();
     _knownAddresses.clear();
+    _heirSecrets.clear();
     _hostId = null;
+  }
+
+  static String _newHeirSecret() {
+    final rng = Random.secure();
+    final buffer = StringBuffer();
+    for (var i = 0; i < 16; i++) {
+      buffer.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
   }
 
   void _rememberAddress(String? address) {

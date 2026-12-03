@@ -343,28 +343,38 @@ extension _Routing on SignalingServerDataSource {
     return null;
   }
 
-  /// Reparte a todos la sucesión y el estado de la frecu; a los invitados web
-  /// les omite `hostSecret`.
+  /// Reparte a todos la sucesión y el estado de la frecu: el `hostSecret`
+  /// maestro solo llega al anfitrión; cada invitado de la app (no web) recibe
+  /// exclusivamente su propio secreto de relevo; los invitados web no reciben
+  /// ningún secreto.
   void _broadcastSuccession() {
     final fullState = succession.snapshot(
       name: _roomName ?? '',
       accessCode: _accessCode,
       note: _note,
     );
-    final appPayload = jsonEncode(
-      SignalingMessage.roomState(state: fullState).toJson(),
+    final hasSecret = fullState.hostSecret != null;
+    if (hasSecret) {
+      onSuccessorHashesChanged?.call(succession.successorHashes);
+    }
+    final strippedPayload = jsonEncode(
+      SignalingMessage.roomState(
+        state: hasSecret ? fullState.copyWith(hostSecret: null) : fullState,
+      ).toJson(),
     );
-    String? webPayload;
     final snapshot = Map<String, SignalingConnection>.from(_clientChannels);
     for (final entry in snapshot.entries) {
       final isWeb = _participants[entry.key]?.web ?? false;
-      final payload = isWeb && fullState.hostSecret != null
-          ? (webPayload ??= jsonEncode(
+      final peerSecret = (!hasSecret || isWeb)
+          ? null
+          : succession.secretFor(entry.key);
+      final payload = peerSecret == null
+          ? strippedPayload
+          : jsonEncode(
               SignalingMessage.roomState(
-                state: fullState.copyWith(hostSecret: null),
+                state: fullState.copyWith(hostSecret: peerSecret),
               ).toJson(),
-            ))
-          : appPayload;
+            );
       _sendPayload(entry.key, entry.value, payload);
     }
   }

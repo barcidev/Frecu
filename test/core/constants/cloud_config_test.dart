@@ -9,11 +9,17 @@ import 'package:frecu/features/room/data/datasources/turn_credentials_datasource
 void main() {
   const config = CloudConfig('https://frecu.example.workers.dev/');
 
-  test('C1: sockets use wss with the room id', () {
+  test('AC1: sockets use wss without secret in query string and bearer headers', () {
+    final hostUri = config.hostSocket('ab');
     expect(
-      config.hostSocket('ab', 's3').toString(),
-      'wss://frecu.example.workers.dev/rooms/ab/host?secret=s3',
+      hostUri.toString(),
+      'wss://frecu.example.workers.dev/rooms/ab/host',
     );
+    expect(hostUri.queryParameters.containsKey('secret'), isFalse);
+    expect(CloudConfig.hostAuthHeaders('s3'), {
+      'Authorization': 'Bearer s3',
+      CloudConfig.appVersionHeader: CloudConfig.fallbackAppVersion,
+    });
     expect(
       config.guestSocket('ab').toString(),
       'wss://frecu.example.workers.dev/rooms/ab/guest',

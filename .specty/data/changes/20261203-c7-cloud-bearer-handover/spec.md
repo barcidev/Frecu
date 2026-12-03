@@ -57,7 +57,7 @@ Alinear la app Flutter con el protocolo endurecido de `frecu-cloud` (`C1`, resue
 
 ## Tareas
 
-- [ ] T1: Mover secreto de anfitrion a `Authorization: Bearer`, implementar `publishSuccessors`/`authorizeHandover` y secretos individuales por heredero
+- [x] T1: Mover secreto de anfitrion a `Authorization: Bearer`, implementar `publishSuccessors`/`authorizeHandover` y secretos individuales por heredero
   - files: lib/core/constants/cloud_config.dart, lib/features/room/data/datasources/cloud_relay_datasource.dart, lib/features/room/data/repositories/internet_handover.dart, lib/features/room/data/datasources/room_succession.dart, lib/features/room/data/datasources/signaling_server_datasource.dart, lib/features/room/data/datasources/signaling_server_routing.dart, test/core/constants/cloud_config_test.dart, test/features/room/data/web_participant_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter test test/core/constants/cloud_config_test.dart test/features/room/data/web_participant_test.dart
