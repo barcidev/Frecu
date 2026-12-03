@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "20261203-c3-nativo-android-ios",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/c3-nativo-android-ios",
+  "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
+  "revision": 1,
+  "size": {
+    "level": "L",
+    "score": 14,
+    "adjust": 0,
+    "reasons": [
+      "9 archivos",
+      "2 módulos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:0a8e07b9ab8931f6feacae79314b7a543b3d68173ff185ad2bc4cb88f0f55926",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:7781616eef3449476283bba3b8261cea2e7dece539f1b27f4ff672a221fda9b6",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:58a55ae711855a766532e37906f2d2e7fe7e1217c1ff77cd776c2240aa565be1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 6,
+    "T": 4,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:a1579770170c15203bf26e455488a9e4df47ee1b0988f75b889952db39e90b11",
+    "at": "2026-12-03T10:34:04.670Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
