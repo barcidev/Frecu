@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "20261203-c9-lobby-http-version",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/c9-lobby-http-version",
+  "baseCommit": "f53c78dc4883fc933e1192f23dc4db46f338d46e",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 5,
+    "adjust": 0,
+    "reasons": [
+      "5 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:06b1343129f025de8dd909dbc04a00df3f70ef363a747f012ecacc66c9733006",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:21d8865fd70b0b55f634301181db62a2e31bf69362abfe443311922eb28e6725",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:ff487956562b1c9e1e16fca74214dfd6ea5a46a481c0c2625fb807eb7cbc3830",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:03e913c8966917bdd35af7e706959683d6cd47ea6797761807b6d5a7d5486bc1",
+    "at": "2026-12-03T11:00:00.917Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
