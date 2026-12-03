@@ -119,7 +119,7 @@ class FrBackdrop extends StatelessWidget {
   static const double gridFade = 0.55;
 
   /// Opacidad del grano: blanco al 4,5 % fundido en `overlay` sobre el fondo
-  /// (`.phone .screen::after` del prototipo).
+  /// (`.phone .screen::after` del prototipo), una vez, en [FrGrain.on].
   static const double grainOpacity = 0.045;
 
   /// Pinta la retícula.
@@ -168,25 +168,21 @@ class _BackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // El grano se funde en `overlay` con lo que tiene debajo: el fondo se
-    // pinta en la misma capa para que la mezcla lo vea.
     if (showGrain) canvas.drawRect(Offset.zero & size, Paint()..color = ground);
     if (showGrid) _paintGrid(canvas, size);
     if (showGrain) {
+      // El grano ya viene mezclado para este fondo en su mosaico: se pinta
+      // con `srcOver`, sin filtros ni mezclas que lean lo de abajo en cada
+      // frame.
       canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = ImageShader(
-            FrGrain.tile,
+            FrGrain.on(ground),
             TileMode.repeated,
             TileMode.repeated,
             Matrix4.identity().storage,
-          )
-          ..colorFilter = const ColorFilter.mode(
-            Color.fromRGBO(255, 255, 255, FrBackdrop.grainOpacity),
-            BlendMode.modulate,
-          )
-          ..blendMode = BlendMode.overlay,
+          ),
       );
     }
   }
@@ -222,8 +218,8 @@ class _BackdropPainter extends CustomPainter {
 }
 
 /// Grano de Portadora: ruido sembrado en un mosaico de 128 × 128 px, igual en
-/// cada arranque y pintado una sola vez; se dibuja en blanco fundido en
-/// `overlay`, como el prototipo.
+/// cada arranque y pintado una sola vez; se funde en blanco en `overlay`, como
+/// el prototipo, una vez por color de fondo ([on]).
 abstract final class FrGrain {
   /// Lado del mosaico.
   static const int size = 128;
@@ -250,6 +246,51 @@ abstract final class FrGrain {
   /// Mosaico blanco con las alfas del grano; se crea la primera vez.
   static ui.Image get tile => _tile ??= _paintTile();
 
+  /// Fondos con su mosaico fundido, del menos al más reciente.
+  static final Map<Color, ui.Image> _mixed = {};
+
+  /// Fondos que se guardan: los dos temas y algún paso de la transición de
+  /// tema, que interpola `bg0`.
+  static const int _mixedCache = 4;
+
+  /// Mosaico del grano ya mezclado para el fondo [ground]: lo que el blanco al
+  /// [FrBackdrop.grainOpacity] fundido en `overlay` le suma, como capa
+  /// translúcida que se pinta con `srcOver` y sin filtros. Se crea una vez por
+  /// color.
+  static ui.Image on(Color ground) {
+    final image = _mixed.remove(ground) ?? _mix(ground);
+    _mixed[ground] = image;
+    if (_mixed.length > _mixedCache) _mixed.remove(_mixed.keys.first);
+    return image;
+  }
+
+  static ui.Image _mix(Color ground) {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImage(
+      tile,
+      Offset.zero,
+      Paint()
+        ..colorFilter = ColorFilter.mode(
+          _overlayWhite(ground),
+          BlendMode.modulate,
+        ),
+    );
+    return recorder.endRecording().toImageSync(size, size);
+  }
+
+  /// Color, al [FrBackdrop.grainOpacity], que da en `srcOver` lo mismo que el
+  /// blanco en `overlay` sobre [ground]: por canal, el doble del fondo si es
+  /// oscuro (≤ 0,5) y blanco si es claro.
+  static Color _overlayWhite(Color ground) {
+    double channel(double value) => value <= 0.5 ? 2 * value : 1;
+    return Color.from(
+      alpha: FrBackdrop.grainOpacity,
+      red: channel(ground.r),
+      green: channel(ground.g),
+      blue: channel(ground.b),
+    );
+  }
+
   static ui.Image _paintTile() {
     final alphas = FrGrain.alphas();
     final buckets = List.generate(_levels, (_) => <double>[]);
@@ -265,7 +306,7 @@ abstract final class FrGrain {
       ..strokeCap = StrokeCap.square;
     for (final (level, points) in buckets.indexed) {
       if (points.isEmpty) continue;
-      // Máscara blanca: el pintor la funde en `overlay` al 4,5 %.
+      // Máscara blanca: `on` la funde en `overlay` al 4,5 % sobre el fondo.
       paint.color = Color.fromRGBO(
         255,
         255,
