@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "20261202-servicio-y-tarjeta-de-la-frecu-sin-trabajo",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/servicio-y-tarjeta-de-la-frecu-sin-trabajo",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 2,
+    "adjust": 0,
+    "reasons": [
+      "2 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c3513eac409e20ff78489bf0448b3e5633e173770f41a99223731ed4695c5b41",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:a09533743ee74e38941d69cad709f6235b1c4249db0f9e29e30f4d5ecbbb39fb",
+      "decision": "confirmed"
+    },
+    "A3": {
+      "hash": "sha256:b427b97897503043db86508ff0273739d75e338fc4559e7a8a12d26f25f2d0b0",
+      "decision": "implicit"
+    },
+    "A4": {
+      "hash": "sha256:51383383978401a7788c1ab63a6f0684fd7a72d667fd71f7d1c683a7fe393ec1",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 4,
+    "AC": 6,
+    "T": 2,
+    "R": 2
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:b3004ae3e3a611191f15f3b2a78aefab99f2b508d815d13e31c9b6a95cd3c39b",
+    "at": "2026-12-03T01:23:33.075Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
