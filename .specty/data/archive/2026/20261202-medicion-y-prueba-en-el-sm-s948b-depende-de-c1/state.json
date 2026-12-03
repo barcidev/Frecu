@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
   "baseCommit": "3fc652576d298989430811a4508dbf21dbfff503",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:6b83c275d43c0343cdba48dec70f1f1c33d3d1e4ed935ef66ff83a05a0e0ea20",
@@ -54,12 +54,12 @@
     },
     "T3": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "db23607af75fc5322710814196e18a0ba3b580e7",
+      "attempts": 1,
       "startedAt": "2026-12-03T02:46:01.001Z",
       "doneAt": "2026-12-03T02:46:07.098Z",
-      "summary": "docs/rendimiento.md con el método, la tabla de antes y después por escena, perf_test.dart y el resultado de la prueba a mano."
+      "summary": "docs/rendimiento.md con el método, la tabla de antes y después por escena, perf_test.dart y el resultado de la prueba a mano.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -72,5 +72,6 @@
     "T": 3,
     "R": 2,
     "S": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T02:46:27.525Z"
 }

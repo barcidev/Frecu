@@ -60,3 +60,33 @@ Medir en el Samsung SM-S948B, con la épica completa en develop, si las transici
 
 - R1: El ADB inalámbrico se corta a mitad de la medición. Mitigación: repetir solo las escenas afectadas y anotarlo.
 - R2: Las cifras varían entre corridas por temperatura o carga del teléfono. Mitigación: misma secuencia que el antes, con el teléfono en reposo; si una escena queda al límite, repetirla.
+
+## Cierre
+
+### Resumen
+
+- Medido en el SM-S948B en modo profile, con develop 3fc6525 frente a 479917e. La onda de inicio a Crear frecu pasó del 37,8 % al 0,9 % de frames por encima de 16 ms, y abrir la frecu del 5,0 % al 0,2 %. El reposo tiene un raster p90 de 1,8–2,0 ms.
+- La hoja Invitar sigue con un raster p50 de 5,8 ms. Cabe a 120 Hz, pero no cumple el ≤ 3 ms de AC1: es P446, pintar el QR una sola vez.
+- `perf_test.dart` con `flutter drive --profile` pasa en el teléfono.
+- Prueba a mano en el teléfono, con la red de Frecu:
+  - PTT y la hoja Invitar funcionan.
+  - Los tres botones de la tarjeta funcionan.
+  - Al deslizar desde recientes, la zona local se apaga, la tarjeta y la sesión de medios desaparecen y los botones de volumen vuelven al sistema.
+- Todo queda en `docs/rendimiento.md`.
+
+### Desviaciones
+
+- Se añadió `docs/fases.md` al alcance (S1) para avisar que `flutter drive` desinstala la app al terminar. Pasó en esta medición: Android restauró la copia de seguridad (nombre y bienvenida), pero no los permisos, y el usuario tuvo que volver a concederlos.
+- La escena de desplazamiento en Ajustes se repitió a mano. En la secuencia automática, un «atrás» mandó Frecu al fondo y los gestos cayeron en otra app (solo desplazaron).
+- Para probar el volumen se activó un momento «Hablar con el botón de volumen» y luego se dejó apagado, como estaba.
+
+### Decisiones
+
+- Las cifras del «después» se tomaron con la misma secuencia de toques que el «antes». Las escenas se compararon juntando las mismas etiquetas, y en la hoja Invitar se suma el reposo.
+- AC1 queda parcialmente cumplido. El criterio de la hoja Invitar se deja como pendiente (P446) y no se cambió código en este corte manual.
+
+### Pendientes
+
+- P446: pintar el QR de la hoja Invitar en una sola llamada o como una imagen hecha una vez, para bajar el raster p50 de 5,8 ms a ≤ 3 ms.
+- P477: pedir el permiso de notificaciones al abrir una frecu si falta. Hoy solo se pide en la bienvenida.
+- Ver en la tarjeta el nombre de otra persona hablando, con un segundo teléfono.
