@@ -9,14 +9,8 @@ compatibility_date = "2026-11-01"
 # la misma cuenta). Va antes de las tablas para quedar en la raíz.
 routes = [ { pattern = "join.frecu.app", custom_domain = true } ]
 
-# Sigue sirviéndose también en workers.dev para las versiones de la app
-# compiladas con esa URL. Sin esta línea, Wrangler 4 la desactiva al publicar
-# con `routes` y esas versiones reciben 404.
-workers_dev = true
-
-# Sin Preview URLs: serían direcciones públicas por versión en workers.dev que
-# Frecu no usa. Hoy Cloudflare no las genera para Workers con Durable Objects,
-# pero así queda explícito y Wrangler no las activa por defecto.
+# Sin dirección pública en workers.dev ni Preview URLs: solo el dominio propio.
+workers_dev = false
 preview_urls = false
 
 # Página del invitado web: `npm run build` arma build/public (guest/ más las
@@ -25,18 +19,25 @@ preview_urls = false
 [build]
 command = "npm run build"
 
-# Archivos estáticos del invitado. /rooms/* y /j/* pasan siempre por el Worker:
-# /j/<id> valida el id y sirve invitado.html con su CSP (src/index.ts).
+# Archivos estáticos del invitado. /rooms/*, /j/*, /invitado.html y /healthz
+# pasan siempre por el Worker: /j/<id> valida el id y sirve invitado.html con
+# su CSP (src/index.ts), y /invitado.html responde 404 directo.
 [assets]
 directory = "./build/public"
 binding = "ASSETS"
 html_handling = "none"
-run_worker_first = ["/rooms/*", "/j/*"]
+run_worker_first = ["/rooms/*", "/j/*", "/invitado.html", "/healthz"]
 
-# Vida de las credenciales TURN en segundos (4 h; src/turn.ts la acota entre
-# 60 s y 24 h).
+# Variables de producción.
+# TURN_TTL_SECONDS: vida de las credenciales TURN en segundos (1 h).
+# ANDROID_CERT_SHA256: huellas SHA-256 de Play App Signing separadas por coma (vacío sin firma release).
+# MIN_APP_VERSION: versión mínima aceptada en X-Frecu-App-Version.
+# ALLOW_DIAG: desactivado en producción.
 [vars]
-TURN_TTL_SECONDS = "14400"
+TURN_TTL_SECONDS = "3600"
+ANDROID_CERT_SHA256 = ""
+MIN_APP_VERSION = "1.0.0"
+ALLOW_DIAG = "0"
 
 # Límite de `POST /rooms/<id>/turn` por IP: 10 por minuto (src/index.ts).
 # `namespace_id` es un entero propio de la cuenta, distinto por límite.
@@ -44,6 +45,18 @@ TURN_TTL_SECONDS = "14400"
 name = "TURN_LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
+
+# Límite de upgrades WebSocket en `/rooms/<id>/host|guest` por red/IP: 20 por minuto.
+[[ratelimits]]
+name = "ROOM_LIMITER"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
+
+# Límite de consultas `/a/<alias>` y `/<alias>` por red/IP: 30 por minuto.
+[[ratelimits]]
+name = "ALIAS_LIMITER"
+namespace_id = "1003"
+simple = { limit = 30, period = 60 }
 
 [observability]
 enabled = true
@@ -71,4 +84,51 @@ new_sqlite_classes = ["Alias"]
 #   npx wrangler secret put TURN_KEY_ID
 #   npx wrangler secret put TURN_KEY
 [secrets]
+required = ["TURN_KEY_ID", "TURN_KEY"]
+
+# Entorno de staging: dominio propio, diagnóstico habilitado y huella Android de depuración.
+[env.staging]
+routes = [ { pattern = "staging-join.frecu.app", custom_domain = true } ]
+workers_dev = false
+preview_urls = false
+
+[env.staging.assets]
+directory = "./build/public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = ["/rooms/*", "/j/*", "/invitado.html", "/healthz"]
+
+[env.staging.vars]
+TURN_TTL_SECONDS = "3600"
+ANDROID_CERT_SHA256 = "C4:B3:CB:95:FC:53:08:90:8E:B6:B6:26:A7:78:AE:EA:76:68:CB:9A:C2:4F:28:A6:DB:7B:77:46:0B:E5:87:64"
+MIN_APP_VERSION = "1.0.0"
+ALLOW_DIAG = "1"
+
+[[env.staging.ratelimits]]
+name = "TURN_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "ROOM_LIMITER"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "ALIAS_LIMITER"
+namespace_id = "1003"
+simple = { limit = 30, period = 60 }
+
+[env.staging.observability]
+enabled = true
+
+[[env.staging.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[env.staging.durable_objects.bindings]]
+name = "ALIAS"
+class_name = "Alias"
+
+[env.staging.secrets]
 required = ["TURN_KEY_ID", "TURN_KEY"]

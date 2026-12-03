@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -61,12 +62,30 @@ android {
 
     buildTypes {
         release {
-            // Sin key.properties firma con la clave de depuración, para que
-            // `flutter run --release` siga funcionando; esa build no se puede
-            // subir a Google Play.
-            signingConfig =
-                signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // No se permite firmar release con la clave de depuración: requiere
+            // android/key.properties (validado en taskGraph.whenReady).
+            signingConfig = signingConfigs.findByName("release")
         }
+    }
+}
+
+val appTaskPrefix = "${project.path}:"
+gradle.taskGraph.whenReady {
+    val requiresReleaseSigning = allTasks.any { task ->
+        task.path.startsWith(appTaskPrefix) &&
+            task.name.contains("Release") &&
+            (task.name.startsWith("assemble") ||
+                task.name.startsWith("bundle") ||
+                task.name.startsWith("package") ||
+                task.name.startsWith("sign") ||
+                task.name.startsWith("install") ||
+                task.name.startsWith("publish"))
+    }
+    if (requiresReleaseSigning && !keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "Falta android/key.properties para firmar la compilación release. " +
+                "Crea android/key.properties a partir de android/key.properties.example.",
+        )
     }
 }
 

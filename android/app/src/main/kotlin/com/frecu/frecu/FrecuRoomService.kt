@@ -65,6 +65,7 @@ class FrecuRoomService : Service() {
         private var content: RoomContent? = null
         private var location = false
         private var mediaProjection = false
+        private var lockScreenControls = true
         private var channelName = "Frecu"
         private var channelDescription = ""
         private var instance: FrecuRoomService? = null
@@ -120,11 +121,20 @@ class FrecuRoomService : Service() {
                             channelDescription =
                                 args?.get("channelDescription") as? String ?: channelDescription
                             location = args?.get("location") == true
-                            content = read(args?.get("content") as? Map<*, *>, previous = null)
+                            val contentMap = args?.get("content") as? Map<*, *>
+                            lockScreenControls = (args?.get("lockScreenControls") as? Boolean)
+                                ?: (contentMap?.get("lockScreenControls") as? Boolean)
+                                ?: true
+                            content = read(contentMap, previous = null)
                             result.success(start(app))
                         }
                         "update" -> {
-                            content = read(args, previous = content)
+                            (args?.get("lockScreenControls") as? Boolean)?.let {
+                                lockScreenControls = it
+                            }
+                            if (args == null || args.keys.any { it != "lockScreenControls" }) {
+                                content = read(args, previous = content)
+                            }
                             instance?.render()
                             result.success(null)
                         }
@@ -183,6 +193,7 @@ class FrecuRoomService : Service() {
             content = null
             location = false
             mediaProjection = false
+            lockScreenControls = true
             // Una carátula que aún se decodifica ya no cuenta.
             artRequest++
             decoder?.shutdown()
@@ -255,6 +266,9 @@ class FrecuRoomService : Service() {
 
     /** Lo último que se publicó en la tarjeta, para no repetirlo. */
     private var shown: RoomContent? = null
+
+    /** Visibilidad en pantalla bloqueada de lo último que se publicó. */
+    private var shownLockScreenControls: Boolean? = null
 
     /** Lo que abre la tarjeta: sin y con la hoja del QR (extras fijos). */
     private val openIntents = arrayOfNulls<PendingIntent>(2)
@@ -362,6 +376,7 @@ class FrecuRoomService : Service() {
                 ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, types)
                 foreground = true
                 shown = content
+                shownLockScreenControls = lockScreenControls
                 showInPlayer()
                 return hasProjection(types)
             } catch (e: Exception) {
@@ -405,7 +420,8 @@ class FrecuRoomService : Service() {
      */
     private fun render() {
         val current = content ?: return
-        if (current == shown) return
+        val lockScreen = lockScreenControls
+        if (current == shown && lockScreen == shownLockScreenControls) return
         val manager = NotificationManagerCompat.from(this)
         if (manager.areNotificationsEnabled()) {
             try {
@@ -415,6 +431,7 @@ class FrecuRoomService : Service() {
             }
         }
         shown = current
+        shownLockScreenControls = lockScreen
         showInPlayer()
     }
 
@@ -425,6 +442,7 @@ class FrecuRoomService : Service() {
      */
     private fun repost() {
         shown = null
+        shownLockScreenControls = null
         render()
     }
 
@@ -447,6 +465,11 @@ class FrecuRoomService : Service() {
         val current = content ?: RoomContent.empty
         val open = openIntent(current.tapInvites)
         FrecuMediaSession.setActivity(open)
+        val visibility = if (lockScreenControls) {
+            NotificationCompat.VISIBILITY_PUBLIC
+        } else {
+            NotificationCompat.VISIBILITY_PRIVATE
+        }
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_frecu)
             .setContentTitle(current.title)
@@ -458,10 +481,13 @@ class FrecuRoomService : Service() {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setShowWhen(false)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(visibility)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        if (!lockScreenControls) {
+            builder.setPublicVersion(buildPublicVersion())
+        }
         val intents = buttonIntents(current.buttons)
         current.buttons.forEachIndexed { index, button ->
             builder.addAction(button.icon, button.label, intents[index])
@@ -472,6 +498,21 @@ class FrecuRoomService : Service() {
         builder.setStyle(style)
         return builder.build()
     }
+
+    /**
+     * Versión pública para pantalla bloqueada cuando `lockScreenControls` es
+     * `false`: sin detalles de la frecu ni botones accionables.
+     */
+    private fun buildPublicVersion(): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_frecu)
+            .setContentTitle(channelName)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .build()
 
     /** Abre la frecu; con [invite], con la hoja del QR. Se crea una vez. */
     private fun openIntent(invite: Boolean): PendingIntent {

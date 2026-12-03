@@ -43,9 +43,13 @@ class TestSocket {
   }
 }
 
-async function upgrade(path: string, ip: string): Promise<TestSocket> {
+async function upgrade(
+  path: string,
+  ip: string,
+  headers: Record<string, string> = {},
+): Promise<TestSocket> {
   const res = await worker().fetch(`${BASE}${path}`, {
-    headers: { Upgrade: "websocket", "CF-Connecting-IP": ip },
+    headers: { Upgrade: "websocket", "CF-Connecting-IP": ip, ...headers },
   });
   expect(res.status).toBe(101);
   return new TestSocket(res.webSocket!);
@@ -91,14 +95,21 @@ describe("TURN por red", () => {
     return `2001:db8:${(netCounter >> 16).toString(16)}:${(netCounter & 0xffff).toString(16)}`;
   }
 
-  /** Sala con anfitrión desde [hostIp] y un invitado conectado desde [guestIp]. */
+  /** Sala con anfitrión desde [hostIp] y un invitado admitido desde [guestIp]. */
   async function roomWith(hostIp: string, guestIp: string): Promise<string> {
     const id = newRoomId();
-    const host = await upgrade(`/rooms/${id}/host?secret=secreto`, hostIp);
+    const host = await upgrade(`/rooms/${id}/host`, hostIp, { Authorization: "Bearer secreto" });
     expect((await host.nextJson()).t).toBe("alias");
     const guest = await upgrade(`/rooms/${id}/guest`, guestIp);
     guest.ws.send(JOIN);
-    expect((await host.nextJson()).t).toBe("open");
+    const open = await host.nextJson();
+    expect(open.t).toBe("open");
+    host.ws.send(JSON.stringify({ t: "admit", c: open.c }));
+    const deadline = Date.now() + 2000;
+    while ((await roomStub(id).turnAccess(guestIp)).kind !== "member") {
+      if (Date.now() > deadline) throw new Error("Se esperaba admit en Room");
+      await new Promise((r) => setTimeout(r, 10));
+    }
     mockTurnApi(() => Response.json({ iceServers: [] }));
     return id;
   }

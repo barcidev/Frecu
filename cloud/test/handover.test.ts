@@ -2,7 +2,7 @@
 import { env, exports } from "cloudflare:workers";
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { HOST_GRACE_MS } from "../src/room";
+import { HOST_GRACE_MS, sha256Hex } from "../src/room";
 
 const BASE = "https://frecu.test";
 
@@ -69,19 +69,29 @@ class TestSocket {
   }
 }
 
-async function upgrade(path: string): Promise<Response> {
+let ipCounter = 0;
+function newIp(): string {
+  ipCounter += 1;
+  return `198.51.${Math.floor(ipCounter / 250) + 10}.${(ipCounter % 250) + 1}`;
+}
+
+async function upgrade(path: string, secret?: string): Promise<Response> {
   return worker().fetch(`${BASE}${path}`, {
-    headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.9" },
+    headers: {
+      Upgrade: "websocket",
+      "CF-Connecting-IP": newIp(),
+      ...(secret === undefined ? {} : { Authorization: `Bearer ${secret}` }),
+    },
   });
 }
 
-function hostPath(id: string, term?: number | string, secret = "mio"): string {
-  const t = term === undefined ? "" : `&term=${term}`;
-  return `/rooms/${id}/host?secret=${secret}${t}`;
+function hostPath(id: string, term?: number | string): string {
+  const t = term === undefined ? "" : `?term=${term}`;
+  return `/rooms/${id}/host${t}`;
 }
 
-async function connectHost(id: string, term?: number): Promise<TestSocket> {
-  const res = await upgrade(hostPath(id, term));
+async function connectHost(id: string, term?: number, secret = "mio"): Promise<TestSocket> {
+  const res = await upgrade(hostPath(id, term), secret);
   expect(res.status).toBe(101);
   const host = new TestSocket(res.webSocket!);
   // Lo primero que recibe es el alias de su frecu (test/alias.test.ts).
@@ -150,12 +160,18 @@ describe("traspaso por internet", () => {
     expect(guest.closed).toBeUndefined();
   });
 
-  it("AC11: un turno mayor retira al anfitrión conectado y cierra a sus invitados", async () => {
+  it("AC2: con anfitrión vivo fuera de gracia exige handover previo y luego retira al anfitrión", async () => {
     const id = newRoomId();
     const host = await connectHost(id, 1);
     const guest = await joinGuest(id, host);
 
-    await connectHost(id, 2);
+    // Sin handover previo, un turno mayor con anfitrión vivo responde 409.
+    expect((await upgrade(hostPath(id, 2), "mio")).status).toBe(409);
+
+    host.send(JSON.stringify({ t: "handover", nextTerm: 2, nextHash: await sha256Hex("heredero") }));
+    await settle();
+
+    await connectHost(id, 2, "heredero");
     expect((await host.waitClosed()).code).toBe(4000);
     expect((await guest.waitClosed()).code).toBe(1012);
   });
@@ -167,29 +183,34 @@ describe("traspaso por internet", () => {
     expect((await first.waitClosed()).code).toBe(4000);
   });
 
-  it("AC11: rechaza con 409 a quien vuelve con un turno menor", async () => {
+  it("AC2: rechaza con 409 a quien vuelve con un turno menor y saltos > current + 1", async () => {
     const id = newRoomId();
     const old = await connectHost(id, 1);
-    const heir = await connectHost(id, 2);
+    old.send(JSON.stringify({ t: "handover", nextTerm: 2, nextHash: await sha256Hex("mio") }));
+    await settle();
+    const heir = await connectHost(id, 2, "mio");
     await old.waitClosed();
 
-    expect((await upgrade(hostPath(id, 1))).status).toBe(409);
+    expect((await upgrade(hostPath(id, 1), "mio")).status).toBe(409);
     // Sin turno cuenta como el más bajo.
-    expect((await upgrade(hostPath(id))).status).toBe(409);
+    expect((await upgrade(hostPath(id), "mio")).status).toBe(409);
+    // Salto > current + 1 también da 409.
+    expect((await upgrade(hostPath(id, 4), "mio")).status).toBe(409);
     expect(heir.closed).toBeUndefined();
 
-    // También sin anfitrión conectado.
+    // También sin anfitrión conectado (en gracia).
     heir.ws.close(1000, "se fue");
     await heir.waitClosed();
     await settle();
-    expect((await upgrade(hostPath(id, 1))).status).toBe(409);
-    expect((await upgrade(hostPath(id, 3))).status).toBe(101);
+    expect((await upgrade(hostPath(id, 1), "mio")).status).toBe(409);
+    expect((await upgrade(hostPath(id, 4), "mio")).status).toBe(409);
+    expect((await upgrade(hostPath(id, 3), "mio")).status).toBe(101);
   });
 
   it("AC11: un turno mal formado responde 400", async () => {
     const id = newRoomId();
     for (const bad of ["0", "-1", "uno", "1.5", ""]) {
-      expect((await upgrade(hostPath(id, bad))).status).toBe(400);
+      expect((await upgrade(hostPath(id, bad), "mio")).status).toBe(400);
     }
   });
 
@@ -205,7 +226,7 @@ describe("traspaso por internet", () => {
     expect((await guest.waitClosed()).code).toBe(1001);
     expect((await upgrade(`/rooms/${id}/guest`)).status).toBe(404);
     // El reclamo sigue: la sala olvida su secreto más tarde, como siempre.
-    expect((await upgrade(hostPath(id, 1, "ajeno"))).status).toBe(403);
+    expect((await upgrade(hostPath(id, 1), "ajeno")).status).toBe(403);
   });
 
   it("AC11: un anfitrión sin turno (app anterior) sigue como hoy", async () => {

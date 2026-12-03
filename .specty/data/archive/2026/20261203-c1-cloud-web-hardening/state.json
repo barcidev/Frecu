@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "20261203-c1-cloud-web-hardening",
+  "kind": "standard",
+  "phase": "done",
+  "branch": "bugfix/c1-cloud-web-hardening",
+  "baseCommit": "ec480d66288405446be165671519a2a63e983de8",
+  "revision": 2,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c2a4bdc1763df36314388f23ed969f1a47c88889bb0286e27ed280de9b0f63fe",
+    "at": "2026-12-03T10:36:01.354Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
+  "size": {
+    "level": "L",
+    "score": 18,
+    "adjust": 0,
+    "reasons": [
+      "15 archivos",
+      "cambia dependencias",
+      "4 tareas"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:dfb48f6141afda486b62b089652fb60822c1dae2f5a7ac77421bc4f65598ab29",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:1aa8fe28f656d1f5e7cd432be7ddc9a12d9a81b8a0d29074a687d33fa6aea9be",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "baseCommit": "b45f2922eba3ac402251d37274f935b60f4cd7e8",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:36:02.260Z",
+      "doneAt": "2026-12-03T10:37:22.041Z",
+      "summary": "Configurados ratelimits, TTL 3600, env.staging, workers_dev=false, HSTS en _headers, build sin sourcemaps y override ws>=8.22.3",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "baseCommit": "93ba2ac8f104d0e93e565ab4028bc6cac3d5b69b",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:37:22.550Z",
+      "doneAt": "2026-12-03T10:45:43.509Z",
+      "summary": "Endurecido Room y extraído room_auth.ts (Bearer, timingSafeEqual, admit+turnAccess, Origin w, handover/successors/checkTerm, k=n, lockout 15/min 30s, sin escrituras redundantes) y adaptadas pruebas",
+      "scopeExtra": [
+        "cloud/src/room_auth.ts"
+      ]
+    },
+    "T3": {
+      "status": "done",
+      "baseCommit": "f3f7019220b29a470adeb474e9809b32242db4ea",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:45:43.862Z",
+      "doneAt": "2026-12-03T10:48:04.334Z",
+      "summary": "Endurecidos index.ts, turn.ts y app_links.ts (ROOM/ALIAS_LIMITER, HSTS/nosniff global, Origin WS, 404 /invitado.html, data-debug ALLOW_DIAG, timeout 4s TURN, caché 5s GET /<alias>, X-Frecu-App-Version 426, /healthz, 404 alias inexistente y ANDROID_CERT_SHA256) y adaptadas pruebas",
+      "scopeExtra": []
+    },
+    "T4": {
+      "status": "done",
+      "baseCommit": "d421a4f97efa71fefbfe9ee4b4a4b7f1d24a72ef",
+      "attempts": 1,
+      "startedAt": "2026-12-03T10:48:04.741Z",
+      "doneAt": "2026-12-03T10:49:39.266Z",
+      "summary": "Agregada suite dedicada cloud/test/hardening.test.ts cubriendo AC1-AC12 y verificado typecheck, tests, npm audit y ausencia de sourcemaps",
+      "scopeExtra": []
+    }
+  },
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 12,
+    "T": 4,
+    "S": 1
+  },
+  "closingSubmittedAt": "2026-12-03T10:50:22.481Z"
+}
