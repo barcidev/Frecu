@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "20261203-c12-turn-limits-lockscreen",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "bugfix/c12-turn-limits-lockscreen",
+  "baseCommit": "00b1b6828bcaa863ca0b3d975ad0eccbf72db3cb",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 6,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:4f7bcd5bb8fdfbf84f8edf8c17681303e1e5b1ad79fd2153b0abc6fcd60ec0b6",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 1,
+    "AC": 4,
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:c51c4d823581c7e66b3a8bcea9e00b92a1bc41a6f837ca5c6484aff50c15fb9e",
+    "at": "2026-12-03T18:32:20.152Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
