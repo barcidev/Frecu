@@ -7,9 +7,11 @@ import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/logging/diagnostic_log.dart';
 import 'package:frecu/core/result/result.dart';
+import 'package:frecu/core/usecase/usecase.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/network/presentation/providers/local_hotspot_provider.dart';
 import 'package:frecu/features/network/presentation/providers/network_provider.dart';
+import 'package:frecu/features/permissions/presentation/providers/permission_provider.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -26,6 +28,7 @@ import 'package:frecu/features/room/domain/repositories/room_alias_source.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
 import 'package:frecu/features/room/domain/repositories/room_repository.dart';
 import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
+import 'package:frecu/features/room/domain/usecases/ask_room_notifications.dart';
 import 'package:frecu/features/room/domain/usecases/assign_room_note.dart';
 import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
@@ -515,8 +518,39 @@ class RoomNotifier extends _$RoomNotifier {
     if (!_isVoiceSession(session)) return;
     final localId = rooms.localParticipantId;
     if (localId == null) return;
-    unawaited(_joinMesh(rooms, voice, localId, iceServers, session));
+    // Android muestra un permiso a la vez: el de notificaciones va después
+    // del micrófono, que se pide al unirse la voz.
+    unawaited(
+      _joinMesh(
+        rooms,
+        voice,
+        localId,
+        iceServers,
+        session,
+      ).then((_) => _askNotifications(session)),
+    );
     if (internetId != null) _renewTurn(rooms, voice, internetId, session);
+  }
+
+  /// Pide el permiso de notificaciones si falta, una vez por frecu ([session]
+  /// es su sesión de voz): sin él, Android no muestra la tarjeta de la frecu
+  /// aunque el servicio corra (p. ej. si se negó en la bienvenida o Android
+  /// restauró la copia de seguridad sin los permisos). Si la persona lo
+  /// concede, la tarjeta se vuelve a publicar; si lo niega, la frecu sigue
+  /// igual. Sin tarjeta (iOS) no se pide.
+  Future<void> _askNotifications(int session) async {
+    try {
+      if (!_isVoiceSession(session)) return;
+      final card = ref.read(foregroundServiceDataSourceProvider);
+      if (!card.isAvailable) return;
+      final asked = await AskRoomNotifications(
+        ref.read(permissionRepositoryProvider),
+      )(const NoParams());
+      if (asked.dataOrNull != RoomNotificationsAsk.granted) return;
+      if (_isVoiceSession(session)) await card.refreshCard();
+    } on Object catch (error, stackTrace) {
+      AppLogger.w('Could not ask for notifications', error, stackTrace);
+    }
   }
 
   /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca y

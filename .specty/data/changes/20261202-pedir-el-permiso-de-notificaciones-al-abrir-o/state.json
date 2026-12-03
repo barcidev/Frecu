@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-pedir-el-permiso-de-notificaciones-al-abrir-o",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "bugfix/pedir-el-permiso-de-notificaciones-al-abrir-o",
   "baseCommit": "f7ac68915e63886a002c6ffbb81de9df9216537c",
   "revision": 1,
@@ -56,12 +56,21 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "a95b69a2fa0a52f3c35d24f64a1446a551bfd9bd",
+      "attempts": 1,
       "startedAt": "2026-12-03T03:07:53.046Z",
       "doneAt": "2026-12-03T03:08:58.680Z",
-      "summary": "ForegroundServiceDataSource.refreshCard() manda refresh por frecu/room_service solo con el servicio en primer plano; FrecuRoomService.kt lo atiende con repost(), que olvida lo mostrado y vuelve a publicar la tarjeta."
+      "summary": "ForegroundServiceDataSource.refreshCard() manda refresh por frecu/room_service solo con el servicio en primer plano; FrecuRoomService.kt lo atiende con repost(), que olvida lo mostrado y vuelve a publicar la tarjeta.",
+      "scopeExtra": []
+    },
+    "T3": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "5f94aad746dcfad724abdb1ce7cd42aac06e102e",
+      "startedAt": "2026-12-03T03:08:59.062Z",
+      "doneAt": "2026-12-03T03:11:40.220Z",
+      "summary": "RoomNotifier pide el permiso de notificaciones con AskRoomNotifications cuando la voz termina de unirse (tras el micrófono), una vez por frecu y solo con tarjeta (Android); si se concede, refreshCard(). Documentado en docs/plataforma.md."
     }
   },
   "pending": {
