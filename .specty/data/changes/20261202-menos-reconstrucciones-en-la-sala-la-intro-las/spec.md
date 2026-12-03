@@ -49,7 +49,7 @@ Que la sala y la intro vayan más fluidas sin cambiar lo que se ve: las barras d
   - files: lib/features/room/presentation/widgets/mic_control_section.dart, test/features/room/presentation/audio_route_bars_test.dart
   - ac: AC1
   - verify: flutter test test/features/room/presentation/audio_route_bars_test.dart test/features/room/presentation/room_sheets_test.dart
-- [ ] T2: Intro con la portadora repintada por su animación
+- [x] T2: Intro con la portadora repintada por su animación
   - files: lib/app/intro/frecu_intro.dart, test/app/intro_rebuilds_test.dart
   - ac: AC2
   - verify: flutter test test/app/intro_test.dart test/app/intro_rebuilds_test.dart

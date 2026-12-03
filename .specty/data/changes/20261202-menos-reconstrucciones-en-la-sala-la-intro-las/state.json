@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-menos-reconstrucciones-en-la-sala-la-intro-las",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/menos-reconstrucciones-en-la-sala-la-intro-las",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -43,12 +43,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "1260ce177ebd0be7bd0332c35e0d7d3afbf29c2b",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:31:27.292Z",
       "doneAt": "2026-12-03T01:34:33.757Z",
-      "summary": "Barras de la pastilla de ruta pasan a _RouteBarsPainter (CustomPaint 13x14, repaint: seconds de FrLoop) dentro de RepaintBoundary; quietas al 30 % con el mismo pintor; clave audio_route_bars. Prueba audio_route_bars_test.dart: 0 builds por tic, repintado con el bucle y altos/colores quietos."
+      "summary": "Barras de la pastilla de ruta pasan a _RouteBarsPainter (CustomPaint 13x14, repaint: seconds de FrLoop) dentro de RepaintBoundary; quietas al 30 % con el mismo pintor; clave audio_route_bars. Prueba audio_route_bars_test.dart: 0 builds por tic, repintado con el bucle y altos/colores quietos.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "9e98b4f46b5461a27c2dbd833db53b7e39050511",
+      "startedAt": "2026-12-03T01:34:34.089Z",
+      "doneAt": "2026-12-03T01:38:11.560Z",
+      "summary": "La intro construye su Stack una vez: la portadora se repinta con la animación (repaint:) tras un RepaintBoundary, la marca solo se reconstruye en su tramo y el pie usa FadeTransition. La prueba pasa de 720 builds en 60 cuadros a 0."
     }
   },
   "pending": {
