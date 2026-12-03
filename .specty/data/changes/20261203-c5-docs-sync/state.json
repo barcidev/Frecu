@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261203-c5-docs-sync",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/c5-docs-sync",
+  "baseCommit": "e312fbe11d2f0905fe17700ca0ad5441da3f7a07",
+  "revision": 1,
+  "size": {
+    "level": "S",
+    "score": 0,
+    "adjust": 0,
+    "reasons": [
+      "0 archivos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:c52ec0a478789159c56c8b27ed650fe5b5a3d3867690062c0cbe5ce52528412d",
+      "decision": "implicit"
+    },
+    "A2": {
+      "hash": "sha256:488359f90ff21f0643a2daa748da297dad04f87bb91ca394491dd53ea59710fb",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 2,
+    "AC": 4,
+    "T": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:7c7e10c58ffb8c32a4458926326b593e32d19348012c3380c0d97e52b503aeaa",
+    "at": "2026-12-03T18:54:52.099Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
