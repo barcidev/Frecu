@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261203-c4-signaling-server-location",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "bugfix/c4-signaling-server-location",
   "baseCommit": "d230f40af1d82040a8ff855b8ee9dca96d5d05fd",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:9eb5c936b3d26b1876fb54835529b35e08226ba407209f216ae666ab17574c6e",
@@ -43,12 +43,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 3,
       "baseCommit": "c0d8d1e7746b54f45f0d964874c7c9895bd89068",
+      "attempts": 3,
       "startedAt": "2026-12-03T18:04:23.427Z",
       "doneAt": "2026-12-03T18:13:27.207Z",
-      "summary": "Limites WS (16/64 KB/60 msg/s), displayName <= 20, validacion position, cooldown SOS/quick_message, channel.web/admit, host_probe por IP historica y eliminacion de Bob"
+      "summary": "Limites WS (16/64 KB/60 msg/s), displayName <= 20, validacion position, cooldown SOS/quick_message, channel.web/admit, host_probe por IP historica y eliminacion de Bob",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -60,5 +60,6 @@
     "AC": 6,
     "T": 2,
     "R": 1
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T18:13:55.058Z"
 }

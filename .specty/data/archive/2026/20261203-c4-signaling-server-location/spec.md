@@ -69,3 +69,23 @@ Endurecer el servidor WebSocket embebido (`SignalingServerDataSource`), el contr
 ## Riesgos
 
 - R1: El limite de 60 mensajes/s por socket no debe afectar rafagas normales de candidatos ICE en tests - mitigacion: 60 mensajes/s con ventana de 1 s supera ampliamente la senalizacion WebRTC normal (<= 6 pares).
+
+## Cierre
+
+### Resumen
+
+Se endurecio el servidor de senalizacion embebido (`SignalingServerDataSource` y `signaling_server_routing.dart`), `SignalingConnection`, `CloudRelayDataSource`, `SuccessionLedger` y `HostProbe`: bandera `web` confiable desde `open.w` del Worker (`SEC-002`), confirmacion explicita `admit()` tras `welcome` (`SEC-001`), comparacion de PIN en tiempo constante con `constantTimeStringEquals` (`SEC-003`), limites de 16 sockets sin `join`, 64 KB por mensaje, 60 mensajes/s por socket y `displayName` <= 20 runas (`SEC-006`), validacion de coordenadas `position` finitas y en rango en servidor (`SEC-007`), `host_probe` restringido a `_knownAddresses`, puerto `1..65535`, `term <= current + 1` y URI IPv6 segura (`SEC-013`), cooldown por `peerId` para `quick_message` (2 s) y `sos` (10 s) (`FUNC-002`), y eliminacion de la logica especial `'Bob'` (`FUNC-003`).
+
+### Desviaciones
+
+- `C4` se estrecho para respetar el limite de tamano de Specty; `sessionToken` en `_heldSeat` (`SEC-008`), tope de 128 en `PeerConnectionDataSource` (`SEC-017`) y validacion GPS cliente (`SEC-007`) pasan al corte nuevo `C10` de la epica.
+- Para mantener la compatibilidad de `createRoom()` sin `displayName` en `internet_room_test.dart`, se permite `displayName` vacio unicamente para el primer participante local (`!channel.remote && _participants.isEmpty`), rechazando nombres vacios o solo espacios para cualquier invitado.
+- Se ubicaron helpers de entrada/join (`_onIncoming`, `_prepareJoin`, `_buildParticipant`, `_completeJoin`) en `signaling_server_routing.dart` para mantener `signaling_server_datasource.dart` bajo el limite de 500 lineas y complejidad <= 10.
+
+### Decisiones
+
+- `SuccessionLedger._knownAddresses` conserva las IPs historicas de toda la sesion (limpiadas solo en `clear()`) para validar `host_probe` incluso tras la salida temporal de un miembro.
+
+### Pendientes
+
+- Ajustar la epica para anadir `C10` (`sessionToken` en `_heldSeat`, `pendingIce` 128 y validacion GPS cliente) antes de `C7`.
