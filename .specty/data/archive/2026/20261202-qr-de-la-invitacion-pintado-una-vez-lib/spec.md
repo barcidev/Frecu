@@ -51,3 +51,23 @@ Que la hoja Invitar deje de repintar el QR (unos 1.200–2.100 círculos) y su s
 
 - R1: Con Impeller no hay caché de raster, así que el raster sigue reproduciendo los círculos del QR en cada cuadro aunque el hilo de UI ya no los vuelva a grabar — la medición de C13 lo dirá; si no llega a raster p50 ≤ 3 ms, el siguiente paso es pintar los módulos en una sola llamada (ver Fuera de alcance).
 - R2: Pasar `InviteQr` a `StatefulWidget` podría romper a quien lo lee como widget — sus usos (`room_sheets_test.dart`, `invite_qr_dialog_test.dart`, `room_note_flow_test.dart`) solo leen `data`, que sigue igual.
+
+## Cierre
+
+### Resumen
+
+`InviteQr` pasa a `StatefulWidget`: su `State` guarda el `QrImage` de la invitación y solo lo rehace en `didUpdateWidget` si cambia `data`, así que el `shouldRepaint` de `InviteQrPainter` (por identidad) ya no da verdadero en cada `build`. El `CustomPaint` del QR va dentro de un `RepaintBoundary` (con `isComplex: true`) y el `FrLoop` del haz dentro de otro, de modo que cada tic repinta solo el haz, sin el QR ni la sombra de `blurRadius: 60` del marco. La prueba nueva cuenta con `debugOnProfilePaint`: 0 pintados del QR en 20 tics (antes 20), la misma `QrImage` al reconstruirse con la misma invitación y un solo pintado con otra. Las pruebas P110 del pintor, la hoja Invitar, el diálogo del QR, la nota, la red y el traspaso siguen verdes.
+
+### Desviaciones
+
+- El haz se sacó a un método `_beam` del `State` para que `build` quedara en 50 líneas (regla `function-lines`).
+
+### Decisiones
+
+- `InviteQrPainter.shouldRepaint` no cambia: con la imagen guardada por invitación, comparar por identidad ya es comparar por invitación (`QrImage` no define `==`).
+- No se pintan los módulos en un `ui.Picture` ni en una sola llamada: cambiaría lo que graba el pintor y la prueba aprobada P110 (`paints..circle`).
+
+### Pendientes
+
+- P446: si la medición de C13 no deja el raster p50 de la hoja Invitar en ≤ 3 ms (con Impeller no hay caché de raster), pintar los módulos en una sola llamada; requiere desbloquear P110.
+- P447: `invite_sheet.dart` (648 líneas) mezcla varias piezas; proponer dividirlo en un cambio propio.
