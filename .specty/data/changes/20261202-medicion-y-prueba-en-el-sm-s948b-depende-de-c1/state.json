@@ -6,6 +6,13 @@
   "branch": "feature/medicion-y-prueba-en-el-sm-s948b-depende-de-c1",
   "baseCommit": "3fc652576d298989430811a4508dbf21dbfff503",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:6b83c275d43c0343cdba48dec70f1f1c33d3d1e4ed935ef66ff83a05a0e0ea20",
+    "at": "2026-12-03T02:18:43.236Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "S",
     "score": 0,
@@ -24,7 +31,19 @@
       "decision": "confirmed"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [
+        "docs/fases.md"
+      ],
+      "attempts": 1,
+      "baseCommit": "56a0483c8ebe497555eae697f7c14865b5257e05",
+      "startedAt": "2026-12-03T02:18:43.671Z",
+      "doneAt": "2026-12-03T02:30:24.009Z",
+      "summary": "Medido en el SM-S948B: onda a Crear frecu 37,8 % → 0,9 % de frames > 16 ms, abrir la frecu 5,0 % → 0,2 %, reposo raster p90 ≤ 2 ms; la hoja Invitar sigue en 5,8 ms p50 (P446). Tabla en docs/rendimiento.md y aviso en docs/fases.md."
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -33,13 +52,7 @@
     "A": 2,
     "AC": 3,
     "T": 3,
-    "R": 2
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:6b83c275d43c0343cdba48dec70f1f1c33d3d1e4ed935ef66ff83a05a0e0ea20",
-    "at": "2026-12-03T02:18:43.236Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
+    "R": 2,
+    "S": 1
   }
 }

@@ -43,7 +43,7 @@ Medir en el Samsung SM-S948B, con la épica completa en develop, si las transici
 
 ## Tareas
 
-- [ ] T1: Medir las escenas en el SM-S948B en profile y correr `perf_test.dart` con `flutter drive --profile`
+- [x] T1: Medir las escenas en el SM-S948B en profile y correr `perf_test.dart` con `flutter drive --profile`
   - files: docs/rendimiento.md
   - ac: AC1
   - verify: test -f docs/rendimiento.md
