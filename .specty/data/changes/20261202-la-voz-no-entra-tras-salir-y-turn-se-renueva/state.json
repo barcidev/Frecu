@@ -6,6 +6,13 @@
   "branch": "feature/la-voz-no-entra-tras-salir-y-turn-se-renueva",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:ece7b42fbf8b80576e6e5e4f1d54d99a1f0bc0c920296adcd0f283961e96327a",
+    "at": "2026-12-03T01:25:18.457Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  },
   "size": {
     "level": "M",
     "score": 8,
@@ -40,7 +47,17 @@
       "decision": "implicit"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "36a4ea05bb9886f6d9004e3449f70eac31b70c40",
+      "startedAt": "2026-12-03T01:25:19.186Z",
+      "doneAt": "2026-12-03T01:29:18.792Z",
+      "summary": "prepareMedia completa la espera (_mediaSettled) de su propia frecu, capturada antes de esperar; prueba con micrófonos que tardan"
+    }
+  },
   "pending": {
     "scopeRequests": [],
     "adjustment": null
@@ -50,12 +67,5 @@
     "AC": 9,
     "T": 3,
     "R": 3
-  },
-  "approved": {
-    "revision": 1,
-    "hash": "sha256:ece7b42fbf8b80576e6e5e4f1d54d99a1f0bc0c920296adcd0f283961e96327a",
-    "at": "2026-12-03T01:25:18.457Z",
-    "by": "Jorge Palacio Barcinilla",
-    "channel": "delegated"
   }
 }

@@ -186,9 +186,12 @@ class PeerConnectionDataSource {
   /// Decide el micrófono de esta frecu, una sola vez: con [capture] lo
   /// captura (silenciado); sin él la malla solo escucha.
   Future<void> prepareMedia({required bool capture}) {
+    // La espera de esta frecu: si se sale antes de que llegue el micrófono,
+    // la de la siguiente sigue esperando al suyo.
+    final settled = _mediaSettled;
     final media = _media ??= capture ? _setupLocalMedia() : Future.value();
     return media.whenComplete(() {
-      if (!_mediaSettled.isCompleted) _mediaSettled.complete();
+      if (!settled.isCompleted) settled.complete();
     });
   }
 

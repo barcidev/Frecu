@@ -55,7 +55,7 @@ Que salir de una frecu, o entrar a otra, mientras la voz aún se prepara no deje
 
 ## Tareas
 
-- [ ] T1: La espera del micrófono es la de su frecu
+- [x] T1: La espera del micrófono es la de su frecu
   - files: lib/features/room/data/datasources/peer_connection_datasource.dart, test/features/room/data/media_settled_test.dart
   - ac: AC8
   - verify: flutter test test/features/room/data/media_settled_test.dart test/features/room/data/peer_connection_datasource_test.dart
