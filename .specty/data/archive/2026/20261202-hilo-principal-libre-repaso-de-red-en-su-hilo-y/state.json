@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-hilo-principal-libre-repaso-de-red-en-su-hilo-y",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/hilo-principal-libre-repaso-de-red-en-su-hilo-y",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:e34d806ae8697a34a20bb71a611a08fdb8ed46e9f4fecc15aa38f0661a946563",
@@ -48,12 +48,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "f00f9242e921f4d31d273ec4cc37aa9ad40c6822",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:22:46.191Z",
       "doneAt": "2026-12-03T01:34:28.077Z",
-      "summary": "HapticsDuringRecording fija el permiso de vibrar una vez por sesión de audio y lo repide tras cambio de categoría, interrupción o reinicio de medios; FrecuHaptics lo usa. XCTest RunnerTests en verde (12 casos, 3 nuevos)."
+      "summary": "HapticsDuringRecording fija el permiso de vibrar una vez por sesión de audio y lo repide tras cambio de categoría, interrupción o reinicio de medios; FrecuHaptics lo usa. XCTest RunnerTests en verde (12 casos, 3 nuevos).",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -65,5 +65,6 @@
     "AC": 3,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:35:00.152Z"
 }

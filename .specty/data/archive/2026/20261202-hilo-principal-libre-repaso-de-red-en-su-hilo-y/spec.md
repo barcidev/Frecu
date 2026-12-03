@@ -57,3 +57,25 @@ Que el hilo principal no pierda frames por trabajo de red o de audio que no le t
 
 - R1: Si iOS soltara el permiso sin cambiar de categoría (A2 falsa), la vibración volvería a callarse con el micrófono abierto. Mitigación: probarlo en un iPhone con una frecu abierta; si pasa, añadir el aviso que lo suelte a `HapticsDuringRecording`.
 - R2: La verificación de T2 solo comprueba la sintaxis: XCTest necesita los Pods, y su instalación cambia `ios/Podfile.lock` (de C12). Mitigación: XCTest se ejecuta a mano antes de completar T2 y `ios/Podfile.lock` se restaura.
+
+## Cierre
+
+### Resumen
+
+En Android, `HotspotNetworkDetector` hace sus repasos de la zona Wi-Fi (cada 30 s y a los 0,5 s y 3 s de cada cambio de red) en un `HandlerThread` propio, creado antes de `NetworkMonitorAutoDetect` y cerrado con `quitSafely()` al soltar el detector; `refresh()` no avisa a WebRTC si ya se soltó. `flutter build apk --debug` compila. En iOS, `HapticsDuringRecording` fija el permiso de vibrar durante la grabación una vez por sesión de audio y lo vuelve a pedir tras un cambio de categoría, una interrupción o el reinicio de los servicios de medios; `FrecuHaptics.play` lo usa. XCTest (`-only-testing:RunnerTests`, iPhone 17 Pro Max) pasa los 12 casos, 3 de ellos nuevos.
+
+### Desviaciones
+
+- AC3 no tiene una prueba con su id: es la ejecución de XCTest, hecha a mano antes de completar T2 (TEST SUCCEEDED). La verificación de T2 solo comprueba la sintaxis, como prevé R2; `ios/Podfile.lock` se restauró tras instalar los Pods.
+
+### Decisiones
+
+- A1 confirmada en el AAR 150.7871.04: `NetworkMonitor` reenvía los avisos bajo `synchronized` sin comprobar el hilo, y `NetworkMonitorAutoDetect` registra sus callbacks sin `Handler`, así que ya avisaba desde el hilo de `ConnectivityManager`. No hace falta volver a publicar el resultado en el hilo principal.
+- `HapticsDuringRecording` no retiene el candado mientras llama al servidor de audio: cuenta las sesiones y solo marca como fijada la sesión en la que empezó, así un cambio de categoría a mitad de la llamada obliga a fijarlo otra vez.
+- Si `NetworkMonitorAutoDetect` falla al construirse, el hilo se cierra antes de propagar el error (WebRTC sigue con su detector de siempre).
+
+### Pendientes
+
+- P453: oír en un iPhone que la vibración sigue con el micrófono abierto tras varias vibraciones y al pasar a otra frecu (supuesto A2).
+- AC1 a mano: la voz por la zona Wi-Fi propia al encenderla o apagarla con la frecu abierta en un Android real (ya anotado en P379 y P380).
+- P454: `ios/Runner/AppDelegate.swift` tiene 464 líneas de código y mezcla canales; propuesta de dividirlo por canal.
