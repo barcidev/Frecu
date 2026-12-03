@@ -59,7 +59,7 @@ Proteger el intercambio de invitaciones por Bluetooth (BLE GATT) para que ni el 
   - files: lib/features/bluetooth_invite/domain/entities/bluetooth_invite_protocol.dart, lib/features/bluetooth_invite/data/repositories/bluetooth_invite_repository_impl.dart, test/features/bluetooth_invite/domain/bluetooth_invite_protocol_test.dart, test/features/bluetooth_invite/data/bluetooth_invite_repository_test.dart
   - ac: AC1, AC2, AC3
   - verify: flutter analyze && flutter test test/features/bluetooth_invite/
-- [ ] T2: Restringir Crashlytics a kReleaseMode en bootstrap.dart y verificar suite completa
+- [x] T2: Restringir Crashlytics a kReleaseMode en bootstrap.dart y verificar suite completa
   - files: lib/bootstrap.dart, test/bootstrap_crash_test.dart
   - ac: AC4
   - verify: flutter analyze && flutter test
