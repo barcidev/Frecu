@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261202-el-audio-compartido-y-la-ubicacion-no-pasan-a",
+  "kind": "standard",
+  "phase": "implementing",
+  "branch": "feature/el-audio-compartido-y-la-ubicacion-no-pasan-a",
+  "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
+  "revision": 1,
+  "size": {
+    "level": "M",
+    "score": 8,
+    "adjust": 0,
+    "reasons": [
+      "6 archivos",
+      "2 módulos"
+    ]
+  },
+  "items": {
+    "A1": {
+      "hash": "sha256:9f6a64c1ef6cb95476c86a61628c5cf56166f782941e4584b0c69157d15114fe",
+      "decision": "confirmed"
+    },
+    "A2": {
+      "hash": "sha256:2d0302a72738fbc7ac1f71c5de016d7f2905e4f67d78ba46d682bea4bb2f91a6",
+      "decision": "implicit"
+    },
+    "A3": {
+      "hash": "sha256:ef5d7c66a26cbb4f570b681777cc5d05536bad6a51733dd85a5ea16269b68486",
+      "decision": "implicit"
+    }
+  },
+  "tasks": {},
+  "pending": {
+    "scopeRequests": [],
+    "adjustment": null
+  },
+  "maxIds": {
+    "A": 3,
+    "AC": 4,
+    "T": 2,
+    "R": 1
+  },
+  "approved": {
+    "revision": 1,
+    "hash": "sha256:cc34d286bc606b1a08057f4661f90ac57639d00c087c87174ec4f7964a752648",
+    "at": "2026-12-03T01:22:14.399Z",
+    "by": "Jorge Palacio Barcinilla",
+    "channel": "delegated"
+  }
+}
