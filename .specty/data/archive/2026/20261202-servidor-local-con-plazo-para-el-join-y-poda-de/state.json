@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "20261202-servidor-local-con-plazo-para-el-join-y-poda-de",
   "kind": "standard",
-  "phase": "acceptance",
+  "phase": "done",
   "branch": "feature/servidor-local-con-plazo-para-el-join-y-poda-de",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
-  "revision": 1,
+  "revision": 2,
   "approved": {
     "revision": 1,
     "hash": "sha256:2f0f462369717d178000ed4abac2adcc72782ad2c67e00bc99c175166a0646e5",
@@ -51,12 +51,12 @@
     },
     "T2": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "4cfd5e9e7e917502995e7aafa2626583e0c129e1",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:28:39.830Z",
       "doneAt": "2026-12-03T01:34:09.782Z",
-      "summary": "CodeGuard recibe un reloj inyectable, poda en cada admits los intentos vencidos y las direcciones sin intentos, y expone trackedAddresses. Prueba code_guard_test.dart (AC4) con reloj falso y nota en docs/protocolo.md."
+      "summary": "CodeGuard recibe un reloj inyectable, poda en cada admits los intentos vencidos y las direcciones sin intentos, y expone trackedAddresses. Prueba code_guard_test.dart (AC4) con reloj falso y nota en docs/protocolo.md.",
+      "scopeExtra": []
     }
   },
   "pending": {
@@ -68,5 +68,6 @@
     "AC": 4,
     "T": 2,
     "R": 2
-  }
+  },
+  "closingSubmittedAt": "2026-12-03T01:34:24.052Z"
 }

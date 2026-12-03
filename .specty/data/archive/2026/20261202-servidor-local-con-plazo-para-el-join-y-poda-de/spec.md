@@ -62,3 +62,23 @@ El servidor de señalización del anfitrión deja de acumular conexiones y direc
 
 - R1: Un cliente muy lento (red mala por el relé) no llega a enviar el `join` en 10 s y se le cierra — el cliente ya reintenta la conexión, y 10 s es varias veces lo que tarda un `join` normal.
 - R2: Pruebas de tiempo inestables en una máquina cargada — los plazos de las pruebas dejan margen (la comprobación de «aún abierta» se hace muy por debajo del plazo, y la espera del cierre llega hasta 3 s).
+
+## Cierre
+
+### Resumen
+
+`SignalingServerDataSource` da a cada conexión de `accept` (local o del relé) un plazo `joinTimeout` (10 s, configurable) para su `join` aceptado: un `Timer` en `_unjoined` la cierra si vence, y el `join` aceptado, `onDone` y `onError` lo cancelan. `stop()` cancela esos plazos y cierra también las conexiones sin `join`, que antes quedaban abiertas (`HttpServer.close(force: true)` no cierra un WebSocket ya establecido). `CodeGuard` recibe un reloj inyectable, poda en cada `admits` los intentos vencidos y las direcciones sin intentos, y expone `trackedAddresses`. Pruebas nuevas `signaling_join_deadline_test.dart` (AC1–AC3, puerto 0, plazos de cientos de ms) y `code_guard_test.dart` (AC4, reloj falso), vistas fallar antes del cambio; pasan junto con las 423 pruebas de `test/features/room/data`. `docs/protocolo.md` anota el plazo, el cierre en `stop()` y la poda.
+
+### Desviaciones
+
+- Ninguna.
+
+### Decisiones
+
+- El plazo vale para toda conexión de `accept`, también las del relé, porque el contrato («hasta su `join` aceptado, todo lo demás se ignora») es el mismo; cerrar una del relé ya avisa `close` al Durable Object.
+- La poda de `CodeGuard` va en `admits` y no en el watchdog: queda dentro de la clase, se prueba sin servidor y acota el registro a las direcciones que fallaron en el último `lockout`.
+- Sin `fake_async` (solo es dependencia transitiva): el tiempo se inyecta con `joinTimeout` y el reloj de `CodeGuard`.
+
+### Pendientes
+
+- `signaling_server_datasource.dart` sigue con unas 469 líneas de código (ya superaba el aviso de 300 antes de este cambio); no se dividió aquí.
