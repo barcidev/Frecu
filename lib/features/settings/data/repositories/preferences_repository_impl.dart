@@ -5,20 +5,25 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
+import 'package:frecu/features/settings/data/datasources/secure_key_value_store.dart';
 import 'package:frecu/features/settings/domain/entities/locale_preference.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
 import 'package:frecu/features/settings/domain/entities/theme_preference.dart';
 import 'package:frecu/features/settings/domain/repositories/preferences_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Implementación de [PreferencesRepository] con `shared_preferences`.
+/// Implementación de [PreferencesRepository] con `shared_preferences` y
+/// almacenamiento seguro para credenciales sensibles.
 ///
 /// Los enums se guardan como texto con su `name`; un valor que no se
 /// reconoce se lee como el valor por defecto.
 class PreferencesRepositoryImpl implements PreferencesRepository {
-  /// Constructor con inyección del almacenamiento de `shared_preferences`.
-  PreferencesRepositoryImpl({required SharedPreferencesAsync preferences})
-    : _storage = preferences;
+  /// Constructor con inyección de `shared_preferences` y almacén seguro.
+  PreferencesRepositoryImpl({
+    required SharedPreferencesAsync preferences,
+    SecureKeyValueStore? secureStore,
+  }) : _storage = preferences,
+       _secureStore = secureStore ?? FlutterSecureKeyValueStore();
 
   /// Clave del nombre visible.
   static const displayNameKey = 'settings.displayName';
@@ -48,6 +53,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   static const hotspotKey = 'settings.hotspot';
 
   final SharedPreferencesAsync _storage;
+  final SecureKeyValueStore _secureStore;
 
   @override
   Future<Result<Preferences>> load() async {
@@ -60,7 +66,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
       final volumePtt = await _storage.getString(volumePttKey);
       final earpiece = await _storage.getString(earpieceOnRaiseKey);
       final wind = await _storage.getString(windFilterKey);
-      final hotspot = await _storage.getString(hotspotKey);
+      final hotspot = await _loadHotspot();
       const defaults = Preferences();
       return Result.success(
         Preferences(
@@ -79,7 +85,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
           volumePtt: _boolOf(volumePtt) ?? defaults.volumePtt,
           earpieceOnRaise: _boolOf(earpiece) ?? defaults.earpieceOnRaise,
           windFilter: _boolOf(wind) ?? defaults.windFilter,
-          hotspot: _hotspotOf(hotspot),
+          hotspot: hotspot,
         ),
       );
     } on Object catch (e, st) {
@@ -138,6 +144,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   Future<Result<void>> saveHotspot(WifiCredentials? hotspot) async {
     if (hotspot == null) {
       try {
+        await _secureStore.delete(hotspotKey);
         await _storage.remove(hotspotKey);
         return const Result.success(null);
       } on Object catch (e, st) {
@@ -147,7 +154,34 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
         );
       }
     }
-    return _save(hotspotKey, jsonEncode(hotspot.toJson()));
+    try {
+      await _secureStore.write(hotspotKey, jsonEncode(hotspot.toJson()));
+      await _storage.remove(hotspotKey);
+      return const Result.success(null);
+    } on Object catch (e, st) {
+      AppLogger.e('Error saving preference $hotspotKey', e, st);
+      return Result.failure(
+        Failure.unexpected(message: e.toString(), error: e),
+      );
+    }
+  }
+
+  /// Lee la zona Wi-Fi desde almacenamiento seguro; si no existe allí pero sí
+  /// en `shared_preferences` (versión anterior), la migra automáticamente y
+  /// borra la copia heredada en texto claro.
+  Future<WifiCredentials?> _loadHotspot() async {
+    final secureRaw = await _secureStore.read(hotspotKey);
+    if (secureRaw != null) return _hotspotOf(secureRaw);
+
+    final legacyRaw = await _storage.getString(hotspotKey);
+    if (legacyRaw == null) return null;
+
+    final parsed = _hotspotOf(legacyRaw);
+    if (parsed != null) {
+      await _secureStore.write(hotspotKey, jsonEncode(parsed.toJson()));
+    }
+    await _storage.remove(hotspotKey);
+    return parsed;
   }
 
   /// La zona Wi-Fi guardada; nula si falta o no se entiende.

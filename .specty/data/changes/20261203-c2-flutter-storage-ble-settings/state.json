@@ -41,14 +41,23 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [
-        ".flutter-plugins-dependencies"
-      ],
-      "attempts": 1,
       "baseCommit": "5f8c117c5bdd2ee091362380df5e7289c8a14d46",
+      "attempts": 1,
       "startedAt": "2026-12-03T10:40:37.978Z",
       "doneAt": "2026-12-03T10:45:19.266Z",
-      "summary": "Añadidos flutter_secure_storage ^11.2.0 y crypto ^3.0.8, mock global en flutter_test_config.dart y verificado SEC-016 (freezed/riverpod_analyzer_utils retenidos por analyzer 12.1.0)."
+      "summary": "Añadidos flutter_secure_storage ^11.2.0 y crypto ^3.0.8, mock global en flutter_test_config.dart y verificado SEC-016 (freezed/riverpod_analyzer_utils retenidos por analyzer 12.1.0).",
+      "scopeExtra": [
+        ".flutter-plugins-dependencies"
+      ]
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "bf1ef491fc0b8fd2364ce2f812f484c6e6144152",
+      "startedAt": "2026-12-03T10:45:19.644Z",
+      "doneAt": "2026-12-03T10:48:05.802Z",
+      "summary": "Creado SecureKeyValueStore sobre FlutterSecureStorage y migrado settings.hotspot en PreferencesRepositoryImpl con migración automática desde SharedPreferencesAsync, borrado dual y pruebas."
     }
   },
   "pending": {

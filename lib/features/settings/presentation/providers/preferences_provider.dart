@@ -2,6 +2,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
+import 'package:frecu/features/settings/data/datasources/secure_key_value_store.dart';
 import 'package:frecu/features/settings/data/repositories/preferences_repository_impl.dart';
 import 'package:frecu/features/settings/domain/entities/locale_preference.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
@@ -16,7 +17,10 @@ part 'preferences_provider.g.dart';
 /// Proveedor global singleton del repositorio de preferencias.
 @Riverpod(keepAlive: true)
 PreferencesRepository preferencesRepository(Ref ref) =>
-    PreferencesRepositoryImpl(preferences: SharedPreferencesAsync());
+    PreferencesRepositoryImpl(
+      preferences: SharedPreferencesAsync(),
+      secureStore: FlutterSecureKeyValueStore(),
+    );
 
 /// Aplica [preference] al idioma de la app y devuelve el que queda en uso.
 ///

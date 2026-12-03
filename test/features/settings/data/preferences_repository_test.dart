@@ -2,9 +2,13 @@
 // AC2: CUANDO se guardan el nombre, el tema y el modo de habla por defecto ENTONCES el provider expone los valores nuevos al instante y, al reabrir la app (un repositorio y un provider nuevos sobre el mismo almacenamiento), se leen los mismos valores.
 // AC3: CUANDO se guarda un nombre con espacios alrededor ENTONCES se guarda recortado; CUANDO el nombre queda vacío o pasa de 20 caracteres ENTONCES se devuelve un fallo y el nombre guardado no cambia.
 // AC4: CUANDO el almacenamiento falla al leer o escribir, o guarda un valor desconocido ENTONCES el repositorio devuelve `Result.failure` sin lanzar excepciones o usa el valor por defecto, y el provider conserva su estado anterior (o los valores por defecto si falla la lectura).
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
+import 'package:frecu/features/settings/data/datasources/secure_key_value_store.dart';
 import 'package:frecu/features/settings/data/repositories/preferences_repository_impl.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
 import 'package:frecu/features/settings/domain/entities/theme_preference.dart';
@@ -15,13 +19,51 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// Almacenamiento que falla en cualquier lectura o escritura.
 class _FailingPreferences extends Fake implements SharedPreferencesAsync {}
 
+/// Almacén seguro en memoria para probar lectura, escritura, migración y borrado.
+class _InMemorySecureStore implements SecureKeyValueStore {
+  _InMemorySecureStore([Map<String, String>? initial]) : data = {...?initial};
+
+  final Map<String, String> data;
+
+  @override
+  Future<String?> read(String key) async => data[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    data[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    data.remove(key);
+  }
+}
+
+/// Almacén seguro que falla en lectura, escritura y borrado.
+class _FailingSecureStore implements SecureKeyValueStore {
+  @override
+  Future<String?> read(String key) async => throw StateError('read failed');
+
+  @override
+  Future<void> write(String key, String value) async =>
+      throw StateError('write failed');
+
+  @override
+  Future<void> delete(String key) async => throw StateError('delete failed');
+}
+
 void main() {
-  PreferencesRepositoryImpl openRepository() =>
-      PreferencesRepositoryImpl(preferences: SharedPreferencesAsync());
+  PreferencesRepositoryImpl openRepository({
+    SecureKeyValueStore? secureStore,
+  }) => PreferencesRepositoryImpl(
+    preferences: SharedPreferencesAsync(),
+    secureStore: secureStore,
+  );
 
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    FlutterSecureStorage.setMockInitialValues({});
   });
 
   group('PreferencesRepositoryImpl', () {
@@ -161,6 +203,104 @@ void main() {
       );
       expect((await openRepository().load()).dataOrNull?.hotspot, isNull);
     });
+
+    test(
+      'AC2: settings.hotspot se guarda solo en SecureKeyValueStore y '
+      'saveHotspot(null) lo borra de ambos almacenes',
+      () async {
+        final secure = _InMemorySecureStore();
+        final prefs = SharedPreferencesAsync();
+        final repository = openRepository(secureStore: secure);
+        const hotspot = WifiCredentials(
+          ssid: 'Moto de Ana',
+          passphrase: 'clave-super-secreta',
+        );
+
+        expect((await repository.saveHotspot(hotspot)).isSuccess, isTrue);
+        expect(
+          secure.data[PreferencesRepositoryImpl.hotspotKey],
+          jsonEncode(hotspot.toJson()),
+        );
+        expect(
+          await prefs.getString(PreferencesRepositoryImpl.hotspotKey),
+          isNull,
+        );
+        expect((await repository.load()).dataOrNull?.hotspot, hotspot);
+
+        // Incluso si hubiera una copia heredada en SharedPreferencesAsync,
+        // borrarla la elimina de ambos almacenes.
+        await prefs.setString(
+          PreferencesRepositoryImpl.hotspotKey,
+          jsonEncode(hotspot.toJson()),
+        );
+        expect((await repository.saveHotspot(null)).isSuccess, isTrue);
+        expect(
+          secure.data.containsKey(PreferencesRepositoryImpl.hotspotKey),
+          isFalse,
+        );
+        expect(
+          await prefs.getString(PreferencesRepositoryImpl.hotspotKey),
+          isNull,
+        );
+        expect((await repository.load()).dataOrNull?.hotspot, isNull);
+      },
+    );
+
+    test(
+      'AC2: si SecureKeyValueStore falla devuelve Result.failure sin lanzar y '
+      'un valor corrupto en el almacén seguro se lee como nulo',
+      () async {
+        final failing = openRepository(secureStore: _FailingSecureStore());
+        const hotspot = WifiCredentials(ssid: 'Moto', passphrase: 'clave');
+
+        expect((await failing.load()).isFailure, isTrue);
+        expect((await failing.saveHotspot(hotspot)).isFailure, isTrue);
+        expect((await failing.saveHotspot(null)).isFailure, isTrue);
+
+        final corrupt = _InMemorySecureStore({
+          PreferencesRepositoryImpl.hotspotKey: '{roto',
+        });
+        expect(
+          (await openRepository(secureStore: corrupt).load()).dataOrNull
+              ?.hotspot,
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'AC3: migra automáticamente settings.hotspot desde '
+      'SharedPreferencesAsync a SecureKeyValueStore y borra la clave heredada',
+      () async {
+        final secure = _InMemorySecureStore();
+        final prefs = SharedPreferencesAsync();
+        const legacy = WifiCredentials(
+          ssid: 'Zona Heredada',
+          passphrase: 'secreto-legacy',
+        );
+        await prefs.setString(
+          PreferencesRepositoryImpl.hotspotKey,
+          jsonEncode(legacy.toJson()),
+        );
+
+        final loaded = await openRepository(secureStore: secure).load();
+
+        expect(loaded.isSuccess, isTrue);
+        expect(loaded.dataOrNull?.hotspot, legacy);
+        expect(
+          secure.data[PreferencesRepositoryImpl.hotspotKey],
+          jsonEncode(legacy.toJson()),
+        );
+        expect(
+          await prefs.getString(PreferencesRepositoryImpl.hotspotKey),
+          isNull,
+        );
+
+        // Una carga posterior ya lee desde el almacén seguro.
+        final reloaded = await openRepository(secureStore: secure).load();
+        expect(reloaded.dataOrNull?.hotspot, legacy);
+      },
+    );
 
     test(
       'AC4: si el almacenamiento falla devuelve Result.failure sin lanzar',

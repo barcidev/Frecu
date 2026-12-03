@@ -63,7 +63,7 @@ Endurecer el almacenamiento y los ajustes del cliente Flutter: mover las credenc
   - files: pubspec.yaml, pubspec.lock, test/flutter_test_config.dart
   - ac: AC1
   - verify: flutter analyze && flutter test test/features/settings/data/preferences_repository_test.dart
-- [ ] T2: Implementar `SecureKeyValueStore` y migrar `settings.hotspot` en `PreferencesRepositoryImpl` con sus pruebas (SEC-004)
+- [x] T2: Implementar `SecureKeyValueStore` y migrar `settings.hotspot` en `PreferencesRepositoryImpl` con sus pruebas (SEC-004)
   - files: lib/features/settings/data/datasources/secure_key_value_store.dart, lib/features/settings/data/repositories/preferences_repository_impl.dart, lib/features/settings/presentation/providers/preferences_provider.dart, test/features/settings/data/preferences_repository_test.dart
   - ac: AC2, AC3
   - verify: flutter test test/features/settings/data/preferences_repository_test.dart test/features/lobby/presentation/local_network_step_test.dart test/features/lobby/presentation/new_room_test.dart
