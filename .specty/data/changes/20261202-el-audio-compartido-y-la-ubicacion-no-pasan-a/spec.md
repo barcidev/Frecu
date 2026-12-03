@@ -50,7 +50,7 @@ Si la frecu se cierra, o se sale de ella, mientras está abierto el permiso de c
   - files: lib/features/share_audio/data/repositories/share_audio_repository_impl.dart, test/features/share_audio/data/share_audio_fakes.dart, test/features/share_audio/data/share_audio_sender_test.dart
   - ac: AC1, AC4
   - verify: flutter test test/features/share_audio
-- [ ] T2: La ubicación no se enciende sin frecu ni tras salir mientras se pedía el permiso
+- [x] T2: La ubicación no se enciende sin frecu ni tras salir mientras se pedía el permiso
   - files: lib/features/location/presentation/providers/location_provider.dart, test/features/location/presentation/location_sharing_test.dart, test/features/room/data/foreground_service_datasource_test.dart
   - ac: AC2, AC3, AC4
   - verify: flutter test test/features/location test/features/room/data/foreground_service_datasource_test.dart

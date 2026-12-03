@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "20261202-el-audio-compartido-y-la-ubicacion-no-pasan-a",
   "kind": "standard",
-  "phase": "implementing",
+  "phase": "acceptance",
   "branch": "feature/el-audio-compartido-y-la-ubicacion-no-pasan-a",
   "baseCommit": "479917e13e32c3a0de7a6bd8cc88734f375b96b6",
   "revision": 1,
@@ -39,12 +39,21 @@
   "tasks": {
     "T1": {
       "status": "done",
-      "scopeExtra": [],
-      "attempts": 1,
       "baseCommit": "cca400cd7c68860d381e83cd3e9d30c218c1432d",
+      "attempts": 1,
       "startedAt": "2026-12-03T01:22:14.956Z",
       "doneAt": "2026-12-03T01:28:43.783Z",
-      "summary": "_stops sube en cada stop(); si cambió mientras se pedía el permiso o la señalización no está conectada al conceder, se suelta la captura y start falla sin marcar _capturing (la frecu siguiente no retoma nada). Pruebas AC1 con permiso que espera."
+      "summary": "_stops sube en cada stop(); si cambió mientras se pedía el permiso o la señalización no está conectada al conceder, se suelta la captura y start falla sin marcar _capturing (la frecu siguiente no retoma nada). Pruebas AC1 con permiso que espera.",
+      "scopeExtra": []
+    },
+    "T2": {
+      "status": "done",
+      "scopeExtra": [],
+      "attempts": 1,
+      "baseCommit": "6960bb74fd934a4d1d9ce103b03961313b987c28",
+      "startedAt": "2026-12-03T01:28:44.634Z",
+      "doneAt": "2026-12-03T01:34:19.257Z",
+      "summary": "LocationSharing: _stops sube en cada stop(); setSharing(on: true) exige frecu y el mismo contador antes del permiso, antes de startSharing y después (si no, stopSharing y failed). Pruebas AC2/AC3; .g.dart regenerados."
     }
   },
   "pending": {

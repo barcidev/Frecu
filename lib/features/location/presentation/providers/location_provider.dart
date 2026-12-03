@@ -94,6 +94,10 @@ enum ShareLocationOutcome {
 class LocationSharing extends _$LocationSharing {
   final BehindTracker _tracker = BehindTracker();
 
+  /// Sube con cada [stop], aunque no se comparta: un permiso concedido
+  /// después (ya sin esa frecu) no enciende el GPS.
+  int _stops = 0;
+
   @override
   LocationState build() {
     final repository = ref.watch(locationRepositoryProvider);
@@ -123,12 +127,13 @@ class LocationSharing extends _$LocationSharing {
   /// Deja de compartir si se estaba compartiendo (p. ej. al salir de la
   /// frecu); con la app cerrándose no hace nada.
   Future<void> stop() async {
+    _stops++;
     if (!ref.mounted || !state.sharing) return;
     await setSharing(on: false);
   }
 
   /// Empieza o deja de compartir la ubicación propia; al empezar pide el
-  /// permiso de ubicación si falta.
+  /// permiso de ubicación si falta. Sin frecu no empieza.
   Future<ShareLocationOutcome> setSharing({required bool on}) async {
     final repository = ref.read(locationRepositoryProvider);
     if (!on) {
@@ -139,6 +144,8 @@ class LocationSharing extends _$LocationSharing {
       }
       return ShareLocationOutcome.sharing;
     }
+    final stops = _stops;
+    if (!_stillInRoom(stops)) return ShareLocationOutcome.failed;
     final permission = await ref
         .read(permissionRepositoryProvider)
         .request(AppPermission.location);
@@ -148,9 +155,24 @@ class LocationSharing extends _$LocationSharing {
           ? ShareLocationOutcome.deniedForever
           : ShareLocationOutcome.denied;
     }
+    // Mientras se pedía el permiso se cerró la frecu o se salió de ella.
+    if (!_stillInRoom(stops)) return ShareLocationOutcome.failed;
     final started = await repository.startSharing();
     if (started.isFailure) return ShareLocationOutcome.failed;
-    if (ref.mounted) state = state.copyWith(sharing: true);
+    // Se salió mientras arrancaba el GPS: se apaga y quita el tipo
+    // `location` del servicio.
+    if (!_stillInRoom(stops)) {
+      await repository.stopSharing();
+      return ShareLocationOutcome.failed;
+    }
+    state = state.copyWith(sharing: true);
     return ShareLocationOutcome.sharing;
   }
+
+  /// Sigue la frecu en la que se pidió compartir: nadie llamó a [stop] desde
+  /// [stops] y hay frecu.
+  bool _stillInRoom(int stops) =>
+      stops == _stops &&
+      ref.mounted &&
+      ref.read(roomRepositoryProvider).localParticipantId != null;
 }
