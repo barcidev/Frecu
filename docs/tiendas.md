@@ -19,7 +19,7 @@ La política de privacidad está en `docs/privacidad.md` y su versión HTML se g
 ## Frecu Pro y anuncios
 
 - **Suscripciones:** dos productos de suscripción con el mismo id en las dos tiendas: `frecu_pro_monthly` (mensual) y `frecu_pro_annual` (anual), cada uno con un solo plan base sin prueba gratis. Precio de referencia: COP 3.900 al mes y COP 34.900 al año (por confirmar, P510). Sin servidor propio: la app sabe que es Pro por lo que entrega la tienda (ver `ProRepositoryImpl`).
-- **Anuncios:** AdMob con un banner adaptable en el inicio y un intersticial de video antes de abrir una frecu (solo a quien la abre, como mucho uno cada 20 min, nunca sin internet). Los ids reales van en `FRECU_ADMOB_APP_ID` (Android, propiedad de Gradle), `GADApplicationIdentifier` (`ios/Runner/Info.plist`) y `--dart-define=FRECU_ADMOB_BANNER` / `FRECU_ADMOB_INTERSTITIAL` al compilar en release (ver `docs/plataforma.md`). En release sin ids no hay anuncios.
+- **Anuncios:** AdMob con un banner adaptable en el inicio y un intersticial de video antes de abrir una frecu (solo a quien la abre, como mucho uno cada 20 min, nunca sin internet). Los ids reales van en `FRECU_ADMOB_APP_ID` (Android, propiedad de Gradle), `FRECU_ADMOB_APP_ID` en `ios/Flutter/AdMob.xcconfig` (iOS, va a `GADApplicationIdentifier`) y `--dart-define=FRECU_ADMOB_BANNER` / `FRECU_ADMOB_INTERSTITIAL` al compilar en release (ver `docs/plataforma.md`). En release sin ids no hay anuncios.
 - **Términos de uso:** el enlace de la pantalla Pro apunta al contrato de licencia estándar de Apple (EULA); si Frecu tiene unos propios, cambiar `ProLinks.terms`.
 
 ## Google Play
@@ -41,7 +41,7 @@ La política de privacidad está en `docs/privacidad.md` y su versión HTML se g
 
 ## App Store
 
-- **Anuncios y rastreo:** con AdMob, declarar en las etiquetas **Identificadores → ID de dispositivo**, **Datos de uso → Interacción con el producto y Datos de publicidad**, **Diagnóstico** y **Ubicación aproximada**, usados para **Publicidad de terceros** y **Análisis**, y responder que la app **sí rastrea** (por eso pide permiso con ATT, `NSUserTrackingUsageDescription`). Las `SKAdNetworkItems` de `Info.plist` llevan la de Google; añadir las de los socios si se activa la mediación.
+- **Anuncios y rastreo:** con AdMob, declarar en las etiquetas **Identificadores → ID de dispositivo**, **Datos de uso → Interacción con el producto y Datos de publicidad**, **Diagnóstico** y **Ubicación aproximada**, usados para **Publicidad de terceros** y **Análisis**, y responder que la app **sí rastrea** (por eso pide permiso con ATT, `NSUserTrackingUsageDescription`). Las `SKAdNetworkItems` de `Info.plist` llevan los 50 identificadores que recomienda Google para AdMob (incluye a sus compradores externos); revisar la lista antes de cada envío.
 - **Suscripciones:** crear el grupo «Frecu Pro» con los dos productos en App Store Connect, firmar el acuerdo de apps de pago y poner en la ficha los enlaces a los términos (EULA) y a la política de privacidad.
 - **Etiquetas de privacidad (resto):** igual que en Play. Si Apple cuenta lo que va entre usuarios, declarar **Ubicación precisa** y **Nombre**, «no vinculados a la identidad» y «sin rastreo».
 - **Datos de diagnóstico (solo si se activa Crashlytics):** declarar **Diagnóstico → Datos de fallos** y, por el identificador de instalación, **Identificadores → ID de dispositivo**, para **Análisis** y **Funcionalidad de la app**, «no vinculados a la identidad» y «sin rastreo». Comparar con la guía de Firebase para las etiquetas de privacidad de Apple antes de enviar.
