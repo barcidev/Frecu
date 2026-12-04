@@ -6,7 +6,7 @@ import { assetLinksFor, parseAndroidCerts } from "../src/app_links";
 const BASE = "https://frecu.test";
 
 const ANDROID_PACKAGE = "app.frecu.movil";
-const IOS_APP_ID = "6C8T355C66.app.frecu.movil";
+const IOS_APP_ID = "44YB79XJL7.app.frecu.movil";
 const RELEASE_SHA256 =
   "11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
 const PLAY_SHA256 =

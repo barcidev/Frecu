@@ -260,7 +260,7 @@ está instalada, en vez del navegador:
   Protegido con Play → Firma de apps*); añade la de la clave de subida solo si
   se distribuyen APK fuera de Play. La huella de depuración del
   Mac vive únicamente en `[env.staging.vars]`.
-- `apple-app-site-association` (iOS): App ID `6C8T355C66.app.frecu.movil`
+- `apple-app-site-association` (iOS): App ID `44YB79XJL7.app.frecu.movil`
   con las rutas `/j/*` y `/??????`.
 
 Solo surten efecto con el Worker desplegado. Después de desplegar, Android
