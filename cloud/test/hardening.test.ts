@@ -219,7 +219,9 @@ describe("AC3: hash de prefijo IPv6 /64 y bloqueo por rechazos en sala", () => {
 describe("AC5, AC6, AC7, AC8, AC9: config, crypto, debug, HSTS, Origin y sin sourcemaps", () => {
   it("AC5: variables de entorno de producción reflejan wrangler.toml endurecido", () => {
     expect(env.TURN_TTL_SECONDS).toBe("3600");
-    expect(env.ANDROID_CERT_SHA256).toBe("");
+    expect(env.ANDROID_CERT_SHA256).toBe(
+      "C4:5F:3D:64:90:8D:3C:28:C7:0E:A1:7A:D9:F1:55:C6:EC:E7:BB:A0:65:67:B3:CE:EE:3C:59:F8:8F:BA:A5:37",
+    );
     expect(env.MIN_APP_VERSION).toBe("1.0.0");
     expect(env.ALLOW_DIAG).toBe("0");
   });

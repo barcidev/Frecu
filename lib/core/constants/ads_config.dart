@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart';
 
 /// Bloques de anuncios de AdMob.
 ///
-/// Los ids reales entran al compilar en release con
-/// `--dart-define=FRECU_ADMOB_BANNER=ca-app-pub-…/…` y
-/// `--dart-define=FRECU_ADMOB_INTERSTITIAL=ca-app-pub-…/…` (uno por sistema,
-/// así que Android e iOS se compilan con los suyos). En debug y profile
-/// siempre van los de prueba de Google, para no generar clics inválidos. En
-/// release sin ids no hay anuncios: nunca se publica con los de prueba.
+/// En release van los bloques reales de Frecu en AdMob ([releaseAndroid] y
+/// [releaseIos]); `--dart-define=FRECU_ADMOB_BANNER=ca-app-pub-…/…` y
+/// `--dart-define=FRECU_ADMOB_INTERSTITIAL=ca-app-pub-…/…` los reemplazan en
+/// una compilación. En debug y profile siempre van los de prueba de Google,
+/// para no generar clics inválidos: nunca se publica con los de prueba.
 class AdsConfig {
   /// Crea la configuración con los ids de [banner] e [interstitial] (vacíos:
   /// sin ese anuncio).
@@ -19,11 +18,31 @@ class AdsConfig {
     bool releaseMode = kReleaseMode,
   }) {
     if (!releaseMode) return android ? testAndroid : testIos;
-    return const AdsConfig(
-      banner: String.fromEnvironment('FRECU_ADMOB_BANNER'),
-      interstitial: String.fromEnvironment('FRECU_ADMOB_INTERSTITIAL'),
+    final real = android ? releaseAndroid : releaseIos;
+    return AdsConfig(
+      banner: _bannerOverride.isEmpty ? real.banner : _bannerOverride,
+      interstitial: _interstitialOverride.isEmpty
+          ? real.interstitial
+          : _interstitialOverride,
     );
   }
+
+  static const _bannerOverride = String.fromEnvironment('FRECU_ADMOB_BANNER');
+  static const _interstitialOverride = String.fromEnvironment(
+    'FRECU_ADMOB_INTERSTITIAL',
+  );
+
+  /// Bloques reales de Frecu (Android) en AdMob.
+  static const AdsConfig releaseAndroid = AdsConfig(
+    banner: 'ca-app-pub-1509452689868973/6598648924',
+    interstitial: 'ca-app-pub-1509452689868973/5285567256',
+  );
+
+  /// Bloques reales de Frecu (iOS) en AdMob.
+  static const AdsConfig releaseIos = AdsConfig(
+    banner: 'ca-app-pub-1509452689868973/2930866658',
+    interstitial: 'ca-app-pub-1509452689868973/1074859501',
+  );
 
   /// Bloques de prueba de Google para Android.
   static const AdsConfig testAndroid = AdsConfig(

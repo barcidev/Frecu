@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 /**
  * Captura del micrófono para calibrar el supresor de viento, solo en
  * compilaciones debuggables y si existe la petición `files/[REQUEST]`
- * (`adb shell run-as com.frecu.frecu touch files/wind-capture-request`).
+ * (`adb shell run-as app.frecu.movil touch files/wind-capture-request`).
  * [arm] (fuera del hilo de audio) borra la petición y reserva dos búferes de
  * [SECONDS] s; [write] copia cada tramo sin asignar memoria (la entrada
  * después de WebRTC y antes del supresor, y la salida final, alineadas) y,

@@ -1,14 +1,16 @@
-// AC4: `/.well-known/assetlinks.json` lee y valida huellas desde `env.ANDROID_CERT_SHA256` (vacío en producción, huella debug solo en staging).
+// AC4: `/.well-known/assetlinks.json` lee y valida huellas desde `env.ANDROID_CERT_SHA256` (en producción solo la huella de Play App Signing; la de depuración solo en staging).
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { assetLinksFor, parseAndroidCerts } from "../src/app_links";
 
 const BASE = "https://frecu.test";
 
-const ANDROID_PACKAGE = "com.frecu.frecu";
-const IOS_APP_ID = "6C8T355C66.com.frecu.frecu";
+const ANDROID_PACKAGE = "app.frecu.movil";
+const IOS_APP_ID = "44YB79XJL7.app.frecu.movil";
 const RELEASE_SHA256 =
   "11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
+const PLAY_SHA256 =
+  "C4:5F:3D:64:90:8D:3C:28:C7:0E:A1:7A:D9:F1:55:C6:EC:E7:BB:A0:65:67:B3:CE:EE:3C:59:F8:8F:BA:A5:37";
 const DEBUG_SHA256 =
   "C4:B3:CB:95:FC:53:08:90:8E:B6:B6:26:A7:78:AE:EA:76:68:CB:9A:C2:4F:28:A6:DB:7B:77:46:0B:E5:87:64";
 const FINGERPRINT = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
@@ -38,7 +40,7 @@ function mediaType(res: Response): string {
 }
 
 describe("/.well-known/assetlinks.json", () => {
-  it("AC4: en producción (ANDROID_CERT_SHA256 vacío) responde 200 JSON vacío sin huella debug", async () => {
+  it("AC4: en producción responde 200 JSON con la huella de Play App Signing y sin la de depuración", async () => {
     const res = await fetchPath(ASSET_LINKS);
     expect(res.status).toBe(200);
     expect(res.headers.get("Location")).toBeNull();
@@ -49,7 +51,9 @@ describe("/.well-known/assetlinks.json", () => {
     );
 
     const statements = (await res.json()) as AssetLinkStatement[];
-    expect(statements).toEqual([]);
+    expect(statements).toHaveLength(1);
+    expect(JSON.stringify(statements)).toContain(ANDROID_PACKAGE);
+    expect(JSON.stringify(statements)).toContain(PLAY_SHA256);
     expect(JSON.stringify(statements)).not.toContain(DEBUG_SHA256);
   });
 

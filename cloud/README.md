@@ -254,13 +254,13 @@ staging usa `https://staging-join.frecu.app`.
 tocar `join.frecu.app/j/<id>#…` o `join.frecu.app/<alias>#…` abre Frecu, si
 está instalada, en vez del navegador:
 
-- `assetlinks.json` (Android): paquete `com.frecu.frecu` y las huellas SHA-256
+- `assetlinks.json` (Android): paquete `app.frecu.movil` y las huellas SHA-256
   leídas de la variable de entorno `ANDROID_CERT_SHA256` (separadas por coma).
-  En producción (`[vars]`) va vacía hasta configurar la huella real de Play App
-  Signing (*Play Console → Integridad de la app → Firma de apps*, más la clave
-  de subida si se distribuyen APK fuera de Play). La huella de depuración del
+  En producción (`[vars]`) va la huella de Play App Signing (*Play Console →
+  Protegido con Play → Firma de apps*); añade la de la clave de subida solo si
+  se distribuyen APK fuera de Play. La huella de depuración del
   Mac vive únicamente en `[env.staging.vars]`.
-- `apple-app-site-association` (iOS): App ID `6C8T355C66.com.frecu.frecu`
+- `apple-app-site-association` (iOS): App ID `44YB79XJL7.app.frecu.movil`
   con las rutas `/j/*` y `/??????`.
 
 Solo surten efecto con el Worker desplegado. Después de desplegar, Android
@@ -268,8 +268,8 @@ verifica el dominio al instalar la app; para repetirlo en un teléfono ya
 instalado:
 
 ```bash
-adb shell pm verify-app-links --re-verify com.frecu.frecu
-adb shell pm get-app-links com.frecu.frecu
+adb shell pm verify-app-links --re-verify app.frecu.movil
+adb shell pm get-app-links app.frecu.movil
 ```
 
 iOS lee el archivo a través de la CDN de Apple, que puede tardar en
