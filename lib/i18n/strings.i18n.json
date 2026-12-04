@@ -692,7 +692,19 @@
       "theirs": "Audio de $name",
       "volume": "Volumen del audio de $name",
       "mute": "Silenciar",
-      "unmute": "Activar"
+      "unmute": "Activar",
+      "freeLeft": "Gratis · quedan $time",
+      "freeLow": "Quedan $time de 30 min"
+    },
+    "limit": {
+      "kicker": "Compartir audio",
+      "title": "Se acabaron los 30 min gratis",
+      "host": "El audio compartido de esta frecu llegó al límite gratis. Con Pro lo compartes sin límite, y también quien esté en tus frecus.",
+      "guest": "El audio compartido de esta frecu llegó al límite gratis. Si $name, quien abrió la frecu, tiene Pro, no hay límite para nadie.",
+      "seePro": "Ver Frecu Pro",
+      "notNow": "Ahora no",
+      "ok": "Entendido",
+      "ended": "El audio de $name terminó: llegó a los 30 min gratis de esta frecu"
     },
     "island": {
       "mine": "Compartes audio · $time",
@@ -702,5 +714,46 @@
       "mine": "Tú · compartes audio",
       "theirs": "Comparte audio"
     }
+  },
+  "pro": {
+    "title": "Frecu Pro",
+    "lead": "Paga quien abre la frecu. Quienes se unen siempre entran gratis.",
+    "noAdsTitle": "Sin anuncios",
+    "noAdsBody": "Ni banner en el inicio ni video al abrir.",
+    "audioTitle": "Audio compartido sin límite",
+    "audioBody": "Para cualquiera en tus frecus, no solo para ti.",
+    "internetTitle": "Pronto · frecus por internet",
+    "internetBody": "Sin límite de tiempo, hasta 6 personas y con audio compartido.",
+    "annual": "Anual",
+    "annualSub": "El mejor precio · $price al año",
+    "monthly": "Mensual",
+    "monthlySub": "Cancela cuando quieras",
+    "subscribeAnnual": "Suscribirme por un año",
+    "subscribeMonthly": "Suscribirme por un mes",
+    "restore": "Restaurar",
+    "restorePurchases": "Restaurar compras",
+    "legalAndroid": "Se renueva sola hasta que la canceles en Google Play.",
+    "legalIos": "Se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple.",
+    "terms": "Términos de uso",
+    "privacy": "Privacidad",
+    "loading": "Buscando los planes…",
+    "unavailable": "La tienda no responde. Revisa tu conexión e intenta otra vez.",
+    "retry": "Reintentar",
+    "failed": "No se pudo abrir la tienda. Intenta otra vez.",
+    "restored": "Listo: tienes Frecu Pro",
+    "notFound": "No encontramos una suscripción activa en esta cuenta",
+    "thanks": "¡Gracias! Ya tienes Frecu Pro",
+    "close": "Cerrar",
+    "mark": "PRO",
+    "cardBody": "Sin anuncios y audio compartido sin límite para toda tu frecu.",
+    "cardFrom": "Desde $price al mes.",
+    "seePlans": "Ver planes",
+    "activeTitle": "Frecu Pro · $plan",
+    "activeBody": "Vigente hasta el $date. Sin anuncios y audio compartido sin límite en tus frecus.",
+    "manage": "Gestionar suscripción"
+  },
+  "ads": {
+    "beforeOpen": "Antes de abrir verás un anuncio corto",
+    "removeWithPro": "Quitar con Pro"
   }
 }

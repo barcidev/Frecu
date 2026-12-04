@@ -10,35 +10,36 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i12;
+import 'dart:async' as _i13;
 
-import 'package:auto_route/auto_route.dart' as _i8;
-import 'package:flutter/foundation.dart' as _i10;
-import 'package:flutter/material.dart' as _i11;
-import 'package:flutter/widgets.dart' as _i9;
+import 'package:auto_route/auto_route.dart' as _i9;
+import 'package:flutter/foundation.dart' as _i11;
+import 'package:flutter/material.dart' as _i12;
+import 'package:flutter/widgets.dart' as _i10;
 import 'package:frecu/features/lobby/presentation/pages/create_room_page.dart'
     as _i1;
 import 'package:frecu/features/lobby/presentation/pages/lobby_page.dart' as _i3;
 import 'package:frecu/features/lobby/presentation/pages/scan_qr_page.dart'
-    as _i6;
+    as _i7;
 import 'package:frecu/features/permissions/presentation/pages/permissions_page.dart'
     as _i4;
-import 'package:frecu/features/room/presentation/pages/room_page.dart' as _i5;
+import 'package:frecu/features/pro/presentation/pages/pro_page.dart' as _i5;
+import 'package:frecu/features/room/presentation/pages/room_page.dart' as _i6;
 import 'package:frecu/features/settings/presentation/pages/hotspot_guide_page.dart'
     as _i2;
 import 'package:frecu/features/settings/presentation/pages/settings_page.dart'
-    as _i7;
-import 'package:mobile_scanner/mobile_scanner.dart' as _i13;
+    as _i8;
+import 'package:mobile_scanner/mobile_scanner.dart' as _i14;
 
 /// generated route for
 /// [_i1.CreateRoomPage]
-class CreateRoomRoute extends _i8.PageRouteInfo<void> {
-  const CreateRoomRoute({List<_i8.PageRouteInfo>? children})
+class CreateRoomRoute extends _i9.PageRouteInfo<void> {
+  const CreateRoomRoute({List<_i9.PageRouteInfo>? children})
     : super(CreateRoomRoute.name, initialChildren: children);
 
   static const String name = 'CreateRoomRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       return const _i1.CreateRoomPage();
@@ -48,13 +49,13 @@ class CreateRoomRoute extends _i8.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i2.HotspotGuidePage]
-class HotspotGuideRoute extends _i8.PageRouteInfo<void> {
-  const HotspotGuideRoute({List<_i8.PageRouteInfo>? children})
+class HotspotGuideRoute extends _i9.PageRouteInfo<void> {
+  const HotspotGuideRoute({List<_i9.PageRouteInfo>? children})
     : super(HotspotGuideRoute.name, initialChildren: children);
 
   static const String name = 'HotspotGuideRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       return const _i2.HotspotGuidePage();
@@ -64,13 +65,13 @@ class HotspotGuideRoute extends _i8.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i3.LobbyPage]
-class LobbyRoute extends _i8.PageRouteInfo<void> {
-  const LobbyRoute({List<_i8.PageRouteInfo>? children})
+class LobbyRoute extends _i9.PageRouteInfo<void> {
+  const LobbyRoute({List<_i9.PageRouteInfo>? children})
     : super(LobbyRoute.name, initialChildren: children);
 
   static const String name = 'LobbyRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       return const _i3.LobbyPage();
@@ -80,11 +81,11 @@ class LobbyRoute extends _i8.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i4.PermissionsPage]
-class PermissionsRoute extends _i8.PageRouteInfo<PermissionsRouteArgs> {
+class PermissionsRoute extends _i9.PageRouteInfo<PermissionsRouteArgs> {
   PermissionsRoute({
     _i4.OnboardingStep initialStep = _i4.OnboardingStep.welcome,
-    _i9.Key? key,
-    List<_i8.PageRouteInfo>? children,
+    _i10.Key? key,
+    List<_i9.PageRouteInfo>? children,
   }) : super(
          PermissionsRoute.name,
          args: PermissionsRouteArgs(initialStep: initialStep, key: key),
@@ -93,7 +94,7 @@ class PermissionsRoute extends _i8.PageRouteInfo<PermissionsRouteArgs> {
 
   static const String name = 'PermissionsRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<PermissionsRouteArgs>(
@@ -112,7 +113,7 @@ class PermissionsRouteArgs {
 
   final _i4.OnboardingStep initialStep;
 
-  final _i9.Key? key;
+  final _i10.Key? key;
 
   @override
   String toString() {
@@ -131,12 +132,28 @@ class PermissionsRouteArgs {
 }
 
 /// generated route for
-/// [_i5.RoomPage]
-class RoomRoute extends _i8.PageRouteInfo<RoomRouteArgs> {
+/// [_i5.ProPage]
+class ProRoute extends _i9.PageRouteInfo<void> {
+  const ProRoute({List<_i9.PageRouteInfo>? children})
+    : super(ProRoute.name, initialChildren: children);
+
+  static const String name = 'ProRoute';
+
+  static _i9.PageInfo page = _i9.PageInfo(
+    name,
+    builder: (data) {
+      return const _i5.ProPage();
+    },
+  );
+}
+
+/// generated route for
+/// [_i6.RoomPage]
+class RoomRoute extends _i9.PageRouteInfo<RoomRouteArgs> {
   RoomRoute({
     required String roomId,
-    _i10.Key? key,
-    List<_i8.PageRouteInfo>? children,
+    _i11.Key? key,
+    List<_i9.PageRouteInfo>? children,
   }) : super(
          RoomRoute.name,
          args: RoomRouteArgs(roomId: roomId, key: key),
@@ -146,14 +163,14 @@ class RoomRoute extends _i8.PageRouteInfo<RoomRouteArgs> {
 
   static const String name = 'RoomRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<RoomRouteArgs>(
         orElse: () => RoomRouteArgs(roomId: pathParams.getString('roomId')),
       );
-      return _i5.RoomPage(roomId: args.roomId, key: args.key);
+      return _i6.RoomPage(roomId: args.roomId, key: args.key);
     },
   );
 }
@@ -163,7 +180,7 @@ class RoomRouteArgs {
 
   final String roomId;
 
-  final _i10.Key? key;
+  final _i11.Key? key;
 
   @override
   String toString() {
@@ -182,14 +199,14 @@ class RoomRouteArgs {
 }
 
 /// generated route for
-/// [_i6.ScanQrPage]
-class ScanQrRoute extends _i8.PageRouteInfo<ScanQrRouteArgs> {
+/// [_i7.ScanQrPage]
+class ScanQrRoute extends _i9.PageRouteInfo<ScanQrRouteArgs> {
   ScanQrRoute({
-    _i11.Key? key,
-    _i6.ScannerWidgetBuilder? scannerBuilder,
+    _i12.Key? key,
+    _i7.ScannerWidgetBuilder? scannerBuilder,
     String? invite,
-    _i12.Future<_i13.BarcodeCapture?> Function(String)? imageAnalyzer,
-    List<_i8.PageRouteInfo>? children,
+    _i13.Future<_i14.BarcodeCapture?> Function(String)? imageAnalyzer,
+    List<_i9.PageRouteInfo>? children,
   }) : super(
          ScanQrRoute.name,
          args: ScanQrRouteArgs(
@@ -203,13 +220,13 @@ class ScanQrRoute extends _i8.PageRouteInfo<ScanQrRouteArgs> {
 
   static const String name = 'ScanQrRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<ScanQrRouteArgs>(
         orElse: () => const ScanQrRouteArgs(),
       );
-      return _i6.ScanQrPage(
+      return _i7.ScanQrPage(
         key: args.key,
         scannerBuilder: args.scannerBuilder,
         invite: args.invite,
@@ -227,13 +244,13 @@ class ScanQrRouteArgs {
     this.imageAnalyzer,
   });
 
-  final _i11.Key? key;
+  final _i12.Key? key;
 
-  final _i6.ScannerWidgetBuilder? scannerBuilder;
+  final _i7.ScannerWidgetBuilder? scannerBuilder;
 
   final String? invite;
 
-  final _i12.Future<_i13.BarcodeCapture?> Function(String)? imageAnalyzer;
+  final _i13.Future<_i14.BarcodeCapture?> Function(String)? imageAnalyzer;
 
   @override
   String toString() {
@@ -254,17 +271,17 @@ class ScanQrRouteArgs {
 }
 
 /// generated route for
-/// [_i7.SettingsPage]
-class SettingsRoute extends _i8.PageRouteInfo<void> {
-  const SettingsRoute({List<_i8.PageRouteInfo>? children})
+/// [_i8.SettingsPage]
+class SettingsRoute extends _i9.PageRouteInfo<void> {
+  const SettingsRoute({List<_i9.PageRouteInfo>? children})
     : super(SettingsRoute.name, initialChildren: children);
 
   static const String name = 'SettingsRoute';
 
-  static _i8.PageInfo page = _i8.PageInfo(
+  static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
-      return const _i7.SettingsPage();
+      return const _i8.SettingsPage();
     },
   );
 }

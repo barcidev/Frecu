@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/logging/app_logger.dart';
@@ -12,6 +11,7 @@ import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/network/presentation/providers/local_hotspot_provider.dart';
 import 'package:frecu/features/network/presentation/providers/network_provider.dart';
 import 'package:frecu/features/permissions/presentation/providers/permission_provider.dart';
+import 'package:frecu/features/pro/presentation/providers/pro_provider.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -63,16 +63,12 @@ ForegroundServiceDataSource foregroundServiceDataSource(Ref ref) {
   unawaited(dataSource.init());
   ref
     ..onDispose(dataSource.dispose)
-    ..listen(
-      preferencesProvider,
-      (_, next) {
-        final enabled = next.asData?.value.lockScreenControls;
-        if (enabled != null) {
-          unawaited(dataSource.setLockScreenControls(enabled: enabled));
-        }
-      },
-      fireImmediately: true,
-    );
+    ..listen(preferencesProvider, (_, next) {
+      final enabled = next.asData?.value.lockScreenControls;
+      if (enabled != null) {
+        unawaited(dataSource.setLockScreenControls(enabled: enabled));
+      }
+    }, fireImmediately: true);
   if (dataSource.isAvailable) {
     // Android 14+ no deja arrancarlo desde segundo plano: al volver al
     // frente se reintenta si hay frecu y no está en primer plano.
@@ -110,7 +106,10 @@ ForegroundNotificationTexts roomNotificationTexts() {
 /// Proveedor global singleton del repositorio de sala.
 @Riverpod(keepAlive: true)
 RoomRepository roomRepository(Ref ref) {
-  final server = SignalingServerDataSource();
+  // Sin Pro, el audio compartido de la frecu tiene tiempo gratis.
+  final server = SignalingServerDataSource(
+    unlimitedShare: () => ref.read(isProProvider),
+  );
   final client = ref.watch(signalingClientProvider);
   final foregroundService = ref.watch(foregroundServiceDataSourceProvider);
   final repository = RoomRepositoryImpl(

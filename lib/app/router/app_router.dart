@@ -21,6 +21,7 @@ class AppRouter extends RootStackRouter {
     RoomRoute.name: FrTransition.wave,
     SettingsRoute.name: FrTransition.slide,
     HotspotGuideRoute.name: FrTransition.slide,
+    ProRoute.name: FrTransition.slide,
   };
 
   /// Construye la ruta de página de Portadora con [transition] para una
@@ -51,6 +52,7 @@ class AppRouter extends RootStackRouter {
     _route(RoomRoute.page, path: '/room/:roomId'),
     _route(SettingsRoute.page, path: '/settings'),
     _route(HotspotGuideRoute.page, path: '/settings/hotspot-guide'),
+    _route(ProRoute.page, path: '/pro'),
   ];
 
   /// Ruta de [page] con su transición de [transitions].

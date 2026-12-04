@@ -217,6 +217,28 @@ abstract final class FrIcons {
     FrIconPath('M16 9.5l5 5M21 9.5l-5 5'),
   ]);
 
+  /// Estrella: Frecu Pro.
+  static const star = FrIconData('star', [
+    FrIconPath(
+      'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+    ),
+  ]);
+
+  /// Sin anuncios: un beneficio de Pro.
+  static const noAd = FrIconData('noAd', [
+    FrIconRect(3.5, 6, 17, 12, rx: 3),
+    FrIconPath('M4 4l16 16'),
+  ]);
+
+  /// Reproducir: el video antes de abrir una frecu.
+  static const play = FrIconData('play', [FrIconPath('M8 5.5v13l10.5-6.5z')]);
+
+  /// Reloj: el tiempo gratis del audio compartido.
+  static const timer = FrIconData('timer', [
+    FrIconCircle(12, 13, 7.5),
+    FrIconPath('M12 9v4.5l3 1.8M9.5 2.5h5'),
+  ]);
+
   /// Compartir.
   static const share = FrIconData('share', [
     FrIconPath('M12 3.5v11M8 7.5l4-4 4 4'),

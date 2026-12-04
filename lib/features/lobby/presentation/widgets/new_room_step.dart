@@ -15,6 +15,8 @@ import 'package:frecu/core/design/widgets/fr_scaffold.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
+import 'package:frecu/features/ads/presentation/providers/ads_provider.dart';
+import 'package:frecu/features/ads/presentation/widgets/before_open_ad_notice.dart';
 import 'package:frecu/features/lobby/presentation/extensions/display_name_extension.dart';
 import 'package:frecu/features/lobby/presentation/providers/discovery_provider.dart';
 import 'package:frecu/features/lobby/presentation/providers/new_room_provider.dart';
@@ -85,6 +87,10 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
   @override
   void initState() {
     super.initState();
+    // El video antes de abrir se carga desde ya para no hacer esperar.
+    if (ref.read(showsAdsProvider)) {
+      unawaited(ref.read(adsRepositoryProvider).preloadInterstitial());
+    }
     _clock = Timer.periodic(_refresh, (_) {
       setState(() => _now = ref.read(newRoomClockProvider)());
     });
@@ -134,6 +140,10 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
     if (name.isEmpty || _opening) return;
     setState(() => _opening = true);
     final reach = widget.reach;
+    // Versión gratis: el video corto antes de abrir, si la regla lo deja y
+    // carga a tiempo; si no, abre directo.
+    await ref.read(beforeOpeningRoomProvider)();
+    if (!mounted) return;
     final wifi = await _wifi(reach);
     if (!mounted) return;
     final result = await ref
@@ -200,7 +210,8 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
           ),
           Expanded(
             child: CreateRoomScroll(
-              dockHeight: CreateRoomScroll.oneButtonDock,
+              // Más alto por el aviso del video de la versión gratis.
+              dockHeight: CreateRoomScroll.oneButtonDock + 28,
               children: [
                 NewRoomHero(note: note, openedAt: _now, reach: widget.reach),
                 _form(),
@@ -216,14 +227,21 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
   /// carga mientras crea.
   Widget _dock(RoomNote note) => ValueListenableBuilder<TextEditingValue>(
     valueListenable: widget.name,
-    builder: (context, value, _) => CreateRoomFitWidth(
-      child: FrButton.drawn(
-        label: t.lobby.newRoom.open,
-        icon: FrIcons.antenna,
-        expand: true,
-        loading: _opening,
-        onPressed: value.text.trim().isEmpty ? null : () => _open(note),
-      ),
+    builder: (context, value, _) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const BeforeOpenAdNotice(),
+        CreateRoomFitWidth(
+          child: FrButton.drawn(
+            label: t.lobby.newRoom.open,
+            icon: FrIcons.antenna,
+            expand: true,
+            loading: _opening,
+            onPressed: value.text.trim().isEmpty ? null : () => _open(note),
+          ),
+        ),
+      ],
     ),
   );
 

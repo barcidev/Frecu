@@ -60,6 +60,7 @@ import 'package:frecu/features/settings/presentation/providers/vibration_provide
 import 'package:frecu/features/share_audio/presentation/providers/share_audio_provider.dart';
 import 'package:frecu/features/share_audio/presentation/widgets/share_audio_sheet.dart';
 import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_clock.dart';
+import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_limit_sheet.dart';
 import 'package:frecu/features/share_audio/presentation/widgets/shared_audio_strip.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
@@ -112,6 +113,10 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     FrColors.dark,
     MeshNode(id: id, name: name, slot: _slots[id] ?? 0),
   );
+
+  /// Nombre de la última persona que compartió audio, para el aviso del
+  /// límite (cuando llega, ya dejó de compartir).
+  String _lastSharer = '';
 
   /// Personas de la frecu (último build).
   List<Participant> _people = const [];
@@ -515,7 +520,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       sharedAudioProvider.select((share) => share.theirs?.sharerId),
       (previous, next) {
         if (next == null || next == previous || _closure != null) return;
-        final name = _nameOf(next);
+        final name = _lastSharer = _nameOf(next);
         final size = MediaQuery.sizeOf(context);
         final padding = MediaQuery.paddingOf(context);
         showFrToast(
@@ -534,6 +539,40 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         );
       },
     );
+  }
+
+  /// Se acabó el audio compartido gratis de la frecu: a quien compartía, la
+  /// hoja del límite; a quien escuchaba, un aviso corto con el porqué.
+  void _listenForShareLimit() {
+    ref.listen<AsyncValue<SharedAudioLimitHit>>(sharedAudioLimitProvider, (
+      _,
+      next,
+    ) {
+      final hit = next.value;
+      if (hit == null || _closure != null) return;
+      final hostName =
+          _people.where((p) => p.isHost).firstOrNull?.displayName ?? '';
+      if (hit.mine) {
+        unawaited(
+          SharedAudioLimitSheet.show(context, host: _host, hostName: hostName),
+        );
+        return;
+      }
+      final size = MediaQuery.sizeOf(context);
+      final padding = MediaQuery.paddingOf(context);
+      showFrToast(
+        context,
+        FrToast.drawn(
+          icon: FrIcons.timer,
+          message: t.shareAudio.limit.ended(name: _lastSharer),
+        ),
+        duration: const Duration(seconds: 4),
+        bottom: math.max(
+          112,
+          size.height - padding.vertical - _shareToastTop - 46,
+        ),
+      );
+    });
   }
 
   /// Distancia del aviso de compartir al borde de arriba.
@@ -611,6 +650,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     _haptics.listen(ref);
     _messages.listen(ref);
     _listenForShare();
+    _listenForShareLimit();
     final fr = context.fr;
     final closure = _closure;
     return PopScope<Object?>(

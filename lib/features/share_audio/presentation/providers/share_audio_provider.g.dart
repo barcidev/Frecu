@@ -61,6 +61,52 @@ final class ShareAudioAvailableProvider
 String _$shareAudioAvailableHash() =>
     r'90b17b2eb908425fffb6c6d0c2f212d1e71a5484';
 
+/// Avisos de fin del audio compartido gratis de la frecu.
+
+@ProviderFor(sharedAudioLimit)
+final sharedAudioLimitProvider = SharedAudioLimitProvider._();
+
+/// Avisos de fin del audio compartido gratis de la frecu.
+
+final class SharedAudioLimitProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SharedAudioLimitHit>,
+          SharedAudioLimitHit,
+          Stream<SharedAudioLimitHit>
+        >
+    with
+        $FutureModifier<SharedAudioLimitHit>,
+        $StreamProvider<SharedAudioLimitHit> {
+  /// Avisos de fin del audio compartido gratis de la frecu.
+  SharedAudioLimitProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sharedAudioLimitProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sharedAudioLimitHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<SharedAudioLimitHit> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<SharedAudioLimitHit> create(Ref ref) {
+    return sharedAudioLimit(ref);
+  }
+}
+
+String _$sharedAudioLimitHash() => r'23329e78e08789c15e6927caa7c095a989a74dd3';
+
 /// Audio compartido de la frecu activa: quién comparte, el nivel y las
 /// personas que lo oyen, y el volumen propio del audio ajeno.
 ///

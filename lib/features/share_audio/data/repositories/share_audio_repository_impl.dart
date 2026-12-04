@@ -79,6 +79,8 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
       StreamController<double>.broadcast();
   final StreamController<int> _listenersController =
       StreamController<int>.broadcast();
+  final StreamController<bool> _limitController =
+      StreamController<bool>.broadcast();
 
   /// Id propio del último `welcome` (o el de la frecu al crear el
   /// repositorio).
@@ -114,6 +116,9 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
 
   @override
   Stream<double> watchLevel() => _levelController.stream;
+
+  @override
+  Stream<bool> watchLimitReached() => _limitController.stream;
 
   @override
   Stream<int> watchListeners() =>
@@ -367,8 +372,12 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
 
   void _onMessage(SignalingMessage message) {
     switch (message) {
-      case SignalingShareAudioMessage(:final peerId, :final active):
-        _onShareAudio(peerId, active: active);
+      case SignalingShareAudioMessage(
+        :final peerId,
+        :final active,
+        :final left,
+      ):
+        _onShareAudio(peerId, active: active, left: left);
       case SignalingShareOfferMessage(:final from, :final sdp):
         unawaited(_onShareOffer(from, sdp));
       case SignalingShareAnswerMessage(:final from, :final sdp):
@@ -388,18 +397,72 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     }
   }
 
-  void _onShareAudio(String peerId, {required bool active}) {
-    if (peerId == _localId) return;
+  /// `share_audio` de [peerId]; [left] son los segundos que quedan del
+  /// tiempo gratis de la frecu (nulo, sin límite).
+  void _onShareAudio(String peerId, {required bool active, int? left}) {
+    final endsAt = left == null ? null : _clock().add(Duration(seconds: left));
+    if (peerId == _localId) {
+      _onOwnShareAudio(active: active, left: left, endsAt: endsAt);
+      return;
+    }
     if (!active) {
-      if (_share?.sharerId == peerId && _othersShare) _forgetSharer();
+      if (_share?.sharerId == peerId && _othersShare) {
+        _forgetSharer();
+        if (left == 0) _limitReached(mine: false);
+      }
       return;
     }
     // Otra persona comparte: si este teléfono también, el anfitrión no lo
     // dejó (o un anfitrión nuevo ya lo dejó a ella) y se deja de captar.
     if (_capturing) unawaited(_releaseCapture());
-    if (_othersShare && _share!.sharerId == peerId) return;
+    if (_othersShare && _share!.sharerId == peerId) {
+      _retime(endsAt);
+      return;
+    }
     _closeReceiver();
-    _setShare(AudioShare(sharerId: peerId, mine: false, startedAt: _clock()));
+    _setShare(
+      AudioShare(
+        sharerId: peerId,
+        mine: false,
+        startedAt: _clock(),
+        endsAt: endsAt,
+      ),
+    );
+  }
+
+  /// El anfitrión devuelve el `share_audio` propio: con `active` trae el
+  /// tiempo gratis que queda; sin él y con `left: 0`, se acabó y se deja de
+  /// captar.
+  void _onOwnShareAudio({
+    required bool active,
+    required int? left,
+    required DateTime? endsAt,
+  }) {
+    if (active) {
+      if (_share?.mine ?? false) _retime(endsAt);
+      return;
+    }
+    if (left != 0 || !_capturing) return;
+    _stops++;
+    unawaited(_releaseCapture());
+    if (_share?.mine ?? false) _setShare(null);
+    _limitReached(mine: true);
+  }
+
+  /// Cambia el final del tiempo gratis de quien comparte, si se movió más
+  /// de un par de segundos (cada reenvío lo recalcula).
+  void _retime(DateTime? endsAt) {
+    final share = _share;
+    if (share == null) return;
+    final before = share.endsAt;
+    final same = before == null || endsAt == null
+        ? before == endsAt
+        : before.difference(endsAt).abs() < const Duration(seconds: 2);
+    if (!same) _setShare(share.copyWith(endsAt: endsAt));
+  }
+
+  void _limitReached({required bool mine}) {
+    if (!_limitController.isClosed) _limitController.add(mine);
   }
 
   void _onPeerJoined(String peerId) {
@@ -534,6 +597,7 @@ class ShareAudioRepositoryImpl implements ShareAudioRepository {
     if (_capturing) await _releaseCapture();
     _closeReceiver();
     await _shareController.close();
+    await _limitController.close();
     await _levelController.close();
     await _listenersController.close();
   }

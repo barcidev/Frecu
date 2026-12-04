@@ -11,6 +11,7 @@ import 'package:frecu/features/room/data/datasources/signaling_connection.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room_note.dart';
+import 'package:frecu/features/share_audio/domain/usecases/shared_audio_allowance.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_web_socket/shelf_web_socket.dart';
@@ -40,10 +41,15 @@ class SignalingServerDataSource {
     this.codeLockout = const Duration(minutes: 1),
     this.joinTimeout = const Duration(seconds: 10),
     DateTime Function()? clock,
+    bool Function()? unlimitedShare,
+    this.freeShare = SharedAudioAllowance.free,
   }) : _configuredPeerTimeout = peerTimeout,
        _configuredWatchdogInterval = watchdogInterval,
        _configuredSeatHold = seatHold,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _unlimitedShare = unlimitedShare ?? _always;
+
+  static bool _always() => true;
 
   /// Máximo de conexiones simultáneas aceptadas sin completar `join`.
   static const int maxUnjoinedConnections = 16;
@@ -116,6 +122,22 @@ class SignalingServerDataSource {
   /// `share_audio` vigente de quien comparte el audio de su teléfono, con su
   /// id: solo comparte una persona a la vez. Nulo si nadie comparte.
   SignalingShareAudioMessage? _sharing;
+
+  /// Si el audio compartido de la frecu no tiene límite (quien la abrió
+  /// tiene Pro). Se pregunta en cada `share_audio` y al acabarse el tiempo.
+  final bool Function() _unlimitedShare;
+
+  /// Audio compartido gratis de cada frecu sin Pro.
+  final Duration freeShare;
+
+  /// Audio compartido ya usado en esta frecu, sin contar el tramo en curso.
+  Duration _shareUsed = Duration.zero;
+
+  /// Desde cuándo comparte quien comparte ahora, o nulo.
+  DateTime? _shareSince;
+
+  /// Corta el audio compartido al acabarse el tiempo gratis.
+  Timer? _shareLimit;
 
   /// Se está deteniendo: no se aceptan conexiones nuevas.
   bool _closing = false;
@@ -311,9 +333,7 @@ class SignalingServerDataSource {
   /// nube: hasta su `join` aceptado, todo lo demás se ignora. Si no lo
   /// envía en [joinTimeout], se cierra.
   void accept(SignalingConnection channel) {
-    if (!isRunning ||
-        _closing ||
-        _unjoined.length >= maxUnjoinedConnections) {
+    if (!isRunning || _closing || _unjoined.length >= maxUnjoinedConnections) {
       unawaited(channel.close());
       return;
     }
@@ -341,7 +361,11 @@ class SignalingServerDataSource {
     if (normalized == null) return null;
     final seat = _seats.contains(normalized.peerId) ? normalized.peerId : null;
     final held = _heldSeat(normalized);
-    if (!_admits(channel, normalized, returning: seat != null || held != null)) {
+    if (!_admits(
+      channel,
+      normalized,
+      returning: seat != null || held != null,
+    )) {
       return null;
     }
     final peerId = seat ?? held ?? 'peer_${++_peerCounter}';
@@ -542,7 +566,10 @@ class SignalingServerDataSource {
     _lastSosMessage.remove(peerId);
     _sessionTokens.remove(peerId);
     _seats.remove(peerId);
-    if (_sharing?.peerId == peerId) _sharing = null;
+    if (_sharing?.peerId == peerId) {
+      _closeShareTime();
+      _sharing = null;
+    }
     final removed = _participants.remove(peerId);
     if (removed != null) {
       AppLogger.i('Peer left room: $peerId');
@@ -618,6 +645,8 @@ class SignalingServerDataSource {
     _note = null;
     _roomName = null;
     _sharing = null;
+    _closeShareTime();
+    _shareUsed = Duration.zero;
 
     if (!_handingOver) {
       _broadcast(SignalingMessage.roomClosed(reason: reason));

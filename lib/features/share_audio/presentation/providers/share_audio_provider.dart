@@ -17,6 +17,22 @@ part 'share_audio_provider.g.dart';
 @Riverpod(keepAlive: true)
 bool shareAudioAvailable(Ref ref) => Platform.isAndroid || Platform.isIOS;
 
+/// Se acabó el audio compartido gratis de la frecu: `mine` si compartía
+/// este teléfono. `seq` cuenta los avisos, para que dos seguidos iguales
+/// también se oigan.
+typedef SharedAudioLimitHit = ({int seq, bool mine});
+
+/// Avisos de fin del audio compartido gratis de la frecu.
+@Riverpod(keepAlive: true)
+Stream<SharedAudioLimitHit> sharedAudioLimit(Ref ref) {
+  if (!ref.watch(shareAudioAvailableProvider)) return const Stream.empty();
+  var seq = 0;
+  return ref
+      .watch(shareAudioRepositoryProvider)
+      .watchLimitReached()
+      .map((mine) => (seq: ++seq, mine: mine));
+}
+
 /// Audio compartido en la frecu, visto desde este teléfono.
 @freezed
 abstract class SharedAudioState with _$SharedAudioState {

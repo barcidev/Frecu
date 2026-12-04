@@ -28,6 +28,7 @@ class FakeShareAudioRepository implements ShareAudioRepository {
       StreamController<AudioShare?>.broadcast();
   final StreamController<double> level = StreamController<double>.broadcast();
   final StreamController<int> listeners = StreamController<int>.broadcast();
+  final StreamController<bool> limit = StreamController<bool>.broadcast();
 
   @override
   Future<bool> isSupported() async => supported;
@@ -40,6 +41,9 @@ class FakeShareAudioRepository implements ShareAudioRepository {
 
   @override
   Stream<int> watchListeners() => listeners.stream;
+
+  @override
+  Stream<bool> watchLimitReached() => limit.stream;
 
   @override
   Future<Result<void>> start() {

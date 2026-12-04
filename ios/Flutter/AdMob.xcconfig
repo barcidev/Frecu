@@ -1,0 +1,4 @@
+// ID de la app en AdMob para iOS (Info.plist → GADApplicationIdentifier).
+// Es el de prueba de Google: antes de publicar, cámbialo por el de la app de
+// Frecu en AdMob (ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY).
+FRECU_ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511

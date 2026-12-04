@@ -1,4 +1,4 @@
-// P53: CUANDO se navega por la app ENTONCES el inicio, Crear, Escanear y la frecu entran con la onda desde el dedo (`FrPageRoute` con `FrTransition.wave`) y Ajustes con el deslizamiento con paralaje (`FrTransition.slide`), como `app.js` (`data-tr`); las demás rutas de página usan la transición de Portadora del tema (`FrPageTransitionsBuilder`), y con movimiento reducido todas son un fundido.
+// P53: CUANDO se navega por la app ENTONCES el inicio, Crear, Escanear y la frecu entran con la onda desde el dedo (`FrPageRoute` con `FrTransition.wave`) y Ajustes y Frecu Pro con el deslizamiento con paralaje (`FrTransition.slide`), como `app.js` (`data-tr`); las demás rutas de página usan la transición de Portadora del tema (`FrPageTransitionsBuilder`), y con movimiento reducido todas son un fundido.
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -31,6 +31,7 @@ void main() {
         RoomRoute.name: FrTransition.wave,
         SettingsRoute.name: FrTransition.slide,
         HotspotGuideRoute.name: FrTransition.slide,
+        ProRoute.name: FrTransition.slide,
       });
       final routes = {
         for (final route in AppRouter().routes) route.name: route,
