@@ -256,9 +256,9 @@ está instalada, en vez del navegador:
 
 - `assetlinks.json` (Android): paquete `app.frecu.movil` y las huellas SHA-256
   leídas de la variable de entorno `ANDROID_CERT_SHA256` (separadas por coma).
-  En producción (`[vars]`) va vacía hasta configurar la huella real de Play App
-  Signing (*Play Console → Integridad de la app → Firma de apps*, más la clave
-  de subida si se distribuyen APK fuera de Play). La huella de depuración del
+  En producción (`[vars]`) va la huella de Play App Signing (*Play Console →
+  Protegido con Play → Firma de apps*); añade la de la clave de subida solo si
+  se distribuyen APK fuera de Play. La huella de depuración del
   Mac vive únicamente en `[env.staging.vars]`.
 - `apple-app-site-association` (iOS): App ID `6C8T355C66.app.frecu.movil`
   con las rutas `/j/*` y `/??????`.
