@@ -5,3 +5,4 @@
 "NSLocationWhenInUseUsageDescription" = "Frecu usa tu ubicación solo si activas «Compartir mi ubicación» en una frecu, para que tu grupo vea a qué distancia estás. No sale de tu grupo.";
 "NSBluetoothAlwaysUsageDescription" = "Frecu usa Bluetooth para encontrar frecus cercanas aunque aún no estés en su Wi-Fi, y para invitar a quien esté cerca.";
 "NFCReaderUsageDescription" = "Frecu usa NFC para leer la invitación del teléfono del anfitrión o de una etiqueta, y para grabarla en una etiqueta.";
+"NSUserTrackingUsageDescription" = "Con tu permiso, los anuncios de la versión gratis de Frecu serán más relevantes. Sin él, verás los mismos anuncios, menos personalizados.";

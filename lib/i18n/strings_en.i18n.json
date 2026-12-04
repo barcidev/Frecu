@@ -692,7 +692,19 @@
       "theirs": "$name's audio",
       "volume": "Volume of $name's audio",
       "mute": "Mute",
-      "unmute": "Unmute"
+      "unmute": "Unmute",
+      "freeLeft": "Free · $time left",
+      "freeLow": "$time of 30 min left"
+    },
+    "limit": {
+      "kicker": "Share audio",
+      "title": "The 30 free minutes are up",
+      "host": "Shared audio in this frecu reached the free limit. With Pro you share without limits, and so does everyone in your frecus.",
+      "guest": "Shared audio in this frecu reached the free limit. If $name, who opened the frecu, has Pro, there is no limit for anyone.",
+      "seePro": "See Frecu Pro",
+      "notNow": "Not now",
+      "ok": "Got it",
+      "ended": "$name's audio stopped: it reached this frecu's 30 free minutes"
     },
     "island": {
       "mine": "Sharing audio · $time",
@@ -702,5 +714,46 @@
       "mine": "You · sharing audio",
       "theirs": "Sharing audio"
     }
+  },
+  "pro": {
+    "title": "Frecu Pro",
+    "lead": "Whoever opens the frecu pays. People who join always get in free.",
+    "noAdsTitle": "No ads",
+    "noAdsBody": "No banner on the home screen and no video when opening.",
+    "audioTitle": "Unlimited shared audio",
+    "audioBody": "For anyone in your frecus, not just you.",
+    "internetTitle": "Coming soon · internet frecus",
+    "internetBody": "No time limit, up to 6 people and with shared audio.",
+    "annual": "Yearly",
+    "annualSub": "Best price · $price a year",
+    "monthly": "Monthly",
+    "monthlySub": "Cancel anytime",
+    "subscribeAnnual": "Subscribe for a year",
+    "subscribeMonthly": "Subscribe for a month",
+    "restore": "Restore",
+    "restorePurchases": "Restore purchases",
+    "legalAndroid": "Renews automatically until you cancel it in Google Play.",
+    "legalIos": "Renews automatically until you cancel it in your Apple account settings.",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "loading": "Looking up the plans…",
+    "unavailable": "The store isn't responding. Check your connection and try again.",
+    "retry": "Retry",
+    "failed": "Couldn't open the store. Try again.",
+    "restored": "Done: you have Frecu Pro",
+    "notFound": "We didn't find an active subscription on this account",
+    "thanks": "Thank you! You have Frecu Pro",
+    "close": "Close",
+    "mark": "PRO",
+    "cardBody": "No ads and unlimited shared audio for your whole frecu.",
+    "cardFrom": "From $price a month.",
+    "seePlans": "See plans",
+    "activeTitle": "Frecu Pro · $plan",
+    "activeBody": "Valid until $date. No ads and unlimited shared audio in your frecus.",
+    "manage": "Manage subscription"
+  },
+  "ads": {
+    "beforeOpen": "You'll see a short ad before it opens",
+    "removeWithPro": "Remove with Pro"
   }
 }

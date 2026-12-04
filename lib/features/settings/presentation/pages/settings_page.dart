@@ -14,6 +14,7 @@ import 'package:frecu/core/design/widgets/fr_segmented.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/design/widgets/fr_toggle.dart';
 import 'package:frecu/core/result/result.dart';
+import 'package:frecu/features/pro/presentation/widgets/pro_card.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/settings/domain/entities/locale_preference.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
@@ -63,6 +64,7 @@ class SettingsPage extends ConsumerWidget {
                       current: preferences.displayName,
                     ),
                   ),
+                  const ProCard(),
                   SettingsSectionLabel(t.settings.voice),
                   _TalkModeGroup(preferences),
                   SettingsSectionLabel(t.settings.general),

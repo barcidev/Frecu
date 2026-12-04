@@ -50,6 +50,8 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$messages$en messages = _Translations$messages$en._(_root);
 	@override late final _Translations$location$en location = _Translations$location$en._(_root);
 	@override late final _Translations$shareAudio$en shareAudio = _Translations$shareAudio$en._(_root);
+	@override late final _Translations$pro$en pro = _Translations$pro$en._(_root);
+	@override late final _Translations$ads$en ads = _Translations$ads$en._(_root);
 }
 
 // Path: app
@@ -301,8 +303,64 @@ class _Translations$shareAudio$en extends Translations$shareAudio$es {
 	@override String started({required Object name}) => '${name} started sharing audio';
 	@override late final _Translations$shareAudio$sheet$en sheet = _Translations$shareAudio$sheet$en._(_root);
 	@override late final _Translations$shareAudio$strip$en strip = _Translations$shareAudio$strip$en._(_root);
+	@override late final _Translations$shareAudio$limit$en limit = _Translations$shareAudio$limit$en._(_root);
 	@override late final _Translations$shareAudio$island$en island = _Translations$shareAudio$island$en._(_root);
 	@override late final _Translations$shareAudio$mesh$en mesh = _Translations$shareAudio$mesh$en._(_root);
+}
+
+// Path: pro
+class _Translations$pro$en extends Translations$pro$es {
+	_Translations$pro$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Frecu Pro';
+	@override String get lead => 'Whoever opens the frecu pays. People who join always get in free.';
+	@override String get noAdsTitle => 'No ads';
+	@override String get noAdsBody => 'No banner on the home screen and no video when opening.';
+	@override String get audioTitle => 'Unlimited shared audio';
+	@override String get audioBody => 'For anyone in your frecus, not just you.';
+	@override String get internetTitle => 'Coming soon · internet frecus';
+	@override String get internetBody => 'No time limit, up to 6 people and with shared audio.';
+	@override String get annual => 'Yearly';
+	@override String annualSub({required Object price}) => 'Best price · ${price} a year';
+	@override String get monthly => 'Monthly';
+	@override String get monthlySub => 'Cancel anytime';
+	@override String get subscribeAnnual => 'Subscribe for a year';
+	@override String get subscribeMonthly => 'Subscribe for a month';
+	@override String get restore => 'Restore';
+	@override String get restorePurchases => 'Restore purchases';
+	@override String get legalAndroid => 'Renews automatically until you cancel it in Google Play.';
+	@override String get legalIos => 'Renews automatically until you cancel it in your Apple account settings.';
+	@override String get terms => 'Terms of use';
+	@override String get privacy => 'Privacy';
+	@override String get loading => 'Looking up the plans…';
+	@override String get unavailable => 'The store isn\'t responding. Check your connection and try again.';
+	@override String get retry => 'Retry';
+	@override String get failed => 'Couldn\'t open the store. Try again.';
+	@override String get restored => 'Done: you have Frecu Pro';
+	@override String get notFound => 'We didn\'t find an active subscription on this account';
+	@override String get thanks => 'Thank you! You have Frecu Pro';
+	@override String get close => 'Close';
+	@override String get mark => 'PRO';
+	@override String get cardBody => 'No ads and unlimited shared audio for your whole frecu.';
+	@override String cardFrom({required Object price}) => 'From ${price} a month.';
+	@override String get seePlans => 'See plans';
+	@override String activeTitle({required Object plan}) => 'Frecu Pro · ${plan}';
+	@override String activeBody({required Object date}) => 'Valid until ${date}. No ads and unlimited shared audio in your frecus.';
+	@override String get manage => 'Manage subscription';
+}
+
+// Path: ads
+class _Translations$ads$en extends Translations$ads$es {
+	_Translations$ads$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get beforeOpen => 'You\'ll see a short ad before it opens';
+	@override String get removeWithPro => 'Remove with Pro';
 }
 
 // Path: lobby.nfc
@@ -876,6 +934,25 @@ class _Translations$shareAudio$strip$en extends Translations$shareAudio$strip$es
 	@override String volume({required Object name}) => 'Volume of ${name}\'s audio';
 	@override String get mute => 'Mute';
 	@override String get unmute => 'Unmute';
+	@override String freeLeft({required Object time}) => 'Free · ${time} left';
+	@override String freeLow({required Object time}) => '${time} of 30 min left';
+}
+
+// Path: shareAudio.limit
+class _Translations$shareAudio$limit$en extends Translations$shareAudio$limit$es {
+	_Translations$shareAudio$limit$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get kicker => 'Share audio';
+	@override String get title => 'The 30 free minutes are up';
+	@override String get host => 'Shared audio in this frecu reached the free limit. With Pro you share without limits, and so does everyone in your frecus.';
+	@override String guest({required Object name}) => 'Shared audio in this frecu reached the free limit. If ${name}, who opened the frecu, has Pro, there is no limit for anyone.';
+	@override String get seePro => 'See Frecu Pro';
+	@override String get notNow => 'Not now';
+	@override String get ok => 'Got it';
+	@override String ended({required Object name}) => '${name}\'s audio stopped: it reached this frecu\'s 30 free minutes';
 }
 
 // Path: shareAudio.island
@@ -1998,10 +2075,57 @@ extension on TranslationsEn {
 			'shareAudio.strip.volume' => ({required Object name}) => 'Volume of ${name}\'s audio',
 			'shareAudio.strip.mute' => 'Mute',
 			'shareAudio.strip.unmute' => 'Unmute',
+			'shareAudio.strip.freeLeft' => ({required Object time}) => 'Free · ${time} left',
+			'shareAudio.strip.freeLow' => ({required Object time}) => '${time} of 30 min left',
+			'shareAudio.limit.kicker' => 'Share audio',
+			'shareAudio.limit.title' => 'The 30 free minutes are up',
+			'shareAudio.limit.host' => 'Shared audio in this frecu reached the free limit. With Pro you share without limits, and so does everyone in your frecus.',
+			'shareAudio.limit.guest' => ({required Object name}) => 'Shared audio in this frecu reached the free limit. If ${name}, who opened the frecu, has Pro, there is no limit for anyone.',
+			'shareAudio.limit.seePro' => 'See Frecu Pro',
+			'shareAudio.limit.notNow' => 'Not now',
+			'shareAudio.limit.ok' => 'Got it',
+			'shareAudio.limit.ended' => ({required Object name}) => '${name}\'s audio stopped: it reached this frecu\'s 30 free minutes',
 			'shareAudio.island.mine' => ({required Object time}) => 'Sharing audio · ${time}',
 			'shareAudio.island.theirs' => ({required Object name}) => '${name} is sharing audio',
 			'shareAudio.mesh.mine' => 'You · sharing audio',
 			'shareAudio.mesh.theirs' => 'Sharing audio',
+			'pro.title' => 'Frecu Pro',
+			'pro.lead' => 'Whoever opens the frecu pays. People who join always get in free.',
+			'pro.noAdsTitle' => 'No ads',
+			'pro.noAdsBody' => 'No banner on the home screen and no video when opening.',
+			'pro.audioTitle' => 'Unlimited shared audio',
+			'pro.audioBody' => 'For anyone in your frecus, not just you.',
+			'pro.internetTitle' => 'Coming soon · internet frecus',
+			'pro.internetBody' => 'No time limit, up to 6 people and with shared audio.',
+			'pro.annual' => 'Yearly',
+			'pro.annualSub' => ({required Object price}) => 'Best price · ${price} a year',
+			'pro.monthly' => 'Monthly',
+			'pro.monthlySub' => 'Cancel anytime',
+			'pro.subscribeAnnual' => 'Subscribe for a year',
+			'pro.subscribeMonthly' => 'Subscribe for a month',
+			'pro.restore' => 'Restore',
+			'pro.restorePurchases' => 'Restore purchases',
+			'pro.legalAndroid' => 'Renews automatically until you cancel it in Google Play.',
+			'pro.legalIos' => 'Renews automatically until you cancel it in your Apple account settings.',
+			'pro.terms' => 'Terms of use',
+			'pro.privacy' => 'Privacy',
+			'pro.loading' => 'Looking up the plans…',
+			'pro.unavailable' => 'The store isn\'t responding. Check your connection and try again.',
+			'pro.retry' => 'Retry',
+			'pro.failed' => 'Couldn\'t open the store. Try again.',
+			'pro.restored' => 'Done: you have Frecu Pro',
+			'pro.notFound' => 'We didn\'t find an active subscription on this account',
+			'pro.thanks' => 'Thank you! You have Frecu Pro',
+			'pro.close' => 'Close',
+			'pro.mark' => 'PRO',
+			'pro.cardBody' => 'No ads and unlimited shared audio for your whole frecu.',
+			'pro.cardFrom' => ({required Object price}) => 'From ${price} a month.',
+			'pro.seePlans' => 'See plans',
+			'pro.activeTitle' => ({required Object plan}) => 'Frecu Pro · ${plan}',
+			'pro.activeBody' => ({required Object date}) => 'Valid until ${date}. No ads and unlimited shared audio in your frecus.',
+			'pro.manage' => 'Manage subscription',
+			'ads.beforeOpen' => 'You\'ll see a short ad before it opens',
+			'ads.removeWithPro' => 'Remove with Pro',
 			_ => null,
 		};
 	}

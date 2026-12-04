@@ -2,12 +2,12 @@
 
 > Política de privacidad publicada en https://frecu.app/privacidad (regenerar web/public/privacidad.html con `python3 web/generar_privacidad.py`).
 
-**Última actualización:** 3 de diciembre de 2026
+**Última actualización:** 4 de diciembre de 2026
 **Responsable:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Resumen
 
-Frecu funciona sin internet y sin cuentas. No recogemos, guardamos ni vendemos datos personales. Solo si abres o te unes a una frecu **por internet**, la señalización y, a veces, la voz o el audio compartido cifrados pasan por Cloudflare, el proveedor de nuestro punto de encuentro (ver «Frecus por internet»).
+Frecu funciona sin internet y sin cuentas. No vendemos datos personales ni guardamos tu voz, tus mensajes o tu ubicación. La versión gratis muestra anuncios de Google (AdMob), que pueden usar el identificador de publicidad de tu teléfono (ver «Anuncios»); con Frecu Pro no hay anuncios. Solo si abres o te unes a una frecu **por internet**, la señalización y, a veces, la voz o el audio compartido cifrados pasan por Cloudflare, el proveedor de nuestro punto de encuentro (ver «Frecus por internet»).
 
 ## Qué usa la app y para qué
 
@@ -31,6 +31,19 @@ Cuando abres o te unes a una frecu por internet:
 - **Cloudflare ve tu dirección IP**, como cualquier servicio de internet. El punto de encuentro solo guarda un resumen de ella mientras la frecu está abierta, para frenar a quien prueba códigos.
 - Usa tus datos móviles o tu Wi-Fi con internet.
 
+## Anuncios (versión gratis)
+
+Sin Frecu Pro, la app muestra un banner en la pantalla de inicio y un video corto antes de abrir una frecu. Nunca hay anuncios dentro de una frecu, al unirte a una, en las notificaciones ni sin internet.
+
+- **Los sirve Google AdMob.** Para mostrarlos y medirlos, Google puede recoger el identificador de publicidad del teléfono, tu dirección IP (y la ubicación aproximada que se deduce de ella), el modelo del teléfono y cómo interactúas con los anuncios. Ver cómo usa Google los datos de las apps de sus socios: https://policies.google.com/technologies/partner-sites
+- **Nada de la frecu va a Google:** ni tu nombre, ni tu voz, ni el audio compartido, ni los mensajes, ni tu ubicación, ni los códigos de acceso.
+- **Consentimiento.** En el Espacio Económico Europeo, Reino Unido y Suiza, Google te pide el consentimiento antes del primer anuncio. En iPhone, iOS te pregunta si permites el rastreo; si no, los anuncios siguen, menos personalizados.
+- **Cómo limitarlo:** en Android puedes borrar o restablecer el identificador de publicidad en Ajustes › Google › Anuncios; en iPhone, no permitir el rastreo en Ajustes › Privacidad › Rastreo. Con Frecu Pro no hay anuncios.
+
+## Compras (Frecu Pro)
+
+Frecu Pro se paga con una suscripción de Google Play o del App Store. La tienda cobra y guarda tus datos de pago y de cuenta; nosotros no los recibimos. La app solo sabe qué plan tienes y hasta cuándo vale, y lo guarda en tu teléfono para seguir funcionando sin internet.
+
 ## Servicios de terceros en la app
 
 - **Google ML Kit (lector QR en Android):** el escáner de códigos QR en Android usa el paquete `mobile_scanner` con Google ML Kit. El reconocimiento del código se procesa localmente en tu teléfono y no enviamos imágenes ni el contenido del QR a ningún servidor. Según la documentación oficial de Google ML Kit, la biblioteca puede enviar a Google métricas técnicas y de diagnóstico (como latencia de la API e información básica del dispositivo) cuando el teléfono tiene conexión a internet.
@@ -41,6 +54,8 @@ Cuando abres o te unes a una frecu por internet:
 - **Tu nombre visible**, el que escribes en la bienvenida. Se guarda solo en tu teléfono y lo ven las personas de cada frecu a la que te unes.
 - **Tus preferencias:** modo de habla, idioma, tema, vibración, botón de volumen, auricular al acercar y filtro de viento.
 - **El nombre y la clave de tu zona Wi-Fi**, solo si los guardas para invitar por Bluetooth. Se entregan únicamente a quien escribe el código de tu frecu.
+- **Frecu Pro:** el plan y hasta cuándo vale, si te suscribes.
+- **Cuándo salió el último video**, para no mostrar más de uno cada 20 minutos.
 
 Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del teléfono.
 
@@ -48,7 +63,7 @@ Puedes borrarlos desinstalando la app o borrando sus datos desde los ajustes del
 
 - No hay cuentas ni inicio de sesión.
 - No grabamos voz ni audio compartido.
-- No usamos publicidad, rastreo entre aplicaciones ni analítica de comportamiento (al margen de las métricas técnicas de Google ML Kit en Android y los informes técnicos de fallos de Firebase Crashlytics en producción si están habilitados, descritos arriba).
+- No hacemos analítica de comportamiento ni rastreo propio. Los anuncios de la versión gratis los sirve Google AdMob, como se describe en «Anuncios»; aparte de eso, solo están las métricas técnicas de Google ML Kit en Android y los informes técnicos de fallos de Firebase Crashlytics en producción si están habilitados.
 - No guardamos contenido en la nube: en la red local la voz y el audio compartido van cifrados (WebRTC, DTLS-SRTP) directo entre dispositivos, y por internet solo pasan por Cloudflare mientras la frecu está abierta.
 
 ## Este sitio web y el invitado web
@@ -61,7 +76,7 @@ En frecu.app/unirse puedes usar la cámara para leer el QR de la invitación. El
 
 ## Menores
 
-Frecu no está dirigida a menores de 13 años y no recoge datos de nadie.
+Frecu no está dirigida a menores de 13 años, y sus anuncios tampoco.
 
 ## Cambios
 
@@ -77,12 +92,12 @@ contacto@frecu.app
 
 > Published at https://frecu.app/privacidad#en (regenerate web/public/privacidad.html with `python3 web/generar_privacidad.py`).
 
-**Last updated:** December 3, 2026
+**Last updated:** December 4, 2026
 **Controller:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Summary
 
-Frecu works without internet and without accounts. We do not collect, store or sell personal data. Only if you open or join a frecu **over the internet** do signaling and, sometimes, the encrypted voice or shared audio pass through Cloudflare, the provider of our meeting point (see “Frecus over the internet”).
+Frecu works without internet and without accounts. We do not sell personal data or store your voice, messages or location. The free version shows ads from Google (AdMob), which may use your phone's advertising ID (see “Ads”); Frecu Pro has no ads. Only if you open or join a frecu **over the internet** do signaling and, sometimes, the encrypted voice or shared audio pass through Cloudflare, the provider of our meeting point (see “Frecus over the internet”).
 
 ## What the app uses and why
 
@@ -106,6 +121,19 @@ When you open or join a frecu over the internet:
 - **Cloudflare sees your IP address**, like any internet service. The meeting point keeps only a digest of it while the frecu is open, to slow down anyone guessing codes.
 - It uses your mobile data or your Wi-Fi with internet.
 
+## Ads (free version)
+
+Without Frecu Pro, the app shows a banner on the home screen and a short video before opening a frecu. There are never ads inside a frecu, when you join one, in notifications or without internet.
+
+- **Google AdMob serves them.** To show and measure them, Google may collect your phone's advertising ID, your IP address (and the approximate location derived from it), the phone model and how you interact with the ads. See how Google uses data from its partners' apps: https://policies.google.com/technologies/partner-sites
+- **Nothing from the frecu goes to Google:** not your name, voice, shared audio, messages, location or access codes.
+- **Consent.** In the European Economic Area, the UK and Switzerland, Google asks for your consent before the first ad. On iPhone, iOS asks whether you allow tracking; if not, ads continue, less personalized.
+- **How to limit it:** on Android you can delete or reset the advertising ID in Settings › Google › Ads; on iPhone, don't allow tracking in Settings › Privacy › Tracking. Frecu Pro has no ads.
+
+## Purchases (Frecu Pro)
+
+Frecu Pro is paid with a Google Play or App Store subscription. The store charges you and keeps your payment and account details; we never receive them. The app only knows which plan you have and until when it is valid, and keeps that on your phone so it keeps working without internet.
+
 ## Third-party services in the app
 
 - **Google ML Kit (QR scanner on Android):** QR code scanning on Android uses the `mobile_scanner` package backed by Google ML Kit. Recognition runs on-device and no images or QR payloads are sent to our servers. According to Google ML Kit's official documentation, the library may send technical and diagnostic metrics (such as API latency and basic device details) to Google when an internet connection is available.
@@ -116,6 +144,8 @@ When you open or join a frecu over the internet:
 - **Your display name**, the one you enter on the welcome screen. It is stored only on your phone and is shown to the people in each frecu you join.
 - **Your preferences:** talk mode, language, theme, vibration, volume button, earpiece on raise and wind filter.
 - **Your hotspot's name and password**, only if you save them to invite via Bluetooth. They are only handed to someone who enters your frecu's code.
+- **Frecu Pro:** your plan and until when it is valid, if you subscribe.
+- **When the last video ad played**, so no more than one plays every 20 minutes.
 
 You can delete them by uninstalling the app or clearing its data in your phone's settings.
 
@@ -123,7 +153,7 @@ You can delete them by uninstalling the app or clearing its data in your phone's
 
 - No accounts or sign-in.
 - No recording of voice or shared audio.
-- No advertising, cross-app tracking or behavioral analytics (aside from Google ML Kit's technical metrics on Android and Firebase Crashlytics crash reports in production builds when enabled, described above).
+- No behavioral analytics or tracking of our own. Ads in the free version are served by Google AdMob, as described in “Ads”; besides that, there are only Google ML Kit's technical metrics on Android and Firebase Crashlytics crash reports in production builds when enabled.
 - Nothing stored in the cloud: on a local network, voice and shared audio travel encrypted (WebRTC, DTLS-SRTP) directly between devices, and over the internet they only pass through Cloudflare while the frecu is open.
 
 ## This website and the web guest
@@ -136,7 +166,7 @@ On frecu.app/unirse you can use the camera to read the invitation QR code. Your 
 
 ## Children
 
-Frecu is not directed at children under 13 and collects no data from anyone.
+Frecu is not directed at children under 13, and neither are its ads.
 
 ## Changes
 

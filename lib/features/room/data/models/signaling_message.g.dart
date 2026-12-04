@@ -211,6 +211,7 @@ SignalingShareAudioMessage _$SignalingShareAudioMessageFromJson(
 ) => SignalingShareAudioMessage(
   peerId: json['peerId'] as String,
   active: json['active'] as bool,
+  left: (json['left'] as num?)?.toInt(),
   type: json['type'] as String? ?? 'share_audio',
 );
 
@@ -219,6 +220,7 @@ Map<String, dynamic> _$SignalingShareAudioMessageToJson(
 ) => <String, dynamic>{
   'peerId': instance.peerId,
   'active': instance.active,
+  'left': ?instance.left,
   'type': instance.type,
 };
 

@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AudioShare {
 
- String get sharerId; bool get mine; DateTime get startedAt;
+ String get sharerId; bool get mine; DateTime get startedAt; DateTime? get endsAt;
 /// Create a copy of AudioShare
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $AudioShareCopyWith<AudioShare> get copyWith => _$AudioShareCopyWithImpl<AudioSh
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt);
+int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt,endsAt);
 
 @override
 String toString() {
-  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt)';
+  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt, endsAt: $endsAt)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $AudioShareCopyWith<$Res>  {
   factory $AudioShareCopyWith(AudioShare value, $Res Function(AudioShare) _then) = _$AudioShareCopyWithImpl;
 @useResult
 $Res call({
- String sharerId, bool mine, DateTime startedAt
+ String sharerId, bool mine, DateTime startedAt, DateTime? endsAt
 });
 
 
@@ -62,12 +62,13 @@ class _$AudioShareCopyWithImpl<$Res>
 
 /// Create a copy of AudioShare
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sharerId = null,Object? mine = null,Object? startedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sharerId = null,Object? mine = null,Object? startedAt = null,Object? endsAt = freezed,}) {
   return _then(_self.copyWith(
 sharerId: null == sharerId ? _self.sharerId : sharerId // ignore: cast_nullable_to_non_nullable
 as String,mine: null == mine ? _self.mine : mine // ignore: cast_nullable_to_non_nullable
 as bool,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,endsAt: freezed == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -152,10 +153,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sharerId,  bool mine,  DateTime startedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sharerId,  bool mine,  DateTime startedAt,  DateTime? endsAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AudioShare() when $default != null:
-return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
+return $default(_that.sharerId,_that.mine,_that.startedAt,_that.endsAt);case _:
   return orElse();
 
 }
@@ -173,10 +174,10 @@ return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sharerId,  bool mine,  DateTime startedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sharerId,  bool mine,  DateTime startedAt,  DateTime? endsAt)  $default,) {final _that = this;
 switch (_that) {
 case _AudioShare():
-return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
+return $default(_that.sharerId,_that.mine,_that.startedAt,_that.endsAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -193,10 +194,10 @@ return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sharerId,  bool mine,  DateTime startedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sharerId,  bool mine,  DateTime startedAt,  DateTime? endsAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AudioShare() when $default != null:
-return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
+return $default(_that.sharerId,_that.mine,_that.startedAt,_that.endsAt);case _:
   return null;
 
 }
@@ -208,12 +209,13 @@ return $default(_that.sharerId,_that.mine,_that.startedAt);case _:
 
 
 class _AudioShare implements AudioShare {
-  const _AudioShare({required this.sharerId, required this.mine, required this.startedAt});
+  const _AudioShare({required this.sharerId, required this.mine, required this.startedAt, this.endsAt});
   
 
 @override final  String sharerId;
 @override final  bool mine;
 @override final  DateTime startedAt;
+@override final  DateTime? endsAt;
 
 /// Create a copy of AudioShare
 /// with the given fields replaced by the non-null parameter values.
@@ -225,16 +227,16 @@ _$AudioShareCopyWith<_AudioShare> get copyWith => __$AudioShareCopyWithImpl<_Aud
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt);
+int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt,endsAt);
 
 @override
 String toString() {
-  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt)';
+  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt, endsAt: $endsAt)';
 }
 
 
@@ -245,7 +247,7 @@ abstract mixin class _$AudioShareCopyWith<$Res> implements $AudioShareCopyWith<$
   factory _$AudioShareCopyWith(_AudioShare value, $Res Function(_AudioShare) _then) = __$AudioShareCopyWithImpl;
 @override @useResult
 $Res call({
- String sharerId, bool mine, DateTime startedAt
+ String sharerId, bool mine, DateTime startedAt, DateTime? endsAt
 });
 
 
@@ -262,12 +264,13 @@ class __$AudioShareCopyWithImpl<$Res>
 
 /// Create a copy of AudioShare
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sharerId = null,Object? mine = null,Object? startedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sharerId = null,Object? mine = null,Object? startedAt = null,Object? endsAt = freezed,}) {
   return _then(_AudioShare(
 sharerId: null == sharerId ? _self.sharerId : sharerId // ignore: cast_nullable_to_non_nullable
 as String,mine: null == mine ? _self.mine : mine // ignore: cast_nullable_to_non_nullable
 as bool,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,endsAt: freezed == endsAt ? _self.endsAt : endsAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

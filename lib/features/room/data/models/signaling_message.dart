@@ -137,10 +137,15 @@ sealed class SignalingMessage with _$SignalingMessage {
   /// quien lo envía, con [peerId] forzado al remitente, y deja compartir a
   /// una persona a la vez: a otra que lo pida le devuelve el `share_audio`
   /// vigente. Es aditivo: una app anterior lo descarta.
+  ///
+  /// [left] lo pone el anfitrión: segundos que quedan del audio compartido
+  /// gratis de la frecu (sin él, no hay límite). Con `active: false` y
+  /// `left: 0` se acabó ese tiempo: quien comparte deja de captar.
   @FreezedUnionValue('share_audio')
   const factory SignalingMessage.shareAudio({
     required String peerId,
     required bool active,
+    @JsonKey(includeIfNull: false) int? left,
     @Default('share_audio') String type,
   }) = SignalingShareAudioMessage;
 

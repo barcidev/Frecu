@@ -52,6 +52,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$messages$es messages = Translations$messages$es.internal(_root);
 	late final Translations$location$es location = Translations$location$es.internal(_root);
 	late final Translations$shareAudio$es shareAudio = Translations$shareAudio$es.internal(_root);
+	late final Translations$pro$es pro = Translations$pro$es.internal(_root);
+	late final Translations$ads$es ads = Translations$ads$es.internal(_root);
 }
 
 // Path: app
@@ -521,8 +523,138 @@ class Translations$shareAudio$es {
 
 	late final Translations$shareAudio$sheet$es sheet = Translations$shareAudio$sheet$es.internal(_root);
 	late final Translations$shareAudio$strip$es strip = Translations$shareAudio$strip$es.internal(_root);
+	late final Translations$shareAudio$limit$es limit = Translations$shareAudio$limit$es.internal(_root);
 	late final Translations$shareAudio$island$es island = Translations$shareAudio$island$es.internal(_root);
 	late final Translations$shareAudio$mesh$es mesh = Translations$shareAudio$mesh$es.internal(_root);
+}
+
+// Path: pro
+class Translations$pro$es {
+	Translations$pro$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Frecu Pro'
+	String get title => 'Frecu Pro';
+
+	/// es: 'Paga quien abre la frecu. Quienes se unen siempre entran gratis.'
+	String get lead => 'Paga quien abre la frecu. Quienes se unen siempre entran gratis.';
+
+	/// es: 'Sin anuncios'
+	String get noAdsTitle => 'Sin anuncios';
+
+	/// es: 'Ni banner en el inicio ni video al abrir.'
+	String get noAdsBody => 'Ni banner en el inicio ni video al abrir.';
+
+	/// es: 'Audio compartido sin límite'
+	String get audioTitle => 'Audio compartido sin límite';
+
+	/// es: 'Para cualquiera en tus frecus, no solo para ti.'
+	String get audioBody => 'Para cualquiera en tus frecus, no solo para ti.';
+
+	/// es: 'Pronto · frecus por internet'
+	String get internetTitle => 'Pronto · frecus por internet';
+
+	/// es: 'Sin límite de tiempo, hasta 6 personas y con audio compartido.'
+	String get internetBody => 'Sin límite de tiempo, hasta 6 personas y con audio compartido.';
+
+	/// es: 'Anual'
+	String get annual => 'Anual';
+
+	/// es: 'El mejor precio · $price al año'
+	String annualSub({required Object price}) => 'El mejor precio · ${price} al año';
+
+	/// es: 'Mensual'
+	String get monthly => 'Mensual';
+
+	/// es: 'Cancela cuando quieras'
+	String get monthlySub => 'Cancela cuando quieras';
+
+	/// es: 'Suscribirme por un año'
+	String get subscribeAnnual => 'Suscribirme por un año';
+
+	/// es: 'Suscribirme por un mes'
+	String get subscribeMonthly => 'Suscribirme por un mes';
+
+	/// es: 'Restaurar'
+	String get restore => 'Restaurar';
+
+	/// es: 'Restaurar compras'
+	String get restorePurchases => 'Restaurar compras';
+
+	/// es: 'Se renueva sola hasta que la canceles en Google Play.'
+	String get legalAndroid => 'Se renueva sola hasta que la canceles en Google Play.';
+
+	/// es: 'Se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple.'
+	String get legalIos => 'Se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple.';
+
+	/// es: 'Términos de uso'
+	String get terms => 'Términos de uso';
+
+	/// es: 'Privacidad'
+	String get privacy => 'Privacidad';
+
+	/// es: 'Buscando los planes…'
+	String get loading => 'Buscando los planes…';
+
+	/// es: 'La tienda no responde. Revisa tu conexión e intenta otra vez.'
+	String get unavailable => 'La tienda no responde. Revisa tu conexión e intenta otra vez.';
+
+	/// es: 'Reintentar'
+	String get retry => 'Reintentar';
+
+	/// es: 'No se pudo abrir la tienda. Intenta otra vez.'
+	String get failed => 'No se pudo abrir la tienda. Intenta otra vez.';
+
+	/// es: 'Listo: tienes Frecu Pro'
+	String get restored => 'Listo: tienes Frecu Pro';
+
+	/// es: 'No encontramos una suscripción activa en esta cuenta'
+	String get notFound => 'No encontramos una suscripción activa en esta cuenta';
+
+	/// es: '¡Gracias! Ya tienes Frecu Pro'
+	String get thanks => '¡Gracias! Ya tienes Frecu Pro';
+
+	/// es: 'Cerrar'
+	String get close => 'Cerrar';
+
+	/// es: 'PRO'
+	String get mark => 'PRO';
+
+	/// es: 'Sin anuncios y audio compartido sin límite para toda tu frecu.'
+	String get cardBody => 'Sin anuncios y audio compartido sin límite para toda tu frecu.';
+
+	/// es: 'Desde $price al mes.'
+	String cardFrom({required Object price}) => 'Desde ${price} al mes.';
+
+	/// es: 'Ver planes'
+	String get seePlans => 'Ver planes';
+
+	/// es: 'Frecu Pro · $plan'
+	String activeTitle({required Object plan}) => 'Frecu Pro · ${plan}';
+
+	/// es: 'Vigente hasta el $date. Sin anuncios y audio compartido sin límite en tus frecus.'
+	String activeBody({required Object date}) => 'Vigente hasta el ${date}. Sin anuncios y audio compartido sin límite en tus frecus.';
+
+	/// es: 'Gestionar suscripción'
+	String get manage => 'Gestionar suscripción';
+}
+
+// Path: ads
+class Translations$ads$es {
+	Translations$ads$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Antes de abrir verás un anuncio corto'
+	String get beforeOpen => 'Antes de abrir verás un anuncio corto';
+
+	/// es: 'Quitar con Pro'
+	String get removeWithPro => 'Quitar con Pro';
 }
 
 // Path: lobby.nfc
@@ -1559,6 +1691,45 @@ class Translations$shareAudio$strip$es {
 
 	/// es: 'Activar'
 	String get unmute => 'Activar';
+
+	/// es: 'Gratis · quedan $time'
+	String freeLeft({required Object time}) => 'Gratis · quedan ${time}';
+
+	/// es: 'Quedan $time de 30 min'
+	String freeLow({required Object time}) => 'Quedan ${time} de 30 min';
+}
+
+// Path: shareAudio.limit
+class Translations$shareAudio$limit$es {
+	Translations$shareAudio$limit$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Compartir audio'
+	String get kicker => 'Compartir audio';
+
+	/// es: 'Se acabaron los 30 min gratis'
+	String get title => 'Se acabaron los 30 min gratis';
+
+	/// es: 'El audio compartido de esta frecu llegó al límite gratis. Con Pro lo compartes sin límite, y también quien esté en tus frecus.'
+	String get host => 'El audio compartido de esta frecu llegó al límite gratis. Con Pro lo compartes sin límite, y también quien esté en tus frecus.';
+
+	/// es: 'El audio compartido de esta frecu llegó al límite gratis. Si $name, quien abrió la frecu, tiene Pro, no hay límite para nadie.'
+	String guest({required Object name}) => 'El audio compartido de esta frecu llegó al límite gratis. Si ${name}, quien abrió la frecu, tiene Pro, no hay límite para nadie.';
+
+	/// es: 'Ver Frecu Pro'
+	String get seePro => 'Ver Frecu Pro';
+
+	/// es: 'Ahora no'
+	String get notNow => 'Ahora no';
+
+	/// es: 'Entendido'
+	String get ok => 'Entendido';
+
+	/// es: 'El audio de $name terminó: llegó a los 30 min gratis de esta frecu'
+	String ended({required Object name}) => 'El audio de ${name} terminó: llegó a los 30 min gratis de esta frecu';
 }
 
 // Path: shareAudio.island
@@ -3150,10 +3321,57 @@ extension on Translations {
 			'shareAudio.strip.volume' => ({required Object name}) => 'Volumen del audio de ${name}',
 			'shareAudio.strip.mute' => 'Silenciar',
 			'shareAudio.strip.unmute' => 'Activar',
+			'shareAudio.strip.freeLeft' => ({required Object time}) => 'Gratis · quedan ${time}',
+			'shareAudio.strip.freeLow' => ({required Object time}) => 'Quedan ${time} de 30 min',
+			'shareAudio.limit.kicker' => 'Compartir audio',
+			'shareAudio.limit.title' => 'Se acabaron los 30 min gratis',
+			'shareAudio.limit.host' => 'El audio compartido de esta frecu llegó al límite gratis. Con Pro lo compartes sin límite, y también quien esté en tus frecus.',
+			'shareAudio.limit.guest' => ({required Object name}) => 'El audio compartido de esta frecu llegó al límite gratis. Si ${name}, quien abrió la frecu, tiene Pro, no hay límite para nadie.',
+			'shareAudio.limit.seePro' => 'Ver Frecu Pro',
+			'shareAudio.limit.notNow' => 'Ahora no',
+			'shareAudio.limit.ok' => 'Entendido',
+			'shareAudio.limit.ended' => ({required Object name}) => 'El audio de ${name} terminó: llegó a los 30 min gratis de esta frecu',
 			'shareAudio.island.mine' => ({required Object time}) => 'Compartes audio · ${time}',
 			'shareAudio.island.theirs' => ({required Object name}) => '${name} comparte audio',
 			'shareAudio.mesh.mine' => 'Tú · compartes audio',
 			'shareAudio.mesh.theirs' => 'Comparte audio',
+			'pro.title' => 'Frecu Pro',
+			'pro.lead' => 'Paga quien abre la frecu. Quienes se unen siempre entran gratis.',
+			'pro.noAdsTitle' => 'Sin anuncios',
+			'pro.noAdsBody' => 'Ni banner en el inicio ni video al abrir.',
+			'pro.audioTitle' => 'Audio compartido sin límite',
+			'pro.audioBody' => 'Para cualquiera en tus frecus, no solo para ti.',
+			'pro.internetTitle' => 'Pronto · frecus por internet',
+			'pro.internetBody' => 'Sin límite de tiempo, hasta 6 personas y con audio compartido.',
+			'pro.annual' => 'Anual',
+			'pro.annualSub' => ({required Object price}) => 'El mejor precio · ${price} al año',
+			'pro.monthly' => 'Mensual',
+			'pro.monthlySub' => 'Cancela cuando quieras',
+			'pro.subscribeAnnual' => 'Suscribirme por un año',
+			'pro.subscribeMonthly' => 'Suscribirme por un mes',
+			'pro.restore' => 'Restaurar',
+			'pro.restorePurchases' => 'Restaurar compras',
+			'pro.legalAndroid' => 'Se renueva sola hasta que la canceles en Google Play.',
+			'pro.legalIos' => 'Se renueva sola hasta que la canceles en los ajustes de tu cuenta de Apple.',
+			'pro.terms' => 'Términos de uso',
+			'pro.privacy' => 'Privacidad',
+			'pro.loading' => 'Buscando los planes…',
+			'pro.unavailable' => 'La tienda no responde. Revisa tu conexión e intenta otra vez.',
+			'pro.retry' => 'Reintentar',
+			'pro.failed' => 'No se pudo abrir la tienda. Intenta otra vez.',
+			'pro.restored' => 'Listo: tienes Frecu Pro',
+			'pro.notFound' => 'No encontramos una suscripción activa en esta cuenta',
+			'pro.thanks' => '¡Gracias! Ya tienes Frecu Pro',
+			'pro.close' => 'Cerrar',
+			'pro.mark' => 'PRO',
+			'pro.cardBody' => 'Sin anuncios y audio compartido sin límite para toda tu frecu.',
+			'pro.cardFrom' => ({required Object price}) => 'Desde ${price} al mes.',
+			'pro.seePlans' => 'Ver planes',
+			'pro.activeTitle' => ({required Object plan}) => 'Frecu Pro · ${plan}',
+			'pro.activeBody' => ({required Object date}) => 'Vigente hasta el ${date}. Sin anuncios y audio compartido sin límite en tus frecus.',
+			'pro.manage' => 'Gestionar suscripción',
+			'ads.beforeOpen' => 'Antes de abrir verás un anuncio corto',
+			'ads.removeWithPro' => 'Quitar con Pro',
 			_ => null,
 		};
 	}

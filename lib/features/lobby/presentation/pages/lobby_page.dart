@@ -10,6 +10,7 @@ import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
+import 'package:frecu/features/ads/presentation/widgets/lobby_ad_banner.dart';
 import 'package:frecu/features/bluetooth_invite/presentation/providers/bluetooth_invite_provider.dart';
 import 'package:frecu/features/lobby/domain/entities/nearby_room.dart';
 import 'package:frecu/features/lobby/domain/usecases/merge_nearby_rooms.dart';
@@ -270,11 +271,18 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
         final network = snapshot.data;
         final offline = rooms.isEmpty && network is NetworkDisconnected;
         return FrScaffold(
-          dock: LobbyDock(
-            onJoinByIp: _joinByIp,
-            onJoinByNfc: ref.watch(nfcSupportedProvider).value ?? false
-                ? _joinByNfc
-                : null,
+          dock: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LobbyDock(
+                onJoinByIp: _joinByIp,
+                onJoinByNfc: ref.watch(nfcSupportedProvider).value ?? false
+                    ? _joinByNfc
+                    : null,
+              ),
+              const LobbyAdBanner(),
+            ],
           ),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -304,7 +312,8 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
   /// Una tarjeta por frecu cercana, que entra con `rise`; la elegida,
   /// encendida.
   Widget _roomList(List<NearbyRoom> rooms) => ListView.separated(
-    padding: const EdgeInsets.fromLTRB(20, 16, 20, 200),
+    // Abajo deja ver la última tarjeta sobre el dock y el banner.
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 264),
     // Con alguna encontrada solo por Bluetooth, al final la pista de que el
     // código también conecta a su Wi-Fi.
     itemCount: rooms.length + (rooms.any((r) => r.viaBluetooth) ? 1 : 0),

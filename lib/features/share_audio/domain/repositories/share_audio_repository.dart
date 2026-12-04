@@ -13,6 +13,10 @@ abstract interface class ShareAudioRepository {
   /// Nivel de la captura propia (0..1) mientras se comparte.
   Stream<double> watchLevel();
 
+  /// Avisa cada vez que se acaba el audio compartido gratis de la frecu: con
+  /// `true` si compartía este teléfono (ya dejó de captar).
+  Stream<bool> watchLimitReached();
+
   /// Cuántas personas respondieron a la oferta propia mientras se comparte;
   /// empieza con el valor actual.
   Stream<int> watchListeners();

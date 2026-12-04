@@ -77,6 +77,7 @@ class _SharedAudioStripState extends ConsumerState<SharedAudioStrip> {
       return OwnSharedAudioStrip(
         levels: _level,
         startedAt: share.startedAt,
+        endsAt: share.endsAt,
         listeners: ref.watch(sharedAudioProvider.select((s) => s.listeners)),
         ducked: widget.ducked,
         now: widget.now,
@@ -187,10 +188,15 @@ class OwnSharedAudioStrip extends StatelessWidget {
     required this.startedAt,
     required this.listeners,
     required this.onStop,
+    this.endsAt,
     this.ducked = false,
     this.now,
     super.key,
   });
+
+  /// Cuándo se acaba el tiempo gratis de la frecu; nulo, sin límite (el
+  /// anfitrión tiene Pro). Con él, en lugar del reloj va la cuenta atrás.
+  final DateTime? endsAt;
 
   /// Nivel de la captura (0..1): lo escucha solo el medidor, que se repinta
   /// sin reconstruir la franja.
@@ -231,6 +237,22 @@ class OwnSharedAudioStrip extends StatelessWidget {
           title: copy.mine,
           below: ducked
               ? Text(copy.ducked, style: style)
+              : endsAt != null
+              ? SharedAudioCountdown(
+                  key: const Key('shared_audio_countdown'),
+                  endsAt: endsAt!,
+                  now: now,
+                  builder: (context, left, {required warning}) => Text(
+                    warning
+                        ? copy.freeLow(time: left)
+                        : copy.freeLeft(time: left),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: warning
+                        ? style.copyWith(color: fr.colors.warnFg)
+                        : style,
+                  ),
+                )
               : SharedAudioClock(
                   startedAt: startedAt,
                   now: now,

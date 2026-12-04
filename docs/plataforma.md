@@ -83,6 +83,15 @@ Capacidad **Hotspot Configuration** (`Runner.entitlements`, `com.apple.developer
 
 Textos de permisos en español e inglés, explicando para qué se usa cada uno.
 
+## Anuncios (AdMob) y compras (Frecu Pro)
+
+- **AdMob en Android:** `com.google.android.gms.ads.APPLICATION_ID` en `AndroidManifest.xml` toma el placeholder `admobAppId` de `android/app/build.gradle.kts`: el id real con `-PFRECU_ADMOB_APP_ID=ca-app-pub-…~…` (o en `android/gradle.properties`, fuera de git si se prefiere); sin él, el de prueba de Google. El SDK añade el permiso `AD_ID`.
+- **AdMob en iOS:** `GADApplicationIdentifier` en `Info.plist` lleva el id de prueba de Google; cambiarlo por el real antes de publicar. `NSUserTrackingUsageDescription` (es y en, en `InfoPlist.strings`) para el permiso de rastreo (ATT, `app_tracking_transparency`), y `SKAdNetworkItems` con la de Google (`cstr6suwn9.skadnetwork`).
+- **Bloques de anuncios:** en debug y profile siempre los de prueba de Google (`AdsConfig`). En release, `--dart-define=FRECU_ADMOB_BANNER=…` y `--dart-define=FRECU_ADMOB_INTERSTITIAL=…` con los de cada sistema; sin ellos no hay anuncios.
+- **Consentimiento:** antes del primer anuncio, `ConsentInformation` y `ConsentForm` (UMP de Google) y, en iOS, ATT. Si algo falla o no hay internet, no hay anuncios y la app sigue igual.
+- **Compras:** `in_app_purchase` (Google Play Billing y StoreKit) con los productos `frecu_pro_monthly` y `frecu_pro_annual`. Sin servidor: en Android se restauran en silencio al abrir la app (Play solo devuelve suscripciones activas; si no hay ninguna, se borra el derecho guardado); en iOS cada compra o renovación vale su periodo más 3 días desde su fecha. El derecho queda en `shared_preferences` para funcionar sin internet.
+- **Límite del audio compartido:** lo cuenta el servidor de señalización del anfitrión (`SignalingServerDataSource`, `unlimitedShare` = el anfitrión tiene Pro); ver `docs/protocolo.md`.
+
 ## Firebase Crashlytics (opcional)
 
 Frecu informa los fallos no atrapados con Firebase Crashlytics solo si encuentra la configuración de Firebase de quien publica la app. Sin ella compila y arranca igual, con Crashlytics apagado. Los archivos de configuración no van al repositorio: `.gitignore` ignora `google-services.json` y `GoogleService-Info.plist`.
