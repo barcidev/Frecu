@@ -6,3 +6,4 @@
 "NSBluetoothAlwaysUsageDescription" = "Frecu uses Bluetooth to find nearby frecus even before you are on their Wi-Fi, and to invite people nearby.";
 "NFCReaderUsageDescription" = "Frecu uses NFC to read the invitation from the host's phone or a tag, and to write it to a tag.";
 "NSUserTrackingUsageDescription" = "With your permission, ads in the free version of Frecu will be more relevant. Without it, you'll see the same ads, just less personalized.";
+"NSPhotoLibraryUsageDescription" = "Frecu opens your photos only when you pick an image with a frecu invite QR code, to read it.";

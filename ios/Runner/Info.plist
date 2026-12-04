@@ -265,6 +265,8 @@
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Frecu abre tus fotos solo si eliges una imagen con un código QR de invitación, para leerlo.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Frecu necesita acceso a la cámara para escanear códigos QR de invitación a una frecu.</string>
 	<key>NSBonjourServices</key>
