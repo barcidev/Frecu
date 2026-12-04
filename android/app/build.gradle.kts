@@ -45,11 +45,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Id de la app en AdMob: el real con -PFRECU_ADMOB_APP_ID=ca-app-pub-…~…
-        // (o en gradle.properties); sin él, el de prueba de Google.
+        // Id de la app Frecu (Android) en AdMob; -PFRECU_ADMOB_APP_ID=ca-app-pub-…~…
+        // lo reemplaza. Los bloques de prueba de debug funcionan con el id real.
         manifestPlaceholders["admobAppId"] =
             (project.findProperty("FRECU_ADMOB_APP_ID") as String?)
-                ?: "ca-app-pub-3940256099942544~3347511713"
+                ?: "ca-app-pub-1509452689868973~8047461965"
     }
 
     signingConfigs {
