@@ -19,7 +19,7 @@ abstract final class ProLinks {
   static Uri manage(ProPlan? plan) => Platform.isIOS
       ? Uri.parse('https://apps.apple.com/account/subscriptions')
       : Uri.https('play.google.com', '/store/account/subscriptions', {
-          'package': 'com.frecu.frecu',
+          'package': 'app.frecu.movil',
           'sku': ?plan?.productId,
         });
 

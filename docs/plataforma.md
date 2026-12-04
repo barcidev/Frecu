@@ -9,7 +9,7 @@ Permisos:
 - `POST_NOTIFICATIONS` (Android 13+): sin él no se ve la tarjeta de la frecu, aunque el servicio corra. Se pide en la bienvenida y, si falta, al abrir o entrar a una frecu (una vez por frecu, `AskRoomNotifications`), después de que la voz se une y pide el micrófono (Android muestra un permiso a la vez) y sin retrasar la entrada. Así se recupera si se negó en la bienvenida o si Android restauró la copia de seguridad al reinstalar (vuelve la bienvenida hecha, no los permisos). Negado para siempre o restringido no se pide ni se avisa. Si se concede, la app manda `refresh` por `frecu/room_service` y el servicio vuelve a publicar la tarjeta, que no se había visto.
 - `BLUETOOTH_CONNECT` (Android 12+)
 - Invitar por NFC: `NFC` (normal); `android.hardware.nfc` y `android.hardware.nfc.hce` no obligatorios. Servicio `FrecuNfcHostService` (`BIND_NFC_SERVICE`, `res/xml/frecu_apdu_service.xml` con la aplicación NDEF `D2760000850101` en la categoría `other` y `android:requireDeviceUnlock="true"`), canal `frecu/nfc_host`; al soltar el motor de Flutter (`MainActivity.cleanUpFlutterEngine`) se llama `FrecuNfcHostService.uninstall()`. `intent-filter` `VIEW` y `NDEF_DISCOVERED` para `frecu://join` y `flutter_deeplinking_enabled` apagado (los enlaces los lee `app_links`).
-- Enlaces de la frecu por internet (App Links): otro `intent-filter` `VIEW` en `MainActivity`, con `android:autoVerify="true"`, `DEFAULT`, `BROWSABLE`, `https`, `join.frecu.app`, `pathPrefix="/j/"` (enlace largo) y `pathPattern="/......"` (alias de 6 caracteres; `pathAdvancedPattern` exige API 31). Va aparte del de `frecu://join` porque `autoVerify` solo admite `http`/`https`. Android 12+ lo verifica con `/.well-known/assetlinks.json` del Worker: sin el Worker desplegado, el enlace abre el navegador. Tras desplegarlo, reinstalar o `adb shell pm verify-app-links --re-verify com.frecu.frecu`; el estado se ve con `adb shell pm get-app-links com.frecu.frecu`.
+- Enlaces de la frecu por internet (App Links): otro `intent-filter` `VIEW` en `MainActivity`, con `android:autoVerify="true"`, `DEFAULT`, `BROWSABLE`, `https`, `join.frecu.app`, `pathPrefix="/j/"` (enlace largo) y `pathPattern="/......"` (alias de 6 caracteres; `pathAdvancedPattern` exige API 31). Va aparte del de `frecu://join` porque `autoVerify` solo admite `http`/`https`. Android 12+ lo verifica con `/.well-known/assetlinks.json` del Worker: sin el Worker desplegado, el enlace abre el navegador. Tras desplegarlo, reinstalar o `adb shell pm verify-app-links --re-verify app.frecu.movil`; el estado se ve con `adb shell pm get-app-links app.frecu.movil`.
 - Invitar por Bluetooth: `BLUETOOTH_SCAN` con `neverForLocation` y `BLUETOOTH_ADVERTISE` (Android 12+), y `BLUETOOTH` y `BLUETOOTH_ADMIN` con `maxSdkVersion="30"`. `android.hardware.bluetooth_le` no es obligatorio. No hace falta el tipo de servicio `connectedDevice`: anunciar por BLE no lo exige.
 - `WAKE_LOCK`
 - `VIBRATE` (avisos de la frecu con la pantalla apagada)
@@ -70,7 +70,7 @@ En Android:
 - `NSCameraUsageDescription` (escáner QR)
 - `NFCReaderUsageDescription` y `com.apple.developer.nfc.readersession.iso7816.select-identifiers` con `D2760000850101` (leer el teléfono Android del anfitrión, que hace de etiqueta tipo 4). Capacidad **NFC Tag Reading** (`com.apple.developer.nfc.readersession.formats`: `NDEF` y `TAG` en `Runner.entitlements`): hay que activarla en el App ID; no funciona en el simulador.
 - `CFBundleURLTypes` con el esquema `frecu` y `FlutterDeepLinkingEnabled` en falso (los enlaces los lee `app_links`).
-- Capacidad **Associated Domains** (Universal Links): `com.apple.developer.associated-domains` con `applinks:join.frecu.app` en `Runner.entitlements` (Debug, Release y Profile). iOS lee `/.well-known/apple-app-site-association` del Worker por la CDN de Apple (`6C8T355C66.com.frecu.frecu`, rutas `/j/*` y `/??????`), así que sin el Worker desplegado no asocia el dominio. `app_links` recibe el enlace por `continueUserActivity` (también con `FlutterSceneDelegate`). Hay que activarla en el App ID (la firma automática de Xcode lo hace al compilar para un teléfono); un perfil sin ella no firma. Tocar el enlace dentro de la propia página de `join.frecu.app` o escribirlo en Safari no abre la app (regla de Apple).
+- Capacidad **Associated Domains** (Universal Links): `com.apple.developer.associated-domains` con `applinks:join.frecu.app` en `Runner.entitlements` (Debug, Release y Profile). iOS lee `/.well-known/apple-app-site-association` del Worker por la CDN de Apple (`6C8T355C66.app.frecu.movil`, rutas `/j/*` y `/??????`), así que sin el Worker desplegado no asocia el dominio. `app_links` recibe el enlace por `continueUserActivity` (también con `FlutterSceneDelegate`). Hay que activarla en el App ID (la firma automática de Xcode lo hace al compilar para un teléfono); un perfil sin ella no firma. Tocar el enlace dentro de la propia página de `join.frecu.app` o escribirlo en Safari no abre la app (regla de Apple).
 - `NSBluetoothAlwaysUsageDescription` (invitar por Bluetooth: buscar frecus cercanas). CoreBluetooth lo pide la primera vez que se busca; `ios/Podfile` habilita `PERMISSION_BLUETOOTH=1` para `permission_handler`.
 - `UIBackgroundModes`: `audio` y `location`
 - `NSLocationWhenInUseUsageDescription` (solo «mientras se usa»; geolocator con `BYPASS_PERMISSION_LOCATION_ALWAYS=1` en el Podfile)
@@ -99,8 +99,8 @@ Frecu informa los fallos no atrapados con Firebase Crashlytics solo si encuentra
 Paso a paso:
 
 1. En la consola de Firebase, crea un proyecto (sin Google Analytics: Frecu no lo usa).
-2. Registra la app de Android con el paquete `com.frecu.frecu` y descarga `google-services.json` en `android/app/google-services.json`.
-3. Registra la app de iOS con el bundle ID `com.frecu.frecu` y descarga `GoogleService-Info.plist` en `ios/Runner/GoogleService-Info.plist`. No hace falta añadirlo al proyecto de Xcode: la fase «Copiar GoogleService-Info.plist» del destino `Runner` lo copia al paquete si existe.
+2. Registra la app de Android con el paquete `app.frecu.movil` y descarga `google-services.json` en `android/app/google-services.json`.
+3. Registra la app de iOS con el bundle ID `app.frecu.movil` y descarga `GoogleService-Info.plist` en `ios/Runner/GoogleService-Info.plist`. No hace falta añadirlo al proyecto de Xcode: la fase «Copiar GoogleService-Info.plist» del destino `Runner` lo copia al paquete si existe.
 4. En el proyecto de Firebase, abre Crashlytics y actívalo.
 5. Compila en release (`flutter build appbundle` o `flutter build ipa`) e instala en un teléfono.
 6. Comprueba el primer informe: provoca un fallo en una compilación release de prueba, vuelve a abrir la app (el informe se envía al siguiente arranque) y míralo en Crashlytics a los pocos minutos.
@@ -124,11 +124,11 @@ Notas:
 En compilaciones **debug y profile** (nunca en release ni en `flutter test`) la app escribe un registro de texto local para las pruebas en teléfonos reales. No se sube a ningún lado y no lleva datos personales: los mensajes pasan por la misma limpieza que Crashlytics (sin IPs, nombres entre comillas, códigos ni URL), los ids de par van recortados a 4 caracteres y no se escribe el nombre del Bluetooth ni ubicaciones.
 
 - **Archivo:** `frecu-diagnostico.log` en el directorio de soporte de la app (`getApplicationSupportDirectory`). Rota a ~5 MB: el anterior queda como `frecu-diagnostico.log.1`. Se escribe en búfer cada 2 s y al pasar la app a segundo plano.
-- **Android:** `/data/user/0/com.frecu.frecu/files/frecu-diagnostico.log`.
-  - `adb shell run-as com.frecu.frecu cat files/frecu-diagnostico.log > diag.log`
-  - En vivo: `adb shell run-as com.frecu.frecu tail -f files/frecu-diagnostico.log`
-- **iOS simulador:** `"$(xcrun simctl get_app_container booted com.frecu.frecu data)/Library/Application Support/frecu-diagnostico.log"`.
-  - `cat "$(xcrun simctl get_app_container booted com.frecu.frecu data)/Library/Application Support/frecu-diagnostico.log"`
+- **Android:** `/data/user/0/app.frecu.movil/files/frecu-diagnostico.log`.
+  - `adb shell run-as app.frecu.movil cat files/frecu-diagnostico.log > diag.log`
+  - En vivo: `adb shell run-as app.frecu.movil tail -f files/frecu-diagnostico.log`
+- **iOS simulador:** `"$(xcrun simctl get_app_container booted app.frecu.movil data)/Library/Application Support/frecu-diagnostico.log"`.
+  - `cat "$(xcrun simctl get_app_container booted app.frecu.movil data)/Library/Application Support/frecu-diagnostico.log"`
 - **iPhone real:** Xcode › Window › Devices and Simulators › Frecu › Download Container…, y dentro `AppData/Library/Application Support/frecu-diagnostico.log`.
 
 Formato: `2026-11-17 14:03:05.123 <nivel> <texto>`, una línea por entrada. Niveles `D/I/W/E` (mensajes de `AppLogger`: reconexiones e intentos, traspaso y toma de la frecu, rechazos de TURN, relé con el Worker, errores atrapados), `V` (eventos) y `S` (muestras).

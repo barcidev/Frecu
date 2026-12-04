@@ -7,10 +7,10 @@
  */
 
 /** `applicationId` de Android (`android/app/build.gradle.kts`). */
-export const ANDROID_PACKAGE = "com.frecu.frecu";
+export const ANDROID_PACKAGE = "app.frecu.movil";
 
 /** Team ID y bundle de iOS (`ios/Runner.xcodeproj/project.pbxproj`). */
-export const IOS_APP_ID = "6C8T355C66.com.frecu.frecu";
+export const IOS_APP_ID = "6C8T355C66.app.frecu.movil";
 
 /** Rutas que abren la app en iOS: el enlace largo y el corto (alias de 6). */
 export const IOS_PATHS: readonly string[] = ["/j/*", "/??????"];
