@@ -111,6 +111,12 @@ if grep -qF 'Sitemap: https://frecu.app/sitemap.xml' "$PUB/robots.txt" 2>/dev/nu
 else
   mal "robots.txt sin Sitemap: https://frecu.app/sitemap.xml"
 fi
+# app-ads.txt autoriza a AdMob a vender los anuncios de Frecu (editor de la cuenta de AdMob).
+if grep -qxF 'google.com, pub-1509452689868973, DIRECT, f08c47fec0942fa0' "$PUB/app-ads.txt" 2>/dev/null; then
+  ok "app-ads.txt con el editor de AdMob"
+else
+  mal "app-ads.txt sin google.com, pub-1509452689868973, DIRECT, f08c47fec0942fa0"
+fi
 # El JSON-LD de index.html debe ser JSON válido (un error lo hace invisible para los buscadores).
 if jsonld=$(python3 - "$PUB/index.html" 2>&1 <<'PY'
 import json, re, sys
