@@ -65,6 +65,7 @@ class RoomRepositoryImpl
     this.rejoinWelcomeTimeout = const Duration(seconds: 3),
     HostProbe? hostProbe,
     this._keepReconnecting,
+    this._accountSession,
   }) : _server = serverDataSource,
        _probe = hostProbe ?? HostProbe(),
        _cloudReachable = cloudReachable ?? CloudReach(cloudConfig).reachable,
@@ -146,6 +147,10 @@ class RoomRepositoryImpl
   /// Verdadero mientras la app no está a la vista: la reconexión sin plan
   /// de caída no se rinde ([RejoinLoop.run] con `keepTrying`).
   final bool Function()? _keepReconnecting;
+
+  /// La sesión de la cuenta de Frecu, que el punto de encuentro pide para
+  /// abrir una frecu nueva por internet (`X-Frecu-Session`); nula sin cuenta.
+  final Future<String?> Function()? _accountSession;
 
   /// Traspaso de la frecu entre anfitriones.
   final HostTakeover _takeover = HostTakeover();
@@ -310,10 +315,15 @@ class RoomRepositoryImpl
       await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
       if (internetId != null && hostSecret != null) {
         _internetId = internetId;
-        // Con el primer turno: si se cae, la nube espera a su sucesor.
+        // Con el primer turno: si se cae, la nube espera a su sucesor. Abrir
+        // una frecu nueva por internet pide la sesión de la cuenta.
+        final accountSession = await _accountSession?.call();
         await _relay.start(
           InternetHandover.hostSocket(cloudConfig, internetId, 1),
-          headers: InternetHandover.hostHeaders(hostSecret),
+          headers: {
+            ...InternetHandover.hostHeaders(hostSecret),
+            CloudConfig.sessionHeader: ?accountSession,
+          },
           onGuest: _server.accept,
         );
       }

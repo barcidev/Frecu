@@ -11,6 +11,8 @@ import 'package:frecu/core/design/widgets/fr_button.dart';
 import 'package:frecu/core/design/widgets/fr_icon_button.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
+import 'package:frecu/features/account/presentation/widgets/pro_account_strip.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
 import 'package:frecu/features/pro/presentation/pro_links.dart';
 import 'package:frecu/features/pro/presentation/providers/pro_provider.dart';
@@ -69,6 +71,12 @@ class _ProPageState extends ConsumerState<ProPage> {
         unawaited(context.router.maybePop());
       }
     });
+    // La compra de esta tienda ya es de otra cuenta de Frecu: se avisa.
+    ref.listen<String?>(accountProvider.select((s) => s.takenBy), (_, hint) {
+      if (hint == null) return;
+      ref.read(accountProvider.notifier).dismissTaken();
+      unawaited(AccountTakenSheet.show(context, hint));
+    });
     final fr = context.fr;
     final state = ref.watch(proProvider);
     final copy = t.pro;
@@ -123,6 +131,10 @@ class _ProPageState extends ConsumerState<ProPage> {
                 const SizedBox(height: 18),
                 const ProBenefits(),
                 const SizedBox(height: 22),
+                if (ref.watch(accountProvidersProvider).isNotEmpty) ...[
+                  const ProAccountStrip(),
+                  const SizedBox(height: 10),
+                ],
                 ..._plans(state),
               ],
             ),

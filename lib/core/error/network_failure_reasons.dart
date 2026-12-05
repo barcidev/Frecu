@@ -55,3 +55,31 @@ enum NfcFailureReason {
   /// Cualquier otro fallo (se alejó antes de terminar…).
   failed,
 }
+
+/// Por qué falló algo de la cuenta de Frecu (inicio de sesión con Google o
+/// Apple, sesión o compra vinculada).
+enum AccountFailureReason {
+  /// La persona cerró la hoja de Google o Apple: no es un error que mostrar.
+  cancelled,
+
+  /// Sin internet o el servidor no respondió.
+  network,
+
+  /// Google o Apple no dieron un token válido, o el servidor lo rechazó.
+  invalidToken,
+
+  /// La sesión ya no vale (la cuenta se borró en otro teléfono).
+  noSession,
+
+  /// La compra ya está vinculada a otra cuenta de Frecu.
+  taken,
+
+  /// La tienda no reconoce la compra.
+  invalidReceipt,
+
+  /// Falta configurar la cuenta en esta compilación o en el servidor.
+  notConfigured,
+
+  /// Cualquier otro fallo.
+  failed,
+}

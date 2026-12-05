@@ -380,6 +380,25 @@ abstract final class FrIcons {
     FrIconPath('M5.5 21V3.5M5.5 4.5h11l-2.2 4 2.2 4h-11'),
   ]);
 
+  /// Un teléfono y una tableta: la cuenta en todos tus teléfonos
+  /// (`docs/diseno/prototipo/cuenta.js`).
+  static const devices = FrIconData('devices', [
+    FrIconRect(2.5, 5, 12, 14, rx: 2.5),
+    FrIconRect(15.5, 8, 6, 11, rx: 1.6),
+    FrIconPath('M7.5 16h2'),
+  ]);
+
+  /// Persona: entrar con tu cuenta (`cuenta.js`).
+  static const user = FrIconData('user', [
+    FrIconCircle(12, 8.5, 4),
+    FrIconPath('M4.5 20.5a7.5 7.5 0 0 1 15 0'),
+  ]);
+
+  /// Papelera: borrar la cuenta (`cuenta.js`).
+  static const trash = FrIconData('trash', [
+    FrIconPath('M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5'),
+  ]);
+
   /// Todos los íconos, en el orden del prototipo.
   static const values = [
     mic,

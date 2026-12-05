@@ -167,16 +167,19 @@ abstract class _$ProNotifier extends $Notifier<ProState> {
   }
 }
 
-/// Si este teléfono tiene Frecu Pro vigente ahora.
+/// Si este teléfono tiene Frecu Pro vigente ahora: por su tienda o por la
+/// cuenta de Frecu con sesión (Pro comprado en otro teléfono).
 
 @ProviderFor(isPro)
 final isProProvider = IsProProvider._();
 
-/// Si este teléfono tiene Frecu Pro vigente ahora.
+/// Si este teléfono tiene Frecu Pro vigente ahora: por su tienda o por la
+/// cuenta de Frecu con sesión (Pro comprado en otro teléfono).
 
 final class IsProProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Si este teléfono tiene Frecu Pro vigente ahora.
+  /// Si este teléfono tiene Frecu Pro vigente ahora: por su tienda o por la
+  /// cuenta de Frecu con sesión (Pro comprado en otro teléfono).
   IsProProvider._()
     : super(
         from: null,
@@ -210,4 +213,4 @@ final class IsProProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$isProHash() => r'd43cf9290358953705b53798f44d36eaa52f58fe';
+String _$isProHash() => r'e48fa481f88775214d88554838b0ef4af3742fff';

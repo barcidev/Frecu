@@ -54,6 +54,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$shareAudio$es shareAudio = Translations$shareAudio$es.internal(_root);
 	late final Translations$pro$es pro = Translations$pro$es.internal(_root);
 	late final Translations$ads$es ads = Translations$ads$es.internal(_root);
+	late final Translations$account$es account = Translations$account$es.internal(_root);
 }
 
 // Path: app
@@ -384,6 +385,9 @@ class Translations$errors$es {
 	/// es: 'No se pudo usar NFC'
 	String get nfc => 'No se pudo usar NFC';
 
+	/// es: 'No se pudo usar tu cuenta'
+	String get account => 'No se pudo usar tu cuenta';
+
 	/// es: 'Error inesperado'
 	String get unexpected => 'Error inesperado';
 }
@@ -655,6 +659,201 @@ class Translations$ads$es {
 
 	/// es: 'Quitar con Pro'
 	String get removeWithPro => 'Quitar con Pro';
+}
+
+// Path: account
+class Translations$account$es {
+	Translations$account$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Opcional'
+	String get kicker => 'Opcional';
+
+	/// es: 'Lleva tu Frecu a cualquier teléfono.'
+	String get stepTitle => 'Lleva tu Frecu a cualquier teléfono.';
+
+	/// es: 'Las frecus cercanas funcionan igual sin cuenta. Con una:'
+	String get stepLead => 'Las frecus cercanas funcionan igual sin cuenta. Con una:';
+
+	/// es: 'Tu Pro te sigue'
+	String get proTitle => 'Tu Pro te sigue';
+
+	/// es: 'En iPhone y Android, aunque cambies de teléfono.'
+	String get proBody => 'En iPhone y Android, aunque cambies de teléfono.';
+
+	/// es: 'Abre frecus por internet'
+	String get internetTitle => 'Abre frecus por internet';
+
+	/// es: 'Para hablar con tu grupo aunque estén lejos.'
+	String get internetBody => 'Para hablar con tu grupo aunque estén lejos.';
+
+	/// es: 'Continuar con Google'
+	String get continueWithGoogle => 'Continuar con Google';
+
+	/// es: 'Continuar con Apple'
+	String get continueWithApple => 'Continuar con Apple';
+
+	/// es: 'Ahora no'
+	String get notNow => 'Ahora no';
+
+	/// es: 'Solo guardamos tu nombre, tu correo y tu Pro.'
+	String get legal => 'Solo guardamos tu nombre, tu correo y tu Pro.';
+
+	/// es: 'Privacidad'
+	String get privacy => 'Privacidad';
+
+	/// es: 'No se pudo entrar.'
+	String get failedTitle => 'No se pudo entrar.';
+
+	/// es: 'Intenta otra vez o sigue sin cuenta.'
+	String get failedBody => 'Intenta otra vez o sigue sin cuenta.';
+
+	/// es: 'Sin internet.'
+	String get noInternetTitle => 'Sin internet.';
+
+	/// es: 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.'
+	String get noInternetBody => 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.';
+
+	/// es: 'Lo tomamos de tu cuenta de $provider. Puedes cambiarlo aquí o en Ajustes.'
+	String nameFromAccount({required Object provider}) => 'Lo tomamos de tu cuenta de ${provider}. Puedes cambiarlo aquí o en Ajustes.';
+
+	/// es: 'Google'
+	String get providerGoogle => 'Google';
+
+	/// es: 'Apple'
+	String get providerApple => 'Apple';
+
+	/// es: 'iPhone'
+	String get iphone => 'iPhone';
+
+	/// es: 'Android'
+	String get android => 'Android';
+
+	/// es: 'Que tu Pro te siga'
+	String get proChipTitle => 'Que tu Pro te siga';
+
+	/// es: 'Entra y valdrá en iPhone y Android'
+	String get proChipBody => 'Entra y valdrá en iPhone y Android';
+
+	/// es: 'Entrar'
+	String get signIn => 'Entrar';
+
+	/// es: 'Cambiar'
+	String get change => 'Cambiar';
+
+	/// es: 'Pro quedará en esta cuenta'
+	String get proHere => 'Pro quedará en esta cuenta';
+
+	/// es: 'Con tu cuenta, la suscripción vale en iPhone y Android, aunque cambies de teléfono. Sin cuenta, queda solo en $store.'
+	String proSheetBody({required Object store}) => 'Con tu cuenta, la suscripción vale en iPhone y Android, aunque cambies de teléfono. Sin cuenta, queda solo en ${store}.';
+
+	/// es: 'tu cuenta de Apple'
+	String get storeApple => 'tu cuenta de Apple';
+
+	/// es: 'Google Play'
+	String get storePlay => 'Google Play';
+
+	/// es: 'Por internet'
+	String get netKicker => 'Por internet';
+
+	/// es: 'Entra para abrir por internet'
+	String get netTitle => 'Entra para abrir por internet';
+
+	/// es: 'Las frecus por internet pasan por nuestro servidor y necesitan una cuenta del anfitrión. Quienes se unen no necesitan cuenta.'
+	String get netBody => 'Las frecus por internet pasan por nuestro servidor y necesitan una cuenta del anfitrión. Quienes se unen no necesitan cuenta.';
+
+	/// es: 'Frecu Pro'
+	String get takenKicker => 'Frecu Pro';
+
+	/// es: 'Este Pro es de otra cuenta'
+	String get takenTitle => 'Este Pro es de otra cuenta';
+
+	/// es: 'La suscripción de esta tienda ya está en la cuenta de Frecu $hint. Entra con esa cuenta para usarla aquí.'
+	String takenBody({required Object hint}) => 'La suscripción de esta tienda ya está en la cuenta de Frecu ${hint}. Entra con esa cuenta para usarla aquí.';
+
+	/// es: 'La suscripción de esta tienda ya está en otra cuenta de Frecu. Entra con esa cuenta para usarla aquí.'
+	String get takenBodyNoHint => 'La suscripción de esta tienda ya está en otra cuenta de Frecu. Entra con esa cuenta para usarla aquí.';
+
+	/// es: 'Entrar con otra cuenta'
+	String get otherAccount => 'Entrar con otra cuenta';
+
+	/// es: 'Entendido'
+	String get understood => 'Entendido';
+
+	/// es: 'Cuenta'
+	String get section => 'Cuenta';
+
+	/// es: 'Entrar con tu cuenta'
+	String get signInRow => 'Entrar con tu cuenta';
+
+	/// es: 'Opcional · para Pro en todos tus teléfonos y frecus por internet'
+	String get signInRowBody => 'Opcional · para Pro en todos tus teléfonos y frecus por internet';
+
+	/// es: 'Cerrar sesión'
+	String get signOut => 'Cerrar sesión';
+
+	/// es: 'Tu Pro sigue en la cuenta; vuelve a entrar para usarlo.'
+	String get signOutBody => 'Tu Pro sigue en la cuenta; vuelve a entrar para usarlo.';
+
+	/// es: 'Borrar cuenta'
+	String get delete => 'Borrar cuenta';
+
+	/// es: 'Borra tu cuenta de Frecu y lo que guardamos de ti.'
+	String get deleteBody => 'Borra tu cuenta de Frecu y lo que guardamos de ti.';
+
+	/// es: 'Borrar cuenta'
+	String get deleteKicker => 'Borrar cuenta';
+
+	/// es: '¿Borrar tu cuenta de Frecu?'
+	String get deleteTitle => '¿Borrar tu cuenta de Frecu?';
+
+	/// es: 'Borramos tu nombre, tu correo y el vínculo con tu Pro. No se puede deshacer. Tu suscripción no se cancela sola: cancélala en $store para que no se cobre otra vez.'
+	String deleteSheetBody({required Object store}) => 'Borramos tu nombre, tu correo y el vínculo con tu Pro. No se puede deshacer. Tu suscripción no se cancela sola: cancélala en ${store} para que no se cobre otra vez.';
+
+	/// es: 'Borrar mi cuenta'
+	String get deleteConfirm => 'Borrar mi cuenta';
+
+	/// es: 'Cancelar'
+	String get cancel => 'Cancelar';
+
+	/// es: 'Borramos tu cuenta'
+	String get deleted => 'Borramos tu cuenta';
+
+	/// es: 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.'
+	String get deleteFailed => 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.';
+
+	/// es: 'Entraste con tu cuenta'
+	String get signedIn => 'Entraste con tu cuenta';
+
+	/// es: 'Cerraste sesión'
+	String get signedOut => 'Cerraste sesión';
+
+	/// es: 'Listo: tu Pro de la cuenta está activo'
+	String get proLinked => 'Listo: tu Pro de la cuenta está activo';
+
+	/// es: 'Vale en todos tus teléfonos con esta cuenta.'
+	String get proOnAccount => 'Vale en todos tus teléfonos con esta cuenta.';
+
+	/// es: 'Comprado en $store. Para cancelarlo o cambiar de plan, entra a $where.'
+	String proFromOtherStore({required Object store, required Object where}) => 'Comprado en ${store}. Para cancelarlo o cambiar de plan, entra a ${where}.';
+
+	/// es: 'el App Store'
+	String get storeNameApple => 'el App Store';
+
+	/// es: 'Google Play'
+	String get storeNamePlay => 'Google Play';
+
+	/// es: 'tu cuenta de Apple en un iPhone'
+	String get whereApple => 'tu cuenta de Apple en un iPhone';
+
+	/// es: 'Google Play en un Android'
+	String get wherePlay => 'Google Play en un Android';
+
+	/// es: 'Frecu Pro'
+	String get signInSheetKicker => 'Frecu Pro';
 }
 
 // Path: lobby.nfc
@@ -3240,6 +3439,7 @@ extension on Translations {
 			'errors.hotspot' => 'No se pudo crear la red de la frecu',
 			'errors.wifiJoin' => 'No se pudo conectar a la red de la frecu',
 			'errors.nfc' => 'No se pudo usar NFC',
+			'errors.account' => 'No se pudo usar tu cuenta',
 			'errors.unexpected' => 'Error inesperado',
 			'splash.title' => 'frecu',
 			'splash.tagline' => 'Voz de grupo. Sin internet.',
@@ -3259,9 +3459,9 @@ extension on Translations {
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Mantén para enviar SOS',
 			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
-			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
 			'messages.sosSent' => 'SOS enviado a tu grupo',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'No se pudo enviar: sin conexión con el anfitrión',
@@ -3372,6 +3572,68 @@ extension on Translations {
 			'pro.manage' => 'Gestionar suscripción',
 			'ads.beforeOpen' => 'Antes de abrir verás un anuncio corto',
 			'ads.removeWithPro' => 'Quitar con Pro',
+			'account.kicker' => 'Opcional',
+			'account.stepTitle' => 'Lleva tu Frecu a cualquier teléfono.',
+			'account.stepLead' => 'Las frecus cercanas funcionan igual sin cuenta. Con una:',
+			'account.proTitle' => 'Tu Pro te sigue',
+			'account.proBody' => 'En iPhone y Android, aunque cambies de teléfono.',
+			'account.internetTitle' => 'Abre frecus por internet',
+			'account.internetBody' => 'Para hablar con tu grupo aunque estén lejos.',
+			'account.continueWithGoogle' => 'Continuar con Google',
+			'account.continueWithApple' => 'Continuar con Apple',
+			'account.notNow' => 'Ahora no',
+			'account.legal' => 'Solo guardamos tu nombre, tu correo y tu Pro.',
+			'account.privacy' => 'Privacidad',
+			'account.failedTitle' => 'No se pudo entrar.',
+			'account.failedBody' => 'Intenta otra vez o sigue sin cuenta.',
+			'account.noInternetTitle' => 'Sin internet.',
+			'account.noInternetBody' => 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.',
+			'account.nameFromAccount' => ({required Object provider}) => 'Lo tomamos de tu cuenta de ${provider}. Puedes cambiarlo aquí o en Ajustes.',
+			'account.providerGoogle' => 'Google',
+			'account.providerApple' => 'Apple',
+			'account.iphone' => 'iPhone',
+			'account.android' => 'Android',
+			'account.proChipTitle' => 'Que tu Pro te siga',
+			'account.proChipBody' => 'Entra y valdrá en iPhone y Android',
+			'account.signIn' => 'Entrar',
+			'account.change' => 'Cambiar',
+			'account.proHere' => 'Pro quedará en esta cuenta',
+			'account.proSheetBody' => ({required Object store}) => 'Con tu cuenta, la suscripción vale en iPhone y Android, aunque cambies de teléfono. Sin cuenta, queda solo en ${store}.',
+			'account.storeApple' => 'tu cuenta de Apple',
+			'account.storePlay' => 'Google Play',
+			'account.netKicker' => 'Por internet',
+			'account.netTitle' => 'Entra para abrir por internet',
+			'account.netBody' => 'Las frecus por internet pasan por nuestro servidor y necesitan una cuenta del anfitrión. Quienes se unen no necesitan cuenta.',
+			'account.takenKicker' => 'Frecu Pro',
+			'account.takenTitle' => 'Este Pro es de otra cuenta',
+			'account.takenBody' => ({required Object hint}) => 'La suscripción de esta tienda ya está en la cuenta de Frecu ${hint}. Entra con esa cuenta para usarla aquí.',
+			'account.takenBodyNoHint' => 'La suscripción de esta tienda ya está en otra cuenta de Frecu. Entra con esa cuenta para usarla aquí.',
+			'account.otherAccount' => 'Entrar con otra cuenta',
+			'account.understood' => 'Entendido',
+			'account.section' => 'Cuenta',
+			'account.signInRow' => 'Entrar con tu cuenta',
+			'account.signInRowBody' => 'Opcional · para Pro en todos tus teléfonos y frecus por internet',
+			'account.signOut' => 'Cerrar sesión',
+			'account.signOutBody' => 'Tu Pro sigue en la cuenta; vuelve a entrar para usarlo.',
+			'account.delete' => 'Borrar cuenta',
+			'account.deleteBody' => 'Borra tu cuenta de Frecu y lo que guardamos de ti.',
+			'account.deleteKicker' => 'Borrar cuenta',
+			'account.deleteTitle' => '¿Borrar tu cuenta de Frecu?',
+			'account.deleteSheetBody' => ({required Object store}) => 'Borramos tu nombre, tu correo y el vínculo con tu Pro. No se puede deshacer. Tu suscripción no se cancela sola: cancélala en ${store} para que no se cobre otra vez.',
+			'account.deleteConfirm' => 'Borrar mi cuenta',
+			'account.cancel' => 'Cancelar',
+			'account.deleted' => 'Borramos tu cuenta',
+			'account.deleteFailed' => 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.',
+			'account.signedIn' => 'Entraste con tu cuenta',
+			'account.signedOut' => 'Cerraste sesión',
+			'account.proLinked' => 'Listo: tu Pro de la cuenta está activo',
+			'account.proOnAccount' => 'Vale en todos tus teléfonos con esta cuenta.',
+			'account.proFromOtherStore' => ({required Object store, required Object where}) => 'Comprado en ${store}. Para cancelarlo o cambiar de plan, entra a ${where}.',
+			'account.storeNameApple' => 'el App Store',
+			'account.storeNamePlay' => 'Google Play',
+			'account.whereApple' => 'tu cuenta de Apple en un iPhone',
+			'account.wherePlay' => 'Google Play en un Android',
+			'account.signInSheetKicker' => 'Frecu Pro',
 			_ => null,
 		};
 	}

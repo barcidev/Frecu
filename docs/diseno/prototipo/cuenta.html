@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frecu · Cuenta — Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Doto:wght,ROND@100..900,0..100&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  .rf { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 32px 140px; }
+  .rf-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0 0; }
+  .rf-top .wordmark canvas { width: 26px; height: 26px; }
+  .rf-theme { display: flex; gap: 6px; }
+  .rf-theme button { padding: 8px 12px; border-radius: 10px; font: 500 12px/1 var(--f-mono); color: var(--tx-2); box-shadow: inset 0 0 0 1px var(--line-1); }
+  .rf-theme button.on { color: var(--tx-1); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rf .sec { padding-top: 56px; }
+  .rf-dec { max-width: 860px; }
+  .rf-dec li { font-size: 15px; }
+  .rf-tbl { width: 100%; max-width: 860px; margin-top: 28px; border-collapse: collapse; font: 400 14px/1.45 var(--f-ui); color: var(--tx-2); }
+  .rf-tbl th, .rf-tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-1); vertical-align: top; }
+  .rf-tbl th { font: 500 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tx-3); }
+  .rf-tbl td:first-child { color: var(--tx-1); font-weight: 560; }
+  .rf-tbl .pro { color: var(--signal-fg); }
+
+  /* ---------- Banner de AdMob en el inicio ---------- */
+  .v-lobby.has-ad .dock { bottom: 66px; padding-bottom: 12px; }
+  .ad-bn { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 21; height: 50px; margin: 0 12px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 8px;
+    background: repeating-linear-gradient(135deg, var(--bg-2) 0 8px, var(--bg-1) 8px 16px); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .ad-bn .adtag, .ad-full .adtag { flex: none; padding: 3px 5px; border-radius: 4px; background: #f5c542; color: #1a1400; font: 700 9px/1 var(--f-mono); letter-spacing: .06em; }
+  .ad-bn span { font: 500 11px/1.3 var(--f-mono); color: var(--tx-3); }
+  .lobby-head .pro-mark { margin-left: 10px; vertical-align: 1px; }
+  .pro-mark { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 7px; font: 700 10px/1 var(--f-mono); letter-spacing: .1em; color: #0A0C05; background: var(--signal); }
+
+  /* ---------- Aviso antes de abrir ---------- */
+  .ad-note { display: flex; align-items: center; justify-content: center; gap: 6px; font: 400 12.5px/1.3 var(--f-ui); color: var(--tx-3); }
+  .ad-note b { font-weight: 560; color: var(--signal-fg); }
+
+  /* ---------- Video de pantalla completa (lo pone Google) ---------- */
+  .ad-full { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #050505; color: #fff; padding-top: 50px; }
+  .ad-full .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+  .ad-full .skip { padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,.12); font: 500 12px/1 Roboto, system-ui, sans-serif; color: #fff; }
+  .ad-full .skip.wait { color: rgba(255,255,255,.55); }
+  .ad-full .vid { flex: 1; margin: 12px 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+    background: repeating-linear-gradient(135deg, #141414 0 10px, #0d0d0d 10px 20px); font: 500 12px/1.4 var(--f-mono); color: rgba(255,255,255,.45); text-align: center; }
+  .ad-full .vid .play { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); color: #fff; }
+  .ad-full .bar { height: 3px; margin: 0 16px; border-radius: 2px; background: rgba(255,255,255,.18); position: relative; }
+  .ad-full .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #f5c542; }
+  .ad-full .bot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 40px; font: 400 12px/1.4 Roboto, system-ui, sans-serif; color: rgba(255,255,255,.6); }
+  .ad-full .cta { padding: 10px 16px; border-radius: 20px; background: #a8c7fa; color: #062e6f; font: 500 13px/1 Roboto, system-ui, sans-serif; }
+  .ad-full em { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 500 10px/1 var(--f-mono); font-style: normal; color: rgba(255,255,255,.4); letter-spacing: .06em; }
+
+  /* ---------- Diálogos del sistema (iOS, Google, Play) ---------- */
+  .sys-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); }
+  .sys-ios { position: absolute; left: 50px; right: 50px; top: 50%; transform: translateY(-50%); z-index: 41; border-radius: 14px; overflow: hidden; background: rgba(40,40,42,.96); color: #fff; text-align: center; font-family: -apple-system, system-ui, sans-serif; }
+  .sys-ios .b { padding: 18px 16px 14px; }
+  .sys-ios h4 { margin: 0 0 6px; font: 600 16px/1.3 -apple-system, system-ui, sans-serif; }
+  .sys-ios p { margin: 0; font: 400 13px/1.35 -apple-system, system-ui, sans-serif; color: rgba(255,255,255,.85); }
+  .sys-ios .a { border-top: 1px solid rgba(255,255,255,.15); padding: 11px; font: 400 16px/1.2 -apple-system, system-ui, sans-serif; color: #0a84ff; }
+  .sys-ios .a.b2 { font-weight: 600; }
+  .sys-cap { position: absolute; left: 0; right: 0; bottom: 60px; z-index: 42; text-align: center; font: 500 10px/1 var(--f-mono); color: rgba(255,255,255,.55); letter-spacing: .06em; }
+
+  .sys-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; padding: 22px 22px 40px; border-radius: 28px 28px 0 0; background: #2b2d31; color: #e6e1e5; font-family: Roboto, system-ui, sans-serif; }
+  .sys-sheet .gp { display: flex; align-items: center; gap: 8px; font: 500 13px/1 Roboto, system-ui, sans-serif; color: #c4c7c5; }
+  .sys-sheet .gp i { width: 18px; height: 18px; border-radius: 4px; background: linear-gradient(135deg, #34a853, #4285f4 50%, #fbbc05 75%, #ea4335); }
+  .sys-sheet h4 { margin: 18px 0 4px; font: 400 18px/1.3 Roboto, system-ui, sans-serif; }
+  .sys-sheet p { margin: 0; font: 400 13px/1.45 Roboto, system-ui, sans-serif; color: #c4c7c5; }
+  .sys-sheet .ln { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.1); font: 400 14px/1.3 Roboto, system-ui, sans-serif; }
+  .sys-sheet .go { margin-top: 18px; padding: 13px; border-radius: 22px; text-align: center; background: #a8c7fa; color: #062e6f; font: 500 14px/1 Roboto, system-ui, sans-serif; }
+  .sys-sheet em { display: block; margin-top: 14px; text-align: center; font: 500 10px/1 var(--f-mono); font-style: normal; color: #8e918f; letter-spacing: .06em; }
+
+  .ump { position: absolute; left: 22px; right: 22px; top: 50%; transform: translateY(-50%); z-index: 41; padding: 22px; border-radius: 16px; background: #fff; color: #202124; font-family: Roboto, system-ui, sans-serif; }
+  .ump h4 { margin: 0 0 10px; font: 500 17px/1.3 Roboto, system-ui, sans-serif; }
+  .ump p { margin: 0 0 10px; font: 400 12.5px/1.45 Roboto, system-ui, sans-serif; color: #3c4043; }
+  .ump .acts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .ump .acts span { padding: 11px; border-radius: 6px; text-align: center; font: 500 13px/1 Roboto, system-ui, sans-serif; }
+  .ump .acts .p { background: #1a73e8; color: #fff; }
+  .ump .acts .s { box-shadow: inset 0 0 0 1px #dadce0; color: #1a73e8; }
+  .ump .lk { font: 500 12px/1 Roboto, system-ui, sans-serif; color: #1a73e8; }
+
+  /* ---------- Franja de audio compartido (de compartir-audio.html) ---------- */
+  .v-room.sa-compact .ptt { transform: scale(.76); margin: -30px 0 -26px; }
+  .v-room.sa-compact .ptt-zone { padding-top: 0; }
+  .sa-strip { display: flex; align-items: center; gap: 12px; margin: 18px 14px 8px; padding: 8px 8px 8px 12px; min-height: 56px; border-radius: 18px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 var(--spec); flex: none; }
+  .sa-strip.mine { box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .4), inset 0 1px 0 var(--spec); background: linear-gradient(rgba(var(--signal-rgb), .07), rgba(var(--signal-rgb), .07)), var(--bg-1); }
+  .sa-strip.low { box-shadow: inset 0 0 0 1px rgba(var(--warn-rgb), .5), inset 0 1px 0 var(--spec); }
+  .sa-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .sa-txt b { font: 620 14.5px/1.15 var(--f-ui); font-stretch: 104%; }
+  .sa-txt .t-label-s { color: var(--tx-3); }
+  .sa-txt .t-label-s.warn { color: var(--warn); }
+  .sa-strip .btn-s { flex: none; }
+  .sa-eq { display: flex; align-items: center; gap: 2px; width: 46px; height: 28px; flex: none; color: var(--signal-fg); }
+  .sa-eq i { flex: 1; height: 100%; border-radius: 2px; background: currentColor; transform-origin: center; animation: sa-eq 900ms ease-in-out var(--d) infinite alternate; }
+  @keyframes sa-eq { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+  .sa-toast { position: absolute; left: 0; right: 0; top: 178px; z-index: 30; display: flex; justify-content: center; padding: 0 16px; }
+  .sa-toast .toast { height: auto; min-height: 46px; padding: 8px 16px 8px 8px; line-height: 1.35; }
+  .host-pro { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ---------- Pantalla de Pro ---------- */
+  .v-pro .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 6px 20px 0; }
+  .v-pro .hero canvas { width: 54px; height: 54px; }
+  .v-pro .hero h1 { margin: 0; font: 760 34px/1 var(--f-ui); font-stretch: 118%; letter-spacing: -.02em; }
+  .v-pro .hero h1 span { color: var(--signal-fg); }
+  .v-pro .hero p { margin: 0; font: 400 14.5px/1.45 var(--f-ui); color: var(--tx-2); }
+  .pro-ben { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 0; }
+  .pro-ben div { display: flex; gap: 12px; align-items: flex-start; font: 400 14px/1.4 var(--f-ui); color: var(--tx-2); }
+  .pro-ben div b { display: block; color: var(--tx-1); font-weight: 600; }
+  .pro-ben .ic { flex: none; margin-top: 2px; color: var(--signal-fg); }
+  .pro-ben .soon .ic { color: var(--tx-3); }
+  .pro-plans { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0; }
+  .plan { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .plan.on { box-shadow: inset 0 0 0 2px var(--signal); }
+  .plan .rd { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-2); }
+  .plan.on .rd { box-shadow: inset 0 0 0 6px var(--signal); }
+  .plan .pt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .plan .pt b { font: 640 15px/1.1 var(--f-ui); }
+  .plan .pt span { font: 400 12.5px/1.2 var(--f-ui); color: var(--tx-3); }
+  .plan .pp { font: 600 15px/1 var(--f-mono); }
+  .v-pro .legal { margin: 12px 0 0; text-align: center; font: 400 11px/1.45 var(--f-ui); color: var(--tx-3); }
+  .v-pro .legal u { color: var(--tx-2); }
+
+  /* ---------- Ajustes: tarjeta Pro ---------- */
+  .pro-card { margin: 4px 20px 0; padding: 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(rgba(var(--signal-rgb), .08), rgba(var(--signal-rgb), .08)), var(--bg-1); box-shadow: inset 0 0 0 1px rgba(var(--signal-rgb), .35); }
+  .pro-card .h { display: flex; align-items: center; gap: 10px; }
+  .pro-card .h b { font: 680 18px/1 var(--f-ui); font-stretch: 110%; }
+  .pro-card p { margin: 0; font: 400 13.5px/1.45 var(--f-ui); color: var(--tx-2); }
+  .pro-card .acts { display: flex; gap: 8px; }
+  @media (max-width: 720px) { .rf { padding: 0 16px 96px; } }
+
+  /* ---------- Cuenta: botones de Apple y Google ---------- */
+  .sso-col { display: flex; flex-direction: column; gap: 10px; }
+  .sso-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sso { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 16px; font: 560 16px/1 -apple-system, system-ui, var(--f-ui); }
+  .sso .brand-ic { width: 20px; height: 20px; flex: none; }
+  .sso.sm { height: 44px; border-radius: 12px; font-size: 13.5px; gap: 7px; }
+  .sso.sm .brand-ic { width: 16px; height: 16px; }
+  .sso-apple { background: #fff; color: #000; }
+  [data-theme="light"] .sso-apple { background: #000; color: #fff; }
+  .sso-google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; font-family: Roboto, system-ui, sans-serif; font-weight: 500; }
+  [data-theme="dark"] .sso-google { background: #131314; color: #e3e3e3; box-shadow: inset 0 0 0 1px #8e918f; }
+  .acc-ben { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
+  .acc-ben div { display: flex; gap: 12px; align-items: flex-start; font: 400 14px/1.4 var(--f-ui); color: var(--tx-2); }
+  .acc-ben div b { display: block; color: var(--tx-1); font-weight: 600; }
+  .acc-ben .ic { flex: none; margin-top: 2px; color: var(--signal-fg); }
+  .acc-legal { margin: 2px 0 0; text-align: center; font: 400 11.5px/1.45 var(--f-ui); color: var(--tx-3); }
+  .acc-legal u { color: var(--tx-2); }
+  .v-account .dock { gap: 8px; }
+  .v-account .dock .banner { margin-bottom: 4px; }
+  .v-account.has-msg .acc-hero { height: 120px; }
+  .v-account.has-msg .acc-ph { width: 72px; height: 104px; gap: 8px; }
+  .v-account.has-msg .acc-ph .sig { width: 44px !important; height: 44px !important; }
+  .acc-hero { display: flex; align-items: center; justify-content: center; gap: 0; height: 200px; flex: none; }
+  .acc-ph { width: 96px; height: 156px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 var(--spec); }
+  .acc-ph small { font: 500 10.5px/1 var(--f-mono); letter-spacing: .06em; color: var(--tx-3); }
+  .acc-link { width: 64px; height: 2px; background: repeating-linear-gradient(90deg, var(--signal) 0 6px, transparent 6px 11px); opacity: .8; }
+  .v-account .acc-ben { margin-top: 18px; }
+  .acc-card { margin: 18px 20px 0; padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .acc-card .h { display: flex; align-items: center; gap: 10px; color: var(--signal-fg); }
+  .acc-card .h b { font: 640 15px/1 var(--f-ui); color: var(--tx-1); }
+  .acc-card p { margin: 0; font: 400 13px/1.45 var(--f-ui); color: var(--tx-2); }
+  .acc-chip { margin: 18px 20px 0; padding: 10px 6px 10px 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .acc-chip .brand-ic { width: 20px; height: 20px; flex: none; color: var(--tx-1); }
+  .acc-chip > .ic { flex: none; color: var(--signal-fg); }
+  .acc-chip > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .acc-chip b { font: 600 13.5px/1.2 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acc-chip small { font: 400 12px/1.2 var(--f-ui); color: var(--tx-3); }
+  .v-pro .hero { padding-top: 0; } .v-pro .pro-ben { padding-top: 12px; gap: 9px; } .v-pro .hero canvas { width: 40px; height: 40px; } .v-pro .hero h1 { font-size: 30px; }
+  .acc-rt { flex-direction: row !important; align-items: center; gap: 12px; }
+  .acc-rt .brand-ic { width: 22px; height: 22px; flex: none; }
+  .acc-rt > span { display: flex; flex-direction: column; gap: 4px; }
+  .row.danger b, .row.danger .rv { color: var(--alert); }
+  .btn-danger { background: var(--alert); color: #fff; }
+  .btn-danger .ic { color: #fff; }
+
+  /* ---------- Hoja de Apple (iOS) ---------- */
+  .ap-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; padding: 16px 16px 40px; border-radius: 14px 14px 0 0; background: #1c1c1e; color: #fff; font-family: -apple-system, system-ui, sans-serif; }
+  .ap-h { display: flex; align-items: center; gap: 6px; font: 600 15px/1 -apple-system, system-ui, sans-serif; }
+  .ap-h .brand-ic { width: 18px; height: 18px; }
+  .ap-h .ap-x { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #2c2c2e; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8e8e93; }
+  .ap-app { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 16px 0; font: 600 17px/1 -apple-system, system-ui, sans-serif; }
+  .ap-ic { width: 56px; height: 56px; border-radius: 13px; background: #0A0C05; display: flex; align-items: center; justify-content: center; }
+  .ap-ic canvas { width: 36px; height: 36px; }
+  .ap-grp { margin-top: 10px; border-radius: 10px; background: #2c2c2e; overflow: hidden; }
+  .ap-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font: 400 15px/1.25 -apple-system, system-ui, sans-serif; border-bottom: 1px solid #3a3a3c; }
+  .ap-row:last-child { border-bottom: 0; }
+  .ap-row small { display: block; font-size: 12.5px; color: #8e8e93; }
+  .ap-l { width: 70px; color: #8e8e93; }
+  .ap-rd { width: 20px; height: 20px; flex: none; border-radius: 50%; background: #0a84ff; box-shadow: inset 0 0 0 6px #0a84ff, inset 0 0 0 10px #fff; }
+  .ap-rd.off { background: none; box-shadow: inset 0 0 0 1.5px #636366; }
+  .ap-sheet em { display: block; margin-top: 14px; text-align: center; font: 500 10px/1 var(--f-mono); font-style: normal; color: #8e8e93; letter-spacing: .06em; }
+  .ap-go { margin-top: 18px; padding: 15px; border-radius: 12px; text-align: center; background: #0a84ff; font: 600 16px/1 -apple-system, system-ui, sans-serif; }
+
+  /* ---------- Hoja de Google (Android) ---------- */
+  .g-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; padding: 22px 22px 40px; border-radius: 28px 28px 0 0; background: #1e1f20; color: #e3e3e3; font-family: Roboto, system-ui, sans-serif; }
+  .g-h { display: flex; align-items: center; gap: 10px; font: 400 15px/1.3 Roboto, system-ui, sans-serif; }
+  .g-h .brand-ic { width: 20px; height: 20px; }
+  .g-acc { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .g-acc b { display: block; font: 500 14px/1.3 Roboto, system-ui, sans-serif; }
+  .g-acc small { font: 400 12.5px/1.3 Roboto, system-ui, sans-serif; color: #c4c7c5; }
+  .g-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #7c4dff; color: #fff; font: 500 15px/1 Roboto, system-ui, sans-serif; }
+  .g-av.b { background: #00897b; }
+  .g-sheet p { margin: 14px 0 0; font: 400 12.5px/1.45 Roboto, system-ui, sans-serif; color: #c4c7c5; }
+  .g-go { margin-top: 16px; padding: 13px; border-radius: 22px; text-align: center; background: #a8c7fa; color: #062e6f; font: 500 14px/1 Roboto, system-ui, sans-serif; }
+  .g-sheet em { display: block; margin-top: 14px; text-align: center; font: 500 10px/1 var(--f-mono); font-style: normal; color: #8e918f; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<main class="rf">
+  <div class="rf-top">
+    <span class="wordmark"><canvas data-c="brand"></canvas>frecu</span>
+    <div class="rf-theme"><button class="on" data-theme-set="dark">Noche</button><button data-theme-set="light">Día</button></div>
+  </div>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">CUENTA</span><h2 class="sec-t">Entrar con Google o Apple</h2>
+      <p class="sec-d">La cuenta es opcional: las frecus cercanas, unirse y el SOS siguen sin cuenta. Sirve para que Frecu Pro valga en iPhone y Android y para que el anfitrión abra frecus por internet.</p></div>
+    <table class="rf-tbl">
+      <tr><th></th><th>Sin cuenta</th><th>Con cuenta</th></tr>
+      <tr><td>Frecus cercanas, unirse, SOS</td><td>Igual que hoy</td><td>Igual que hoy</td></tr>
+      <tr><td>Frecu Pro</td><td>Se compra igual; vale solo en esa tienda (restaurar compras)</td><td class="pro">Queda en la cuenta: vale en iPhone y Android</td></tr>
+      <tr><td>Abrir una frecu por internet</td><td>Pide entrar</td><td class="pro">Sí (los 30 min gratis, más adelante)</td></tr>
+      <tr><td>Unirse por internet o navegador</td><td>Sí, sin cuenta</td><td>Sí</td></tr>
+    </table>
+    <ol class="stepsl rf-dec" style="margin-top:28px">
+      <li><span><b>Opcional, con «Ahora no».</b> Un paso nuevo en la bienvenida (02 de 04) y la invitación en Frecu Pro. Si dices «Ahora no», no vuelve a preguntar en la bienvenida.</span></li>
+      <li><span><b>Apple y Google, del mismo tamaño.</b> En iPhone, Apple va primero; en Android, Google. Apple también se ofrece en Android, para quien pasa de iPhone a Android y quiere su Pro.</span></li>
+      <li><span><b>Comprar Pro no exige cuenta.</b> Apple puede rechazar la app si obliga a crear cuenta para comprar. Sin cuenta, Pro queda en la tienda como hoy; con cuenta, el servidor valida el recibo con Apple o Google y lo guarda en la cuenta.</span></li>
+      <li><span><b>Una compra, una cuenta.</b> Si el recibo ya está en otra cuenta de Frecu, se avisa y no se mueve en silencio. Cancelar o cambiar de plan siempre se hace en la tienda donde se compró.</span></li>
+      <li><span><b>Por internet, el anfitrión entra.</b> Al encender «Permitir internet» sin sesión se pide entrar. El servidor comprueba la sesión al abrir la frecu en la nube. Quien se une no necesita cuenta.</span></li>
+      <li><span><b>Servidor propio, sin terceros nuevos.</b> El Worker de join.frecu.app verifica el token de Google o Apple, guarda la cuenta en su base de datos (Cloudflare D1) y entrega una sesión de Frecu. Sin Firebase Auth.</span></li>
+      <li><span><b>Qué se guarda.</b> El id de la cuenta de Google o Apple, nombre, correo (o el de relevo si ocultas el tuyo en Apple), el estado de Pro y el id de la compra. Nada de la voz, los mensajes ni las frecus.</span></li>
+      <li><span><b>Cerrar sesión y borrar la cuenta.</b> Apple exige poder borrar la cuenta desde la app. Propuesta: una sección «Cuenta» en Ajustes (además de la bienvenida y Pro). Borrar quita la cuenta del servidor y revoca el acceso de Apple; la suscripción se cancela en la tienda.</span></li>
+      <li><span><b>Sin internet no se entra.</b> Se avisa y se sigue sin cuenta; se puede entrar luego.</span></li>
+    </ol>
+  </section>
+
+  <div id="gallery"></div>
+</main>
+<script src="engine.js"></script>
+<script src="components.js"></script>
+<script src="screens.js"></script>
+<script src="compartir-audio.js"></script>
+<script src="pro.js"></script>
+<script src="cuenta.js"></script>
+</body>
+</html>

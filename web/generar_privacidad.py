@@ -18,6 +18,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 FUENTE = RAIZ / 'docs' / 'privacidad.md'
 DESTINO = RAIZ / 'web' / 'public' / 'privacidad.html'
 
+# Títulos con ancla fija: las tiendas enlazan aquí para borrar la cuenta
+# (Google Play › Eliminación de cuentas: frecu.app/privacidad#cuenta).
+ANCLAS = {'Cuenta (opcional)': 'cuenta', 'Account (optional)': 'account'}
+
 
 def inline(t: str) -> str:
     t = html.escape(t, quote=False)
@@ -68,7 +72,9 @@ def bloque(md: str) -> str:
         if m:
             soltar(); cerrar()
             n = len(m.group(1))
-            out.append(f'<h{n}>{inline(m.group(2))}</h{n}>'); continue
+            ancla = ANCLAS.get(m.group(2))
+            id_ = f' id="{ancla}"' if ancla else ''
+            out.append(f'<h{n}{id_}>{inline(m.group(2))}</h{n}>'); continue
         cerrar(); parrafo.append(l)
     soltar(); cerrar()
     return '\n'.join(out)
@@ -83,7 +89,7 @@ def generar() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Política de privacidad · Frecu</title>
-<meta name="description" content="Cómo trata Frecu tus datos: sin analítica, sin publicidad y sin grabar audio.">
+<meta name="description" content="Cómo trata Frecu tus datos: cuenta opcional, sin analítica propia y sin grabar audio.">
 <link rel="canonical" href="https://frecu.app/privacidad">
 <meta name="theme-color" content="#060708">
 <meta property="og:site_name" content="Frecu">
@@ -91,7 +97,7 @@ def generar() -> str:
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://frecu.app/privacidad">
 <meta property="og:title" content="Política de privacidad · Frecu">
-<meta property="og:description" content="Cómo trata Frecu tus datos: sin analítica, sin publicidad y sin grabar audio.">
+<meta property="og:description" content="Cómo trata Frecu tus datos: cuenta opcional, sin analítica propia y sin grabar audio.">
 <meta property="og:image" content="https://frecu.app/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">

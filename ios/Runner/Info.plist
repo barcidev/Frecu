@@ -262,6 +262,14 @@
 				<string>frecu</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.frecu.movil.google</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(FRECU_GOOGLE_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>

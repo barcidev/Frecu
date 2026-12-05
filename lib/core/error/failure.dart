@@ -40,6 +40,11 @@ sealed class Failure with _$Failure {
   /// No se pudo leer o grabar la invitación por NFC.
   const factory Failure.nfc(NfcFailureReason reason) = _NfcFailure;
 
+  /// No se pudo entrar, salir o usar la cuenta de Frecu. [hint] trae el
+  /// correo enmascarado de la otra cuenta cuando la compra ya es suya.
+  const factory Failure.account(AccountFailureReason reason, {String? hint}) =
+      _AccountFailure;
+
   /// Error inesperado no categorizado.
   const factory Failure.unexpected({String? message, Object? error}) =
       _UnexpectedFailure;

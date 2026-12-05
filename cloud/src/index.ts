@@ -1,6 +1,7 @@
 export { Alias } from "./alias";
 export { Room } from "./room";
 import { esc, noteFromSemitone } from "../guest/invite";
+import { accountsRoute } from "./accounts/routes";
 import { normalizeAlias, releaseAlias } from "./alias";
 import { wellKnownRoute } from "./app_links";
 import { ipNetwork, type IpFamily } from "./ip";
@@ -63,6 +64,11 @@ const ROUTES: Record<string, Route> = {
   "rooms/3": roomsRoute,
   ".well-known/2": wellKnownRoute,
   "invitado.html/1": async () => new Response("No encontrado", { status: 404 }),
+  // Cuentas y Frecu Pro (src/accounts/routes.ts, docs/cuentas.md).
+  "auth/2": accountsRoute,
+  "auth/3": accountsRoute,
+  "account/1": accountsRoute,
+  "pro/2": accountsRoute,
 };
 
 /** `GET /healthz`: comprobación ligera sin despertar Durable Objects. */

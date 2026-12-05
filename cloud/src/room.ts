@@ -1,4 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
+import { accountFromRequest, sessionsConfigured } from "./accounts/session";
+import { apiError } from "./accounts/http";
 import { releaseAlias, reserveAlias } from "./alias";
 import type { IpFamily } from "./ip";
 import {
@@ -145,6 +147,8 @@ export class Room extends DurableObject<Env> {
     if (await this.ctx.storage.get<boolean>(CLOSED_KEY)) {
       return new Response("Frecu cerrada", { status: 410 });
     }
+    const noAccount = await this.requireHostAccount(request);
+    if (noAccount !== undefined) return noAccount;
     const refused = await this.authorizeHost(claim.secret, claim.term);
     if (refused !== undefined) return refused;
 
@@ -196,6 +200,20 @@ export class Room extends DurableObject<Env> {
     } catch (e) {
       console.error("No se pudo liberar el alias", e);
     }
+  }
+
+  /**
+   * Con `REQUIRE_HOST_ACCOUNT = "1"`, abrir una frecu nueva (sin secreto
+   * guardado) exige una sesión válida en `X-Frecu-Session` (docs/cuentas.md).
+   * Reconexiones y traspasos no la piden. [authorizeHost] vuelve a leer el
+   * secreto después: si otro anfitrión la abrió mientras tanto, decide él.
+   */
+  private async requireHostAccount(request: Request): Promise<Response | undefined> {
+    if (String(this.env.REQUIRE_HOST_ACCOUNT) !== "1") return undefined;
+    if ((await this.ctx.storage.get<string>(SECRET_KEY)) !== undefined) return undefined;
+    if (!sessionsConfigured(this.env)) return apiError("not_configured");
+    if ((await accountFromRequest(request, this.env)) !== undefined) return undefined;
+    return apiError("no_session");
   }
 
   private async authorizeHost(

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/core/result/result.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/features/pro/data/datasources/pro_cache_datasource.dart';
 import 'package:frecu/features/pro/data/repositories/pro_repository_impl.dart';
 import 'package:frecu/features/pro/domain/entities/pro_entitlement.dart';
@@ -119,9 +121,13 @@ class ProNotifier extends _$ProNotifier {
   }
 }
 
-/// Si este teléfono tiene Frecu Pro vigente ahora.
+/// Si este teléfono tiene Frecu Pro vigente ahora: por su tienda o por la
+/// cuenta de Frecu con sesión (Pro comprado en otro teléfono).
 @Riverpod(keepAlive: true)
 bool isPro(Ref ref) {
+  final now = ref.watch(proClockProvider)();
   final entitlement = ref.watch(proProvider).entitlement;
-  return entitlement?.activeAt(ref.watch(proClockProvider)()) ?? false;
+  if (entitlement?.activeAt(now) ?? false) return true;
+  final account = ref.watch(accountProvider.select((s) => s.account));
+  return account?.hasProAt(now) ?? false;
 }

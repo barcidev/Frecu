@@ -10,7 +10,7 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 
 | Ruta | Qué hace |
 | --- | --- |
-| `GET /rooms/<id>/host?term=<n>` (WebSocket) | El primero que llega reclama la sala enviando el secreto en la cabecera `Authorization: Bearer <s>` (nunca en `?secret=`, que se rechaza). Comparación en tiempo constante con `crypto.subtle.timingSafeEqual`. Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Secreto no autorizado → `403`. Solo acepta `term <= current + 1` y bloquea desplazar a un anfitrión vivo sin un sobre `handover` previo. En un relevo válido rota el secreto al hash del sucesor, reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero >= 1; sin él cuenta como 0; mal formado → `400`). |
+| `GET /rooms/<id>/host?term=<n>` (WebSocket) | El primero que llega reclama la sala enviando el secreto en la cabecera `Authorization: Bearer <s>` (nunca en `?secret=`, que se rechaza). Comparación en tiempo constante con `crypto.subtle.timingSafeEqual`. Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Secreto no autorizado → `403`. Solo acepta `term <= current + 1` y bloquea desplazar a un anfitrión vivo sin un sobre `handover` previo. En un relevo válido rota el secreto al hash del sucesor, reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero >= 1; sin él cuenta como 0; mal formado → `400`). Con `REQUIRE_HOST_ACCOUNT = "1"`, abrir una sala nueva exige además `X-Frecu-Session` válida (si no → `401 {"error":"no_session"}`; ver [Cuentas y Frecu Pro](#cuentas-y-frecu-pro)). |
 | `GET /rooms/<id>/guest` (WebSocket) | Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Sin anfitrión conectado → `404`. Tras 15 rechazos en 60 s la sala entra en pausa de 30 s (`429`). Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
 | `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (`3600` = 1 h; timeout `AbortSignal.timeout(4000)`; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para el anfitrión vigente o un invitado admitido explícitamente con `{"t":"admit","c":…}`: la IP (`CF-Connecting-IP`) debe ser de la red de ese WebSocket abierto (IPv4 exacta o prefijo /64 en IPv6; si no → `403`). Más de 10 peticiones por minuto desde la misma IP (`TURN_LIMITER`) → `429`. Sin anfitrión → `404`. |
 | `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
@@ -235,6 +235,66 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
    Android de depuración). El Durable Object usa SQLite; para producción se
    recomienda el plan Workers Paid (USD 5/mes) con alertas y WAF configurados en
    el panel de Cloudflare.
+
+## Cuentas y Frecu Pro
+
+Inicio de sesión con Google y Apple, cuentas en Cloudflare D1, validación de
+compras de Frecu Pro y el requisito de cuenta para abrir una frecu nueva por
+internet. El contrato completo (rutas `/auth/google`, `/auth/apple`,
+`/auth/apple/callback`, `GET|DELETE /account`, `/pro/link`, errores, objeto
+`account`) está en [`docs/cuentas.md`](../docs/cuentas.md).
+
+Código en `src/accounts/` (`routes.ts` enruta; `session.ts`, `jwt.ts`,
+`google.ts`, `apple.ts`, `store_apple.ts`, `store_google.ts`, `db.ts`) y
+esquema en `migrations/0001_accounts.sql`. Las rutas pasan por `AUTH_LIMITER`
+(20/60 s por red/IP) y responden siempre con `Cache-Control: no-store`. El
+Durable Object `Room` llama a `accountFromRequest` para exigir
+`X-Frecu-Session` al abrir una frecu nueva cuando `REQUIRE_HOST_ACCOUNT = "1"`.
+
+Configuración (una vez por entorno; con `--env staging` para staging):
+
+1. Crear la base y pegar su `database_id` en `[[d1_databases]]` de
+   `wrangler.toml` (hoy tiene un marcador de ceros):
+
+   ```bash
+   npx wrangler d1 create frecu-accounts
+   ```
+
+   (Staging usa su propia base `frecu-accounts-staging` en
+   `[[env.staging.d1_databases]]`.)
+2. Aplicar las migraciones:
+
+   ```bash
+   npx wrangler d1 migrations apply frecu-accounts --remote
+   ```
+
+3. Guardar los secretos (ninguno está en `[secrets] required`: sin ellos, la
+   ruta que los necesita responde `503 not_configured`):
+   - `SESSION_SECRET`: `openssl rand -base64 32`. Sin él no hay inicio de
+     sesión ni se puede abrir una frecu nueva por internet.
+   - `APPLE_SIGNIN_KEY_ID` y `APPLE_SIGNIN_PRIVATE_KEY` (contenido del `.p8`):
+     canje y revocación de tokens de Apple.
+   - `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID` y `APPLE_IAP_PRIVATE_KEY`:
+     App Store Server API.
+   - `GOOGLE_PLAY_SERVICE_ACCOUNT`: el JSON completo de la cuenta de servicio
+     con acceso a la Google Play Developer API.
+
+   ```bash
+   npx wrangler secret put SESSION_SECRET
+   ```
+
+4. Completar las variables de `wrangler.toml`: `GOOGLE_CLIENT_IDS` (vacío hasta
+   crear los clientes OAuth) y el Services ID de Apple en `APPLE_CLIENT_IDS`.
+
+Orden de despliegue: con `REQUIRE_HOST_ACCOUNT = "1"`, la app que no manda
+`X-Frecu-Session` ya no puede abrir frecus **nuevas** por internet (las
+reconexiones y traspasos siguen). Publicar el Worker con los pasos 1–3 hechos
+y cuando la versión de la app con cuentas esté en las tiendas, o dejar
+`REQUIRE_HOST_ACCOUNT = "0"` mientras tanto.
+
+En las pruebas (`vitest.config.ts`) la D1 local recibe las migraciones en
+`test/apply-migrations.ts`, `REQUIRE_HOST_ACCOUNT` vale `"0"` y
+`test/accounts_host.test.ts` lo activa por sala.
 
 ## Pasar la URL a la app
 

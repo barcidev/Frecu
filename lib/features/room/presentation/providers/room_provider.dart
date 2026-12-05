@@ -7,6 +7,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/logging/diagnostic_log.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/network/presentation/providers/local_hotspot_provider.dart';
 import 'package:frecu/features/network/presentation/providers/network_provider.dart';
@@ -123,6 +124,7 @@ RoomRepository roomRepository(Ref ref) {
         : null,
     keepReconnecting: () =>
         reconnectsInBackground(WidgetsBinding.instance.lifecycleState),
+    accountSession: () => ref.read(accountRepositoryProvider).session(),
   );
   ref.onDispose(repository.dispose);
   return repository;

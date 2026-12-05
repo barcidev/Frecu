@@ -7,6 +7,7 @@ import 'package:frecu/features/pro/data/datasources/pro_cache_datasource.dart';
 import 'package:frecu/features/pro/domain/entities/pro_entitlement.dart';
 import 'package:frecu/features/pro/domain/entities/pro_offer.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
+import 'package:frecu/features/pro/domain/entities/store_purchase.dart';
 import 'package:frecu/features/pro/domain/repositories/pro_repository.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
@@ -41,6 +42,8 @@ class ProRepositoryImpl implements ProRepository {
 
   final StreamController<ProEntitlement?> _controller =
       StreamController<ProEntitlement?>.broadcast();
+  final StreamController<StorePurchase> _purchaseEvents =
+      StreamController<StorePurchase>.broadcast();
   StreamSubscription<List<PurchaseDetails>>? _purchases;
   ProEntitlement? _entitlement;
   bool _loaded = false;
@@ -160,6 +163,7 @@ class ProRepositoryImpl implements ProRepository {
             ? ProEntitlement.confirmed(plan, _clock())
             : ProEntitlement.paid(plan, _paidAt(purchase));
         best = granted.longest(best);
+        await _remember(purchase);
       }
       if (purchase.pendingCompletePurchase) {
         try {
@@ -170,6 +174,45 @@ class ProRepositoryImpl implements ProRepository {
       }
     }
     if (best != _entitlement) await _set(best);
+  }
+
+  /// Guarda la prueba de [purchase] y la avisa, para vincularla a la cuenta.
+  Future<void> _remember(PurchaseDetails purchase) async {
+    final StorePurchase proof;
+    if (_android) {
+      final token = purchase.verificationData.serverVerificationData;
+      if (token.isEmpty) return;
+      proof = StorePurchase.play(
+        productId: purchase.productID,
+        purchaseToken: token,
+      );
+    } else {
+      final id = purchase.purchaseID;
+      if (id == null || id.isEmpty) return;
+      proof = StorePurchase.appStore(
+        productId: purchase.productID,
+        transactionId: id,
+      );
+    }
+    try {
+      await _cache.writePurchase(proof);
+    } on Object catch (e, st) {
+      AppLogger.w('Could not save the purchase proof', e, st);
+    }
+    if (!_purchaseEvents.isClosed) _purchaseEvents.add(proof);
+  }
+
+  @override
+  Stream<StorePurchase> watchPurchases() => _purchaseEvents.stream;
+
+  @override
+  Future<StorePurchase?> lastPurchase() async {
+    try {
+      return await _cache.readPurchase();
+    } on Object catch (e, st) {
+      AppLogger.w('Could not read the purchase proof', e, st);
+      return null;
+    }
   }
 
   /// Fecha de la compra o renovación (milisegundos en texto); sin ella,
@@ -199,6 +242,7 @@ class ProRepositoryImpl implements ProRepository {
   Future<void> dispose() async {
     await _purchases?.cancel();
     await _controller.close();
+    await _purchaseEvents.close();
   }
 }
 
@@ -221,4 +265,10 @@ class UnavailableProRepository implements ProRepository {
   @override
   Future<Result<void>> restore() async =>
       const Result.failure(Failure.network(message: 'store'));
+
+  @override
+  Stream<StorePurchase> watchPurchases() => const Stream.empty();
+
+  @override
+  Future<StorePurchase?> lastPurchase() async => null;
 }

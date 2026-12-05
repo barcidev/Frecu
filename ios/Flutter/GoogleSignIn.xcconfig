@@ -1,0 +1,5 @@
+// Cliente OAuth «iOS» de Google (Google Cloud › APIs y servicios ›
+// Credenciales): su id invertido es el esquema de URL al que vuelve la hoja
+// de Google (Info.plist → CFBundleURLTypes). El id normal va además en
+// --dart-define=GOOGLE_IOS_CLIENT_ID. Ver docs/cuentas.md.
+FRECU_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.PENDIENTE

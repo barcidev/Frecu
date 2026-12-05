@@ -55,6 +55,7 @@ void main() {
           hotspot: (reason) => 'hotspot: ${reason.name}',
           wifiJoin: (reason) => 'wifi: ${reason.name}',
           nfc: (reason) => 'nfc: ${reason.name}',
+          account: (reason, hint) => 'account: ${reason.name}',
           unexpected: (msg, err) => 'unexpected: $msg',
         );
         expect(description, isNotEmpty);

@@ -79,6 +79,17 @@ class CloudConfig {
   /// su id, su nombre y su nota, nunca el código.
   Uri aliasInfo(String alias) => _base.replace(path: '${_base.path}/a/$alias');
 
+  /// Endpoint de la cuenta de Frecu en [path] (`/auth/google`, `/account`,
+  /// `/pro/link`…). Ver `docs/cuentas.md`.
+  Uri accountApi(String path) => _base.replace(path: '${_base.path}$path');
+
+  /// Dónde vuelve el flujo web de «Iniciar sesión con Apple» en Android.
+  Uri get appleCallback => accountApi('/auth/apple/callback');
+
+  /// Cabecera con la sesión de la cuenta (la de `Authorization` es del
+  /// secreto de la sala).
+  static const String sessionHeader = 'X-Frecu-Session';
+
   /// Si [link] es un enlace `http(s)` del punto de encuentro: mismo host,
   /// sin importar mayúsculas. Sin punto de encuentro, nunca.
   bool isOwnLink(Uri link) {

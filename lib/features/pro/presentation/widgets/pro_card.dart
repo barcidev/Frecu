@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'package:frecu/core/design/icons/fr_icon.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/widgets/fr_button.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
+import 'package:frecu/features/account/domain/entities/account.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
 import 'package:frecu/features/pro/presentation/pro_links.dart';
 import 'package:frecu/features/pro/presentation/providers/pro_provider.dart';
@@ -28,7 +31,16 @@ class ProCard extends ConsumerWidget {
     final pro = ref.watch(isProProvider);
     final state = ref.watch(proProvider);
     final copy = t.pro;
-    final entitlement = state.entitlement;
+    final now = ref.watch(proClockProvider)();
+    final local = state.entitlement;
+    final account = ref.watch(accountProvider.select((s) => s.account));
+    // Pro de la cuenta cuando este teléfono no lo tiene por su tienda.
+    final fromAccount = pro && !(local?.activeAt(now) ?? false)
+        ? account?.pro
+        : null;
+    final plan = fromAccount?.plan ?? local?.plan;
+    final validUntil = fromAccount?.expiresAt ?? local?.validUntil;
+    final otherStore = fromAccount != null && !_isThisStore(fromAccount.store);
     final monthly = state.offerOf(ProPlan.monthly);
     final body = fr.type.bodyS.copyWith(color: c.tx2);
     return Padding(
@@ -54,8 +66,8 @@ class ProCard extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      pro && entitlement != null
-                          ? copy.activeTitle(plan: _planName(entitlement.plan))
+                      pro && plan != null
+                          ? copy.activeTitle(plan: _planName(plan))
                           : copy.title,
                       style: fr.type.title.copyWith(color: c.tx1),
                     ),
@@ -64,11 +76,17 @@ class ProCard extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                pro && entitlement != null
-                    ? copy.activeBody(
-                        date: MaterialLocalizations.of(context)
-                            .formatMediumDate(entitlement.validUntil),
-                      )
+                pro && validUntil != null
+                    ? [
+                        copy.activeBody(
+                          date: MaterialLocalizations.of(context)
+                              .formatMediumDate(validUntil),
+                        ),
+                        if (otherStore)
+                          _otherStore(fromAccount.store)
+                        else if (account != null)
+                          t.account.proOnAccount,
+                      ].join(' ')
                     : [
                         copy.cardBody,
                         if (monthly != null)
@@ -82,15 +100,15 @@ class ProCard extends ConsumerWidget {
                 runSpacing: 8,
                 children: pro
                     ? [
-                        FrButton.drawn(
-                          key: const Key('pro_manage'),
-                          label: copy.manage,
-                          variant: FrButtonVariant.secondary,
-                          size: FrButtonSize.small,
-                          onPressed: () => unawaited(
-                            ProLinks.open(ProLinks.manage(entitlement?.plan)),
+                        if (!otherStore)
+                          FrButton.drawn(
+                            key: const Key('pro_manage'),
+                            label: copy.manage,
+                            variant: FrButtonVariant.secondary,
+                            size: FrButtonSize.small,
+                            onPressed: () =>
+                                unawaited(ProLinks.open(ProLinks.manage(plan))),
                           ),
-                        ),
                       ]
                     : [
                         FrButton.drawn(
@@ -116,6 +134,20 @@ class ProCard extends ConsumerWidget {
       ),
     );
   }
+
+  static bool _isThisStore(ProStore store) =>
+      store == (Platform.isIOS ? ProStore.appStore : ProStore.play);
+
+  static String _otherStore(ProStore store) => switch (store) {
+    ProStore.appStore => t.account.proFromOtherStore(
+      store: t.account.storeNameApple,
+      where: t.account.whereApple,
+    ),
+    ProStore.play => t.account.proFromOtherStore(
+      store: t.account.storeNamePlay,
+      where: t.account.wherePlay,
+    ),
+  };
 
   static String _planName(ProPlan plan) => switch (plan) {
     ProPlan.monthly => t.pro.monthly,

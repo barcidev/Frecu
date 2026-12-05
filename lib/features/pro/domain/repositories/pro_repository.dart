@@ -2,9 +2,12 @@ import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/pro/domain/entities/pro_entitlement.dart';
 import 'package:frecu/features/pro/domain/entities/pro_offer.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
+import 'package:frecu/features/pro/domain/entities/store_purchase.dart';
 
 /// Suscripción a Frecu Pro por la tienda del teléfono (Google Play o App
-/// Store), sin cuenta ni servidor propio.
+/// Store). La tienda decide si este teléfono es Pro; con cuenta de Frecu,
+/// cada compra se manda además al servidor ([watchPurchases]) para que valga
+/// en todos los teléfonos de la cuenta.
 abstract interface class ProRepository {
   /// El derecho a Pro que conoce el teléfono, o nulo; empieza con el
   /// guardado y cambia con cada compra, renovación o restauración.
@@ -21,4 +24,10 @@ abstract interface class ProRepository {
   /// Pide a la tienda las compras de esta cuenta. Falla si la tienda no
   /// responde.
   Future<Result<void>> restore();
+
+  /// Cada compra, renovación o restauración de Pro que entrega la tienda.
+  Stream<StorePurchase> watchPurchases();
+
+  /// La última compra de Pro que vio este teléfono (guardada), o nula.
+  Future<StorePurchase?> lastPurchase();
 }

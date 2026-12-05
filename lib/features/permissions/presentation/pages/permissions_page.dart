@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
 import 'package:frecu/core/design/motion/fr_transitions.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/features/permissions/presentation/providers/onboarding_provider.dart';
+import 'package:frecu/features/permissions/presentation/widgets/account_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/name_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/permissions_step.dart';
 import 'package:frecu/features/permissions/presentation/widgets/welcome_step.dart';
@@ -22,7 +24,8 @@ enum OnboardingStep {
   permissions,
 }
 
-/// Recorrido de la primera vez: bienvenida, nombre y permisos.
+/// Recorrido de la primera vez: bienvenida, cuenta opcional (si la
+/// compilación ofrece Google o Apple), nombre y permisos.
 ///
 /// Los pasos viven en un [Navigator] propio: avanzar entra con la onda desde
 /// el dedo, y Atrás o el gesto de volver regresan un paso sin perder el
@@ -59,8 +62,14 @@ class _PermissionsPageState extends ConsumerState<PermissionsPage> {
 
   void _back() => unawaited(_steps.currentState?.maybePop());
 
-  Widget _welcome(BuildContext _) =>
-      WelcomeStep(onStart: () => _push(_nameStep));
+  Widget _welcome(BuildContext _) => WelcomeStep(
+    onStart: () => _push(
+      ref.read(accountProvidersProvider).isEmpty ? _nameStep : _account,
+    ),
+  );
+
+  Widget _account(BuildContext _) =>
+      AccountStep(onBack: _back, onDone: () => _push(_nameStep));
 
   Widget _nameStep(BuildContext _) => NameStep(
     controller: _name,

@@ -1,29 +1,52 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/core/design/fr_theme.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/core/design/widgets/fr_icon_button.dart';
 import 'package:frecu/core/design/widgets/fr_steps.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
+/// Pasos del recorrido. La cuenta solo está si la compilación ofrece
+/// entrar con Google o Apple.
+enum OnboardingStage {
+  /// Bienvenida.
+  welcome,
+
+  /// Cuenta opcional con Google o Apple.
+  account,
+
+  /// Nombre visible.
+  name,
+
+  /// Permisos.
+  permissions,
+}
+
 /// Línea superior del recorrido (`.topline`): Atrás si hay paso anterior, los
-/// pasos con el actual encendido y el contador «01 / 03».
-class OnboardingTopLine extends StatelessWidget {
-  /// Crea la línea del paso [step] (desde 0).
-  const OnboardingTopLine({required this.step, this.onBack, super.key});
+/// pasos con el actual encendido y el contador «01 / 03» (o «01 / 04» con el
+/// paso de la cuenta).
+class OnboardingTopLine extends ConsumerWidget {
+  /// Crea la línea del paso [stage].
+  const OnboardingTopLine({required this.stage, this.onBack, super.key});
 
-  /// Pasos del recorrido: bienvenida, nombre y permisos.
-  static const int stepCount = 3;
-
-  /// Paso actual, desde 0.
-  final int step;
+  /// Paso actual.
+  final OnboardingStage stage;
 
   /// Vuelve al paso anterior; sin él no hay botón Atrás.
   final VoidCallback? onBack;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final fr = context.fr;
     final onBack = this.onBack;
+    final withAccount = ref.watch(accountProvidersProvider).isNotEmpty;
+    final stages = [
+      for (final s in OnboardingStage.values)
+        if (s != OnboardingStage.account || withAccount) s,
+    ];
+    final stepCount = stages.length;
+    final step = stages.indexOf(stage).clamp(0, stepCount - 1);
     return Padding(
       padding: EdgeInsets.fromLTRB(onBack == null ? 22 : 10, 10, 22, 0),
       child: SizedBox(
@@ -54,6 +77,36 @@ class OnboardingTopLine extends StatelessWidget {
   }
 
   static String _twoDigits(int value) => value.toString().padLeft(2, '0');
+}
+
+/// Aviso sobre el título: una raya de señal y el texto en mayúsculas.
+class OnboardingKicker extends StatelessWidget {
+  /// Crea el aviso con [text].
+  const OnboardingKicker(this.text, {super.key});
+
+  /// Texto, que se muestra en mayúsculas.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final fr = context.fr;
+    return Row(
+      children: [
+        SizedBox(
+          width: 16,
+          height: 1,
+          child: ColoredBox(color: fr.colors.signalFg),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            text.toUpperCase(),
+            style: fr.type.label.copyWith(color: fr.colors.tx3),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Título y texto de un paso (`.h-screen` y `.p-screen`).

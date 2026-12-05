@@ -26,14 +26,14 @@ class WelcomeStep extends StatelessWidget {
     return FrScaffold(
       body: OnboardingScroll(
         children: [
-          const OnboardingTopLine(step: 0),
+          const OnboardingTopLine(stage: OnboardingStage.welcome),
           const SizedBox(height: meshHeight, child: WelcomeMesh()),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Kicker(copy.kicker),
+                OnboardingKicker(copy.kicker),
                 const SizedBox(height: 14),
                 Text(copy.title, style: onboardingTitleStyle(fr)),
                 const SizedBox(height: 14),
@@ -49,34 +49,6 @@ class WelcomeStep extends StatelessWidget {
         expand: true,
         onPressed: onStart,
       ),
-    );
-  }
-}
-
-/// Aviso sobre el título: una raya de señal y el texto en mayúsculas.
-class _Kicker extends StatelessWidget {
-  const _Kicker(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final fr = context.fr;
-    return Row(
-      children: [
-        SizedBox(
-          width: 16,
-          height: 1,
-          child: ColoredBox(color: fr.colors.signalFg),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            text.toUpperCase(),
-            style: fr.type.label.copyWith(color: fr.colors.tx3),
-          ),
-        ),
-      ],
     );
   }
 }

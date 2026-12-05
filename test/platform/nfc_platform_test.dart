@@ -99,14 +99,19 @@ void main() {
       }
     });
 
-    test('la capacidad de leer NFC (NDEF y etiquetas)', () {
+    test('la capacidad de leer NFC (solo TAG: App Store rechaza NDEF)', () {
       final entitlements = _read('ios/Runner/Runner.entitlements');
       expect(
         entitlements,
         contains('com.apple.developer.nfc.readersession.formats'),
       );
-      expect(entitlements, contains('<string>NDEF</string>'));
+      expect(entitlements, isNot(contains('<string>NDEF</string>')));
       expect(entitlements, contains('<string>TAG</string>'));
+    });
+
+    test('la capacidad de «Iniciar sesión con Apple»', () {
+      final entitlements = _read('ios/Runner/Runner.entitlements');
+      expect(entitlements, contains('com.apple.developer.applesignin'));
     });
   });
 }

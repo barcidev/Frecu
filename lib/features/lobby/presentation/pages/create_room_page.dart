@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/core/design/motion/fr_transitions.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
+import 'package:frecu/features/account/presentation/widgets/account_sign_in.dart';
 import 'package:frecu/features/lobby/presentation/extensions/display_name_extension.dart';
 import 'package:frecu/features/lobby/presentation/providers/discovery_provider.dart';
 import 'package:frecu/features/lobby/presentation/providers/new_room_provider.dart';
@@ -121,13 +123,30 @@ class _CreateRoomPageState extends ConsumerState<CreateRoomPage> {
         case RoomReach.local:
           _push(_createsNetwork ? _network : _guide);
         case RoomReach.internet:
-          if (_createsNetwork) {
-            unawaited(ref.read(localHotspotProvider.notifier).stop());
-          }
-          _toNewRoom();
+          unawaited(_toInternetRoom());
       }
     },
   );
+
+  /// Por internet, el anfitrión necesita cuenta: sin sesión se pide entrar
+  /// y, con «Ahora no», queda en la elección.
+  Future<void> _toInternetRoom() async {
+    final accounts = ref.read(accountProvidersProvider).isNotEmpty;
+    if (accounts && !ref.read(accountProvider).signedIn) {
+      final copy = t.account;
+      final signedIn = await AccountSignInSheet.show(
+        context,
+        kicker: copy.netKicker,
+        title: copy.netTitle,
+        message: copy.netBody,
+      );
+      if (!signedIn || !mounted) return;
+    }
+    if (_createsNetwork) {
+      unawaited(ref.read(localHotspotProvider.notifier).stop());
+    }
+    _toNewRoom();
+  }
 
   /// La red de la frecu que crea Frecu (Android).
   Widget _network(BuildContext _) => LocalNetworkStep(

@@ -55,7 +55,7 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _NetworkFailure value)?  network,TResult Function( _PermissionDeniedFailure value)?  permissionDenied,TResult Function( _RoomFullFailure value)?  roomFull,TResult Function( _InvalidAccessCodeFailure value)?  invalidAccessCode,TResult Function( _HostUnreachableFailure value)?  hostUnreachable,TResult Function( _VersionMismatchFailure value)?  versionMismatch,TResult Function( _AudioFailure value)?  audio,TResult Function( _HotspotFailure value)?  hotspot,TResult Function( _WifiJoinFailure value)?  wifiJoin,TResult Function( _NfcFailure value)?  nfc,TResult Function( _UnexpectedFailure value)?  unexpected,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _NetworkFailure value)?  network,TResult Function( _PermissionDeniedFailure value)?  permissionDenied,TResult Function( _RoomFullFailure value)?  roomFull,TResult Function( _InvalidAccessCodeFailure value)?  invalidAccessCode,TResult Function( _HostUnreachableFailure value)?  hostUnreachable,TResult Function( _VersionMismatchFailure value)?  versionMismatch,TResult Function( _AudioFailure value)?  audio,TResult Function( _HotspotFailure value)?  hotspot,TResult Function( _WifiJoinFailure value)?  wifiJoin,TResult Function( _NfcFailure value)?  nfc,TResult Function( _AccountFailure value)?  account,TResult Function( _UnexpectedFailure value)?  unexpected,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _NetworkFailure() when network != null:
@@ -68,7 +68,8 @@ return versionMismatch(_that);case _AudioFailure() when audio != null:
 return audio(_that);case _HotspotFailure() when hotspot != null:
 return hotspot(_that);case _WifiJoinFailure() when wifiJoin != null:
 return wifiJoin(_that);case _NfcFailure() when nfc != null:
-return nfc(_that);case _UnexpectedFailure() when unexpected != null:
+return nfc(_that);case _AccountFailure() when account != null:
+return account(_that);case _UnexpectedFailure() when unexpected != null:
 return unexpected(_that);case _:
   return orElse();
 
@@ -87,7 +88,7 @@ return unexpected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _NetworkFailure value)  network,required TResult Function( _PermissionDeniedFailure value)  permissionDenied,required TResult Function( _RoomFullFailure value)  roomFull,required TResult Function( _InvalidAccessCodeFailure value)  invalidAccessCode,required TResult Function( _HostUnreachableFailure value)  hostUnreachable,required TResult Function( _VersionMismatchFailure value)  versionMismatch,required TResult Function( _AudioFailure value)  audio,required TResult Function( _HotspotFailure value)  hotspot,required TResult Function( _WifiJoinFailure value)  wifiJoin,required TResult Function( _NfcFailure value)  nfc,required TResult Function( _UnexpectedFailure value)  unexpected,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _NetworkFailure value)  network,required TResult Function( _PermissionDeniedFailure value)  permissionDenied,required TResult Function( _RoomFullFailure value)  roomFull,required TResult Function( _InvalidAccessCodeFailure value)  invalidAccessCode,required TResult Function( _HostUnreachableFailure value)  hostUnreachable,required TResult Function( _VersionMismatchFailure value)  versionMismatch,required TResult Function( _AudioFailure value)  audio,required TResult Function( _HotspotFailure value)  hotspot,required TResult Function( _WifiJoinFailure value)  wifiJoin,required TResult Function( _NfcFailure value)  nfc,required TResult Function( _AccountFailure value)  account,required TResult Function( _UnexpectedFailure value)  unexpected,}){
 final _that = this;
 switch (_that) {
 case _NetworkFailure():
@@ -100,7 +101,8 @@ return versionMismatch(_that);case _AudioFailure():
 return audio(_that);case _HotspotFailure():
 return hotspot(_that);case _WifiJoinFailure():
 return wifiJoin(_that);case _NfcFailure():
-return nfc(_that);case _UnexpectedFailure():
+return nfc(_that);case _AccountFailure():
+return account(_that);case _UnexpectedFailure():
 return unexpected(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -115,7 +117,7 @@ return unexpected(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _NetworkFailure value)?  network,TResult? Function( _PermissionDeniedFailure value)?  permissionDenied,TResult? Function( _RoomFullFailure value)?  roomFull,TResult? Function( _InvalidAccessCodeFailure value)?  invalidAccessCode,TResult? Function( _HostUnreachableFailure value)?  hostUnreachable,TResult? Function( _VersionMismatchFailure value)?  versionMismatch,TResult? Function( _AudioFailure value)?  audio,TResult? Function( _HotspotFailure value)?  hotspot,TResult? Function( _WifiJoinFailure value)?  wifiJoin,TResult? Function( _NfcFailure value)?  nfc,TResult? Function( _UnexpectedFailure value)?  unexpected,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _NetworkFailure value)?  network,TResult? Function( _PermissionDeniedFailure value)?  permissionDenied,TResult? Function( _RoomFullFailure value)?  roomFull,TResult? Function( _InvalidAccessCodeFailure value)?  invalidAccessCode,TResult? Function( _HostUnreachableFailure value)?  hostUnreachable,TResult? Function( _VersionMismatchFailure value)?  versionMismatch,TResult? Function( _AudioFailure value)?  audio,TResult? Function( _HotspotFailure value)?  hotspot,TResult? Function( _WifiJoinFailure value)?  wifiJoin,TResult? Function( _NfcFailure value)?  nfc,TResult? Function( _AccountFailure value)?  account,TResult? Function( _UnexpectedFailure value)?  unexpected,}){
 final _that = this;
 switch (_that) {
 case _NetworkFailure() when network != null:
@@ -128,7 +130,8 @@ return versionMismatch(_that);case _AudioFailure() when audio != null:
 return audio(_that);case _HotspotFailure() when hotspot != null:
 return hotspot(_that);case _WifiJoinFailure() when wifiJoin != null:
 return wifiJoin(_that);case _NfcFailure() when nfc != null:
-return nfc(_that);case _UnexpectedFailure() when unexpected != null:
+return nfc(_that);case _AccountFailure() when account != null:
+return account(_that);case _UnexpectedFailure() when unexpected != null:
 return unexpected(_that);case _:
   return null;
 
@@ -146,7 +149,7 @@ return unexpected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? permission)?  permissionDenied,TResult Function()?  roomFull,TResult Function()?  invalidAccessCode,TResult Function()?  hostUnreachable,TResult Function()?  versionMismatch,TResult Function( String? message)?  audio,TResult Function( HotspotFailureReason reason)?  hotspot,TResult Function( WifiJoinFailureReason reason)?  wifiJoin,TResult Function( NfcFailureReason reason)?  nfc,TResult Function( String? message,  Object? error)?  unexpected,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? message)?  network,TResult Function( String? permission)?  permissionDenied,TResult Function()?  roomFull,TResult Function()?  invalidAccessCode,TResult Function()?  hostUnreachable,TResult Function()?  versionMismatch,TResult Function( String? message)?  audio,TResult Function( HotspotFailureReason reason)?  hotspot,TResult Function( WifiJoinFailureReason reason)?  wifiJoin,TResult Function( NfcFailureReason reason)?  nfc,TResult Function( AccountFailureReason reason,  String? hint)?  account,TResult Function( String? message,  Object? error)?  unexpected,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NetworkFailure() when network != null:
 return network(_that.message);case _PermissionDeniedFailure() when permissionDenied != null:
@@ -158,7 +161,8 @@ return versionMismatch();case _AudioFailure() when audio != null:
 return audio(_that.message);case _HotspotFailure() when hotspot != null:
 return hotspot(_that.reason);case _WifiJoinFailure() when wifiJoin != null:
 return wifiJoin(_that.reason);case _NfcFailure() when nfc != null:
-return nfc(_that.reason);case _UnexpectedFailure() when unexpected != null:
+return nfc(_that.reason);case _AccountFailure() when account != null:
+return account(_that.reason,_that.hint);case _UnexpectedFailure() when unexpected != null:
 return unexpected(_that.message,_that.error);case _:
   return orElse();
 
@@ -177,7 +181,7 @@ return unexpected(_that.message,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? permission)  permissionDenied,required TResult Function()  roomFull,required TResult Function()  invalidAccessCode,required TResult Function()  hostUnreachable,required TResult Function()  versionMismatch,required TResult Function( String? message)  audio,required TResult Function( HotspotFailureReason reason)  hotspot,required TResult Function( WifiJoinFailureReason reason)  wifiJoin,required TResult Function( NfcFailureReason reason)  nfc,required TResult Function( String? message,  Object? error)  unexpected,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? message)  network,required TResult Function( String? permission)  permissionDenied,required TResult Function()  roomFull,required TResult Function()  invalidAccessCode,required TResult Function()  hostUnreachable,required TResult Function()  versionMismatch,required TResult Function( String? message)  audio,required TResult Function( HotspotFailureReason reason)  hotspot,required TResult Function( WifiJoinFailureReason reason)  wifiJoin,required TResult Function( NfcFailureReason reason)  nfc,required TResult Function( AccountFailureReason reason,  String? hint)  account,required TResult Function( String? message,  Object? error)  unexpected,}) {final _that = this;
 switch (_that) {
 case _NetworkFailure():
 return network(_that.message);case _PermissionDeniedFailure():
@@ -189,7 +193,8 @@ return versionMismatch();case _AudioFailure():
 return audio(_that.message);case _HotspotFailure():
 return hotspot(_that.reason);case _WifiJoinFailure():
 return wifiJoin(_that.reason);case _NfcFailure():
-return nfc(_that.reason);case _UnexpectedFailure():
+return nfc(_that.reason);case _AccountFailure():
+return account(_that.reason,_that.hint);case _UnexpectedFailure():
 return unexpected(_that.message,_that.error);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -204,7 +209,7 @@ return unexpected(_that.message,_that.error);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? permission)?  permissionDenied,TResult? Function()?  roomFull,TResult? Function()?  invalidAccessCode,TResult? Function()?  hostUnreachable,TResult? Function()?  versionMismatch,TResult? Function( String? message)?  audio,TResult? Function( HotspotFailureReason reason)?  hotspot,TResult? Function( WifiJoinFailureReason reason)?  wifiJoin,TResult? Function( NfcFailureReason reason)?  nfc,TResult? Function( String? message,  Object? error)?  unexpected,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? message)?  network,TResult? Function( String? permission)?  permissionDenied,TResult? Function()?  roomFull,TResult? Function()?  invalidAccessCode,TResult? Function()?  hostUnreachable,TResult? Function()?  versionMismatch,TResult? Function( String? message)?  audio,TResult? Function( HotspotFailureReason reason)?  hotspot,TResult? Function( WifiJoinFailureReason reason)?  wifiJoin,TResult? Function( NfcFailureReason reason)?  nfc,TResult? Function( AccountFailureReason reason,  String? hint)?  account,TResult? Function( String? message,  Object? error)?  unexpected,}) {final _that = this;
 switch (_that) {
 case _NetworkFailure() when network != null:
 return network(_that.message);case _PermissionDeniedFailure() when permissionDenied != null:
@@ -216,7 +221,8 @@ return versionMismatch();case _AudioFailure() when audio != null:
 return audio(_that.message);case _HotspotFailure() when hotspot != null:
 return hotspot(_that.reason);case _WifiJoinFailure() when wifiJoin != null:
 return wifiJoin(_that.reason);case _NfcFailure() when nfc != null:
-return nfc(_that.reason);case _UnexpectedFailure() when unexpected != null:
+return nfc(_that.reason);case _AccountFailure() when account != null:
+return account(_that.reason,_that.hint);case _UnexpectedFailure() when unexpected != null:
 return unexpected(_that.message,_that.error);case _:
   return null;
 
@@ -743,6 +749,74 @@ class __$NfcFailureCopyWithImpl<$Res>
   return _then(_NfcFailure(
 null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as NfcFailureReason,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _AccountFailure implements Failure {
+  const _AccountFailure(this.reason, {this.hint});
+  
+
+ final  AccountFailureReason reason;
+ final  String? hint;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AccountFailureCopyWith<_AccountFailure> get copyWith => __$AccountFailureCopyWithImpl<_AccountFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountFailure&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hint, hint) || other.hint == hint));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,reason,hint);
+
+@override
+String toString() {
+  return 'Failure.account(reason: $reason, hint: $hint)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AccountFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory _$AccountFailureCopyWith(_AccountFailure value, $Res Function(_AccountFailure) _then) = __$AccountFailureCopyWithImpl;
+@useResult
+$Res call({
+ AccountFailureReason reason, String? hint
+});
+
+
+
+
+}
+/// @nodoc
+class __$AccountFailureCopyWithImpl<$Res>
+    implements _$AccountFailureCopyWith<$Res> {
+  __$AccountFailureCopyWithImpl(this._self, this._then);
+
+  final _AccountFailure _self;
+  final $Res Function(_AccountFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reason = null,Object? hint = freezed,}) {
+  return _then(_AccountFailure(
+null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as AccountFailureReason,hint: freezed == hint ? _self.hint : hint // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

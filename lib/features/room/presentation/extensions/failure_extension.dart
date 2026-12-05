@@ -18,6 +18,7 @@ extension FailureLocalization on Failure {
       hotspot: (_) => t.errors.hotspot,
       wifiJoin: (_) => t.errors.wifiJoin,
       nfc: (_) => t.errors.nfc,
+      account: (_, _) => t.errors.account,
       unexpected: (msg, _) => msg ?? t.errors.unexpected,
     );
   }

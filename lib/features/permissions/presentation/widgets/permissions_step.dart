@@ -66,7 +66,10 @@ class _PermissionsStepState extends ConsumerState<PermissionsStep> {
     return FrScaffold(
       body: OnboardingScroll(
         children: [
-          OnboardingTopLine(step: 2, onBack: widget.onBack),
+          OnboardingTopLine(
+            stage: OnboardingStage.permissions,
+            onBack: widget.onBack,
+          ),
           OnboardingHeading(title: copy.title, message: copy.description),
           _PermissionRows(state: state, onOpenSettings: _openSettings),
           const _CameraNote(),

@@ -1,0 +1,225 @@
+import 'dart:async';
+
+import 'package:frecu/core/error/failure.dart';
+import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/result/result.dart';
+import 'package:frecu/features/account/data/datasources/account_api_datasource.dart';
+import 'package:frecu/features/account/data/datasources/account_local_datasource.dart';
+import 'package:frecu/features/account/data/datasources/social_sign_in_datasource.dart';
+import 'package:frecu/features/account/domain/entities/account.dart';
+import 'package:frecu/features/account/domain/entities/auth_provider.dart';
+import 'package:frecu/features/account/domain/repositories/account_repository.dart';
+import 'package:frecu/features/pro/domain/entities/store_purchase.dart';
+
+/// Cuenta de Frecu: las hojas de Google y Apple, la API del punto de
+/// encuentro y la copia cifrada en el teléfono.
+class AccountRepositoryImpl implements AccountRepository {
+  /// Crea el repositorio y carga la cuenta guardada.
+  AccountRepositoryImpl({
+    required this._social,
+    required this._api,
+    required this._local,
+  }) {
+    unawaited(_start());
+  }
+
+  final SocialSignInDataSource _social;
+  final AccountApiDataSource _api;
+  final AccountLocalDataSource _local;
+
+  final StreamController<Account?> _controller =
+      StreamController<Account?>.broadcast();
+  Account? _account;
+  String? _session;
+  bool _loaded = false;
+  final Completer<void> _ready = Completer<void>();
+
+  Future<void> _start() async {
+    try {
+      _session = await _local.readSession();
+      _account = _session == null ? null : await _local.readAccount();
+    } on Object catch (e, st) {
+      AppLogger.w('Could not read the saved account', e, st);
+    }
+    _loaded = true;
+    _ready.complete();
+    _emit();
+  }
+
+  @override
+  List<AuthProvider> get providers =>
+      _api.isAvailable ? _social.providers : const [];
+
+  @override
+  Stream<Account?> watchAccount() async* {
+    if (_loaded) yield _account;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<String?> session() async {
+    await _ready.future;
+    return _session;
+  }
+
+  @override
+  Future<Result<Account>> signIn(AuthProvider provider) async {
+    if (!providers.contains(provider)) {
+      return const Result.failure(
+        Failure.account(AccountFailureReason.notConfigured),
+      );
+    }
+    final credential = await _social.signIn(provider);
+    final signedIn = switch (credential) {
+      FailureResult(:final failure) => Result<SignedIn>.failure(failure),
+      Success(data: GoogleCredential(:final idToken)) =>
+        await _api.signInGoogle(idToken),
+      Success(data: final AppleCredential apple) => await _api.signInApple(
+        identityToken: apple.identityToken,
+        authorizationCode: apple.authorizationCode,
+        givenName: apple.givenName,
+        familyName: apple.familyName,
+      ),
+    };
+    switch (signedIn) {
+      case FailureResult(:final failure):
+        return Result.failure(failure);
+      case Success(:final data):
+        await _ready.future;
+        _session = data.session;
+        await _save(data.account, session: data.session);
+        return Result.success(data.account);
+    }
+  }
+
+  @override
+  Future<Result<Account?>> refresh() async {
+    final session = await this.session();
+    if (session == null) return const Result.success(null);
+    final result = await _api.fetch(session);
+    switch (result) {
+      case Success(:final data):
+        if (_session != session) return Result.success(_account);
+        await _save(data);
+        return Result.success(data);
+      case FailureResult(:final failure):
+        if (_isNoSession(failure)) {
+          await _forget();
+          return const Result.success(null);
+        }
+        return Result.failure(failure);
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    await _ready.future;
+    await _forget();
+    await _social.signOut();
+  }
+
+  @override
+  Future<Result<void>> delete() async {
+    final session = await this.session();
+    if (session == null) return const Result.success(null);
+    final result = await _api.delete(session);
+    if (result case FailureResult(:final failure) when !_isNoSession(failure)) {
+      return Result.failure(failure);
+    }
+    await _forget();
+    await _social.signOut();
+    return const Result.success(null);
+  }
+
+  @override
+  Future<Result<Account>> linkPurchase(StorePurchase purchase) async {
+    final session = await this.session();
+    if (session == null) {
+      return const Result.failure(
+        Failure.account(AccountFailureReason.noSession),
+      );
+    }
+    final result = await _api.link(session, purchase);
+    switch (result) {
+      case Success(:final data):
+        if (_session == session) await _save(data);
+        return Result.success(data);
+      case FailureResult(:final failure):
+        if (_isNoSession(failure)) await _forget();
+        return Result.failure(failure);
+    }
+  }
+
+  static bool _isNoSession(Failure failure) => failure.maybeWhen(
+    account: (reason, _) => reason == AccountFailureReason.noSession,
+    orElse: () => false,
+  );
+
+  Future<void> _save(Account account, {String? session}) async {
+    _account = account;
+    _emit();
+    try {
+      if (session != null) {
+        await _local.write(session: session, account: account);
+      } else {
+        await _local.writeAccount(account);
+      }
+    } on Object catch (e, st) {
+      AppLogger.w('Could not save the account', e, st);
+    }
+  }
+
+  Future<void> _forget() async {
+    _session = null;
+    _account = null;
+    _emit();
+    try {
+      await _local.clear();
+    } on Object catch (e, st) {
+      AppLogger.w('Could not clear the saved account', e, st);
+    }
+  }
+
+  void _emit() {
+    if (!_controller.isClosed) _controller.add(_account);
+  }
+
+  /// Deja de emitir.
+  Future<void> dispose() => _controller.close();
+}
+
+/// Sin cuentas (compilación sin punto de encuentro, escritorio o pruebas).
+class UnavailableAccountRepository implements AccountRepository {
+  /// Crea el repositorio vacío.
+  const UnavailableAccountRepository();
+
+  static const Failure _notConfigured = Failure.account(
+    AccountFailureReason.notConfigured,
+  );
+
+  @override
+  List<AuthProvider> get providers => const [];
+
+  @override
+  Stream<Account?> watchAccount() => Stream.value(null);
+
+  @override
+  Future<Result<Account>> signIn(AuthProvider provider) async =>
+      const Result.failure(_notConfigured);
+
+  @override
+  Future<Result<Account?>> refresh() async => const Result.success(null);
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<Result<void>> delete() async => const Result.success(null);
+
+  @override
+  Future<Result<Account>> linkPurchase(StorePurchase purchase) async =>
+      const Result.failure(_notConfigured);
+
+  @override
+  Future<String?> session() async => null;
+}

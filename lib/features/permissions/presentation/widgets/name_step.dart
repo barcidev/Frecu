@@ -9,6 +9,8 @@ import 'package:frecu/core/design/widgets/fr_button.dart';
 import 'package:frecu/core/design/widgets/fr_field.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
 import 'package:frecu/core/design/widgets/signal_signature.dart';
+import 'package:frecu/features/account/domain/entities/auth_provider.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
 import 'package:frecu/features/permissions/presentation/widgets/onboarding_layout.dart';
 import 'package:frecu/features/settings/domain/entities/preferences.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
@@ -46,6 +48,9 @@ class NameStep extends ConsumerStatefulWidget {
 class _NameStepState extends ConsumerState<NameStep> {
   TextEditingController get _controller => widget.controller;
   bool _prefilled = false;
+
+  /// Con qué cuenta se llenó el nombre, para decirlo bajo el campo.
+  AuthProvider? _fromAccount;
   bool _saving = false;
   String? _saveError;
 
@@ -57,6 +62,13 @@ class _NameStepState extends ConsumerState<NameStep> {
       (_, next) => _prefill(next.value?.displayName),
       fireImmediately: true,
     );
+    // Sin nombre guardado, el de pila de la cuenta (si se entró con una).
+    final account = ref.read(accountProvider).account;
+    final firstName = account?.firstName;
+    if (account != null && firstName != null && _controller.text.isEmpty) {
+      _controller.text = Preferences.normalizeDisplayName(firstName) ?? '';
+      if (_controller.text.isNotEmpty) _fromAccount = account.provider;
+    }
     _controller.addListener(_onText);
   }
 
@@ -110,7 +122,7 @@ class _NameStepState extends ConsumerState<NameStep> {
     return FrScaffold(
       body: OnboardingScroll(
         children: [
-          OnboardingTopLine(step: 1, onBack: widget.onBack),
+          OnboardingTopLine(stage: OnboardingStage.name, onBack: widget.onBack),
           OnboardingHeading(title: copy.title, message: copy.message),
           _SignatureStage(controller: _controller),
           Padding(
@@ -119,7 +131,15 @@ class _NameStepState extends ConsumerState<NameStep> {
               label: copy.label,
               controller: _controller,
               hint: copy.hint,
-              help: copy.help,
+              help: switch (_fromAccount) {
+                null => copy.help,
+                AuthProvider.google => t.account.nameFromAccount(
+                  provider: t.account.providerGoogle,
+                ),
+                AuthProvider.apple => t.account.nameFromAccount(
+                  provider: t.account.providerApple,
+                ),
+              },
               error: _error,
               maxLength: Preferences.displayNameMaxLength,
               textInputAction: TextInputAction.done,

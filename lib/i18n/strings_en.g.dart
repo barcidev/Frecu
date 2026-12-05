@@ -52,6 +52,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$shareAudio$en shareAudio = _Translations$shareAudio$en._(_root);
 	@override late final _Translations$pro$en pro = _Translations$pro$en._(_root);
 	@override late final _Translations$ads$en ads = _Translations$ads$en._(_root);
+	@override late final _Translations$account$en account = _Translations$account$en._(_root);
 }
 
 // Path: app
@@ -229,6 +230,7 @@ class _Translations$errors$en extends Translations$errors$es {
 	@override String get hotspot => 'The room\'s network couldn\'t be created';
 	@override String get wifiJoin => 'Couldn\'t connect to the room\'s network';
 	@override String get nfc => 'Could not use NFC';
+	@override String get account => 'Couldn\'t use your account';
 	@override String get unexpected => 'Unexpected error';
 }
 
@@ -361,6 +363,77 @@ class _Translations$ads$en extends Translations$ads$es {
 	// Translations
 	@override String get beforeOpen => 'You\'ll see a short ad before it opens';
 	@override String get removeWithPro => 'Remove with Pro';
+}
+
+// Path: account
+class _Translations$account$en extends Translations$account$es {
+	_Translations$account$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get kicker => 'Optional';
+	@override String get stepTitle => 'Take your Frecu to any phone.';
+	@override String get stepLead => 'Nearby frecus work the same without an account. With one:';
+	@override String get proTitle => 'Your Pro follows you';
+	@override String get proBody => 'On iPhone and Android, even if you switch phones.';
+	@override String get internetTitle => 'Open frecus over the internet';
+	@override String get internetBody => 'To talk with your group even when they\'re far away.';
+	@override String get continueWithGoogle => 'Continue with Google';
+	@override String get continueWithApple => 'Continue with Apple';
+	@override String get notNow => 'Not now';
+	@override String get legal => 'We only keep your name, your email and your Pro.';
+	@override String get privacy => 'Privacy';
+	@override String get failedTitle => 'Couldn\'t sign in.';
+	@override String get failedBody => 'Try again or continue without an account.';
+	@override String get noInternetTitle => 'No internet.';
+	@override String get noInternetBody => 'You need a connection to sign in. Continue without an account and sign in later from Frecu Pro.';
+	@override String nameFromAccount({required Object provider}) => 'We took it from your ${provider} account. You can change it here or in Settings.';
+	@override String get providerGoogle => 'Google';
+	@override String get providerApple => 'Apple';
+	@override String get iphone => 'iPhone';
+	@override String get android => 'Android';
+	@override String get proChipTitle => 'Let your Pro follow you';
+	@override String get proChipBody => 'Sign in and it works on iPhone and Android';
+	@override String get signIn => 'Sign in';
+	@override String get change => 'Change';
+	@override String get proHere => 'Pro will be saved to this account';
+	@override String proSheetBody({required Object store}) => 'With your account, the subscription works on iPhone and Android, even if you switch phones. Without one, it stays only in ${store}.';
+	@override String get storeApple => 'your Apple account';
+	@override String get storePlay => 'Google Play';
+	@override String get netKicker => 'Over the internet';
+	@override String get netTitle => 'Sign in to open over the internet';
+	@override String get netBody => 'Internet frecus go through our server and need an account for the host. People who join don\'t need one.';
+	@override String get takenKicker => 'Frecu Pro';
+	@override String get takenTitle => 'This Pro belongs to another account';
+	@override String takenBody({required Object hint}) => 'This store\'s subscription is already on the Frecu account ${hint}. Sign in with that account to use it here.';
+	@override String get takenBodyNoHint => 'This store\'s subscription is already on another Frecu account. Sign in with that account to use it here.';
+	@override String get otherAccount => 'Sign in with another account';
+	@override String get understood => 'Got it';
+	@override String get section => 'Account';
+	@override String get signInRow => 'Sign in with your account';
+	@override String get signInRowBody => 'Optional · for Pro on all your phones and internet frecus';
+	@override String get signOut => 'Sign out';
+	@override String get signOutBody => 'Your Pro stays on the account; sign in again to use it.';
+	@override String get delete => 'Delete account';
+	@override String get deleteBody => 'Deletes your Frecu account and what we keep about you.';
+	@override String get deleteKicker => 'Delete account';
+	@override String get deleteTitle => 'Delete your Frecu account?';
+	@override String deleteSheetBody({required Object store}) => 'We delete your name, your email and the link to your Pro. This can\'t be undone. Your subscription isn\'t cancelled automatically: cancel it in ${store} so you aren\'t charged again.';
+	@override String get deleteConfirm => 'Delete my account';
+	@override String get cancel => 'Cancel';
+	@override String get deleted => 'We deleted your account';
+	@override String get deleteFailed => 'Couldn\'t delete the account. Check your connection and try again.';
+	@override String get signedIn => 'You signed in with your account';
+	@override String get signedOut => 'You signed out';
+	@override String get proLinked => 'Done: your account\'s Pro is active';
+	@override String get proOnAccount => 'Works on all your phones with this account.';
+	@override String proFromOtherStore({required Object store, required Object where}) => 'Bought on ${store}. To cancel it or change plans, go to ${where}.';
+	@override String get storeNameApple => 'the App Store';
+	@override String get storeNamePlay => 'Google Play';
+	@override String get whereApple => 'your Apple account on an iPhone';
+	@override String get wherePlay => 'Google Play on an Android phone';
+	@override String get signInSheetKicker => 'Frecu Pro';
 }
 
 // Path: lobby.nfc
@@ -1994,6 +2067,7 @@ extension on TranslationsEn {
 			'errors.hotspot' => 'The room\'s network couldn\'t be created',
 			'errors.wifiJoin' => 'Couldn\'t connect to the room\'s network',
 			'errors.nfc' => 'Could not use NFC',
+			'errors.account' => 'Couldn\'t use your account',
 			'errors.unexpected' => 'Unexpected error',
 			'splash.title' => 'frecu',
 			'splash.tagline' => 'Group voice. No internet.',
@@ -2013,9 +2087,9 @@ extension on TranslationsEn {
 			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Hold to send SOS',
 			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
-			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
 			'messages.sosSent' => 'SOS sent to your group',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
 			'messages.sendError' => 'Couldn\'t send: no connection to the host',
@@ -2126,6 +2200,68 @@ extension on TranslationsEn {
 			'pro.manage' => 'Manage subscription',
 			'ads.beforeOpen' => 'You\'ll see a short ad before it opens',
 			'ads.removeWithPro' => 'Remove with Pro',
+			'account.kicker' => 'Optional',
+			'account.stepTitle' => 'Take your Frecu to any phone.',
+			'account.stepLead' => 'Nearby frecus work the same without an account. With one:',
+			'account.proTitle' => 'Your Pro follows you',
+			'account.proBody' => 'On iPhone and Android, even if you switch phones.',
+			'account.internetTitle' => 'Open frecus over the internet',
+			'account.internetBody' => 'To talk with your group even when they\'re far away.',
+			'account.continueWithGoogle' => 'Continue with Google',
+			'account.continueWithApple' => 'Continue with Apple',
+			'account.notNow' => 'Not now',
+			'account.legal' => 'We only keep your name, your email and your Pro.',
+			'account.privacy' => 'Privacy',
+			'account.failedTitle' => 'Couldn\'t sign in.',
+			'account.failedBody' => 'Try again or continue without an account.',
+			'account.noInternetTitle' => 'No internet.',
+			'account.noInternetBody' => 'You need a connection to sign in. Continue without an account and sign in later from Frecu Pro.',
+			'account.nameFromAccount' => ({required Object provider}) => 'We took it from your ${provider} account. You can change it here or in Settings.',
+			'account.providerGoogle' => 'Google',
+			'account.providerApple' => 'Apple',
+			'account.iphone' => 'iPhone',
+			'account.android' => 'Android',
+			'account.proChipTitle' => 'Let your Pro follow you',
+			'account.proChipBody' => 'Sign in and it works on iPhone and Android',
+			'account.signIn' => 'Sign in',
+			'account.change' => 'Change',
+			'account.proHere' => 'Pro will be saved to this account',
+			'account.proSheetBody' => ({required Object store}) => 'With your account, the subscription works on iPhone and Android, even if you switch phones. Without one, it stays only in ${store}.',
+			'account.storeApple' => 'your Apple account',
+			'account.storePlay' => 'Google Play',
+			'account.netKicker' => 'Over the internet',
+			'account.netTitle' => 'Sign in to open over the internet',
+			'account.netBody' => 'Internet frecus go through our server and need an account for the host. People who join don\'t need one.',
+			'account.takenKicker' => 'Frecu Pro',
+			'account.takenTitle' => 'This Pro belongs to another account',
+			'account.takenBody' => ({required Object hint}) => 'This store\'s subscription is already on the Frecu account ${hint}. Sign in with that account to use it here.',
+			'account.takenBodyNoHint' => 'This store\'s subscription is already on another Frecu account. Sign in with that account to use it here.',
+			'account.otherAccount' => 'Sign in with another account',
+			'account.understood' => 'Got it',
+			'account.section' => 'Account',
+			'account.signInRow' => 'Sign in with your account',
+			'account.signInRowBody' => 'Optional · for Pro on all your phones and internet frecus',
+			'account.signOut' => 'Sign out',
+			'account.signOutBody' => 'Your Pro stays on the account; sign in again to use it.',
+			'account.delete' => 'Delete account',
+			'account.deleteBody' => 'Deletes your Frecu account and what we keep about you.',
+			'account.deleteKicker' => 'Delete account',
+			'account.deleteTitle' => 'Delete your Frecu account?',
+			'account.deleteSheetBody' => ({required Object store}) => 'We delete your name, your email and the link to your Pro. This can\'t be undone. Your subscription isn\'t cancelled automatically: cancel it in ${store} so you aren\'t charged again.',
+			'account.deleteConfirm' => 'Delete my account',
+			'account.cancel' => 'Cancel',
+			'account.deleted' => 'We deleted your account',
+			'account.deleteFailed' => 'Couldn\'t delete the account. Check your connection and try again.',
+			'account.signedIn' => 'You signed in with your account',
+			'account.signedOut' => 'You signed out',
+			'account.proLinked' => 'Done: your account\'s Pro is active',
+			'account.proOnAccount' => 'Works on all your phones with this account.',
+			'account.proFromOtherStore' => ({required Object store, required Object where}) => 'Bought on ${store}. To cancel it or change plans, go to ${where}.',
+			'account.storeNameApple' => 'the App Store',
+			'account.storeNamePlay' => 'Google Play',
+			'account.whereApple' => 'your Apple account on an iPhone',
+			'account.wherePlay' => 'Google Play on an Android phone',
+			'account.signInSheetKicker' => 'Frecu Pro',
 			_ => null,
 		};
 	}

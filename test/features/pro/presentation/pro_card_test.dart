@@ -12,6 +12,7 @@ import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/pro/domain/entities/pro_entitlement.dart';
 import 'package:frecu/features/pro/domain/entities/pro_offer.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
+import 'package:frecu/features/pro/domain/entities/store_purchase.dart';
 import 'package:frecu/features/pro/domain/repositories/pro_repository.dart';
 import 'package:frecu/features/pro/presentation/providers/pro_provider.dart';
 import 'package:frecu/features/pro/presentation/widgets/pro_card.dart';
@@ -49,6 +50,12 @@ class _FakeStore implements ProRepository {
         ? const Result.success(null)
         : const Result.failure(Failure.network());
   }
+
+  @override
+  Stream<StorePurchase> watchPurchases() => const Stream.empty();
+
+  @override
+  Future<StorePurchase?> lastPurchase() async => null;
 }
 
 final _now = DateTime(2026, 12, 4, 10);
