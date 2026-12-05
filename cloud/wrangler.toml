@@ -40,13 +40,15 @@ MIN_APP_VERSION = "1.0.0"
 ALLOW_DIAG = "0"
 # Cuentas (docs/cuentas.md). GOOGLE_CLIENT_IDS y APPLE_CLIENT_IDS: `aud`
 # aceptados, separados por coma. REQUIRE_HOST_ACCOUNT = "1": abrir una frecu
-# nueva por internet exige sesión (`X-Frecu-Session`).
-GOOGLE_CLIENT_IDS = ""
-APPLE_CLIENT_IDS = "app.frecu.movil"
+# nueva por internet exige sesión (`X-Frecu-Session`). En producción queda en
+# "0" hasta que la app con cuentas esté publicada en las dos tiendas: con "1",
+# la 1.0.0 (3) y anteriores ya no podrían abrir frecus por internet.
+GOOGLE_CLIENT_IDS = "996715374376-hrteut49lr3jobed0hrgluev50iv2m5a.apps.googleusercontent.com,996715374376-5688rhualooq3o7oj4dgi0pu43sob7b8.apps.googleusercontent.com"
+APPLE_CLIENT_IDS = "app.frecu.movil,app.frecu.movil.signin"
 APPLE_TEAM_ID = "44YB79XJL7"
 APPLE_BUNDLE_ID = "app.frecu.movil"
 ANDROID_PACKAGE = "app.frecu.movil"
-REQUIRE_HOST_ACCOUNT = "1"
+REQUIRE_HOST_ACCOUNT = "0"
 
 # Límite de `POST /rooms/<id>/turn` por IP: 10 por minuto (src/index.ts).
 # `namespace_id` es un entero propio de la cuenta, distinto por límite.
@@ -74,11 +76,11 @@ namespace_id = "1004"
 simple = { limit = 20, period = 60 }
 
 # Cuentas y compras de Frecu Pro (docs/cuentas.md). Crear con
-# `npx wrangler d1 create frecu-accounts` y PEGAR AQUÍ el database_id real.
+# `npx wrangler d1 create frecu-accounts` (creada el 2026-12-05).
 [[d1_databases]]
 binding = "DB"
 database_name = "frecu-accounts"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d0856e25-6a0d-4948-bacb-e2637a7ef9c3"
 migrations_dir = "migrations"
 
 [observability]
@@ -129,8 +131,8 @@ TURN_TTL_SECONDS = "3600"
 ANDROID_CERT_SHA256 = "C4:B3:CB:95:FC:53:08:90:8E:B6:B6:26:A7:78:AE:EA:76:68:CB:9A:C2:4F:28:A6:DB:7B:77:46:0B:E5:87:64"
 MIN_APP_VERSION = "1.0.0"
 ALLOW_DIAG = "1"
-GOOGLE_CLIENT_IDS = ""
-APPLE_CLIENT_IDS = "app.frecu.movil"
+GOOGLE_CLIENT_IDS = "996715374376-hrteut49lr3jobed0hrgluev50iv2m5a.apps.googleusercontent.com,996715374376-5688rhualooq3o7oj4dgi0pu43sob7b8.apps.googleusercontent.com"
+APPLE_CLIENT_IDS = "app.frecu.movil,app.frecu.movil.signin"
 APPLE_TEAM_ID = "44YB79XJL7"
 APPLE_BUNDLE_ID = "app.frecu.movil"
 ANDROID_PACKAGE = "app.frecu.movil"
@@ -157,11 +159,11 @@ namespace_id = "1004"
 simple = { limit = 20, period = 60 }
 
 # Base D1 propia de staging (`npx wrangler d1 create frecu-accounts-staging`);
-# PEGAR AQUÍ su database_id real.
+# creada el 2026-12-05.
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "frecu-accounts-staging"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "98283167-21fc-45f2-9c6b-1dd4059b225a"
 migrations_dir = "migrations"
 
 [env.staging.observability]

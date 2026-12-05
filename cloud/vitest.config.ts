@@ -14,6 +14,10 @@ export default defineConfig({
           // Las pruebas de salas abren frecus sin cuenta; test/accounts_host.test.ts
           // prueba el requisito con "1".
           REQUIRE_HOST_ACCOUNT: "0",
+          // Sin proveedores por defecto (prueban el 503 not_configured); las
+          // pruebas que los necesitan pasan su propio env.
+          GOOGLE_CLIENT_IDS: "",
+          APPLE_CLIENT_IDS: "",
           SESSION_SECRET: "secreto-de-sesion-de-prueba",
           // test/apply-migrations.ts las aplica a la D1 local de cada archivo.
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),

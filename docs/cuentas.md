@@ -122,7 +122,11 @@ Base de datos: `npx wrangler d1 create frecu-accounts`, copiar el `database_id` 
 `--dart-define` al compilar (además de `FRECU_CLOUD_URL`):
 
 - `GOOGLE_SERVER_CLIENT_ID`: cliente OAuth «Web» de Google Cloud (el `aud` de los tokens).
-- `GOOGLE_IOS_CLIENT_ID`: cliente OAuth «iOS» (su id invertido va como esquema de URL en `ios/Runner/Info.plist`).
+- `GOOGLE_IOS_CLIENT_ID`: cliente OAuth «iOS» (su id invertido va como esquema de URL, vía `ios/Flutter/GoogleSignIn.xcconfig`).
 - `APPLE_SERVICE_ID`: Services ID para Apple en Android.
 
 Sin `FRECU_CLOUD_URL` la app no ofrece cuentas. Sin los ids de un proveedor, ese botón no aparece.
+
+Los valores de producción (no son secretos: viajan dentro de la app) están en `config/produccion.json`. Compilar con `--dart-define-from-file=config/produccion.json`, por ejemplo `flutter build ipa --release --dart-define-from-file=config/produccion.json`. El id invertido del cliente iOS va en `ios/Flutter/GoogleSignIn.xcconfig`.
+
+Google Cloud (proyecto `frecu-516818`) tiene además clientes OAuth «Android» para `app.frecu.movil`, uno por huella SHA-1: firma de Play (actual, anterior y poscuántica), clave de subida y clave de depuración. No se configuran en ninguna parte: Google los usa para reconocer la app.

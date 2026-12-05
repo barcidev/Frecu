@@ -2,4 +2,4 @@
 // Credenciales): su id invertido es el esquema de URL al que vuelve la hoja
 // de Google (Info.plist → CFBundleURLTypes). El id normal va además en
 // --dart-define=GOOGLE_IOS_CLIENT_ID. Ver docs/cuentas.md.
-FRECU_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.PENDIENTE
+FRECU_GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.996715374376-5688rhualooq3o7oj4dgi0pu43sob7b8
