@@ -61,7 +61,7 @@ final class AccountRepositoryProvider
   }
 }
 
-String _$accountRepositoryHash() => r'5753072017b71ad55621a169a7648444593f5396';
+String _$accountRepositoryHash() => r'e88710e2028cb6ebcf85aecfeb4e64593364c49e';
 
 /// La cuenta de Frecu: entra, sale, la borra y vincula las compras de Pro de
 /// este teléfono mientras haya sesión.
@@ -102,7 +102,7 @@ final class AccountNotifierProvider
   }
 }
 
-String _$accountNotifierHash() => r'308d89be4209baeb62c90077352458f43897cb49';
+String _$accountNotifierHash() => r'c638166e64e8b98811541230b4d1cc90ff995c5e';
 
 /// La cuenta de Frecu: entra, sale, la borra y vincula las compras de Pro de
 /// este teléfono mientras haya sesión.

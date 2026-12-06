@@ -18,12 +18,19 @@ abstract interface class ProRepository {
   Future<Result<List<ProOffer>>> offers();
 
   /// Abre la hoja de compra de la tienda para [plan]. El resultado llega por
-  /// [watchEntitlement]; falla si no se pudo abrir.
-  Future<Result<void>> buy(ProPlan plan);
+  /// [watchEntitlement]; falla si no se pudo abrir. Con [accountToken] (el
+  /// UUID de la cuenta de Frecu con sesión), la compra queda ligada a esa
+  /// cuenta en la tienda (`appAccountToken` / `obfuscatedAccountId`).
+  Future<Result<void>> buy(ProPlan plan, {String? accountToken});
 
   /// Pide a la tienda las compras de esta cuenta. Falla si la tienda no
   /// responde.
   Future<Result<void>> restore();
+
+  /// Pide a la tienda, sin preguntar nada a la persona, las compras que ya
+  /// conoce; llegan por [watchPurchases]. Para ligar a la cuenta un Pro
+  /// comprado antes (o con una versión sin cuentas).
+  Future<void> syncPurchases();
 
   /// Cada compra, renovación o restauración de Pro que entrega la tienda.
   Stream<StorePurchase> watchPurchases();

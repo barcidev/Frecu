@@ -41,6 +41,11 @@ abstract class Account with _$Account {
     String? email,
     String? name,
     AccountPro? pro,
+
+    /// UUID que liga las compras a esta cuenta: va como `appAccountToken`
+    /// (App Store) y `obfuscatedAccountId` (Google Play) al comprar. Nulo en
+    /// la copia guardada por versiones anteriores, hasta leer la cuenta.
+    String? storeToken,
   }) = _Account;
 
   const Account._();

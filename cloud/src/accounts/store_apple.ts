@@ -61,14 +61,17 @@ export async function lookupAppleSubscription(
       console.warn(`App Store Server API respondió ${res.status}`);
       throw new ApiError("store_unavailable");
     }
-    return pickSubscription((await res.json()) as SubscriptionStatuses, key.bundleId);
+    const environment = base === APP_STORE_API ? "Production" : "Sandbox";
+    return { ...pickSubscription((await res.json()) as SubscriptionStatuses, key.bundleId), environment };
   }
   throw new ApiError("invalid_receipt");
 }
 
-function pickSubscription(body: SubscriptionStatuses, bundleId: string): StorePurchase {
+type AppleTransaction = Omit<StorePurchase, "environment">;
+
+function pickSubscription(body: SubscriptionStatuses, bundleId: string): AppleTransaction {
   if (body.bundleId !== bundleId) throw new ApiError("invalid_receipt");
-  let best: StorePurchase | undefined;
+  let best: AppleTransaction | undefined;
   for (const group of body.data ?? []) {
     for (const last of group.lastTransactions ?? []) {
       const purchase = parseTransaction(last.signedTransactionInfo, bundleId);
@@ -81,7 +84,7 @@ function pickSubscription(body: SubscriptionStatuses, bundleId: string): StorePu
   return best;
 }
 
-function parseTransaction(signed: unknown, bundleId: string): StorePurchase | undefined {
+function parseTransaction(signed: unknown, bundleId: string): AppleTransaction | undefined {
   if (typeof signed !== "string") return undefined;
   let info: Record<string, unknown>;
   try {
@@ -89,7 +92,7 @@ function parseTransaction(signed: unknown, bundleId: string): StorePurchase | un
   } catch {
     return undefined;
   }
-  const { productId, originalTransactionId, expiresDate, revocationDate } = info;
+  const { productId, originalTransactionId, expiresDate, revocationDate, appAccountToken } = info;
   if (info.bundleId !== bundleId || !isProProduct(productId)) return undefined;
   if (typeof originalTransactionId !== "string" || typeof expiresDate !== "number") return undefined;
   // Un reembolso corta el Pro en la fecha de revocación.
@@ -101,5 +104,8 @@ function parseTransaction(signed: unknown, bundleId: string): StorePurchase | un
     expiresAt,
     keys: [originalTransactionId],
     lookupId: originalTransactionId,
+    ...(typeof appAccountToken === "string" && appAccountToken.length > 0
+      ? { accountToken: appAccountToken.toLowerCase() }
+      : {}),
   };
 }

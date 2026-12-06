@@ -1,6 +1,7 @@
 /**
  * Rutas de cuentas (docs/cuentas.md): `/auth/google`, `/auth/apple`,
- * `/auth/apple/callback`, `/account` y `/pro/link`.
+ * `/auth/apple/callback`, `/auth/apple/notifications`, `/account` y
+ * `/pro/link`.
  */
 import { ipNetwork } from "../ip";
 import { ipOf } from "../room_auth";
@@ -9,26 +10,35 @@ import {
   exchangeAppleCode,
   revokeAppleToken,
   verifyAppleIdentityToken,
+  verifyAppleNotification,
 } from "./apple";
 import {
   type AccountRow,
+  accountWithPurchases,
+  type AppleTokenInput,
+  applyAndReadPurchases,
   deleteAccount,
-  type IdentityInput,
-  otherOwner,
+  deleteAppleAccount,
+  linkPurchase,
   type PurchaseRow,
-  purchasesOf,
-  savePurchase,
-  setAppleRefreshToken,
-  touchPurchasesByLookup,
-  updatePurchasesByLookup,
-  upsertAccount,
+  revokeAppleSessions,
+  setAppleEmailForwarding,
+  signInAccount,
+  touchPurchasesStatement,
+  updatePurchasesStatement,
 } from "./db";
 import { verifyGoogleIdToken } from "./google";
 import { ApiError, apiError, json } from "./http";
 import { type FetchFn, JwksUnavailable, JwtError } from "./jwt";
 import { openSecret, sealSecret } from "./secret_box";
-import { accountFromRequest, createSession, sessionsConfigured } from "./session";
-import { PRO_PLANS, isProProduct, type StorePurchase } from "./store";
+import {
+  accountFromRequest,
+  createSession,
+  sameEpoch,
+  sessionFromRequest,
+  sessionsConfigured,
+} from "./session";
+import { PRO_PLANS, isProProduct, storeAccountToken, type StorePurchase } from "./store";
 import { appleIapKey, lookupAppleSubscription } from "./store_apple";
 import { googlePlayAccount, lookupGoogleSubscription } from "./store_google";
 
@@ -46,19 +56,48 @@ export const DEFAULT_DEPS: AccountDeps = {
 /** Tope del cuerpo de una petición (JSON o formulario). */
 const MAX_BODY_BYTES = 16 * 1024;
 
-/** Espera mínima entre consultas a la tienda por un Pro vencido (`GET /account`). */
-export const PRO_RECHECK_MS = 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Espera mínima entre consultas a la tienda por un Pro recién vencido (`GET /account`). */
+export const PRO_RECHECK_MS = HOUR_MS;
+
+/**
+ * Cada cuánto se vuelve a confirmar con la tienda un Pro vigente: así un
+ * reembolso o una revocación lo quitan en un día como mucho.
+ */
+export const PRO_VERIFY_MS = DAY_MS;
+
+/** Compras que se vuelven a consultar como mucho en un `GET /account`. */
+export const MAX_RECHECKS = 2;
+
+/**
+ * Espera entre consultas a la tienda por [purchase]: un día si está vigente;
+ * si venció, cada vez más espaciadas (una hora los primeros dos días, un día
+ * hasta el mes, una semana hasta el año) y nunca más después de un año.
+ */
+export function recheckWait(purchase: PurchaseRow, now: number): number {
+  if (purchase.expires_at > now) return PRO_VERIFY_MS;
+  const expiredFor = now - purchase.expires_at;
+  if (expiredFor < 2 * DAY_MS) return PRO_RECHECK_MS;
+  if (expiredFor < 30 * DAY_MS) return DAY_MS;
+  if (expiredFor < 365 * DAY_MS) return 7 * DAY_MS;
+  return Number.POSITIVE_INFINITY;
+}
 
 type Handler = (request: Request, env: Env, deps: AccountDeps) => Promise<Response>;
 
 interface Endpoint {
   methods: Record<string, Handler>;
+  /** Sin `AUTH_LIMITER`: lo llama Apple, no la app (y va firmado). */
+  unlimited?: boolean;
 }
 
 const ENDPOINTS: Record<string, Endpoint> = {
   "auth/google": { methods: { POST: googleSignIn } },
   "auth/apple": { methods: { POST: appleSignIn } },
   "auth/apple/callback": { methods: { POST: appleCallback } },
+  "auth/apple/notifications": { methods: { POST: appleNotifications }, unlimited: true },
   account: { methods: { GET: getAccountRoute, DELETE: deleteAccountRoute } },
   "pro/link": { methods: { POST: linkPro } },
 };
@@ -74,7 +113,7 @@ export async function accountsRoute(
   if (endpoint === undefined) return undefined;
   const handler = ownValue(endpoint.methods, request.method);
   if (handler === undefined) return methodNotAllowed(Object.keys(endpoint.methods).join(", "));
-  if (!(await allowRate(env, request))) return apiError("rate_limited");
+  if (!endpoint.unlimited && !(await allowRate(env, request))) return apiError("rate_limited");
   try {
     return await handler(request, env, deps);
   } catch (e) {
@@ -85,17 +124,20 @@ export async function accountsRoute(
 
 // ── Inicio de sesión ─────────────────────────────────────────────────────
 
-/** `POST /auth/google` `{idToken}`. */
+/** `POST /auth/google` `{idToken, nonce?}`. */
 async function googleSignIn(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
   const clientIds = csv(env.GOOGLE_CLIENT_IDS);
   requireConfig(sessionsConfigured(env) && clientIds.length > 0);
   const body = await readJson(request);
   const idToken = requireString(body.idToken, 4096);
+  const nonce = optionalString(body.nonce, 256);
   const identity = await verifyToken(() => verifyGoogleIdToken(idToken, clientIds, deps.fetch, deps.now()));
-  return signedIn(env, deps, await upsertAccount(env.DB, identity, deps.now()));
+  await checkNonce(env, identity.nonce, nonce);
+  const { account, purchases } = await signInAccount(env.DB, identity, deps.now());
+  return signedIn(env, deps, account, purchases);
 }
 
-/** `POST /auth/apple` `{identityToken, authorizationCode?, givenName?, familyName?}`. */
+/** `POST /auth/apple` `{identityToken, authorizationCode?, givenName?, familyName?, nonce?}`. */
 async function appleSignIn(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
   const clientIds = csv(env.APPLE_CLIENT_IDS);
   requireConfig(sessionsConfigured(env) && clientIds.length > 0);
@@ -103,16 +145,38 @@ async function appleSignIn(request: Request, env: Env, deps: AccountDeps): Promi
   const identityToken = requireString(body.identityToken, 4096);
   const code = optionalString(body.authorizationCode, 1024);
   const name = joinName(optionalString(body.givenName, 100), optionalString(body.familyName, 100));
+  const nonce = optionalString(body.nonce, 256);
   const identity = await verifyToken(() =>
     verifyAppleIdentityToken(identityToken, clientIds, deps.fetch, deps.now()),
   );
-  const account = await upsertAccount(env.DB, { ...identity, name }, deps.now());
+  await checkNonce(env, identity.nonce, nonce);
   const refreshToken = await tryExchangeAppleCode(request, env, deps, identity.clientId, code);
-  if (refreshToken !== undefined) {
-    const sealed = await sealSecret(env.SESSION_SECRET!, refreshToken);
-    await setAppleRefreshToken(env.DB, account.id, sealed, identity.clientId, deps.now());
+  const appleToken: AppleTokenInput | undefined =
+    refreshToken === undefined
+      ? undefined
+      : { sealed: await sealSecret(env.SESSION_SECRET!, refreshToken), clientId: identity.clientId };
+  const { account, purchases } = await signInAccount(env.DB, { ...identity, name }, deps.now(), appleToken);
+  return signedIn(env, deps, account, purchases);
+}
+
+/**
+ * El `nonce` del token debe ser el SHA-256 (hex) del que manda la app. Un
+ * token sin `nonce` (versiones de la app anteriores) solo se acepta mientras
+ * `REQUIRE_SIGNIN_NONCE` no sea `"1"`.
+ */
+async function checkNonce(env: Env, claim: string | null, nonce: string | undefined): Promise<void> {
+  if (claim === null) {
+    if (env.REQUIRE_SIGNIN_NONCE?.trim() === "1") throw new ApiError("invalid_token");
+    return;
   }
-  return signedIn(env, deps, account);
+  if (nonce === undefined || (await sha256Hex(nonce)) !== claim.toLowerCase()) {
+    throw new ApiError("invalid_token");
+  }
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Canjea el código de Apple si hay clave; si falla, la sesión se crea igual. */
@@ -139,7 +203,7 @@ async function tryExchangeAppleCode(
 }
 
 /** Traduce los fallos de verificación a errores de la API. */
-async function verifyToken<T extends IdentityInput>(verify: () => Promise<T>): Promise<T> {
+async function verifyToken<T>(verify: () => Promise<T>): Promise<T> {
   try {
     return await verify();
   } catch (e) {
@@ -149,9 +213,14 @@ async function verifyToken<T extends IdentityInput>(verify: () => Promise<T>): P
   }
 }
 
-async function signedIn(env: Env, deps: AccountDeps, account: AccountRow): Promise<Response> {
-  const session = await createSession(env.SESSION_SECRET!, account.id, deps.now());
-  return json({ session, account: accountJson(account, await purchasesOf(env.DB, account.id), deps.now()) });
+async function signedIn(
+  env: Env,
+  deps: AccountDeps,
+  account: AccountRow,
+  purchases: readonly PurchaseRow[],
+): Promise<Response> {
+  const session = await createSession(env.SESSION_SECRET!, account.id, deps.now(), account.session_epoch);
+  return json({ session, account: await accountJson(account, purchases, deps.now()) });
 }
 
 /**
@@ -173,20 +242,57 @@ async function appleCallback(request: Request, env: Env): Promise<Response> {
   });
 }
 
+/**
+ * `POST /auth/apple/notifications`: notificaciones servidor a servidor de
+ * Sign in with Apple (`{"payload": "<JWT>"}`). `account-delete` borra la
+ * cuenta; `consent-revoked` cierra todas sus sesiones; `email-disabled` y
+ * `email-enabled` marcan si Apple reenvía al correo de relevo. Responde 200
+ * aunque la cuenta no exista (Apple no tiene que reintentar).
+ */
+async function appleNotifications(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
+  const clientIds = csv(env.APPLE_CLIENT_IDS);
+  requireConfig(env.DB !== undefined && clientIds.length > 0);
+  const body = await readJson(request);
+  const payload = requireString(body.payload, 8192);
+  const event = await verifyToken(() => verifyAppleNotification(payload, clientIds, deps.fetch, deps.now()));
+  if (event === undefined) return json({});
+  const now = deps.now();
+  let found: boolean;
+  switch (event.type) {
+    case "account-delete":
+      found = await deleteAppleAccount(env.DB, event.sub);
+      break;
+    case "consent-revoked":
+      found = await revokeAppleSessions(env.DB, event.sub, now);
+      break;
+    case "email-disabled":
+      found = await setAppleEmailForwarding(env.DB, event.sub, false, null, now);
+      break;
+    case "email-enabled":
+      found = await setAppleEmailForwarding(env.DB, event.sub, true, event.email, now);
+      break;
+  }
+  console.log(`Notificación de Apple ${event.type}: ${found ? "cuenta actualizada" : "sin cuenta"}`);
+  return json({});
+}
+
 // ── Cuenta ───────────────────────────────────────────────────────────────
 
 /**
- * `GET /account`: con renovación del Pro vencido antes de responder. Devuelve
- * además una sesión nueva (90 días más), que la app guarda en lugar de la vieja.
+ * `GET /account`: vuelve a confirmar con la tienda las compras que toca
+ * (`recheckWait`) antes de responder. Devuelve además una sesión nueva (90
+ * días más), que la app guarda en lugar de la vieja. La cuenta y sus compras
+ * se leen en una sola ida y vuelta.
  */
 async function getAccountRoute(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
-  const account = await requireSession(request, env, deps);
-  let purchases = await purchasesOf(env.DB, account.id);
-  if (await refreshExpiredPro(env, deps, account.id, purchases)) {
-    purchases = await purchasesOf(env.DB, account.id);
-  }
-  const session = await createSession(env.SESSION_SECRET!, account.id, deps.now());
-  return json({ session, account: accountJson(account, purchases, deps.now()) });
+  requireConfig(sessionsConfigured(env));
+  const claims = await sessionFromRequest(request, env, deps.now());
+  const found = claims && (await accountWithPurchases(env.DB, claims.accountId));
+  if (!claims || !found || !sameEpoch(claims, found.account)) throw new ApiError("no_session");
+  const { account } = found;
+  const purchases = await recheckPurchases(env, deps, account.id, found.purchases);
+  const session = await createSession(env.SESSION_SECRET!, account.id, deps.now(), account.session_epoch);
+  return json({ session, account: await accountJson(account, purchases, deps.now()) });
 }
 
 /** `DELETE /account`: revoca Apple si hay token y borra la cuenta con sus compras. */
@@ -231,14 +337,24 @@ async function linkPro(request: Request, env: Env, deps: AccountDeps): Promise<R
   if (!isProProduct(body.productId)) throw new ApiError("invalid_receipt");
   const purchase = await lookupFromBody(body, env, deps);
 
-  const owner = await otherOwner(env.DB, purchase.keys, account.id);
-  if (owner !== null) throw taken(owner);
-  const saved = await savePurchase(env.DB, account.id, purchase.keys, purchase, deps.now());
-  if (!saved) {
-    const racer = await otherOwner(env.DB, purchase.keys, account.id);
-    throw racer === null ? new ApiError("store_unavailable") : taken(racer);
+  // Comprada con otra cuenta de Frecu (appAccountToken / obfuscatedAccountId).
+  // Las compras sin ese dato (anteriores, o sin sesión al comprar) valen igual.
+  if (
+    purchase.accountToken !== undefined &&
+    purchase.accountToken !== (await storeAccountToken(account.provider, account.sub))
+  ) {
+    console.warn(`Compra de ${purchase.store} hecha con otra cuenta de Frecu`);
+    throw new ApiError("taken", { hint: null });
   }
-  return json({ account: accountJson(account, await purchasesOf(env.DB, account.id), deps.now()) });
+  if (purchase.environment === "Sandbox") {
+    // Se acepta (App Review compra en sandbox contra producción); queda
+    // marcada en D1 (`environment`) para auditar.
+    console.log(`Compra de prueba (Sandbox) ligada: ${purchase.store} ${purchase.productId}`);
+  }
+  const result = await linkPurchase(env.DB, account.id, purchase.keys, purchase, deps.now());
+  if (result.owner !== null) throw taken(result.owner);
+  if (!result.saved) throw new ApiError("store_unavailable");
+  return json({ account: await accountJson(account, result.purchases, deps.now()) });
 }
 
 async function lookupFromBody(
@@ -268,31 +384,46 @@ function taken(owner: AccountRow): ApiError {
 }
 
 /**
- * Si el Pro de más vencimiento ya venció, vuelve a consultar la tienda (como
- * mucho una vez por hora). `true` si cambió algo en D1.
+ * Vuelve a consultar la tienda por las compras que toca según `recheckWait`:
+ * las vigentes una vez al día (un reembolso o una revocación quita el Pro) y,
+ * la de vencimiento más lejano si ya venció, con esperas crecientes
+ * (renovaciones). Como mucho `MAX_RECHECKS`. Devuelve las compras al día.
  */
-async function refreshExpiredPro(
+async function recheckPurchases(
   env: Env,
   deps: AccountDeps,
   accountId: string,
-  purchases: readonly PurchaseRow[],
-): Promise<boolean> {
-  const best = bestPurchase(purchases);
+  purchases: PurchaseRow[],
+): Promise<PurchaseRow[]> {
   const now = deps.now();
-  if (best === undefined || best.expires_at > now || now - best.updated_at < PRO_RECHECK_MS) {
-    return false;
+  const best = bestPurchase(purchases);
+  const seen = new Set<string>();
+  const due: PurchaseRow[] = [];
+  for (const p of purchases) {
+    if (!isProProduct(p.product_id) || seen.has(p.lookup_id)) continue;
+    seen.add(p.lookup_id);
+    const relevant = p.expires_at > now || p === best;
+    if (relevant && now - p.updated_at >= recheckWait(p, now)) due.push(p);
+    if (due.length >= MAX_RECHECKS) break;
   }
-  try {
-    const fresh = await lookupStored(env, deps, best);
-    if (fresh === undefined) return false;
-    await updatePurchasesByLookup(env.DB, accountId, best.lookup_id, fresh, now);
-  } catch (e) {
-    if (!(e instanceof ApiError)) throw e;
-    if (e.code !== "invalid_receipt") return false;
-    // La tienda ya no la reconoce: se deja como estaba y se espera a la próxima.
-    await touchPurchasesByLookup(env.DB, accountId, best.lookup_id, now);
+  const statements: D1PreparedStatement[] = [];
+  for (const p of due) {
+    try {
+      const fresh = await lookupStored(env, deps, p);
+      if (fresh === undefined) continue;
+      if (fresh.expiresAt < p.expires_at && p.expires_at > now) {
+        console.log(`Pro de ${p.store} adelantado por la tienda (reembolso, revocación o pausa)`);
+      }
+      statements.push(updatePurchasesStatement(env.DB, accountId, p.lookup_id, fresh, now));
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      if (e.code !== "invalid_receipt") continue;
+      // La tienda ya no la reconoce: deja de dar Pro y se espera a la próxima.
+      statements.push(touchPurchasesStatement(env.DB, accountId, p.lookup_id, now, now));
+    }
   }
-  return true;
+  if (statements.length === 0) return purchases;
+  return applyAndReadPurchases(env.DB, accountId, statements);
 }
 
 async function lookupStored(
@@ -315,6 +446,8 @@ export interface AccountJson {
   provider: "google" | "apple";
   email: string | null;
   name: string | null;
+  /** UUID para `appAccountToken` (iOS) y `obfuscatedAccountId` (Play) al comprar. */
+  storeAccountToken: string;
   pro: {
     plan: "monthly" | "annual";
     store: "app_store" | "play";
@@ -323,17 +456,18 @@ export interface AccountJson {
   } | null;
 }
 
-export function accountJson(
+export async function accountJson(
   account: AccountRow,
   purchases: readonly PurchaseRow[],
   now: number,
-): AccountJson {
+): Promise<AccountJson> {
   const best = bestPurchase(purchases);
   return {
     id: account.id,
     provider: account.provider,
     email: account.email,
     name: account.name,
+    storeAccountToken: await storeAccountToken(account.provider, account.sub),
     pro:
       best === undefined
         ? null

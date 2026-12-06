@@ -17,6 +17,7 @@ abstract final class AccountJson {
       email: _text(json['email']),
       name: _text(json['name']),
       pro: _pro(json['pro']),
+      storeToken: _uuid(json['storeAccountToken']),
     );
   }
 
@@ -26,6 +27,7 @@ abstract final class AccountJson {
     'provider': account.provider.name,
     'email': account.email,
     'name': account.name,
+    'storeAccountToken': account.storeToken,
     'pro': switch (account.pro) {
       null => null,
       final pro => {
@@ -47,6 +49,16 @@ abstract final class AccountJson {
     final trimmed = value.trim();
     return trimmed.isEmpty ? null : trimmed;
   }
+
+  static final RegExp _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
+  /// Un UUID válido en minúsculas, o nulo (StoreKit exige un UUID).
+  static String? _uuid(Object? value) =>
+      value is String && _uuidPattern.hasMatch(value)
+      ? value.toLowerCase()
+      : null;
 
   static AccountPro? _pro(Object? json) {
     if (json is! Map<String, dynamic>) return null;

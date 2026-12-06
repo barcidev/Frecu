@@ -41,6 +41,10 @@ export interface VerifyOptions {
   audiences: readonly string[];
   fetch: FetchFn;
   now?: number;
+  /** Exigir `exp` (por defecto sí; las notificaciones de Apple no lo traen). */
+  requireExp?: boolean;
+  /** Exigir `sub` (por defecto sí; las notificaciones de Apple lo traen en `events`). */
+  requireSub?: boolean;
 }
 
 /** Los claims de [token] si la firma, `iss`, `aud` y `exp` son válidos; si no, lanza [JwtError]. */
@@ -74,13 +78,16 @@ function checkClaims(claims: JwtClaims, opts: VerifyOptions, now: number): void 
     throw new JwtError("aud inválido");
   }
   const nowS = Math.floor(now / 1000);
-  if (typeof claims.exp !== "number" || claims.exp + CLOCK_SKEW_S < nowS) {
+  const exp = claims.exp;
+  if (exp === undefined && opts.requireExp === false) {
+    // Sin vencimiento: lo cuida quien llama (p. ej. con `iat`).
+  } else if (typeof exp !== "number" || exp + CLOCK_SKEW_S < nowS) {
     throw new JwtError("vencido");
   }
   if (typeof claims.iat === "number" && claims.iat - CLOCK_SKEW_S > nowS) {
     throw new JwtError("iat en el futuro");
   }
-  if (typeof claims.sub !== "string" || claims.sub.length === 0) {
+  if (opts.requireSub !== false && (typeof claims.sub !== "string" || claims.sub.length === 0)) {
     throw new JwtError("sin sub");
   }
 }

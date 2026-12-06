@@ -34,7 +34,18 @@ class AccountRepositoryImpl implements AccountRepository {
   bool _loaded = false;
   final Completer<void> _ready = Completer<void>();
 
+  /// Vinculaciones en curso por clave ([_linkKey]): una compra que llega dos
+  /// veces seguidas (al abrir y al restaurar) se manda una sola vez.
+  final Map<String, Future<Result<Account>>> _linking = {};
+
   Future<void> _start() async {
+    try {
+      if (await _local.forgetIfReinstalled()) {
+        AppLogger.i('Fresh install: forgot the account left in the keychain');
+      }
+    } on Object catch (e, st) {
+      AppLogger.w('Could not check for a fresh install', e, st);
+    }
     try {
       _session = await _local.readSession();
       _account = _session == null ? null : await _local.readAccount();
@@ -76,14 +87,9 @@ class AccountRepositoryImpl implements AccountRepository {
     final credential = await _social.signIn(provider);
     final signedIn = switch (credential) {
       FailureResult(:final failure) => Result<SignedIn>.failure(failure),
-      Success(data: GoogleCredential(:final idToken)) =>
-        await _api.signInGoogle(idToken),
-      Success(data: final AppleCredential apple) => await _api.signInApple(
-        identityToken: apple.identityToken,
-        authorizationCode: apple.authorizationCode,
-        givenName: apple.givenName,
-        familyName: apple.familyName,
-      ),
+      Success(data: GoogleCredential(:final idToken, :final nonce)) =>
+        await _api.signInGoogle(idToken, nonce: nonce),
+      Success(data: final AppleCredential apple) => await _signInApple(apple),
     };
     switch (signedIn) {
       case FailureResult(:final failure):
@@ -94,6 +100,46 @@ class AccountRepositoryImpl implements AccountRepository {
         await _save(data.account, session: data.session);
         return Result.success(data.account);
     }
+  }
+
+  /// Entra con Apple. Apple entrega el nombre solo la primera vez: se guarda
+  /// en el teléfono hasta que el servidor responda, para no perderlo si esa
+  /// primera llamada falla, y se reenvía en el siguiente intento.
+  Future<Result<SignedIn>> _signInApple(AppleCredential apple) async {
+    var givenName = apple.givenName;
+    var familyName = apple.familyName;
+    try {
+      if (givenName != null || familyName != null) {
+        await _local.writePendingAppleName((
+          userIdentifier: apple.userIdentifier,
+          givenName: givenName,
+          familyName: familyName,
+        ));
+      } else {
+        final pending = await _local.readPendingAppleName();
+        if (pending != null && pending.userIdentifier == apple.userIdentifier) {
+          givenName = pending.givenName;
+          familyName = pending.familyName;
+        }
+      }
+    } on Object catch (e, st) {
+      AppLogger.w('Could not keep the Apple name', e, st);
+    }
+    final result = await _api.signInApple(
+      identityToken: apple.identityToken,
+      authorizationCode: apple.authorizationCode,
+      givenName: givenName,
+      familyName: familyName,
+      nonce: apple.nonce,
+    );
+    if (result is Success) {
+      try {
+        await _local.clearPendingAppleName();
+      } on Object catch (e, st) {
+        AppLogger.w('Could not clear the Apple name', e, st);
+      }
+    }
+    return result;
   }
 
   @override
@@ -142,21 +188,66 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<Result<Account>> linkPurchase(StorePurchase purchase) async {
     final session = await this.session();
-    if (session == null) {
+    final account = _account;
+    if (session == null || account == null) {
       return const Result.failure(
         Failure.account(AccountFailureReason.noSession),
       );
     }
+    // Ya vinculada a esta cuenta (en este u otro arranque): no se vuelve a
+    // mandar. El servidor sigue la compra por su cuenta (renovaciones,
+    // reembolsos) al leer la cuenta.
+    final key = _linkKey(account.id, purchase);
+    if (await _readLinked() == key) return Result.success(account);
+    final inFlight = _linking[key];
+    if (inFlight != null) return inFlight;
+    final future = _link(session, purchase, key);
+    _linking[key] = future;
+    try {
+      return await future;
+    } finally {
+      unawaited(_linking.remove(key));
+    }
+  }
+
+  Future<Result<Account>> _link(
+    String session,
+    StorePurchase purchase,
+    String key,
+  ) async {
     final result = await _api.link(session, purchase);
     switch (result) {
       case Success(:final data):
-        if (_session == session) await _save(data);
+        if (_session == session) {
+          await _save(data);
+          try {
+            await _local.writeLinkedPurchase(key);
+          } on Object catch (e, st) {
+            AppLogger.w('Could not remember the linked purchase', e, st);
+          }
+        }
         return Result.success(data);
       case FailureResult(:final failure):
         if (_isNoSession(failure) && _session == session) await _forget();
         return Result.failure(failure);
     }
   }
+
+  Future<String?> _readLinked() async {
+    try {
+      return await _local.readLinkedPurchase();
+    } on Object catch (e, st) {
+      AppLogger.w('Could not read the linked purchase', e, st);
+      return null;
+    }
+  }
+
+  /// `<cuenta>|<tienda>:<id de la compra>`.
+  static String _linkKey(String accountId, StorePurchase purchase) =>
+      '$accountId|${switch (purchase) {
+        AppStorePurchase(:final transactionId) => 'app_store:$transactionId',
+        PlayPurchase(:final purchaseToken) => 'play:$purchaseToken',
+      }}';
 
   static bool _isNoSession(Failure failure) => failure.maybeWhen(
     account: (reason, _) => reason == AccountFailureReason.noSession,

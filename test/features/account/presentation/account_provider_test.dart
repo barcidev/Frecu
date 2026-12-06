@@ -131,4 +131,66 @@ void main() {
     await _settle();
     expect(container.read(isProProvider), isFalse);
   });
+
+  group('auditoría antes de publicar (bloque C)', () {
+    test('C9: al entrar pide a la tienda las compras que ya conoce', () async {
+      final repo = FakeAccountRepository();
+      final store = FakeProStore();
+      final container = _container(repo, store);
+      await _settle();
+      await container.read(accountProvider.notifier).signIn(AuthProvider.apple);
+      await _settle();
+      expect(store.syncs, 1);
+      // Lo que entrega la tienda se vincula.
+      store.purchases.add(_purchase);
+      await _settle();
+      expect(repo.linked, [_purchase]);
+    });
+
+    test(
+      'C9: al abrir con sesión y sin compra guardada, sincroniza la tienda',
+      () async {
+        final repo = FakeAccountRepository(initial: googleAccount);
+        final store = FakeProStore();
+        _container(repo, store);
+        await _settle();
+        await _settle();
+        expect(store.syncs, 1);
+      },
+    );
+
+    test(
+      'C7: al abrir con compra guardada la vincula una vez y no sincroniza',
+      () async {
+        final repo = FakeAccountRepository(initial: googleAccount);
+        final store = FakeProStore()..last = _purchase;
+        _container(repo, store);
+        await _settle();
+        await _settle();
+        expect(repo.refreshes, 1);
+        expect(repo.linked, [_purchase]);
+        expect(store.syncs, 0);
+      },
+    );
+
+    test(
+      'C2: comprar con sesión pasa el token de la cuenta a la tienda',
+      () async {
+        const token = '1e3d7923-44a5-53ca-969e-da2f29fffec7';
+        final repo = FakeAccountRepository(
+          initial: googleAccount.copyWith(storeToken: token),
+        );
+        final store = FakeProStore();
+        final container = _container(repo, store);
+        await _settle();
+        await container.read(proProvider.notifier).buy(ProPlan.monthly);
+        expect(store.buys, [(ProPlan.monthly, token)]);
+
+        repo.account = null;
+        await _settle();
+        await container.read(proProvider.notifier).buy(ProPlan.annual);
+        expect(store.buys.last, (ProPlan.annual, null));
+      },
+    );
+  });
 }

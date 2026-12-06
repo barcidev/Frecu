@@ -2,9 +2,8 @@
  * Inicio de sesión con Apple: verificación del `identityToken`, canje del
  * `authorizationCode` por un token de actualización y su revocación.
  */
-import type { IdentityInput } from "./db";
-import { stringClaim } from "./google";
-import { type FetchFn, signEs256, verifyJwt } from "./jwt";
+import { stringClaim, type VerifiedIdentity } from "./google";
+import { type FetchFn, JwtError, signEs256, verifyJwt } from "./jwt";
 
 export const APPLE_ISSUER = "https://appleid.apple.com";
 export const APPLE_JWKS_URL = "https://appleid.apple.com/auth/keys";
@@ -14,7 +13,7 @@ export const APPLE_REVOKE_URL = "https://appleid.apple.com/auth/revoke";
 /** Vida del `client_secret` que firmamos para cada llamada (5 min). */
 const CLIENT_SECRET_TTL_S = 300;
 
-export interface AppleIdentity extends IdentityInput {
+export interface AppleIdentity extends VerifiedIdentity {
   /** El `aud` del token: bundle (iOS) o Services ID (Android). */
   clientId: string;
 }
@@ -40,8 +39,69 @@ export async function verifyAppleIdentityToken(
     sub: claims.sub as string,
     email: stringClaim(claims.email),
     name: null,
+    nonce: stringClaim(claims.nonce, 512),
     clientId: aud ?? clientIds[0],
   };
+}
+
+/** Tipos de notificación servidor a servidor de Sign in with Apple. */
+export type AppleEventType = "email-disabled" | "email-enabled" | "consent-revoked" | "account-delete";
+
+export interface AppleEvent {
+  type: AppleEventType;
+  sub: string;
+  email: string | null;
+}
+
+const APPLE_EVENT_TYPES: readonly string[] = [
+  "email-disabled",
+  "email-enabled",
+  "consent-revoked",
+  "account-delete",
+];
+
+/** Antigüedad máxima (`iat`) de una notificación de Apple que se acepta. */
+export const APPLE_EVENT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * El evento de una notificación servidor a servidor de Sign in with Apple
+ * (`{"payload": "<JWT>"}`): JWT firmado con las mismas claves que el
+ * `identityToken`, `aud` = nuestro bundle o Services ID y el evento en el
+ * claim `events` (JSON en texto). Lanza `JwtError` si no vale; `undefined`
+ * si es un tipo de evento que no conocemos.
+ */
+export async function verifyAppleNotification(
+  payload: string,
+  clientIds: readonly string[],
+  fetchFn: FetchFn,
+  now = Date.now(),
+): Promise<AppleEvent | undefined> {
+  const claims = await verifyJwt(payload, {
+    jwksUrl: APPLE_JWKS_URL,
+    // Los ejemplos de Apple muestran el emisor con y sin barra final.
+    issuers: [APPLE_ISSUER, `${APPLE_ISSUER}/`],
+    audiences: clientIds,
+    fetch: fetchFn,
+    now,
+    requireExp: false,
+    requireSub: false,
+  });
+  if (typeof claims.iat !== "number" || now - claims.iat * 1000 > APPLE_EVENT_MAX_AGE_MS) {
+    throw new JwtError("notificación vieja");
+  }
+  let events: unknown = claims.events;
+  if (typeof events === "string") {
+    try {
+      events = JSON.parse(events);
+    } catch {
+      throw new JwtError("events inválido");
+    }
+  }
+  if (typeof events !== "object" || events === null) throw new JwtError("sin events");
+  const { type, sub, email } = events as Record<string, unknown>;
+  if (typeof sub !== "string" || sub.length === 0) throw new JwtError("events sin sub");
+  if (typeof type !== "string" || !APPLE_EVENT_TYPES.includes(type)) return undefined;
+  return { type: type as AppleEventType, sub, email: stringClaim(email) };
 }
 
 export interface AppleSigninKey {

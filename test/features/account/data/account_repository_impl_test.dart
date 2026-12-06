@@ -12,6 +12,9 @@ import 'package:frecu/features/account/domain/entities/account.dart';
 import 'package:frecu/features/account/domain/entities/auth_provider.dart';
 import 'package:frecu/features/pro/domain/entities/pro_plan.dart';
 import 'package:frecu/features/pro/domain/entities/store_purchase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../account_fakes.dart';
 
@@ -43,11 +46,12 @@ class _FakeApi extends AccountApiDataSource {
   Completer<Result<Fetched>>? fetchGate;
   Result<void> deleted = const Result.success(null);
   Result<Account> linked = const Result.success(googleAccount);
+  Completer<Result<Account>>? linkGate;
   final calls = <String>[];
 
   @override
-  Future<Result<SignedIn>> signInGoogle(String idToken) async {
-    calls.add('google:$idToken');
+  Future<Result<SignedIn>> signInGoogle(String idToken, {String? nonce}) async {
+    calls.add(nonce == null ? 'google:$idToken' : 'google:$idToken:$nonce');
     return signedIn;
   }
 
@@ -57,8 +61,12 @@ class _FakeApi extends AccountApiDataSource {
     required String authorizationCode,
     String? givenName,
     String? familyName,
+    String? nonce,
   }) async {
-    calls.add('apple:$identityToken:$authorizationCode:$givenName');
+    calls.add(
+      'apple:$identityToken:$authorizationCode:$givenName'
+      '${nonce == null ? '' : ':$nonce'}',
+    );
     return signedIn;
   }
 
@@ -80,6 +88,8 @@ class _FakeApi extends AccountApiDataSource {
   @override
   Future<Result<Account>> link(String session, StorePurchase purchase) async {
     calls.add('link:$session');
+    final gate = linkGate;
+    if (gate != null) return gate.future;
     return linked;
   }
 }
@@ -259,5 +269,164 @@ void main() {
       ),
     );
     expect(await repository.watchAccount().first, withPro);
+  });
+
+  group('auditoría antes de publicar (bloque C)', () {
+    const play = StorePurchase.play(
+      productId: 'frecu_pro_annual',
+      purchaseToken: 't',
+    );
+
+    test('C4: manda al servidor el nonce en claro de Google y Apple', () async {
+      social.next = const Result.success(GoogleCredential('g', nonce: 'n1'));
+      final repository = repo();
+      await repository.signIn(AuthProvider.google);
+      social.next = const Result.success(
+        AppleCredential(
+          identityToken: 'id',
+          authorizationCode: 'c',
+          nonce: 'n2',
+        ),
+      );
+      await repository.signIn(AuthProvider.apple);
+      expect(api.calls, ['google:g:n1', 'apple:id:c:null:n2']);
+    });
+
+    test('C4: el hash del nonce es su SHA-256 en hex', () {
+      expect(
+        SignInNonce.hash('abc'),
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+      );
+      final nonce = SignInNonce.generate();
+      expect(nonce, matches(RegExp(r'^[A-Za-z0-9_-]{43}$')));
+      expect(SignInNonce.generate(), isNot(nonce));
+    });
+
+    test(
+      'C6: en una instalación nueva olvida la sesión que dejó el Keychain',
+      () async {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.empty();
+        final preferences = SharedPreferencesAsync();
+        store.values['account.session'] = 's-vieja';
+        store.values['account.data'] = '{"id":"acc_1","provider":"google"}';
+        AccountRepositoryImpl fresh() => AccountRepositoryImpl(
+          social: social,
+          api: api,
+          local: AccountLocalDataSource(store, preferences: preferences),
+        );
+        final first = fresh();
+        expect(await first.session(), isNull);
+        expect(store.values, isEmpty);
+        expect(
+          await preferences.getBool(AccountLocalDataSource.installedKey),
+          isTrue,
+        );
+
+        // Ya instalada: la sesión nueva sigue al volver a abrir.
+        await first.signIn(AuthProvider.google);
+        expect(await fresh().session(), 's-1');
+      },
+    );
+
+    test('C7: una compra ya vinculada no se vuelve a mandar', () async {
+      final repository = repo();
+      await repository.signIn(AuthProvider.google);
+      await repository.linkPurchase(play);
+      await repository.linkPurchase(play);
+      expect(api.calls.where((c) => c.startsWith('link:')), hasLength(1));
+      expect(store.values['account.linkedPurchase'], 'acc_1|play:t');
+
+      // Tampoco en el siguiente arranque.
+      final again = repo();
+      await again.watchAccount().firstWhere((a) => a != null);
+      await again.linkPurchase(play);
+      expect(api.calls.where((c) => c.startsWith('link:')), hasLength(1));
+    });
+
+    test(
+      'C7: dos avisos seguidos de la misma compra hacen una sola llamada',
+      () async {
+        final repository = repo();
+        await repository.signIn(AuthProvider.google);
+        api.linkGate = Completer();
+        final first = repository.linkPurchase(play);
+        final second = repository.linkPurchase(play);
+        await Future<void>.delayed(Duration.zero);
+        api.linkGate!.complete(const Result.success(googleAccount));
+        expect((await first).isSuccess, isTrue);
+        expect((await second).isSuccess, isTrue);
+        expect(api.calls.where((c) => c.startsWith('link:')), hasLength(1));
+      },
+    );
+
+    test(
+      'C7: si vincular falla, el siguiente intento vuelve a llamar',
+      () async {
+        final repository = repo();
+        await repository.signIn(AuthProvider.google);
+        api.linked = const Result.failure(
+          Failure.account(AccountFailureReason.network),
+        );
+        await repository.linkPurchase(play);
+        api.linked = const Result.success(googleAccount);
+        await repository.linkPurchase(play);
+        expect(api.calls.where((c) => c.startsWith('link:')), hasLength(2));
+        expect(store.values['account.linkedPurchase'], 'acc_1|play:t');
+      },
+    );
+
+    test(
+      'C10: guarda el nombre de Apple si la primera llamada falla',
+      () async {
+        social.next = const Result.success(
+          AppleCredential(
+            identityToken: 'id',
+            authorizationCode: 'c1',
+            givenName: 'Jorge',
+            familyName: 'Palacio',
+            userIdentifier: 'apple-1',
+          ),
+        );
+        api.signedIn = const Result.failure(
+          Failure.account(AccountFailureReason.network),
+        );
+        final repository = repo();
+        await repository.signIn(AuthProvider.apple);
+
+        // Apple ya no manda el nombre: se usa el guardado y luego se olvida.
+        social.next = const Result.success(
+          AppleCredential(
+            identityToken: 'id',
+            authorizationCode: 'c2',
+            userIdentifier: 'apple-1',
+          ),
+        );
+        api.signedIn = const Result.success((
+          session: 's-1',
+          account: googleAccount,
+        ));
+        await repository.signIn(AuthProvider.apple);
+        expect(api.calls, ['apple:id:c1:Jorge', 'apple:id:c2:Jorge']);
+        expect(store.values.containsKey('account.pendingAppleName'), isFalse);
+      },
+    );
+
+    test(
+      'C10: el nombre guardado de otra persona de Apple no se usa',
+      () async {
+        store.values['account.pendingAppleName'] =
+            '{"user":"apple-1","given":"Jorge","family":null}';
+        social.next = const Result.success(
+          AppleCredential(
+            identityToken: 'id',
+            authorizationCode: 'c',
+            userIdentifier: 'apple-2',
+          ),
+        );
+        await repo().signIn(AuthProvider.apple);
+        expect(api.calls, ['apple:id:c:null']);
+      },
+    );
   });
 }

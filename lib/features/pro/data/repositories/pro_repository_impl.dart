@@ -21,7 +21,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 ///   borra el derecho guardado.
 /// - **iOS:** StoreKit entrega solo cada renovación al abrir la app. Cada
 ///   compra o renovación vale su periodo más [ProEntitlement.grace] desde su
-///   fecha. Restaurar se deja al botón, porque en iOS puede pedir la cuenta.
+///   fecha. Al entrar con cuenta, [syncPurchases] lee las vigentes con
+///   StoreKit 2 (`Transaction.currentEntitlements`, sin pedir la cuenta).
 class ProRepositoryImpl implements ProRepository {
   /// Crea el repositorio y empieza a escuchar la tienda.
   ProRepositoryImpl({
@@ -115,15 +116,20 @@ class ProRepositoryImpl implements ProRepository {
   }
 
   @override
-  Future<Result<void>> buy(ProPlan plan) async {
+  Future<Result<void>> buy(ProPlan plan, {String? accountToken}) async {
     try {
       final response = await _store.queryProductDetails({plan.productId});
       final details = response.productDetails.firstOrNull;
       if (details == null) {
         return const Result.failure(Failure.network(message: 'no product'));
       }
+      // `applicationUserName` llega a la tienda como `appAccountToken`
+      // (StoreKit 2, debe ser un UUID) u `obfuscatedAccountId` (Play).
       final opened = await _store.buyNonConsumable(
-        purchaseParam: PurchaseParam(productDetails: details),
+        purchaseParam: PurchaseParam(
+          productDetails: details,
+          applicationUserName: accountToken,
+        ),
       );
       return opened
           ? const Result.success(null)
@@ -147,6 +153,20 @@ class ProRepositoryImpl implements ProRepository {
       return const Result.success(null);
     } on Object catch (e) {
       return Result.failure(Failure.network(message: '$e'));
+    }
+  }
+
+  @override
+  Future<void> syncPurchases() async {
+    // En Android Play ya se restaura en silencio al abrir y la prueba queda
+    // guardada ([lastPurchase]). En iOS, `in_app_purchase_storekit` usa
+    // StoreKit 2 por defecto: restaurar lee `Transaction.currentEntitlements`
+    // sin pedir la cuenta de Apple (con StoreKit 1 sí la pediría).
+    if (_android) return;
+    try {
+      if (await _store.isAvailable()) await _store.restorePurchases();
+    } on Object catch (e, st) {
+      AppLogger.w('Could not sync the store purchases', e, st);
     }
   }
 
@@ -259,8 +279,11 @@ class UnavailableProRepository implements ProRepository {
       const Result.failure(Failure.network(message: 'store'));
 
   @override
-  Future<Result<void>> buy(ProPlan plan) async =>
+  Future<Result<void>> buy(ProPlan plan, {String? accountToken}) async =>
       const Result.failure(Failure.network(message: 'store'));
+
+  @override
+  Future<void> syncPurchases() async {}
 
   @override
   Future<Result<void>> restore() async =>

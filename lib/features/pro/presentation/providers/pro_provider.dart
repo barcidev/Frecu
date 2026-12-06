@@ -104,9 +104,12 @@ class ProNotifier extends _$ProNotifier {
     }
   }
 
-  /// Abre la compra de [plan] en la tienda.
-  Future<ProOutcome> buy(ProPlan plan) =>
-      _busy(() => ref.read(proRepositoryProvider).buy(plan));
+  /// Abre la compra de [plan] en la tienda; con sesión, ligada a la cuenta.
+  Future<ProOutcome> buy(ProPlan plan) => _busy(
+    () => ref
+        .read(proRepositoryProvider)
+        .buy(plan, accountToken: ref.read(accountProvider).account?.storeToken),
+  );
 
   /// Restaura las compras de la cuenta de la tienda.
   Future<ProOutcome> restore() =>

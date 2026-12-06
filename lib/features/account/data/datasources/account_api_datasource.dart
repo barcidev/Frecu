@@ -46,18 +46,27 @@ class AccountApiDataSource {
   /// Si hay servidor de cuentas en esta compilación.
   bool get isAvailable => config.isEnabled;
 
-  /// Entra con el token de identidad de Google.
-  Future<Result<SignedIn>> signInGoogle(String idToken) async => _signedIn(
-    await _send('POST', '/auth/google', body: {'idToken': idToken}),
+  /// Entra con el token de identidad de Google y el [nonce] en claro con
+  /// que se pidió (el servidor lo compara con el del token).
+  Future<Result<SignedIn>> signInGoogle(
+    String idToken, {
+    String? nonce,
+  }) async => _signedIn(
+    await _send(
+      'POST',
+      '/auth/google',
+      body: {'idToken': idToken, 'nonce': ?nonce},
+    ),
   );
 
   /// Entra con la credencial de Apple. Los nombres solo llegan la primera
-  /// vez que la persona autoriza a Frecu.
+  /// vez que la persona autoriza a Frecu; [nonce] es el valor en claro.
   Future<Result<SignedIn>> signInApple({
     required String identityToken,
     required String authorizationCode,
     String? givenName,
     String? familyName,
+    String? nonce,
   }) async => _signedIn(
     await _send(
       'POST',
@@ -67,6 +76,7 @@ class AccountApiDataSource {
         'authorizationCode': authorizationCode,
         'givenName': ?givenName,
         'familyName': ?familyName,
+        'nonce': ?nonce,
       },
     ),
   );
