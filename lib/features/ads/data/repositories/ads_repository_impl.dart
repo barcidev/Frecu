@@ -30,8 +30,15 @@ class AdsRepositoryImpl implements AdsRepository {
 
   static const String _lastShownKey = 'ads.lastInterstitialAt';
 
+  /// AdMob da por válido un video cargado una hora; pasado esto se descarta.
+  static const Duration interstitialMaxAge = Duration(minutes: 55);
+
+  /// Si el SDK no avisa que el video se cerró, la app sigue igual.
+  static const Duration interstitialShowLimit = Duration(minutes: 2);
+
   Future<bool>? _prepared;
   InterstitialAd? _interstitial;
+  DateTime? _interstitialLoadedAt;
   Completer<InterstitialAd?>? _loading;
 
   @override
@@ -101,6 +108,7 @@ class AdsRepositoryImpl implements AdsRepository {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             _interstitial = ad;
+            _interstitialLoadedAt = _clock();
             _loading = null;
             loading.complete(ad);
           },
@@ -120,6 +128,7 @@ class AdsRepositoryImpl implements AdsRepository {
 
   @override
   Future<bool> showInterstitial({required Duration timeout}) async {
+    _dropStaleInterstitial();
     var ad = _interstitial;
     if (ad == null) {
       unawaited(preloadInterstitial());
@@ -147,9 +156,55 @@ class AdsRepositoryImpl implements AdsRepository {
       AppLogger.w('Interstitial failed to show', e, st);
       return false;
     }
-    final shown = await closed.future;
+    final shown = await closed.future.timeout(
+      interstitialShowLimit,
+      onTimeout: () {
+        AppLogger.w('Interstitial never reported closing');
+        return false;
+      },
+    );
     if (shown) await _remember(_clock());
     return shown;
+  }
+
+  /// Descarta el video precargado si ya venció.
+  void _dropStaleInterstitial() {
+    final loadedAt = _interstitialLoadedAt;
+    final ad = _interstitial;
+    if (ad == null || loadedAt == null) return;
+    if (_clock().difference(loadedAt) < interstitialMaxAge) return;
+    _interstitial = null;
+    _interstitialLoadedAt = null;
+    unawaited(ad.dispose());
+  }
+
+  @override
+  Future<bool> privacyOptionsRequired() async {
+    final prepared = _prepared;
+    if (!_config.isEnabled || prepared == null) return false;
+    try {
+      if (!await prepared) return false;
+      return await ConsentInformation.instance
+              .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+    } on Object catch (e, st) {
+      AppLogger.w('Could not read the ad privacy options', e, st);
+      return false;
+    }
+  }
+
+  @override
+  Future<void> showPrivacyOptions() async {
+    final dismissed = Completer<void>();
+    try {
+      await ConsentForm.showPrivacyOptionsForm((error) {
+        if (error != null) AppLogger.w('Privacy options: ${error.message}');
+        if (!dismissed.isCompleted) dismissed.complete();
+      });
+      await dismissed.future;
+    } on Object catch (e, st) {
+      AppLogger.w('Could not show the ad privacy options', e, st);
+    }
   }
 
   Future<void> _remember(DateTime at) async {
@@ -195,4 +250,10 @@ class NoAdsRepository implements AdsRepository {
 
   @override
   Future<DateTime?> lastInterstitialAt() async => null;
+
+  @override
+  Future<bool> privacyOptionsRequired() async => false;
+
+  @override
+  Future<void> showPrivacyOptions() async {}
 }

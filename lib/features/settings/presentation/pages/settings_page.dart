@@ -15,6 +15,7 @@ import 'package:frecu/core/design/widgets/fr_toast.dart';
 import 'package:frecu/core/design/widgets/fr_toggle.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/account/presentation/widgets/account_settings_group.dart';
+import 'package:frecu/features/ads/presentation/providers/ads_provider.dart';
 import 'package:frecu/features/pro/presentation/widgets/pro_card.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/settings/domain/entities/locale_preference.dart';
@@ -280,6 +281,14 @@ class _GeneralGroup extends ConsumerWidget {
           ),
         ),
         const PermissionsRow(),
+        if (ref.watch(adsPrivacyOptionsRequiredProvider).value ?? false)
+          SettingsRow(
+            key: const Key('settings_ads_privacy'),
+            title: t.settings.adsPrivacy.title,
+            subtitle: t.settings.adsPrivacy.subtitle,
+            onPressed: () =>
+                unawaited(ref.read(adsRepositoryProvider).showPrivacyOptions()),
+          ),
         SettingsRow(
           title: t.settings.hotspotGuide,
           onPressed: () =>

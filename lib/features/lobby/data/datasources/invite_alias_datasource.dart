@@ -62,11 +62,7 @@ class InviteAliasDataSource implements InviteAliasLookup {
       final request = await client
           .getUrl(config.aliasInfo(alias))
           .timeout(timeout);
-      request.headers.set(
-        appVersionHeader,
-        version,
-        preserveHeaderCase: true,
-      );
+      request.headers.set(appVersionHeader, version, preserveHeaderCase: true);
       final response = await request.close().timeout(timeout);
       final statusFailure = _failureForStatus(response.statusCode, version);
       if (statusFailure != null) return Result.failure(statusFailure);

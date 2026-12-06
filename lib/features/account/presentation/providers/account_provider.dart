@@ -108,9 +108,11 @@ class AccountNotifier extends _$AccountNotifier {
   }
 
   /// Entra con [provider]. Devuelve la falla (`cancelled` si la persona
-  /// cerró la hoja) o nula si entró.
+  /// cerró la hoja o ya había un intento en curso) o nula si entró.
   Future<Failure?> signIn(AuthProvider provider) async {
-    if (state.signingIn != null) return null;
+    if (state.signingIn != null) {
+      return const Failure.account(AccountFailureReason.cancelled);
+    }
     _update((s) => s.copyWith(signingIn: provider));
     final result = await ref.read(accountRepositoryProvider).signIn(provider);
     _update((s) => s.copyWith(signingIn: null));
@@ -121,6 +123,12 @@ class AccountNotifier extends _$AccountNotifier {
       case FailureResult(:final failure):
         return failure;
     }
+  }
+
+  /// El servidor rechazó la sesión guardada: vuelve a leer la cuenta, que la
+  /// olvida si de verdad ya no vale.
+  Future<void> sessionRejected() async {
+    await ref.read(accountRepositoryProvider).refresh();
   }
 
   /// Sale de la cuenta en este teléfono.

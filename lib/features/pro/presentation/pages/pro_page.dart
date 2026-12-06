@@ -71,12 +71,6 @@ class _ProPageState extends ConsumerState<ProPage> {
         unawaited(context.router.maybePop());
       }
     });
-    // La compra de esta tienda ya es de otra cuenta de Frecu: se avisa.
-    ref.listen<String?>(accountProvider.select((s) => s.takenBy), (_, hint) {
-      if (hint == null) return;
-      ref.read(accountProvider.notifier).dismissTaken();
-      unawaited(AccountTakenSheet.show(context, hint));
-    });
     final fr = context.fr;
     final state = ref.watch(proProvider);
     final copy = t.pro;

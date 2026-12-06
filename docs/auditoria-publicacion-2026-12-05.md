@@ -38,6 +38,16 @@ Rama `feat/cuentas-google-apple` (1.0.0+4). Cinco revisiones independientes (seg
 | A18 | Baja | El interstitial puede colgar «Abrir frecu» y no caduca a la hora | `ads_repository_impl.dart:142-150` | Plazo y caducidad |
 | A19 | Baja | Pantalla de arranque de iOS con el marcador de Flutter | `LaunchImage.imageset` | Logo o quitar la imagen |
 
+### Estado del bloque A (2026-12-06)
+
+Corregido en la rama, con pruebas, salvo lo que se anota:
+
+- A1: límite de `/turn` por red (IPv4 o /64) y cuota por sala de (miembros + 1) × 6 credenciales por hora. El TTL sigue en 1 h porque la app y el invitado web renuevan cada 50 min; para bajarlo hay que cambiar antes las dos. Contra muchas salas propias solo protegen los límites por red y `REQUIRE_HOST_ACCOUNT=1`.
+- A7: `allowedOrigins` listo; el tope de 64 KB por mensaje aún se mira después de recibirlo entero.
+- A8: la pausa ahora se aplica en el `join` (cierre `4029`) y no con 429 en el upgrade. Quien vuelve con el `peerId` y `sessionToken` de un `welcome` anterior la salta.
+- A19: se quitó la imagen de arranque vacía (era transparente); la pantalla de arranque queda en el fondo oscuro.
+- Los arreglos del Worker (A1, A3, A8) no están desplegados.
+
 ## B. Antes de enviar: consolas, web y legal
 
 - Desplegar `web/` (política con la sección `#cuenta`).

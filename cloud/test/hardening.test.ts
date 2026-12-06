@@ -3,7 +3,21 @@ import { runInDurableObject } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import workerHandler from "../src/index";
 import { randomAlias } from "../src/alias";
-import { LOCKOUT_CODE, ROOM_REJECT_LIMIT, sha256Hex, timingSafeHexEqual } from "../src/room";
+import {
+  LOCKOUT_CODE,
+  ROOM_NETWORK_REJECT_LIMIT,
+  ROOM_REJECT_LIMIT,
+  sha256Hex,
+  timingSafeHexEqual,
+} from "../src/room";
+import {
+  MAX_REJECT_NETWORKS,
+  ROOM_LOCKOUT_MS,
+  ROOM_REJECT_WINDOW_MS,
+  nextNetworkLockouts,
+  welcomeSeat,
+  type GuestLockout,
+} from "../src/room_auth";
 import { TURN_API, turnCredentials } from "../src/turn";
 
 const BASE = "https://frecu.test";
@@ -186,33 +200,169 @@ describe("AC3: hash de prefijo IPv6 /64 y bloqueo por rechazos en sala", () => {
     expect(o1.k).toBe((await sha256Hex("6:2001:db8:cafe:1")).slice(0, 16));
   });
 
-  it("AC3: 15 rechazos de no admitidos en 60 s pausan /guest (429 Retry-After) y join pendiente (4029)", async () => {
+  it("AC3: 15 rechazos desde redes distintas en 60 s pausan la sala: el join nuevo y el pendiente reciben 4029", async () => {
     const id = newRoomId();
     const host = await openHost(id, "s1", 1);
     const pendingRes = await wsFetch(`/rooms/${id}/guest`);
     expect(pendingRes.status).toBe(101);
     const pending = new TestSocket(pendingRes.webSocket!);
 
-    for (let i = 0; i < ROOM_REJECT_LIMIT; i++) {
-      const res = await wsFetch(`/rooms/${id}/guest`);
-      expect(res.status).toBe(101);
-      const g = new TestSocket(res.webSocket!);
-      g.send(JOIN);
-      const open = await host.nextJson();
-      await host.nextJson();
-      host.send({ t: "close", c: open.c });
-      await g.waitClosed();
-    }
+    for (let i = 0; i < ROOM_REJECT_LIMIT; i++) await rejectFrom(host, id, newIp());
     await new Promise((r) => setTimeout(r, 30));
 
-    const blocked = await wsFetch(`/rooms/${id}/guest`);
-    expect(blocked.status).toBe(429);
-    const retry = Number(blocked.headers.get("Retry-After"));
-    expect(retry).toBeGreaterThanOrEqual(1);
-    expect(retry).toBeLessThanOrEqual(30);
+    // El upgrade pasa: la pausa se mira en el join, donde se sabe si vuelve.
+    const lateRes = await wsFetch(`/rooms/${id}/guest`);
+    expect(lateRes.status).toBe(101);
+    const late = new TestSocket(lateRes.webSocket!);
+    late.send(JOIN);
+    expect((await late.waitClosed()).code).toBe(LOCKOUT_CODE);
 
     pending.send(JOIN);
     expect((await pending.waitClosed()).code).toBe(LOCKOUT_CODE);
+    expect(host.messages).toEqual([]);
+  });
+});
+
+/** Un invitado desde [ip] envía su join y el anfitrión lo cierra sin admitirlo. */
+async function rejectFrom(host: TestSocket, id: string, ip: string): Promise<void> {
+  const res = await wsFetch(`/rooms/${id}/guest`, { "CF-Connecting-IP": ip });
+  expect(res.status).toBe(101);
+  const g = new TestSocket(res.webSocket!);
+  g.send(JOIN);
+  const open = await host.nextJson();
+  expect(open.t).toBe("open");
+  await host.nextJson();
+  host.send({ t: "close", c: open.c });
+  await g.waitClosed();
+}
+
+/** Un invitado desde [ip] envía [join]; devuelve el socket y, si llegó al anfitrión, su `c`. */
+async function joinFrom(
+  host: TestSocket,
+  id: string,
+  ip: string,
+  join: string | object = JOIN,
+): Promise<{ guest: TestSocket; c?: string }> {
+  const res = await wsFetch(`/rooms/${id}/guest`, { "CF-Connecting-IP": ip });
+  expect(res.status).toBe(101);
+  const guest = new TestSocket(res.webSocket!);
+  guest.send(join);
+  const deadline = Date.now() + 2000;
+  while (guest.closed === undefined && host.messages.length < 2) {
+    if (Date.now() > deadline) throw new Error("Se esperaba open o cierre");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  if (host.messages.length < 2) return { guest };
+  const open = await host.nextJson();
+  expect(open.t).toBe("open");
+  await host.nextJson();
+  return { guest, c: open.c as string };
+}
+
+describe("A8: pausa por red y regreso con sessionToken", () => {
+  const TOKEN = "0123456789abcdef0123456789abcdef";
+
+  it("A8: 5 rechazos desde una red pausan solo esa red; otra red sigue entrando y la sala no se pausa", async () => {
+    const id = newRoomId();
+    const host = await openHost(id, "s1", 1);
+    const attacker = "2001:db8:bad:1";
+    for (let i = 0; i < ROOM_NETWORK_REJECT_LIMIT; i++) await rejectFrom(host, id, `${attacker}::${i + 1}`);
+
+    // Ya pausada, su red no llega al anfitrión ni suma rechazos a la sala.
+    for (let i = 0; i < ROOM_REJECT_LIMIT; i++) {
+      const { guest, c } = await joinFrom(host, id, `${attacker}::${100 + i}`);
+      expect(c).toBeUndefined();
+      expect((await guest.waitClosed()).code).toBe(LOCKOUT_CODE);
+    }
+    const { c } = await joinFrom(host, id, newIp());
+    expect(c).toBeDefined();
+  });
+
+  it("A8: quien vuelve con el peerId y sessionToken de su welcome entra aunque la sala esté pausada", async () => {
+    const id = newRoomId();
+    const host = await openHost(id, "s1", 1);
+    const memberIp = newIp();
+    const first = await joinFrom(host, id, memberIp);
+    host.send({ t: "msg", c: first.c, d: JSON.stringify({ type: "welcome", peerId: "p1", participants: [], sessionToken: TOKEN }) });
+    host.send({ t: "admit", c: first.c });
+    expect((await first.guest.nextJson()).type).toBe("welcome");
+    first.guest.ws.close(1000, "se fue");
+    expect(await host.nextJson()).toEqual({ t: "close", c: first.c });
+
+    for (let i = 0; i < ROOM_REJECT_LIMIT; i++) await rejectFrom(host, id, newIp());
+    await new Promise((r) => setTimeout(r, 30));
+    host.messages.length = 0;
+
+    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 1, peerId: "p1", sessionToken: TOKEN };
+    const returning = await joinFrom(host, id, memberIp, back);
+    expect(returning.c).toBeDefined();
+
+    for (const bad of [
+      { ...back, sessionToken: "f".repeat(32) },
+      { ...back, peerId: "p2" },
+      { ...back, sessionToken: undefined },
+    ]) {
+      const other = await joinFrom(host, id, newIp(), bad);
+      expect(other.c).toBeUndefined();
+      expect((await other.guest.waitClosed()).code).toBe(LOCKOUT_CODE);
+    }
+  });
+
+  it("A8: quien vuelve con su sessionToken entra aunque su propia red esté pausada", async () => {
+    const id = newRoomId();
+    const host = await openHost(id, "s1", 1);
+    const net = "2001:db8:cafe:77";
+    const first = await joinFrom(host, id, `${net}::1`);
+    host.send({ t: "msg", c: first.c, d: JSON.stringify({ type: "welcome", peerId: "p9", participants: [], sessionToken: TOKEN }) });
+    host.send({ t: "admit", c: first.c });
+    await first.guest.nextJson();
+
+    for (let i = 0; i < ROOM_NETWORK_REJECT_LIMIT; i++) await rejectFrom(host, id, `${net}::${i + 10}`);
+    const stranger = await joinFrom(host, id, `${net}::99`);
+    expect(stranger.c).toBeUndefined();
+
+    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 1, peerId: "p9", sessionToken: TOKEN };
+    expect((await joinFrom(host, id, `${net}::2`, back)).c).toBeDefined();
+  });
+
+  it("A8: la sala guarda el lugar como hash, nunca el sessionToken en claro", async () => {
+    const id = newRoomId();
+    const host = await openHost(id, "s1", 1);
+    const first = await joinFrom(host, id, newIp());
+    host.send({ t: "msg", c: first.c, d: JSON.stringify({ type: "welcome", peerId: "p1", participants: [], sessionToken: TOKEN }) });
+    await first.guest.nextJson();
+    await runInDurableObject(env.ROOMS.get(env.ROOMS.idFromName(id)), async (_room, state) => {
+      const tickets = await state.storage.get<string[]>("returnTickets");
+      expect(tickets).toEqual([await sha256Hex(`p1\n${TOKEN}`)]);
+      expect(JSON.stringify([...(await state.storage.list()).entries()])).not.toContain(TOKEN);
+    });
+  });
+
+  it("A8: welcomeSeat solo acepta welcome con peerId y sessionToken hex", () => {
+    expect(welcomeSeat(JSON.stringify({ type: "welcome", peerId: "a", sessionToken: TOKEN }))).toEqual({
+      peerId: "a",
+      sessionToken: TOKEN,
+    });
+    expect(welcomeSeat(JSON.stringify({ type: "join", peerId: "a", sessionToken: TOKEN }))).toBeUndefined();
+    expect(welcomeSeat(JSON.stringify({ type: "welcome", peerId: "a", sessionToken: "corto" }))).toBeUndefined();
+    expect(welcomeSeat(JSON.stringify({ type: "welcome", sessionToken: TOKEN }))).toBeUndefined();
+    expect(welcomeSeat("no es json \"welcome\"")).toBeUndefined();
+  });
+
+  it("A8: nextNetworkLockouts pausa a la 5.ª, olvida redes viejas y no pasa del tope", () => {
+    const now = 1_000_000;
+    let map = new Map<string, GuestLockout>();
+    for (let i = 0; i < ROOM_NETWORK_REJECT_LIMIT; i++) map = nextNetworkLockouts(map, "red", now + i);
+    expect(map.get("red")!.until).toBe(now + ROOM_NETWORK_REJECT_LIMIT - 1 + ROOM_LOCKOUT_MS);
+
+    const later = now + ROOM_LOCKOUT_MS + ROOM_REJECT_WINDOW_MS;
+    map = nextNetworkLockouts(map, "otra", later);
+    expect([...map.keys()]).toEqual(["otra"]);
+
+    for (let i = 0; i < MAX_REJECT_NETWORKS + 10; i++) map = nextNetworkLockouts(map, `r${i}`, later);
+    expect(map.size).toBe(MAX_REJECT_NETWORKS);
+    expect(map.has(`r${MAX_REJECT_NETWORKS + 9}`)).toBe(true);
+    expect(map.has("otra")).toBe(false);
   });
 });
 

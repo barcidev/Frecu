@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +11,8 @@ import 'package:frecu/app/router/app_router.dart';
 import 'package:frecu/app/router/app_router.gr.dart';
 import 'package:frecu/app/theme/app_theme.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
+import 'package:frecu/features/account/presentation/widgets/pro_account_strip.dart';
 import 'package:frecu/features/permissions/presentation/pages/permissions_page.dart';
 import 'package:frecu/features/settings/domain/entities/theme_preference.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
@@ -56,6 +60,14 @@ class _FrecuAppState extends ConsumerState<FrecuApp> {
             preferences.value?.themePreference ?? ThemePreference.auto,
       ),
     );
+    // La compra de esta tienda ya es de otra cuenta de Frecu: se avisa en
+    // cualquier pantalla (suele pasar al entrar, fuera de la de Pro).
+    ref.listen<String?>(accountProvider.select((s) => s.takenBy), (_, hint) {
+      final navigator = _appRouter.navigatorKey.currentContext;
+      if (hint == null || navigator == null) return;
+      ref.read(accountProvider.notifier).dismissTaken();
+      unawaited(AccountTakenSheet.show(navigator, hint));
+    });
     return MaterialApp.router(
       title: t.app.title,
       theme: AppTheme.light,

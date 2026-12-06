@@ -262,6 +262,10 @@ class SignalingServerDataSource {
       return webSocketHandler(
         (WebSocketChannel channel, String? subprotocol) =>
             accept(LocalConnection(channel, address)),
+        // Ningún origen web: la app (dart:io) no manda `Origin` y el
+        // invitado web entra por el relé, así que una petición con `Origin`
+        // es una página de la red local y recibe 403.
+        allowedOrigins: const <String>[],
       )(request);
     }
 

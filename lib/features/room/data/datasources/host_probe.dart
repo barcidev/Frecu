@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Si el anfitrión con el turno [term] y el id [host] gana al que lleva el
@@ -80,15 +82,33 @@ class HostRival {
 /// Pregunta con `host_probe`, mientras este teléfono lleva una frecu local
 /// con traspaso, en las IPs de quienes salieron de su sucesión: si alguno
 /// lleva la misma frecu con un turno que gana, lo avisa una vez.
+///
+/// Una IP que no responde se pregunta cada vez menos (cada [interval], luego
+/// el doble, hasta [maxBackoff]) y se olvida tras [forgetAfter] sin
+/// responder, para no gastar batería abriendo sockets sin fin hacia un
+/// teléfono que se fue.
 class HostProbe {
   /// Crea la pregunta; [port] fija el puerto al que preguntar (en pruebas),
-  /// y sin él se pregunta en el de la frecu.
+  /// y sin él se pregunta en el de la frecu. `connect` abre el socket y [clock]
+  /// da la hora (en pruebas).
   HostProbe({
     this.port,
     this.interval = const Duration(seconds: 3),
     this.timeout = const Duration(seconds: 1),
-    WebSocketChannel Function(Uri uri)? connect,
-  }) : _connect = connect ?? WebSocketChannel.connect;
+    this.maxBackoff = defaultMaxBackoff,
+    this.forgetAfter = defaultForgetAfter,
+    this._connect,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  /// Espera máxima entre dos preguntas a una IP que no responde: el
+  /// retroceso pasa por 3, 6, 12, 24 y 48 s y se queda en 60 s.
+  static const Duration defaultMaxBackoff = Duration(seconds: 60);
+
+  /// Tiempo sin respuesta tras el que se olvida una IP: con el retroceso son
+  /// unas 7 preguntas en ~2,5 min, en vez de una cada 3 s toda la frecu. Si
+  /// esa persona vuelve a la frecu, su IP se recuerda de nuevo.
+  static const Duration defaultForgetAfter = Duration(minutes: 2);
 
   /// Puerto al que preguntar; nulo: el del servidor de la frecu.
   final int? port;
@@ -96,10 +116,22 @@ class HostProbe {
   /// Cada cuánto se pregunta.
   final Duration interval;
 
-  /// Espera máxima de cada pregunta.
+  /// Espera máxima de cada pregunta (y de la conexión de su socket).
   final Duration timeout;
 
-  final WebSocketChannel Function(Uri uri) _connect;
+  /// Espera máxima entre dos preguntas a una IP que no responde.
+  final Duration maxBackoff;
+
+  /// Tiempo sin respuesta tras el que se deja de preguntar a una IP.
+  final Duration forgetAfter;
+
+  /// Abre el socket (en pruebas); nulo: [IOWebSocketChannel] con [timeout].
+  final WebSocketChannel Function(Uri uri)? _connect;
+
+  final DateTime Function() _clock;
+
+  /// Retroceso de cada IP que no respondió a su última pregunta.
+  final Map<String, _Backoff> _backoff = {};
 
   /// IPv4 de cada persona que se vio en la sucesión en esta sesión.
   final Map<String, String> _seen = {};
@@ -119,11 +151,15 @@ class HostProbe {
     if (state == null) {
       _seen.clear();
       _refused.clear();
+      _backoff.clear();
       return;
     }
     for (final member in state.members) {
       final address = member.address;
-      if (address != null) _seen[member.id] = address;
+      if (address == null) continue;
+      _seen[member.id] = address;
+      // Volvió a la frecu: si sale otra vez, se pregunta desde cero.
+      _backoff.remove(address);
     }
   }
 
@@ -176,7 +212,9 @@ class HostProbe {
     _busy = true;
     try {
       for (final address in absent(state)) {
-        final rival = await ask(
+        final now = _clock();
+        if (!_due(address, now)) continue;
+        final reply = await _probe(
           address,
           port ?? serverPort,
           accessCode: state.accessCode,
@@ -185,6 +223,12 @@ class HostProbe {
           serverPort: serverPort,
         );
         if (generation != _generation) return;
+        if (reply == null) {
+          _unanswered(address, now);
+          continue;
+        }
+        _backoff.remove(address);
+        final rival = _judge(reply, address, term: state.term, host: me);
         if (rival == null) continue;
         stop();
         onRival(rival);
@@ -193,6 +237,35 @@ class HostProbe {
     } finally {
       _busy = false;
     }
+  }
+
+  /// Si toca preguntar a [address] en [now]. Se adelanta medio [interval]
+  /// para que el retraso del temporizador no salte una vuelta.
+  bool _due(String address, DateTime now) {
+    final backoff = _backoff[address];
+    if (backoff == null) return true;
+    return !now.isBefore(backoff.next.subtract(interval ~/ 2));
+  }
+
+  /// [address] no respondió a la pregunta que empezó en [now]: dobla su
+  /// espera hasta [maxBackoff] y, tras [forgetAfter] sin respuesta, la
+  /// olvida.
+  void _unanswered(String address, DateTime now) {
+    final previous = _backoff[address];
+    final since = previous?.since ?? now;
+    if (now.difference(since) >= forgetAfter) {
+      _backoff.remove(address);
+      _seen.removeWhere((_, seen) => seen == address);
+      AppLogger.d('Host probe gave up on $address');
+      return;
+    }
+    final doubled = previous == null ? interval : previous.delay * 2;
+    final delay = doubled > maxBackoff ? maxBackoff : doubled;
+    _backoff[address] = _Backoff(
+      since: since,
+      delay: delay,
+      next: now.add(delay),
+    );
   }
 
   /// Pregunta en [address] y [port] con el turno [term] de [host], que
@@ -207,8 +280,31 @@ class HostProbe {
     required String host,
     required int serverPort,
   }) async {
+    final reply = await _probe(
+      address,
+      port,
+      accessCode: accessCode,
+      term: term,
+      host: host,
+      serverPort: serverPort,
+    );
+    return reply == null
+        ? null
+        : _judge(reply, address, term: term, host: host);
+  }
+
+  /// Envía el `host_probe` a [address] y [port]; devuelve su respuesta, o
+  /// nula si no responde (o el puerto no es válido).
+  Future<SignalingMessage?> _probe(
+    String address,
+    int port, {
+    required String accessCode,
+    required int term,
+    required String host,
+    required int serverPort,
+  }) async {
     if (!HostRival.isValidPort(port)) return null;
-    final reply = await _exchange(
+    return _exchange(
       Uri(scheme: 'ws', host: address, port: port),
       SignalingMessage.hostProbe(
         accessCode: accessCode,
@@ -217,6 +313,16 @@ class HostProbe {
         port: serverPort,
       ),
     );
+  }
+
+  /// El rival que [reply] de [address] trae si gana al turno [term] de
+  /// [host]; si rechaza el código, esa IP no se vuelve a preguntar.
+  HostRival? _judge(
+    SignalingMessage reply,
+    String address, {
+    required int term,
+    required String host,
+  }) {
     return switch (reply) {
       SignalingRejectedMessage() => _refuse(address),
       SignalingHostProbeMessage() => HostRival.challenging(
@@ -225,10 +331,9 @@ class HostProbe {
         term: term,
         host: host,
       ),
-      // Sin respuesta, o una que no es de `host_probe`: nadie disputa la
-      // frecu. Cada mensaje va nombrado para que el compilador avise si
-      // llega uno nuevo.
-      null => null,
+      // Una respuesta que no es de `host_probe`: nadie disputa la frecu.
+      // Cada mensaje va nombrado para que el compilador avise si llega uno
+      // nuevo.
       SignalingJoinMessage() => null,
       SignalingWelcomeMessage() => null,
       SignalingPeerJoinedMessage() => null,
@@ -263,8 +368,21 @@ class HostProbe {
   /// `rejected`); nula si no responde a tiempo.
   Future<SignalingMessage?> _exchange(Uri uri, SignalingMessage probe) async {
     WebSocketChannel? channel;
+    HttpClient? client;
     try {
-      channel = _connect(uri);
+      final connect = _connect;
+      if (connect != null) {
+        channel = connect(uri);
+      } else {
+        // `connectionTimeout` corta el intento TCP de fondo (no solo la
+        // espera) y cerrar el cliente al final aborta el que siga abierto.
+        client = HttpClient()..connectionTimeout = timeout;
+        channel = IOWebSocketChannel.connect(
+          uri,
+          connectTimeout: timeout,
+          customClient: client,
+        );
+      }
       await channel.ready.timeout(timeout);
       channel.sink.add(jsonEncode(probe.toJson()));
       return await channel.stream
@@ -279,6 +397,7 @@ class HostProbe {
       return null;
     } finally {
       unawaited(_close(channel));
+      client?.close(force: true);
     }
   }
 
@@ -289,4 +408,18 @@ class HostProbe {
       // Ya estaba cerrado.
     }
   }
+}
+
+/// Retroceso de una IP que no responde: sin respuesta desde [since], la
+/// próxima pregunta va en [next], tras esperar [delay].
+class _Backoff {
+  const _Backoff({
+    required this.since,
+    required this.delay,
+    required this.next,
+  });
+
+  final DateTime since;
+  final Duration delay;
+  final DateTime next;
 }

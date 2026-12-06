@@ -74,10 +74,9 @@ class ProAccountStrip extends ConsumerWidget {
         label: copy.change,
         variant: FrButtonVariant.ghost,
         size: FrButtonSize.small,
-        onPressed: () async {
-          await ref.read(accountProvider.notifier).signOut();
-          if (context.mounted) await showProSignInSheet(context);
-        },
+        // La sesión actual sigue hasta entrar con la otra: si la persona
+        // cierra la hoja, no queda sin cuenta.
+        onPressed: () => unawaited(showProSignInSheet(context)),
       ),
     );
   }

@@ -183,6 +183,7 @@ class _Translations$settings$en extends Translations$settings$es {
 	@override String get general => 'General';
 	@override late final _Translations$settings$language$en language = _Translations$settings$language$en._(_root);
 	@override late final _Translations$settings$permissions$en permissions = _Translations$settings$permissions$en._(_root);
+	@override late final _Translations$settings$adsPrivacy$en adsPrivacy = _Translations$settings$adsPrivacy$en._(_root);
 	@override String get hotspotGuide => 'Hotspot guide';
 	@override late final _Translations$settings$windFilter$en windFilter = _Translations$settings$windFilter$en._(_root);
 	@override late final _Translations$settings$earpieceOnRaise$en earpieceOnRaise = _Translations$settings$earpieceOnRaise$en._(_root);
@@ -323,8 +324,6 @@ class _Translations$pro$en extends Translations$pro$es {
 	@override String get noAdsBody => 'No banner on the home screen and no video when opening.';
 	@override String get audioTitle => 'Unlimited shared audio';
 	@override String get audioBody => 'For anyone in your frecus, not just you.';
-	@override String get internetTitle => 'Coming soon · internet frecus';
-	@override String get internetBody => 'No time limit, up to 6 people and with shared audio.';
 	@override String get annual => 'Yearly';
 	@override String annualSub({required Object price}) => 'Best price · ${price} a year';
 	@override String get monthly => 'Monthly';
@@ -387,7 +386,9 @@ class _Translations$account$en extends Translations$account$es {
 	@override String get failedTitle => 'Couldn\'t sign in.';
 	@override String get failedBody => 'Try again or continue without an account.';
 	@override String get noInternetTitle => 'No internet.';
-	@override String get noInternetBody => 'You need a connection to sign in. Continue without an account and sign in later from Frecu Pro.';
+	@override String get noInternetBody => 'You need a connection to sign in. Continue without an account and sign in when you\'re back online.';
+	@override String get unavailableTitle => 'Frecu isn\'t responding.';
+	@override String get unavailableBody => 'Try again in a few minutes or continue without an account.';
 	@override String nameFromAccount({required Object provider}) => 'We took it from your ${provider} account. You can change it here or in Settings.';
 	@override String get providerGoogle => 'Google';
 	@override String get providerApple => 'Apple';
@@ -829,6 +830,17 @@ class _Translations$settings$permissions$en extends Translations$settings$permis
 	@override String get title => 'Permissions';
 	@override String get subtitle => 'Microphone, local network, notifications';
 	@override String count({required Object granted, required Object total}) => '${granted}/${total}';
+}
+
+// Path: settings.adsPrivacy
+class _Translations$settings$adsPrivacy$en extends Translations$settings$adsPrivacy$es {
+	_Translations$settings$adsPrivacy$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ad privacy';
+	@override String get subtitle => 'Change what you agreed to about ads.';
 }
 
 // Path: settings.windFilter
@@ -2031,6 +2043,8 @@ extension on TranslationsEn {
 			'settings.permissions.title' => 'Permissions',
 			'settings.permissions.subtitle' => 'Microphone, local network, notifications',
 			'settings.permissions.count' => ({required Object granted, required Object total}) => '${granted}/${total}',
+			'settings.adsPrivacy.title' => 'Ad privacy',
+			'settings.adsPrivacy.subtitle' => 'Change what you agreed to about ads.',
 			'settings.hotspotGuide' => 'Hotspot guide',
 			'settings.windFilter.title' => 'Wind filter',
 			'settings.windFilter.subtitle' => 'Removes the rumble of wind and engine on a motorcycle or bike.',
@@ -2085,10 +2099,10 @@ extension on TranslationsEn {
 			'messages.kinds.ok' => 'All good',
 			'messages.kinds.onMyWay' => 'On my way',
 			'messages.kinds.sos' => 'SOS',
-			'messages.sosHold' => 'Hold to send SOS',
-			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sosHold' => 'Hold to send SOS',
+			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',
 			'messages.sosSent' => 'SOS sent to your group',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
@@ -2169,8 +2183,6 @@ extension on TranslationsEn {
 			'pro.noAdsBody' => 'No banner on the home screen and no video when opening.',
 			'pro.audioTitle' => 'Unlimited shared audio',
 			'pro.audioBody' => 'For anyone in your frecus, not just you.',
-			'pro.internetTitle' => 'Coming soon · internet frecus',
-			'pro.internetBody' => 'No time limit, up to 6 people and with shared audio.',
 			'pro.annual' => 'Yearly',
 			'pro.annualSub' => ({required Object price}) => 'Best price · ${price} a year',
 			'pro.monthly' => 'Monthly',
@@ -2215,7 +2227,9 @@ extension on TranslationsEn {
 			'account.failedTitle' => 'Couldn\'t sign in.',
 			'account.failedBody' => 'Try again or continue without an account.',
 			'account.noInternetTitle' => 'No internet.',
-			'account.noInternetBody' => 'You need a connection to sign in. Continue without an account and sign in later from Frecu Pro.',
+			'account.noInternetBody' => 'You need a connection to sign in. Continue without an account and sign in when you\'re back online.',
+			'account.unavailableTitle' => 'Frecu isn\'t responding.',
+			'account.unavailableBody' => 'Try again in a few minutes or continue without an account.',
 			'account.nameFromAccount' => ({required Object provider}) => 'We took it from your ${provider} account. You can change it here or in Settings.',
 			'account.providerGoogle' => 'Google',
 			'account.providerApple' => 'Apple',

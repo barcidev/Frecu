@@ -1,6 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import { runInDurableObject } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MAX_GUESTS, TURN_GRANTS_PER_MEMBER, TURN_GRANT_WINDOW_MS } from "../src/room";
 import { TURN_API } from "../src/turn";
 
 // `POST /rooms/<id>/turn`: el miembro se reconoce por su red (la IPv4 exacta
@@ -188,4 +189,80 @@ describe("TURN por red", () => {
     });
   });
 
+});
+
+describe("A1: límite por red y cuota de TURN por sala", () => {
+  /** Admite en la sala [id] un invitado desde [ip] y espera a que la sala lo sepa. */
+  async function admitGuest(host: TestSocket, id: string, ip: string): Promise<TestSocket> {
+    const guest = await upgrade(`/rooms/${id}/guest`, ip);
+    guest.ws.send(JOIN);
+    const open = await host.nextJson();
+    expect(open.t).toBe("open");
+    await host.nextJson();
+    host.ws.send(JSON.stringify({ t: "admit", c: open.c }));
+    await new Promise((r) => setTimeout(r, 15));
+    return guest;
+  }
+
+  async function openHost(id: string, ip: string): Promise<TestSocket> {
+    const host = await upgrade(`/rooms/${id}/host`, ip, { Authorization: "Bearer secreto" });
+    expect((await host.nextJson()).t).toBe("alias");
+    return host;
+  }
+
+  it("A1: TURN_LIMITER cuenta el /64 entero: rotar la IPv6 no da más de 10 por minuto", async () => {
+    const id = newRoomId();
+    const net = "2001:db8:7e57:1";
+    await openHost(id, `${net}::1`);
+    mockTurnApi(() => Response.json({ iceServers: [] }));
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) statuses.push((await postTurn(id, `${net}::${(i + 2).toString(16)}`)).status);
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(200));
+    expect(statuses[10]).toBe(429);
+  });
+
+  it("A1: el anfitrión solo recibe (1 + 1) × 6 credenciales por hora; luego 429 con Retry-After", async () => {
+    const id = newRoomId();
+    const hostIp = newIp();
+    await openHost(id, hostIp);
+    const room = roomStub(id);
+    const limit = 2 * TURN_GRANTS_PER_MEMBER;
+    for (let i = 0; i < limit; i++) expect((await room.turnAccess(hostIp)).kind).toBe("member");
+    const denied = await room.turnAccess(hostIp);
+    expect(denied.kind).toBe("quota");
+    if (denied.kind === "quota") {
+      expect(denied.retryAfter).toBeGreaterThan(3500);
+      expect(denied.retryAfter).toBeLessThanOrEqual(3600);
+    }
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const res = await postTurn(id, hostIp);
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(3500);
+    expect(warn.mock.calls.flat().join(" ")).not.toContain(hostIp);
+
+    // Pasada la hora, la cuota vuelve.
+    await runInDurableObject(room, async (_room, state) => {
+      const grants = (await state.storage.get<number[]>("turnGrants"))!;
+      await state.storage.put("turnGrants", grants.map((ts) => ts - TURN_GRANT_WINDOW_MS));
+    });
+    expect((await room.turnAccess(hostIp)).kind).toBe("member");
+  });
+
+  it("A1: una frecu de 16 invitados que reconectan 4 veces por hora no se queda sin TURN", async () => {
+    const id = newRoomId();
+    const hostIp = newIp();
+    const host = await openHost(id, hostIp);
+    const ips = [hostIp];
+    for (let i = 0; i < MAX_GUESTS; i++) {
+      const ip = newIp();
+      await admitGuest(host, id, ip);
+      ips.push(ip);
+    }
+    const room = roomStub(id);
+    // Cada persona: al entrar, 4 reconexiones (welcome) y la renovación de los 50 min.
+    for (let round = 0; round < 6; round++) {
+      for (const ip of ips) expect((await room.turnAccess(ip)).kind).toBe("member");
+    }
+  });
 });

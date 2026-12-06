@@ -22,4 +22,11 @@ abstract interface class AdsRepository {
 
   /// Cuándo salió el último video, o nulo.
   Future<DateTime?> lastInterstitialAt();
+
+  /// Si la ley exige ofrecer cambiar el consentimiento de anuncios (Europa y
+  /// Reino Unido, con anuncios ya preparados en esta sesión).
+  Future<bool> privacyOptionsRequired();
+
+  /// Abre el formulario de Google para cambiar el consentimiento.
+  Future<void> showPrivacyOptions();
 }

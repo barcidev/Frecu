@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { APPLE_JWKS_URL, APPLE_REVOKE_URL, APPLE_TOKEN_URL } from "../src/accounts/apple";
 import { GOOGLE_JWKS_URL } from "../src/accounts/google";
 import { clearJwksCache, decodeJwt } from "../src/accounts/jwt";
-import { maskEmail, PRO_RECHECK_MS } from "../src/accounts/routes";
+import { accountsRoute, maskEmail, ownValue, PRO_RECHECK_MS } from "../src/accounts/routes";
 import { openSecret, sealSecret } from "../src/accounts/secret_box";
 import { createSession, SESSION_MAX_AGE_MS, verifySessionToken } from "../src/accounts/session";
 import { APP_STORE_API, APP_STORE_SANDBOX_API } from "../src/accounts/store_apple";
@@ -768,6 +768,26 @@ describe("rutas en el Worker", () => {
     expect(await res.json()).toEqual({ error: "not_configured" });
     expect((await worker.fetch(`${BASE}/auth/facebook`, { method: "POST" })).status).toBe(404);
     expect((await worker.fetch(`${BASE}/pro/otra`, { method: "POST" })).status).toBe(404);
+  });
+
+  it("métodos y rutas con nombre del prototipo (constructor, __proto__): 405 y 404, sin heredar", async () => {
+    // workerd no deja construir un Request con esos métodos: se simula uno.
+    for (const method of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+      const fake = { method, url: `${BASE}/account`, headers: new Headers() } as unknown as Request;
+      const res = await accountsRoute(fake, testEnv(), ["account"]);
+      expect(res?.status).toBe(405);
+      expect(res?.headers.get("Allow")).toBe("GET, DELETE");
+    }
+    const request = new Request(`${BASE}/constructor`, { method: "POST" });
+    for (const parts of [["constructor"], ["__proto__"], ["toString"]]) {
+      expect(await accountsRoute(request, testEnv(), parts)).toBeUndefined();
+    }
+    expect(ownValue({ a: 1 }, "constructor")).toBeUndefined();
+    expect(ownValue({ a: 1 }, "a")).toBe(1);
+    const worker = exports.default as unknown as Fetcher;
+    for (const path of ["/constructor", "/__proto__/x", "/toString/1/2"]) {
+      expect((await worker.fetch(`${BASE}${path}`, { headers: { "CF-Connecting-IP": newIp() } })).status).toBe(404);
+    }
   });
 
   it("429 rate_limited tras 20 peticiones por minuto desde la misma IP", async () => {

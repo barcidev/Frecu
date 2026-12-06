@@ -32,12 +32,21 @@ class AccountSignInError extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = t.account;
     final offline = reason == AccountFailureReason.network;
+    final unavailable = reason == AccountFailureReason.unavailable;
     return FrBanner.drawn(
       key: const Key('account_sign_in_error'),
       icon: offline ? FrIcons.globeOff : FrIcons.alert,
-      tone: offline ? FrBannerTone.warn : FrBannerTone.alert,
-      title: offline ? copy.noInternetTitle : copy.failedTitle,
-      message: offline ? copy.noInternetBody : copy.failedBody,
+      tone: offline || unavailable ? FrBannerTone.warn : FrBannerTone.alert,
+      title: offline
+          ? copy.noInternetTitle
+          : unavailable
+          ? copy.unavailableTitle
+          : copy.failedTitle,
+      message: offline
+          ? copy.noInternetBody
+          : unavailable
+          ? copy.unavailableBody
+          : copy.failedBody,
     );
   }
 }

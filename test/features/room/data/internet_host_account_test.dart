@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
+import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/features/room/data/datasources/cloud_relay_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -22,6 +23,10 @@ class _Cloud {
   final hostHeaders = <Map<String, String>>[];
   final _sockets = <WebSocketChannel>[];
 
+  /// Rechaza la sesión antes del upgrade, como el Worker con una sesión que
+  /// ya no vale.
+  bool rejectSession = false;
+
   CloudConfig get config => CloudConfig('http://127.0.0.1:${_server!.port}');
 
   Future<void> start() async {
@@ -31,6 +36,9 @@ class _Cloud {
   FutureOr<Response> _handle(Request request) {
     if (!request.url.path.endsWith('/host')) return Response.notFound('');
     hostHeaders.add(request.headers);
+    if (rejectSession) {
+      return Response.unauthorized('{"error":"no_session"}');
+    }
     return webSocketHandler((WebSocketChannel channel, String? _) {
       _sockets.add(channel);
       channel.stream.listen((_) {});
@@ -122,6 +130,23 @@ void main() {
     expect(headers[CloudConfig.sessionHeader.toLowerCase()], 'session-1');
     expect(headers['authorization'], startsWith('Bearer '));
   });
+
+  test(
+    'si la nube rechaza la sesión, falla por la cuenta y no por la red',
+    () async {
+      cloud.rejectSession = true;
+      final result = await repository(() async => 'vencida').createRoom(
+        name: 'Ruta',
+        accessCode: '1234',
+        displayName: 'Ana',
+        reach: RoomReach.internet,
+      );
+      expect(
+        result.failureOrNull,
+        const Failure.account(AccountFailureReason.noSession),
+      );
+    },
+  );
 
   test('sin cuenta no manda la cabecera de sesión', () async {
     await repository(() async => null).createRoom(

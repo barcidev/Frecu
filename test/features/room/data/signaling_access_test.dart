@@ -297,4 +297,29 @@ void main() {
     }
     await silent.close();
   });
+
+  test('Origen web: el servidor rechaza con 403 un WebSocket que trae '
+      'Origin (una página de la red local) y acepta la app, que no lo '
+      'manda', () async {
+    await start();
+    final uri = Uri.parse('ws://127.0.0.1:${server.port}');
+
+    await expectLater(
+      WebSocket.connect(
+        uri.toString(),
+        headers: {'Origin': 'http://192.168.1.50'},
+      ),
+      throwsA(
+        isA<WebSocketException>().having(
+          (e) => e.toString(),
+          'toString',
+          contains('403'),
+        ),
+      ),
+    );
+
+    final socket = await WebSocket.connect(uri.toString());
+    expect(socket.readyState, WebSocket.open);
+    await socket.close();
+  });
 }

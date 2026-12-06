@@ -207,10 +207,11 @@ class AccountApiDataSource {
       'taken' => AccountFailureReason.taken,
       'invalid_receipt' => AccountFailureReason.invalidReceipt,
       'not_configured' => AccountFailureReason.notConfigured,
-      'store_unavailable' || 'rate_limited' => AccountFailureReason.network,
+      'store_unavailable' || 'rate_limited' => AccountFailureReason.unavailable,
       _ when status == HttpStatus.unauthorized =>
         AccountFailureReason.noSession,
-      _ when status >= 500 => AccountFailureReason.network,
+      _ when status >= 500 || status == HttpStatus.tooManyRequests =>
+        AccountFailureReason.unavailable,
       _ => AccountFailureReason.failed,
     };
     return Failure.account(reason, hint: hint is String ? hint : null);

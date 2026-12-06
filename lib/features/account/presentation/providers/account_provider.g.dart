@@ -102,7 +102,7 @@ final class AccountNotifierProvider
   }
 }
 
-String _$accountNotifierHash() => r'8f649303bf7ff46e086735108cdca5a5cf4050cc';
+String _$accountNotifierHash() => r'308d89be4209baeb62c90077352458f43897cb49';
 
 /// La cuenta de Frecu: entra, sale, la borra y vincula las compras de Pro de
 /// este teléfono mientras haya sesión.

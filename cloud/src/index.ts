@@ -1,7 +1,7 @@
 export { Alias } from "./alias";
 export { Room } from "./room";
 import { esc, noteFromSemitone } from "../guest/invite";
-import { accountsRoute } from "./accounts/routes";
+import { accountsRoute, ownValue } from "./accounts/routes";
 import { normalizeAlias, releaseAlias } from "./alias";
 import { wellKnownRoute } from "./app_links";
 import { ipNetwork, type IpFamily } from "./ip";
@@ -49,7 +49,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   const upgradeNeeded = checkAppVersion(request, env.MIN_APP_VERSION);
   if (upgradeNeeded !== undefined) return upgradeNeeded;
 
-  const route = ROUTES[`${parts[0]}/${parts.length}`];
+  const route = ownValue(ROUTES, `${parts[0]}/${parts.length}`);
   const response = route
     ? await route(request, env, parts)
     : await shortLinkRoute(request, env, parts);
@@ -126,16 +126,22 @@ async function roomsRoute(
   return undefined;
 }
 
-/** `POST /rooms/<id>/turn`: credenciales solo para miembros admitidos, con límite por IP. */
+/**
+ * `POST /rooms/<id>/turn`: credenciales solo para miembros admitidos, con
+ * límite por red (la IPv4 exacta o el /64 de IPv6, como la sala reconoce a
+ * sus miembros) y una cuota por sala ([Room.turnAccess]).
+ */
 async function turnRoute(request: Request, env: Env, roomId: string): Promise<Response> {
   if (request.method !== "POST") return methodNotAllowed("POST");
-  const ip = ipOf(request);
-  const { success } = await env.TURN_LIMITER.limit({ key: ip });
-  if (!success) return tooManyRequests();
+  if (!(await allowRate(env.TURN_LIMITER, request))) return tooManyRequests();
   const room = env.ROOMS.get(env.ROOMS.idFromName(roomId));
-  const access = await room.turnAccess(ip);
+  const access = await room.turnAccess(ipOf(request));
   if (access.kind === "no_host") {
     return new Response("La sala no tiene anfitrión", { status: 404 });
+  }
+  if (access.kind === "quota") {
+    console.warn("TURN negado: la sala agotó su cuota de credenciales por hora");
+    return tooManyRequests(access.retryAfter);
   }
   if (access.kind === "stranger") {
     console.warn(strangerLog(access.family, access.otherFamilyInRoom));
@@ -402,10 +408,10 @@ function withSecurityHeaders(response: Response): Response {
   });
 }
 
-function tooManyRequests(): Response {
+function tooManyRequests(retryAfterSeconds = 60): Response {
   return new Response("Demasiadas peticiones", {
     status: 429,
-    headers: { "Retry-After": "60" },
+    headers: { "Retry-After": String(retryAfterSeconds) },
   });
 }
 

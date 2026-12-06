@@ -365,13 +365,22 @@ class RoomRepositoryImpl
     return hostIp;
   }
 
-  /// Fallo de abrir una frecu: sin red si no se pudo escuchar o conectar.
-  static Failure _createFailure(Object error) =>
-      error is SocketException ||
-          error is WebSocketChannelException ||
-          error is TimeoutException
-      ? const Failure.network()
-      : Failure.unexpected(error: error);
+  /// Fallo de abrir una frecu: la sesión de la cuenta ya no vale si la nube
+  /// rechazó el WebSocket con 401; sin red si no se pudo escuchar o conectar.
+  static Failure _createFailure(Object error) {
+    if (error is WebSocketChannelException) {
+      final inner = error.inner;
+      if (inner is WebSocketException &&
+          inner.httpStatusCode == HttpStatus.unauthorized) {
+        return const Failure.account(AccountFailureReason.noSession);
+      }
+    }
+    return error is SocketException ||
+            error is WebSocketChannelException ||
+            error is TimeoutException
+        ? const Failure.network()
+        : Failure.unexpected(error: error);
+  }
 
   Future<bool> _resolves(String host) async {
     try {

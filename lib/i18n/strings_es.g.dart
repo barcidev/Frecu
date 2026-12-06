@@ -289,6 +289,7 @@ class Translations$settings$es {
 
 	late final Translations$settings$language$es language = Translations$settings$language$es.internal(_root);
 	late final Translations$settings$permissions$es permissions = Translations$settings$permissions$es.internal(_root);
+	late final Translations$settings$adsPrivacy$es adsPrivacy = Translations$settings$adsPrivacy$es.internal(_root);
 
 	/// es: 'Guía del punto de acceso'
 	String get hotspotGuide => 'Guía del punto de acceso';
@@ -558,12 +559,6 @@ class Translations$pro$es {
 	/// es: 'Para cualquiera en tus frecus, no solo para ti.'
 	String get audioBody => 'Para cualquiera en tus frecus, no solo para ti.';
 
-	/// es: 'Pronto · frecus por internet'
-	String get internetTitle => 'Pronto · frecus por internet';
-
-	/// es: 'Sin límite de tiempo, hasta 6 personas y con audio compartido.'
-	String get internetBody => 'Sin límite de tiempo, hasta 6 personas y con audio compartido.';
-
 	/// es: 'Anual'
 	String get annual => 'Anual';
 
@@ -714,8 +709,14 @@ class Translations$account$es {
 	/// es: 'Sin internet.'
 	String get noInternetTitle => 'Sin internet.';
 
-	/// es: 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.'
-	String get noInternetBody => 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.';
+	/// es: 'Para entrar necesitas conexión. Sigue sin cuenta y entra cuando tengas internet.'
+	String get noInternetBody => 'Para entrar necesitas conexión. Sigue sin cuenta y entra cuando tengas internet.';
+
+	/// es: 'Frecu no responde.'
+	String get unavailableTitle => 'Frecu no responde.';
+
+	/// es: 'Intenta en unos minutos o sigue sin cuenta.'
+	String get unavailableBody => 'Intenta en unos minutos o sigue sin cuenta.';
 
 	/// es: 'Lo tomamos de tu cuenta de $provider. Puedes cambiarlo aquí o en Ajustes.'
 	String nameFromAccount({required Object provider}) => 'Lo tomamos de tu cuenta de ${provider}. Puedes cambiarlo aquí o en Ajustes.';
@@ -1590,6 +1591,21 @@ class Translations$settings$permissions$es {
 
 	/// es: '$granted/$total'
 	String count({required Object granted, required Object total}) => '${granted}/${total}';
+}
+
+// Path: settings.adsPrivacy
+class Translations$settings$adsPrivacy$es {
+	Translations$settings$adsPrivacy$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Privacidad de anuncios'
+	String get title => 'Privacidad de anuncios';
+
+	/// es: 'Cambia lo que aceptaste sobre los anuncios.'
+	String get subtitle => 'Cambia lo que aceptaste sobre los anuncios.';
 }
 
 // Path: settings.windFilter
@@ -3403,6 +3419,8 @@ extension on Translations {
 			'settings.permissions.title' => 'Permisos',
 			'settings.permissions.subtitle' => 'Micrófono, red local, notificaciones',
 			'settings.permissions.count' => ({required Object granted, required Object total}) => '${granted}/${total}',
+			'settings.adsPrivacy.title' => 'Privacidad de anuncios',
+			'settings.adsPrivacy.subtitle' => 'Cambia lo que aceptaste sobre los anuncios.',
 			'settings.hotspotGuide' => 'Guía del punto de acceso',
 			'settings.windFilter.title' => 'Filtro de viento',
 			'settings.windFilter.subtitle' => 'Quita el retumbo del viento y del motor en moto o bici.',
@@ -3457,10 +3475,10 @@ extension on Translations {
 			'messages.kinds.ok' => 'Todo bien',
 			'messages.kinds.onMyWay' => 'Voy en camino',
 			'messages.kinds.sos' => 'SOS',
-			'messages.sosHold' => 'Mantén para enviar SOS',
-			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
 			_ => null,
 		} ?? switch (path) {
+			'messages.sosHold' => 'Mantén para enviar SOS',
+			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
 			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',
 			'messages.sosSent' => 'SOS enviado a tu grupo',
 			'messages.received' => ({required Object name, required Object text}) => '${name} · ${text}',
@@ -3541,8 +3559,6 @@ extension on Translations {
 			'pro.noAdsBody' => 'Ni banner en el inicio ni video al abrir.',
 			'pro.audioTitle' => 'Audio compartido sin límite',
 			'pro.audioBody' => 'Para cualquiera en tus frecus, no solo para ti.',
-			'pro.internetTitle' => 'Pronto · frecus por internet',
-			'pro.internetBody' => 'Sin límite de tiempo, hasta 6 personas y con audio compartido.',
 			'pro.annual' => 'Anual',
 			'pro.annualSub' => ({required Object price}) => 'El mejor precio · ${price} al año',
 			'pro.monthly' => 'Mensual',
@@ -3587,7 +3603,9 @@ extension on Translations {
 			'account.failedTitle' => 'No se pudo entrar.',
 			'account.failedBody' => 'Intenta otra vez o sigue sin cuenta.',
 			'account.noInternetTitle' => 'Sin internet.',
-			'account.noInternetBody' => 'Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.',
+			'account.noInternetBody' => 'Para entrar necesitas conexión. Sigue sin cuenta y entra cuando tengas internet.',
+			'account.unavailableTitle' => 'Frecu no responde.',
+			'account.unavailableBody' => 'Intenta en unos minutos o sigue sin cuenta.',
 			'account.nameFromAccount' => ({required Object provider}) => 'Lo tomamos de tu cuenta de ${provider}. Puedes cambiarlo aquí o en Ajustes.',
 			'account.providerGoogle' => 'Google',
 			'account.providerApple' => 'Apple',

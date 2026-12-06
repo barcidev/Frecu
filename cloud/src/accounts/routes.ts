@@ -70,9 +70,9 @@ export async function accountsRoute(
   parts: string[],
   deps: AccountDeps = DEFAULT_DEPS,
 ): Promise<Response | undefined> {
-  const endpoint = ENDPOINTS[parts.join("/")];
+  const endpoint = ownValue(ENDPOINTS, parts.join("/"));
   if (endpoint === undefined) return undefined;
-  const handler = endpoint.methods[request.method];
+  const handler = ownValue(endpoint.methods, request.method);
   if (handler === undefined) return methodNotAllowed(Object.keys(endpoint.methods).join(", "));
   if (!(await allowRate(env, request))) return apiError("rate_limited");
   try {
@@ -338,7 +338,7 @@ export function accountJson(
       best === undefined
         ? null
         : {
-            plan: PRO_PLANS[best.product_id] ?? "monthly",
+            plan: ownValue(PRO_PLANS, best.product_id) ?? "monthly",
             store: best.store,
             expiresAt: isoSeconds(best.expires_at),
             active: best.expires_at > now,
@@ -425,6 +425,15 @@ async function allowRate(env: Env, request: Request): Promise<boolean> {
   if (env.AUTH_LIMITER === undefined) return true;
   const { success } = await env.AUTH_LIMITER.limit({ key: ipNetwork(ipOf(request)).key });
   return success;
+}
+
+/**
+ * El valor propio de [key] en [record]: `Object.hasOwn` evita que una clave
+ * como `constructor` o `__proto__` (método HTTP o ruta del cliente) encuentre
+ * algo heredado del prototipo.
+ */
+export function ownValue<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
 function methodNotAllowed(allow: string): Response {

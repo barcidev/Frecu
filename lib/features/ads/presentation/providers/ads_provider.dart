@@ -32,6 +32,14 @@ AdsRepository adsRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 bool showsAds(Ref ref) => !ref.watch(isProProvider);
 
+/// Si Ajustes debe ofrecer cambiar el consentimiento de anuncios: solo con
+/// anuncios y donde la ley lo exige.
+@riverpod
+Future<bool> adsPrivacyOptionsRequired(Ref ref) async {
+  if (!ref.watch(showsAdsProvider)) return false;
+  return ref.watch(adsRepositoryProvider).privacyOptionsRequired();
+}
+
 /// Antes de abrir una frecu: si la regla lo deja, muestra el video y espera
 /// a que se cierre. Nunca falla ni espera más de [interstitialTimeout] a que
 /// cargue.

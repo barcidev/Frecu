@@ -5,9 +5,11 @@ import { releaseAlias, reserveAlias } from "./alias";
 import type { IpFamily } from "./ip";
 import {
   MAX_MESSAGE_BYTES,
+  MAX_RETURN_TICKETS,
   MAX_SUCCESSORS,
   ROOM_INFO_NAME_MAX,
   ROOM_LOCKOUT_MS,
+  ROOM_NETWORK_REJECT_LIMIT,
   ROOM_REJECT_LIMIT,
   ROOM_REJECT_WINDOW_MS,
   evaluateHostAuth,
@@ -15,7 +17,9 @@ import {
   ipKeys,
   ipOf,
   lockoutRemainingSeconds,
+  matchesAnyHash,
   nextLockoutState,
+  nextNetworkLockouts,
   parseEnvelope,
   parseHandoverEnvelope,
   parseHostClaim,
@@ -23,9 +27,12 @@ import {
   parseSuccessorsEnvelope,
   randomId,
   roomIdOf,
+  seatOf,
+  seatTicket,
   sha256Hex,
   timingSafeHexEqual,
   utf8Length,
+  welcomeSeat,
   type GuestLockout,
   type HandoverGrant,
   type IpKeys,
@@ -37,6 +44,7 @@ export {
   MAX_SUCCESSORS,
   ROOM_INFO_NAME_MAX,
   ROOM_LOCKOUT_MS,
+  ROOM_NETWORK_REJECT_LIMIT,
   ROOM_REJECT_LIMIT,
   ROOM_REJECT_WINDOW_MS,
   ipKey,
@@ -57,6 +65,18 @@ export const IDLE_CLEANUP_MS = 24 * 60 * 60 * 1000;
 export const HOST_GRACE_MS = 10 * 1000;
 export const HOST_CLOSED_CODE = 4001;
 
+/**
+ * Credenciales TURN por persona de la sala y por hora. La cuota de la sala es
+ * (anfitrión + invitados admitidos + 1) × 6 en la última hora: 108 con 16
+ * invitados, 12 con el anfitrión solo. La app y el invitado web piden una al
+ * entrar, otra en cada `welcome` (reconexión o traspaso) y otra cada 50 min,
+ * así que caben unas 4 reconexiones por persona y hora.
+ */
+export const TURN_GRANTS_PER_MEMBER = 6;
+
+/** Ventana de la cuota de credenciales TURN por sala (1 h). */
+export const TURN_GRANT_WINDOW_MS = 60 * 60 * 1000;
+
 const NO_JOIN_CODE = 1008;
 const FULL_CODE = 1013;
 const HOST_LOST = JSON.stringify({ t: "host_lost" });
@@ -68,6 +88,9 @@ const GRACE_KEY = "grace";
 const HANDOVER_KEY = "handover";
 const SUCCESSORS_KEY = "successors";
 const LOCKOUT_KEY = "guestLockout";
+const NET_LOCKOUT_KEY = "netLockouts";
+const TICKETS_KEY = "returnTickets";
+const TURN_GRANTS_KEY = "turnGrants";
 const ROOM_ID_KEY = "roomId";
 const ALIAS_KEY = "alias";
 const INFO_KEY = "info";
@@ -91,23 +114,30 @@ type Attachment =
       at?: number;
     } & IpKeys);
 
-/** Quién pide `POST /turn`: miembro admitido, sala sin anfitrión o extraño. */
+/** Quién pide `POST /turn`: miembro admitido, sala sin anfitrión, sala sin cuota o extraño. */
 export type TurnAccess =
   | { kind: "member" }
   | { kind: "no_host" }
+  | { kind: "quota"; retryAfter: number }
   | { kind: "stranger"; family?: IpFamily; otherFamilyInRoom: boolean };
 
 /** Una sala: relé en estrella entre un anfitrión y sus invitados. */
 export class Room extends DurableObject<Env> {
   private lastInfo?: RoomInfo;
   private lockout?: GuestLockout;
+  private netLockouts?: Map<string, GuestLockout>;
+  private tickets?: string[];
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(BEAT, BEAT_ACK));
   }
 
-  /** Solo otorga acceso TURN al anfitrión vigente o invitados con `admitted === true`. */
+  /**
+   * Solo otorga acceso TURN al anfitrión vigente o invitados con
+   * `admitted === true`, y como mucho (miembros + 1) × [TURN_GRANTS_PER_MEMBER]
+   * veces en la última hora por sala.
+   */
   async turnAccess(ip: string): Promise<TurnAccess> {
     const host = this.currentHost();
     if (host === undefined) return { kind: "no_host" };
@@ -120,10 +150,25 @@ export class Room extends DurableObject<Env> {
     const member = sockets.some((att) =>
       att?.n === undefined ? att?.k === keys.k : att.n === keys.n,
     );
-    if (member) return { kind: "member" };
+    if (member) return this.takeTurnGrant(sockets.length);
     const otherFamilyInRoom =
       keys.f !== undefined && sockets.some((att) => att?.f !== undefined && att.f !== keys.f);
     return { kind: "stranger", family: keys.f, otherFamilyInRoom };
+  }
+
+  /** Cuenta una entrega de credenciales TURN si la sala de [members] personas aún tiene cuota. */
+  private async takeTurnGrant(members: number): Promise<TurnAccess> {
+    const now = Date.now();
+    const stored = (await this.ctx.storage.get<number[]>(TURN_GRANTS_KEY)) ?? [];
+    const grants = stored.filter((ts) => now - ts < TURN_GRANT_WINDOW_MS);
+    const limit = (members + 1) * TURN_GRANTS_PER_MEMBER;
+    if (grants.length >= limit) {
+      const freedAt = grants[grants.length - limit] + TURN_GRANT_WINDOW_MS;
+      return { kind: "quota", retryAfter: Math.max(1, Math.ceil((freedAt - now) / 1000)) };
+    }
+    grants.push(now);
+    await this.ctx.storage.put(TURN_GRANTS_KEY, grants);
+    return { kind: "member" };
   }
 
   async publicInfo(): Promise<PublicRoomInfo | undefined> {
@@ -246,13 +291,8 @@ export class Room extends DurableObject<Env> {
     if (this.currentHost() === undefined) {
       return new Response("La sala no tiene anfitrión", { status: 404 });
     }
-    const retryAfter = await this.lockoutSeconds();
-    if (retryAfter > 0) {
-      return new Response("Demasiados intentos en esta sala", {
-        status: 429,
-        headers: { "Retry-After": String(retryAfter) },
-      });
-    }
+    // La pausa por intentos fallidos se mira en el `join` ([admit]): solo
+    // ahí se sabe si quien llega vuelve a su lugar con su `sessionToken`.
     if (this.openGuests().length >= MAX_GUESTS) return new Response("Sala llena", { status: 503 });
     if (this.pendingGuests().length >= MAX_PENDING_GUESTS) {
       return new Response("Demasiadas conexiones sin join", { status: 503 });
@@ -286,10 +326,11 @@ export class Room extends DurableObject<Env> {
     att: Extract<Attachment, { role: "guest" }>,
     message: string,
   ): Promise<void> {
-    if (parseEnvelope(message)?.type !== "join") {
+    const join = parseEnvelope(message);
+    if (join?.type !== "join") {
       return this.dropGuest(ws, NO_JOIN_CODE, "Se esperaba join");
     }
-    if ((await this.lockoutSeconds()) > 0) {
+    if (await this.pausedFor(att, join)) {
       return this.dropGuest(ws, LOCKOUT_CODE, "Sala pausada temporalmente");
     }
     const host = this.currentHost();
@@ -372,7 +413,10 @@ export class Room extends DurableObject<Env> {
     if (t === "admit") {
       this.markGuestAdmitted(guest);
     } else if (t === "msg" && typeof d === "string") {
+      // Se reenvía antes de cualquier `await`: el orden hacia el invitado no cambia.
+      const seat = unadmitted(guest) ? welcomeSeat(d) : undefined;
       safeSend(guest, d);
+      if (seat !== undefined) await this.rememberSeat(seat);
     } else if (t === "close") {
       await this.closeGuestByHost(guest);
     }
@@ -385,14 +429,48 @@ export class Room extends DurableObject<Env> {
     }
   }
 
+  /**
+   * Recuerda el lugar (`peerId` + `sessionToken`, como hash) del `welcome`
+   * que el anfitrión manda a un invitado aún no admitido: con él, quien
+   * vuelve entra aunque la sala o su red estén en pausa ([pausedFor]).
+   */
+  private async rememberSeat(seat: { peerId: string; sessionToken: string }): Promise<void> {
+    const ticket = await seatTicket(seat);
+    const tickets = await this.getTickets();
+    if (tickets.includes(ticket)) return;
+    this.tickets = [...tickets, ticket].slice(-MAX_RETURN_TICKETS);
+    await this.ctx.storage.put(TICKETS_KEY, this.tickets);
+  }
+
+  /**
+   * Si el `join` de [att] cae en una pausa: la de la sala (15 rechazos en
+   * 60 s) o la de su red (5). Quien vuelve con el `peerId` y `sessionToken`
+   * de un `welcome` anterior nunca queda en pausa: su token es de 128 bits
+   * y el anfitrión lo vuelve a comprobar.
+   */
+  private async pausedFor(
+    att: Extract<Attachment, { role: "guest" }>,
+    join: Record<string, unknown>,
+  ): Promise<boolean> {
+    const now = Date.now();
+    const network = (await this.getNetLockouts()).get(networkOf(att));
+    const paused =
+      lockoutRemainingSeconds(await this.getLockout(), now) > 0 ||
+      (network !== undefined && lockoutRemainingSeconds(network, now) > 0);
+    if (!paused) return false;
+    const seat = seatOf(join);
+    if (seat === undefined) return true;
+    return !matchesAnyHash(await seatTicket(seat), await this.getTickets());
+  }
+
   private async closeGuestByHost(guest: WebSocket): Promise<void> {
     const att = attachmentOf(guest);
-    const unadmitted = att?.role === "guest" && !att.admitted;
     this.dropGuest(guest, 1000, "Cerrado por el anfitrión", false);
-    if (unadmitted) {
-      this.lockout = nextLockoutState(await this.getLockout());
-      await this.ctx.storage.put(LOCKOUT_KEY, this.lockout);
-    }
+    if (att?.role !== "guest" || att.admitted) return;
+    const now = Date.now();
+    this.lockout = nextLockoutState(await this.getLockout(), now);
+    this.netLockouts = nextNetworkLockouts(await this.getNetLockouts(), networkOf(att), now);
+    await this.ctx.storage.put({ [LOCKOUT_KEY]: this.lockout, [NET_LOCKOUT_KEY]: this.netLockouts });
   }
 
   override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
@@ -416,6 +494,8 @@ export class Room extends DurableObject<Env> {
     }
     await this.releaseAlias();
     this.lockout = undefined;
+    this.netLockouts = undefined;
+    this.tickets = undefined;
     this.lastInfo = undefined;
     await this.ctx.storage.deleteAll();
   }
@@ -465,8 +545,15 @@ export class Room extends DurableObject<Env> {
     return this.lockout;
   }
 
-  private async lockoutSeconds(): Promise<number> {
-    return lockoutRemainingSeconds(await this.getLockout());
+  private async getNetLockouts(): Promise<Map<string, GuestLockout>> {
+    this.netLockouts ??=
+      (await this.ctx.storage.get<Map<string, GuestLockout>>(NET_LOCKOUT_KEY)) ?? new Map();
+    return this.netLockouts;
+  }
+
+  private async getTickets(): Promise<string[]> {
+    this.tickets ??= (await this.ctx.storage.get<string[]>(TICKETS_KEY)) ?? [];
+    return this.tickets;
   }
 
   private currentHost(): WebSocket | undefined {
@@ -518,6 +605,17 @@ export class Room extends DurableObject<Env> {
       this.currentHost()?.send(JSON.stringify({ t: "close", c: att.c }));
     }
   }
+}
+
+/** Si [ws] es un invitado con `join` al que el anfitrión aún no admitió. */
+function unadmitted(ws: WebSocket): boolean {
+  const att = attachmentOf(ws);
+  return att?.role === "guest" && !att.pending && !att.admitted;
+}
+
+/** El hash de la red de un invitado (o de su IP, en sockets viejos sin `n`). */
+function networkOf(att: IpKeys): string {
+  return att.n ?? att.k ?? "";
 }
 
 function guestTag(c: string): string {

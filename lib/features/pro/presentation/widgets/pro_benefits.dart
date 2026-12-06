@@ -5,8 +5,9 @@ import 'package:frecu/core/design/icons/fr_icon_data.dart';
 import 'package:frecu/core/design/icons/fr_icons.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
-/// Lo que da Frecu Pro (`.pro-ben` del prototipo): sin anuncios, audio
-/// compartido sin límite y, atenuado, lo que viene por internet.
+/// Lo que da Frecu Pro (`.pro-ben` del prototipo): sin anuncios y audio
+/// compartido sin límite. Solo lo que ya existe: las tiendas no aceptan
+/// anunciar beneficios futuros de una suscripción.
 class ProBenefits extends StatelessWidget {
   /// Crea la lista.
   const ProBenefits({super.key});
@@ -28,30 +29,17 @@ class ProBenefits extends StatelessWidget {
           title: copy.audioTitle,
           body: copy.audioBody,
         ),
-        const SizedBox(height: 12),
-        _Benefit(
-          icon: FrIcons.globe,
-          title: copy.internetTitle,
-          body: copy.internetBody,
-          soon: true,
-        ),
       ],
     );
   }
 }
 
 class _Benefit extends StatelessWidget {
-  const _Benefit({
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.soon = false,
-  });
+  const _Benefit({required this.icon, required this.title, required this.body});
 
   final FrIconData icon;
   final String title;
   final String body;
-  final bool soon;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +49,7 @@ class _Benefit extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: FrIcon(
-            icon,
-            size: 18,
-            color: soon ? fr.colors.tx3 : fr.colors.signalFg,
-          ),
+          child: FrIcon(icon, size: 18, color: fr.colors.signalFg),
         ),
         const SizedBox(width: 12),
         Expanded(

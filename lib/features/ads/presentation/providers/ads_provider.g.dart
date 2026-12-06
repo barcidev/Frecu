@@ -102,6 +102,48 @@ final class ShowsAdsProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$showsAdsHash() => r'76ba9058c9957ef43b04b7be789b4993aa46efc2';
 
+/// Si Ajustes debe ofrecer cambiar el consentimiento de anuncios: solo con
+/// anuncios y donde la ley lo exige.
+
+@ProviderFor(adsPrivacyOptionsRequired)
+final adsPrivacyOptionsRequiredProvider = AdsPrivacyOptionsRequiredProvider._();
+
+/// Si Ajustes debe ofrecer cambiar el consentimiento de anuncios: solo con
+/// anuncios y donde la ley lo exige.
+
+final class AdsPrivacyOptionsRequiredProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Si Ajustes debe ofrecer cambiar el consentimiento de anuncios: solo con
+  /// anuncios y donde la ley lo exige.
+  AdsPrivacyOptionsRequiredProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adsPrivacyOptionsRequiredProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$adsPrivacyOptionsRequiredHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return adsPrivacyOptionsRequired(ref);
+  }
+}
+
+String _$adsPrivacyOptionsRequiredHash() =>
+    r'bbc0a6abf763529e98dddb43885d8c7df0aadb0b';
+
 /// Antes de abrir una frecu: si la regla lo deja, muestra el video y espera
 /// a que se cierre. Nunca falla ni espera más de [interstitialTimeout] a que
 /// cargue.

@@ -109,17 +109,30 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
     } on GoogleSignInException catch (e) {
       return _fail(e.code == GoogleSignInExceptionCode.canceled, e);
     } on SignInWithAppleAuthorizationException catch (e) {
-      return _fail(e.code == AuthorizationErrorCode.canceled, e);
+      // En iOS, sin cuenta de Apple en el teléfono el sistema ya avisó
+      // («Inicia sesión en Configuración») y responde `unknown`: es como
+      // cancelar, no un fallo que reintentar.
+      return _fail(
+        e.code == AuthorizationErrorCode.canceled ||
+            (ios && e.code == AuthorizationErrorCode.unknown),
+        e,
+      );
     } on Object catch (e) {
       return _fail(false, e);
     }
   }
 
   Future<Result<SocialCredential>> _google() async {
-    await (_googleReady ??= GoogleSignIn.instance.initialize(
-      clientId: ios ? config.googleIosClientId : null,
-      serverClientId: config.googleServerClientId,
-    ));
+    try {
+      await (_googleReady ??= GoogleSignIn.instance.initialize(
+        clientId: ios ? config.googleIosClientId : null,
+        serverClientId: config.googleServerClientId,
+      ));
+    } on Object {
+      // Una inicialización fallida no se guarda: el próximo intento la repite.
+      _googleReady = null;
+      rethrow;
+    }
     final account = await GoogleSignIn.instance.authenticate();
     final token = account.authentication.idToken;
     if (token == null || token.isEmpty) {

@@ -1,6 +1,7 @@
 // AC9: CUANDO, en una frecu local en una Wi-Fi compartida, el anfitrión anterior vuelve con su frecu abierta o dos teléfonos llevan la misma frecu a la vez ENTONCES cada anfitrión pregunta con `host_probe` (código, turno, su id y su puerto) en las IPs de quienes salieron de su sucesión, y quien responde con el código correcto devuelve su propio `host_probe`. Gana el turno mayor y, a igual turno, el `peer_N` menor; el otro avisa a sus invitados `host_handover` con el id, la IP y el puerto del ganador, cierra su servidor sin `room_closed` y entra como invitado al ganador. Un `host_probe` con el código incorrecto se rechaza como un `join` incorrecto.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/features/room/data/datasources/host_probe.dart';
@@ -9,6 +10,7 @@ import 'package:frecu/features/room/data/datasources/signaling_server_datasource
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Un teléfono conectado al servidor, con todo lo que recibe.
 class _Peer {
@@ -436,6 +438,168 @@ void main() {
       expect(rivals.single.address, '127.0.0.1');
       expect(rivals.single.port, winner.port);
       expect(probe.running, isFalse);
+    });
+  });
+
+  group('Batería: una IP que no responde se pregunta cada vez menos', () {
+    final t0 = DateTime(2026, 12, 5, 10);
+    const ms = Duration(milliseconds: 1);
+
+    /// Deja pasar varias vueltas del temporizador (cada 20 ms).
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 120));
+
+    final before = _state(1, [
+      _member('peer_1', 'Andrés', '192.168.1.20'),
+      _member('peer_2', 'Ana', '127.0.0.1'),
+    ]);
+    final after = _state(1, [_member('peer_1', 'Andrés', '192.168.1.20')]);
+
+    test('dobla la espera desde el intervalo hasta el tope y olvida la IP '
+        'tras forgetAfter sin respuesta', () async {
+      var now = t0;
+      var attempts = 0;
+      final probe = HostProbe(
+        interval: ms * 20,
+        maxBackoff: ms * 50,
+        connect: (_) {
+          attempts++;
+          throw StateError('sin ruta');
+        },
+        clock: () => now,
+      )..remember(before);
+      addTearDown(probe.stop);
+      probe.start(
+        state: () => after,
+        me: 'peer_1',
+        serverPort: 47800,
+        onRival: (_) => fail('Nadie responde: no hay rival'),
+      );
+
+      // Con la hora quieta no repite: espera el intervalo (20 ms).
+      await settle();
+      expect(attempts, 1);
+      now = t0.add(ms * 20);
+      await settle();
+      expect(attempts, 2);
+      // Ahora espera el doble (40 ms): la próxima va en t0 + 60 ms.
+      now = t0.add(ms * 45);
+      await settle();
+      expect(attempts, 2);
+      now = t0.add(ms * 60);
+      await settle();
+      expect(attempts, 3);
+      // El doble sería 80 ms, pero el tope es 50: la próxima en t0 + 110 ms.
+      now = t0.add(ms * 95);
+      await settle();
+      expect(attempts, 3);
+      now = t0.add(ms * 110);
+      await settle();
+      expect(attempts, 4);
+      // Tras forgetAfter sin respuesta pregunta una última vez y la olvida.
+      now = t0.add(HostProbe.defaultForgetAfter);
+      await settle();
+      expect(attempts, 5);
+      expect(probe.absent(after), isEmpty);
+      now = now.add(const Duration(hours: 1));
+      await settle();
+      expect(attempts, 5);
+      // Si esa persona vuelve y sale otra vez, se le pregunta desde cero.
+      probe.remember(before);
+      await settle();
+      expect(attempts, 6);
+    });
+
+    test('una IP que no respondía y luego lleva la frecu con un turno que '
+        'gana se sigue detectando como rival', () async {
+      final winner = SignalingServerDataSource();
+      addTearDown(winner.dispose);
+      winner.succession.configure(
+        reach: RoomReach.local,
+        hostOwnsNetwork: false,
+        hostAddress: '127.0.0.1',
+        term: 2,
+      );
+      await winner.start(accessCode: '4821', host: '127.0.0.1', port: 0);
+      final ana = _Peer(SignalingClientDataSource());
+      addTearDown(ana.close);
+      await ana.client.connect(Uri.parse('ws://127.0.0.1:${winner.port}'));
+      ana.client.send(
+        const SignalingMessage.join(displayName: 'Ana', accessCode: '4821'),
+      );
+      await _until(() => ana.received.any((m) => m is SignalingWelcomeMessage));
+
+      var now = t0;
+      var away = true;
+      var attempts = 0;
+      final probe = HostProbe(
+        port: winner.port,
+        interval: ms * 20,
+        clock: () => now,
+        connect: (uri) {
+          attempts++;
+          if (away) throw StateError('fuera de alcance');
+          return WebSocketChannel.connect(uri);
+        },
+      )..remember(before);
+      addTearDown(probe.stop);
+      final rivals = <HostRival>[];
+      probe.start(
+        state: () => after,
+        me: 'peer_1',
+        serverPort: 47800,
+        onRival: rivals.add,
+      );
+
+      await settle();
+      now = t0.add(ms * 20);
+      await settle();
+      expect(attempts, 2);
+      expect(rivals, isEmpty);
+
+      // Vuelve: en la próxima pregunta del retroceso (t0 + 60 ms) responde.
+      away = false;
+      now = t0.add(ms * 60);
+      await _until(() => rivals.isNotEmpty);
+      expect(rivals.single.term, 2);
+      expect(rivals.single.port, winner.port);
+      expect(probe.running, isFalse);
+    });
+
+    test('si el teléfono acepta TCP pero no contesta, la pregunta se rinde '
+        'en el límite y cierra la conexión de fondo', () async {
+      final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(silent.close);
+      final sockets = <Socket>[];
+      final dropped = Completer<void>();
+      void drop([Object? _]) {
+        if (!dropped.isCompleted) dropped.complete();
+      }
+
+      silent.listen((socket) {
+        sockets.add(socket);
+        socket.listen((_) {}, onDone: drop, onError: drop);
+      });
+      addTearDown(() {
+        for (final socket in sockets) {
+          socket.destroy();
+        }
+      });
+
+      final watch = Stopwatch()..start();
+      final rival = await HostProbe(timeout: ms * 200).ask(
+        '127.0.0.1',
+        silent.port,
+        accessCode: '4821',
+        term: 1,
+        host: 'peer_1',
+        serverPort: 47800,
+      );
+
+      expect(rival, isNull);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+      // Sin cancelarla, la conexión quedaría abierta esperando el handshake.
+      await dropped.future.timeout(const Duration(seconds: 2));
     });
   });
 }

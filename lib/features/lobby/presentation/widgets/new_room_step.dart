@@ -13,8 +13,11 @@ import 'package:frecu/core/design/widgets/fr_field.dart';
 import 'package:frecu/core/design/widgets/fr_icon_button.dart';
 import 'package:frecu/core/design/widgets/fr_scaffold.dart';
 import 'package:frecu/core/design/widgets/fr_toast.dart';
+import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
+import 'package:frecu/features/account/presentation/providers/account_provider.dart';
+import 'package:frecu/features/account/presentation/widgets/account_sign_in.dart';
 import 'package:frecu/features/ads/presentation/providers/ads_provider.dart';
 import 'package:frecu/features/ads/presentation/widgets/before_open_ad_notice.dart';
 import 'package:frecu/features/lobby/presentation/extensions/display_name_extension.dart';
@@ -177,6 +180,10 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
         // Sin frecu abierta no queda ningún anuncio en la red.
         unawaited(ref.read(stopPublishingRoomProvider)(const NoParams()));
         setState(() => _opening = false);
+        if (_sessionRejected(failure)) {
+          await _signInAgain(note);
+          return;
+        }
         showFrToast(
           context,
           FrToast.drawn(
@@ -185,6 +192,26 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
           ),
         );
     }
+  }
+
+  static bool _sessionRejected(Failure failure) => failure.maybeWhen(
+    account: (reason, _) => reason == AccountFailureReason.noSession,
+    orElse: () => false,
+  );
+
+  /// La nube rechazó la sesión (cuenta borrada en otro teléfono, sesión
+  /// vencida): se olvida, se pide entrar otra vez y, si entra, se reintenta.
+  Future<void> _signInAgain(RoomNote note) async {
+    await ref.read(accountProvider.notifier).sessionRejected();
+    if (!mounted) return;
+    final copy = t.account;
+    final signedIn = await AccountSignInSheet.show(
+      context,
+      kicker: copy.netKicker,
+      title: copy.netTitle,
+      message: copy.netBody,
+    );
+    if (signedIn && mounted) await _open(note);
   }
 
   @override

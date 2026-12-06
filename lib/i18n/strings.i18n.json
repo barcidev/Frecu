@@ -541,6 +541,10 @@
       "subtitle": "Micrófono, red local, notificaciones",
       "count": "$granted/$total"
     },
+    "adsPrivacy": {
+      "title": "Privacidad de anuncios",
+      "subtitle": "Cambia lo que aceptaste sobre los anuncios."
+    },
     "hotspotGuide": "Guía del punto de acceso",
     "windFilter": {
       "title": "Filtro de viento",
@@ -723,8 +727,6 @@
     "noAdsBody": "Ni banner en el inicio ni video al abrir.",
     "audioTitle": "Audio compartido sin límite",
     "audioBody": "Para cualquiera en tus frecus, no solo para ti.",
-    "internetTitle": "Pronto · frecus por internet",
-    "internetBody": "Sin límite de tiempo, hasta 6 personas y con audio compartido.",
     "annual": "Anual",
     "annualSub": "El mejor precio · $price al año",
     "monthly": "Mensual",
@@ -773,7 +775,9 @@
     "failedTitle": "No se pudo entrar.",
     "failedBody": "Intenta otra vez o sigue sin cuenta.",
     "noInternetTitle": "Sin internet.",
-    "noInternetBody": "Para entrar necesitas conexión. Sigue sin cuenta y entra luego desde Frecu Pro.",
+    "noInternetBody": "Para entrar necesitas conexión. Sigue sin cuenta y entra cuando tengas internet.",
+    "unavailableTitle": "Frecu no responde.",
+    "unavailableBody": "Intenta en unos minutos o sigue sin cuenta.",
     "nameFromAccount": "Lo tomamos de tu cuenta de $provider. Puedes cambiarlo aquí o en Ajustes.",
     "providerGoogle": "Google",
     "providerApple": "Apple",

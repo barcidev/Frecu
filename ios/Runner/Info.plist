@@ -32,7 +32,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Frecu usa tu ubicación solo si activas «Compartir mi ubicación» en una frecu, para que tu grupo vea a qué distancia estás. No sale de tu grupo.</string>
+	<string>Frecu usa tu ubicación solo si activas «Compartir mi ubicación» en una frecu, para que tu grupo vea a qué distancia estás. Solo la ven las personas de tu frecu y Frecu no la guarda.</string>
 	<key>GADApplicationIdentifier</key>
 	<string>$(FRECU_ADMOB_APP_ID)</string>
 	<key>NSUserTrackingUsageDescription</key>
@@ -241,7 +241,7 @@
 		</dict>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Frecu necesita acceso al micrófono para la comunicación de voz grupal en la red local.</string>
+	<string>Frecu necesita el micrófono para que hables con tu grupo en una frecu, por la red local o por internet.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Frecu necesita acceso a la red local para descubrir y conectar participantes sin internet.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>

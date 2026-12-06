@@ -69,6 +69,10 @@ class AccountRepositoryImpl implements AccountRepository {
         Failure.account(AccountFailureReason.notConfigured),
       );
     }
+    // Con sesión (cambiar de cuenta), Google debe volver a ofrecer el
+    // selector en vez de entrar solo con la misma cuenta. La sesión actual
+    // sigue hasta que la nueva llegue.
+    if (await session() != null) await _social.signOut();
     final credential = await _social.signIn(provider);
     final signedIn = switch (credential) {
       FailureResult(:final failure) => Result<SignedIn>.failure(failure),
@@ -106,6 +110,8 @@ class AccountRepositoryImpl implements AccountRepository {
         return Result.success(data.account);
       case FailureResult(:final failure):
         if (_isNoSession(failure)) {
+          // Una respuesta tardía de una sesión vieja no borra la nueva.
+          if (_session != session) return Result.success(_account);
           await _forget();
           return const Result.success(null);
         }
@@ -147,7 +153,7 @@ class AccountRepositoryImpl implements AccountRepository {
         if (_session == session) await _save(data);
         return Result.success(data);
       case FailureResult(:final failure):
-        if (_isNoSession(failure)) await _forget();
+        if (_isNoSession(failure) && _session == session) await _forget();
         return Result.failure(failure);
     }
   }

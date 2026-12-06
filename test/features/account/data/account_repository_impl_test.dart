@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
@@ -38,6 +40,7 @@ class _FakeApi extends AccountApiDataSource {
     account: googleAccount,
   ));
   Result<Fetched>? fetched;
+  Completer<Result<Fetched>>? fetchGate;
   Result<void> deleted = const Result.success(null);
   Result<Account> linked = const Result.success(googleAccount);
   final calls = <String>[];
@@ -62,6 +65,8 @@ class _FakeApi extends AccountApiDataSource {
   @override
   Future<Result<Fetched>> fetch(String session) async {
     calls.add('fetch:$session');
+    final gate = fetchGate;
+    if (gate != null) return gate.future;
     return fetched ??
         const Result.success((account: googleAccount, session: null));
   }
@@ -157,6 +162,36 @@ void main() {
     ));
     final result = await repository.refresh();
     expect(result.dataOrNull, googleAccount);
+    expect(await repository.session(), 's-2');
+    expect(store.values['account.session'], 's-2');
+  });
+
+  test('cambiar de cuenta y cancelar conserva la sesión actual', () async {
+    final repository = repo();
+    await repository.signIn(AuthProvider.google);
+    social.next = const Result.failure(
+      Failure.account(AccountFailureReason.cancelled),
+    );
+    final result = await repository.signIn(AuthProvider.google);
+    expect(result.isFailure, isTrue);
+    expect(social.signOuts, 1);
+    expect(await repository.session(), 's-1');
+  });
+
+  test('un no_session tardío de la sesión vieja no borra la nueva', () async {
+    final repository = repo();
+    await repository.signIn(AuthProvider.google);
+    api.fetchGate = Completer();
+    final refreshing = repository.refresh();
+    api.signedIn = const Result.success((
+      session: 's-2',
+      account: googleAccount,
+    ));
+    await repository.signIn(AuthProvider.google);
+    api.fetchGate!.complete(
+      const Result.failure(Failure.account(AccountFailureReason.noSession)),
+    );
+    await refreshing;
     expect(await repository.session(), 's-2');
     expect(store.values['account.session'], 's-2');
   });

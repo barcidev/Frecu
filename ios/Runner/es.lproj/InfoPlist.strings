@@ -1,8 +1,8 @@
 /* Textos de los diálogos de permisos del sistema, en español. */
-"NSMicrophoneUsageDescription" = "Frecu necesita acceso al micrófono para la comunicación de voz grupal en la red local.";
+"NSMicrophoneUsageDescription" = "Frecu necesita el micrófono para que hables con tu grupo en una frecu, por la red local o por internet.";
 "NSLocalNetworkUsageDescription" = "Frecu necesita acceso a la red local para descubrir y conectar participantes sin internet.";
 "NSCameraUsageDescription" = "Frecu necesita acceso a la cámara para escanear códigos QR de invitación a una frecu.";
-"NSLocationWhenInUseUsageDescription" = "Frecu usa tu ubicación solo si activas «Compartir mi ubicación» en una frecu, para que tu grupo vea a qué distancia estás. No sale de tu grupo.";
+"NSLocationWhenInUseUsageDescription" = "Frecu usa tu ubicación solo si activas «Compartir mi ubicación» en una frecu, para que tu grupo vea a qué distancia estás. Solo la ven las personas de tu frecu y Frecu no la guarda.";
 "NSBluetoothAlwaysUsageDescription" = "Frecu usa Bluetooth para encontrar frecus cercanas aunque aún no estés en su Wi-Fi, y para invitar a quien esté cerca.";
 "NFCReaderUsageDescription" = "Frecu usa NFC para leer la invitación del teléfono del anfitrión o de una etiqueta, y para grabarla en una etiqueta.";
 "NSUserTrackingUsageDescription" = "Con tu permiso, los anuncios de la versión gratis de Frecu serán más relevantes. Sin él, verás los mismos anuncios, menos personalizados.";

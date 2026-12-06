@@ -62,8 +62,12 @@ enum AccountFailureReason {
   /// La persona cerró la hoja de Google o Apple: no es un error que mostrar.
   cancelled,
 
-  /// Sin internet o el servidor no respondió.
+  /// Sin internet o no se pudo llegar al servidor.
   network,
+
+  /// Hay internet, pero el servidor de Frecu, Google o Apple no pudieron
+  /// atender (5xx, demasiadas solicitudes, tienda caída).
+  unavailable,
 
   /// Google o Apple no dieron un token válido, o el servidor lo rechazó.
   invalidToken,

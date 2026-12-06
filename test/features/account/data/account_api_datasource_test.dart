@@ -169,6 +169,23 @@ void main() {
     );
   });
 
+  test('el servidor caído o saturado no es «sin internet»', () async {
+    for (final (code, body) in [
+      (502, {'error': 'store_unavailable'}),
+      (429, {'error': 'rate_limited'}),
+      (503, null),
+    ]) {
+      status = code;
+      reply = body;
+      final result = await api().fetch('s-1');
+      expect(
+        result.failureOrNull,
+        const Failure.account(AccountFailureReason.unavailable),
+        reason: '$code',
+      );
+    }
+  });
+
   test('borrar responde éxito con 204', () async {
     status = 204;
     reply = null;

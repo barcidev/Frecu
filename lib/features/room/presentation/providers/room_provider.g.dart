@@ -298,7 +298,7 @@ final class RoomRepositoryProvider
   }
 }
 
-String _$roomRepositoryHash() => r'8d84bf8c659273a3c576e1a0f887db4b0b966a15';
+String _$roomRepositoryHash() => r'5c3f2dbcd69d61b2d721dc94cbb04d0e4c2e1d4c';
 
 /// Stream de los participantes de la sala activa.
 

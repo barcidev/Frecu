@@ -29,7 +29,8 @@ html_handling = "none"
 run_worker_first = ["/rooms/*", "/j/*", "/invitado.html", "/healthz", "/auth/*", "/account", "/pro/*"]
 
 # Variables de producción.
-# TURN_TTL_SECONDS: vida de las credenciales TURN en segundos (1 h).
+# TURN_TTL_SECONDS: vida de las credenciales TURN en segundos (1 h). No bajarla de
+# 50 min: la app y el invitado web las renuevan cada 50 min.
 # ANDROID_CERT_SHA256: huellas SHA-256 de Play App Signing separadas por coma (vacío sin firma release).
 # MIN_APP_VERSION: versión mínima aceptada en X-Frecu-App-Version.
 # ALLOW_DIAG: desactivado en producción.
@@ -50,7 +51,7 @@ APPLE_BUNDLE_ID = "app.frecu.movil"
 ANDROID_PACKAGE = "app.frecu.movil"
 REQUIRE_HOST_ACCOUNT = "0"
 
-# Límite de `POST /rooms/<id>/turn` por IP: 10 por minuto (src/index.ts).
+# Límite de `POST /rooms/<id>/turn` por red/IP: 10 por minuto (src/index.ts).
 # `namespace_id` es un entero propio de la cuenta, distinto por límite.
 [[ratelimits]]
 name = "TURN_LIMITER"

@@ -18,6 +18,25 @@ export const ROOM_REJECT_WINDOW_MS = 60 * 1000;
 /** Duración de la pausa de nuevos invitados tras superar el tope de rechazos (30 s). */
 export const ROOM_LOCKOUT_MS = 30 * 1000;
 
+/**
+ * Rechazos desde una misma red (IPv4 exacta o /64 de IPv6) en 60 s para
+ * pausar solo esa red 30 s. Menor que [ROOM_REJECT_LIMIT]: una sola red no
+ * llega a pausar la sala entera (ya pausada, sus `join` no llegan al anfitrión).
+ */
+export const ROOM_NETWORK_REJECT_LIMIT = 5;
+
+/** Tope de redes con rechazos recientes que recuerda la sala (se olvida la más vieja). */
+export const MAX_REJECT_NETWORKS = 256;
+
+/** Tope de lugares (`peerId` + `sessionToken` de un `welcome`) que recuerda la sala. */
+export const MAX_RETURN_TICKETS = 64;
+
+/** `sessionToken` de un `welcome`: hex de 128 bits (se aceptan hasta 512). */
+const SESSION_TOKEN = /^[0-9a-f]{32,128}$/i;
+
+/** Largo máximo de un `peerId` que la sala recuerda. */
+const PEER_ID_MAX = 128;
+
 const NOTE_SEMITONES = 24;
 const TERM = /^[1-9][0-9]{0,8}$/;
 export const SHA256_HEX = /^[0-9a-f]{64}$/i;
@@ -138,7 +157,7 @@ function matchesHandover(
   );
 }
 
-function matchesAnyHash(incomingHash: string, hashes: readonly string[]): boolean {
+export function matchesAnyHash(incomingHash: string, hashes: readonly string[]): boolean {
   let matched = false;
   for (const h of hashes) {
     if (timingSafeHexEqual(incomingHash, h)) matched = true;
@@ -186,16 +205,74 @@ export function lockoutRemainingSeconds(state: GuestLockout, now = Date.now()): 
   return remainingMs <= 0 ? 0 : Math.max(1, Math.ceil(remainingMs / 1000));
 }
 
-/** Registra un rechazo de invitado no admitido y activa pausa de 30 s al llegar a 15/min. */
-export function nextLockoutState(state: GuestLockout, now = Date.now()): GuestLockout {
+/**
+ * Registra un rechazo de invitado no admitido y activa pausa de 30 s al llegar
+ * a [limit] en 60 s (15 para la sala entera, [ROOM_NETWORK_REJECT_LIMIT] por red).
+ */
+export function nextLockoutState(
+  state: GuestLockout,
+  now = Date.now(),
+  limit = ROOM_REJECT_LIMIT,
+): GuestLockout {
   const rejects = state.rejects.filter((ts) => now - ts < ROOM_REJECT_WINDOW_MS);
   rejects.push(now);
   let until = state.until;
-  if (rejects.length >= ROOM_REJECT_LIMIT) {
+  if (rejects.length >= limit) {
     until = now + ROOM_LOCKOUT_MS;
     rejects.length = 0;
   }
   return { rejects, until };
+}
+
+/**
+ * Las pausas por red tras un rechazo desde [network] (hash de su clave de
+ * red): olvida las redes sin pausa ni rechazos en la ventana y, pasado
+ * [MAX_REJECT_NETWORKS], las de rechazo más viejo. Devuelve un mapa nuevo.
+ */
+export function nextNetworkLockouts(
+  lockouts: ReadonlyMap<string, GuestLockout>,
+  network: string,
+  now = Date.now(),
+): Map<string, GuestLockout> {
+  const next = new Map<string, GuestLockout>();
+  for (const [key, state] of lockouts) {
+    if (key === network) continue;
+    const live = state.until > now || state.rejects.some((ts) => now - ts < ROOM_REJECT_WINDOW_MS);
+    if (live) next.set(key, state);
+  }
+  const current = lockouts.get(network) ?? { rejects: [], until: 0 };
+  next.set(network, nextLockoutState(current, now, ROOM_NETWORK_REJECT_LIMIT));
+  for (const key of next.keys()) {
+    if (next.size <= MAX_REJECT_NETWORKS) break;
+    next.delete(key);
+  }
+  return next;
+}
+
+/**
+ * El lugar que da un `welcome` del anfitrión (`peerId` y `sessionToken`), o
+ * `undefined` si [message] no lo es. Solo parsea textos que nombran `welcome`.
+ */
+export function welcomeSeat(message: string): { peerId: string; sessionToken: string } | undefined {
+  if (!message.includes('"welcome"')) return undefined;
+  const envelope = parseEnvelope(message);
+  if (envelope?.type !== "welcome") return undefined;
+  return seatOf(envelope);
+}
+
+/** El `peerId` y `sessionToken` de un `join` o `welcome`, si los trae bien formados. */
+export function seatOf(
+  envelope: Record<string, unknown>,
+): { peerId: string; sessionToken: string } | undefined {
+  const { peerId, sessionToken } = envelope;
+  if (typeof peerId !== "string" || peerId.length === 0 || peerId.length > PEER_ID_MAX) return undefined;
+  if (typeof sessionToken !== "string" || !SESSION_TOKEN.test(sessionToken)) return undefined;
+  return { peerId, sessionToken };
+}
+
+/** Hash del lugar `peerId` + `sessionToken` que la sala recuerda (nunca el token en claro). */
+export async function seatTicket(seat: { peerId: string; sessionToken: string }): Promise<string> {
+  return sha256Hex(`${seat.peerId}\n${seat.sessionToken}`);
 }
 
 /**
