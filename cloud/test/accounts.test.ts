@@ -4,7 +4,8 @@ import { APPLE_JWKS_URL, APPLE_REVOKE_URL, APPLE_TOKEN_URL } from "../src/accoun
 import { GOOGLE_JWKS_URL } from "../src/accounts/google";
 import { clearJwksCache, decodeJwt } from "../src/accounts/jwt";
 import { maskEmail, PRO_RECHECK_MS } from "../src/accounts/routes";
-import { createSession, verifySessionToken } from "../src/accounts/session";
+import { openSecret, sealSecret } from "../src/accounts/secret_box";
+import { createSession, SESSION_MAX_AGE_MS, verifySessionToken } from "../src/accounts/session";
 import { APP_STORE_API, APP_STORE_SANDBOX_API } from "../src/accounts/store_apple";
 import {
   ANDROID_PUBLISHER_API,
@@ -147,6 +148,31 @@ describe("sesión firmada", () => {
     expect(await verifySessionToken("secreto", "basura")).toBeUndefined();
   });
 
+  it("vence a los 90 días y rechaza un iat en el futuro", async () => {
+    const id = "acc_0123456789abcdef0123456789abcdef";
+    const t0 = Date.UTC(2026, 11, 1);
+    const session = await createSession("secreto", id, t0);
+    expect(await verifySessionToken("secreto", session, t0 + SESSION_MAX_AGE_MS - 1000)).toBe(id);
+    expect(await verifySessionToken("secreto", session, t0 + SESSION_MAX_AGE_MS + 1000)).toBeUndefined();
+    expect(await verifySessionToken("secreto", session, t0 - 60 * 60 * 1000)).toBeUndefined();
+  });
+
+  it("GET /account devuelve una sesión nueva; la vencida responde 401", async () => {
+    const { session, account } = await googleSignIn(newSub());
+    const later = Date.now() + 30 * DAY;
+    const res = await call("GET", "/account", { env: fullEnv, session, deps: net().deps(() => later) });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { session: string; account: { id: string } };
+    expect(body.account.id).toBe(account.id);
+    expect(body.session).not.toBe(session);
+    const muchLater = Date.now() + SESSION_MAX_AGE_MS + DAY;
+    expect(await verifySessionToken(fullEnv.SESSION_SECRET!, body.session, muchLater)).toBe(account.id);
+
+    const expired = await call("GET", "/account", { env: fullEnv, session, deps: net().deps(() => muchLater) });
+    expect(expired.status).toBe(401);
+    expect(await expired.json()).toEqual({ error: "no_session" });
+  });
+
   it("GET /account: 401 no_session sin sesión, con sesión inválida o de una cuenta borrada", async () => {
     expect(await (await call("GET", "/account", { env: fullEnv })).json()).toEqual({ error: "no_session" });
     const bad = await call("GET", "/account", { env: fullEnv, session: "v1.x.y" });
@@ -277,7 +303,11 @@ describe("POST /auth/apple", () => {
     const row = await env.DB.prepare("SELECT apple_refresh_token, apple_client_id FROM accounts WHERE id = ?")
       .bind(account.id)
       .first();
-    expect(row).toEqual({ apple_refresh_token: "r-apple-1", apple_client_id: "app.frecu.movil" });
+    const saved = row as { apple_refresh_token: string; apple_client_id: string };
+    expect(saved.apple_client_id).toBe("app.frecu.movil");
+    expect(saved.apple_refresh_token).toMatch(/^enc1\./);
+    expect(saved.apple_refresh_token).not.toContain("r-apple-1");
+    expect(await openSecret(fullEnv.SESSION_SECRET!, saved.apple_refresh_token)).toBe("r-apple-1");
 
     // El nombre solo llega la primera vez: no se borra después.
     const again = await call("POST", "/auth/apple", {
@@ -353,6 +383,26 @@ describe("DELETE /account", () => {
     expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE id = ?", account.id)).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM purchases WHERE account_id = ?", account.id)).toBe(0);
     expect((await call("GET", "/account", { env: fullEnv, session })).status).toBe(401);
+  });
+
+  it("revoca un token guardado en claro antes del cifrado; uno ilegible no impide borrar", async () => {
+    const network = net().on(APPLE_REVOKE_URL, () => new Response(null, { status: 200 }));
+    const { session, account } = await googleSignIn(newSub());
+    await env.DB.prepare("UPDATE accounts SET apple_refresh_token = ?, apple_client_id = ? WHERE id = ?")
+      .bind("r-en-claro", "app.frecu.movil", account.id)
+      .run();
+    expect((await call("DELETE", "/account", { env: fullEnv, session, deps: network.deps() })).status).toBe(204);
+    expect(new URLSearchParams(network.callsTo(APPLE_REVOKE_URL)[0].body).get("token")).toBe("r-en-claro");
+
+    const other = await googleSignIn(newSub());
+    const foreign = await sealSecret("otro-secreto", "r-ajeno");
+    await env.DB.prepare("UPDATE accounts SET apple_refresh_token = ? WHERE id = ?")
+      .bind(foreign, other.account.id)
+      .run();
+    const quiet = new FakeNet();
+    expect((await call("DELETE", "/account", { env: fullEnv, session: other.session, deps: quiet.deps() })).status).toBe(204);
+    expect(quiet.calls).toHaveLength(0);
+    expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE id = ?", other.account.id)).toBe(0);
   });
 
   it("sin token de Apple no llama a Apple; sin sesión responde 401", async () => {

@@ -9,6 +9,7 @@ export interface AccountRow {
   sub: string;
   email: string | null;
   name: string | null;
+  /** Cifrado con `sealSecret` (`enc1.…`); los guardados antes, en claro. */
   apple_refresh_token: string | null;
   apple_client_id: string | null;
   created_at: number;

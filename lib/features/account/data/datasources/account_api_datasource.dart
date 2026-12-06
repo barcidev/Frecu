@@ -15,6 +15,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Sesión nueva de la cuenta, tal como la entrega el servidor al entrar.
 typedef SignedIn = ({String session, Account account});
 
+/// La cuenta al día y, si el servidor la renovó, la sesión nueva.
+typedef Fetched = ({Account account, String? session});
+
 /// La API de cuentas del punto de encuentro (`docs/cuentas.md`): entrar con
 /// el token de Google o Apple, leer y borrar la cuenta, y vincular compras.
 class AccountApiDataSource {
@@ -68,9 +71,10 @@ class AccountApiDataSource {
     ),
   );
 
-  /// La cuenta de [session], al día.
-  Future<Result<Account>> fetch(String session) async =>
-      _account(await _send('GET', '/account', session: session));
+  /// La cuenta de [session], al día, con la sesión renovada (vence a los 90
+  /// días: la app la reemplaza cada vez que lee la cuenta).
+  Future<Result<Fetched>> fetch(String session) async =>
+      _fetched(await _send('GET', '/account', session: session));
 
   /// Borra la cuenta de [session].
   Future<Result<void>> delete(String session) async {
@@ -112,6 +116,20 @@ class AccountApiDataSource {
       _ => _malformed(),
     },
   };
+
+  Result<Fetched> _fetched(Result<Object?> result) =>
+      switch (_account(result)) {
+        FailureResult(:final failure) => Result.failure(failure),
+        Success(data: final account) => Result.success((
+          account: account,
+          session: switch (result) {
+            Success(data: {'session': final String renewed})
+                when renewed.isNotEmpty =>
+              renewed,
+            _ => null,
+          },
+        )),
+      };
 
   Result<Account> _account(Result<Object?> result) => switch (result) {
     FailureResult(:final failure) => Result.failure(failure),

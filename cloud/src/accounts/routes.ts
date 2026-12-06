@@ -26,6 +26,7 @@ import {
 import { verifyGoogleIdToken } from "./google";
 import { ApiError, apiError, json } from "./http";
 import { type FetchFn, JwksUnavailable, JwtError } from "./jwt";
+import { openSecret, sealSecret } from "./secret_box";
 import { accountFromRequest, createSession, sessionsConfigured } from "./session";
 import { PRO_PLANS, isProProduct, type StorePurchase } from "./store";
 import { appleIapKey, lookupAppleSubscription } from "./store_apple";
@@ -108,7 +109,8 @@ async function appleSignIn(request: Request, env: Env, deps: AccountDeps): Promi
   const account = await upsertAccount(env.DB, { ...identity, name }, deps.now());
   const refreshToken = await tryExchangeAppleCode(request, env, deps, identity.clientId, code);
   if (refreshToken !== undefined) {
-    await setAppleRefreshToken(env.DB, account.id, refreshToken, identity.clientId, deps.now());
+    const sealed = await sealSecret(env.SESSION_SECRET!, refreshToken);
+    await setAppleRefreshToken(env.DB, account.id, sealed, identity.clientId, deps.now());
   }
   return signedIn(env, deps, account);
 }
@@ -173,26 +175,36 @@ async function appleCallback(request: Request, env: Env): Promise<Response> {
 
 // ── Cuenta ───────────────────────────────────────────────────────────────
 
-/** `GET /account`: con renovación del Pro vencido antes de responder. */
+/**
+ * `GET /account`: con renovación del Pro vencido antes de responder. Devuelve
+ * además una sesión nueva (90 días más), que la app guarda en lugar de la vieja.
+ */
 async function getAccountRoute(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
-  const account = await requireSession(request, env);
+  const account = await requireSession(request, env, deps);
   let purchases = await purchasesOf(env.DB, account.id);
   if (await refreshExpiredPro(env, deps, account.id, purchases)) {
     purchases = await purchasesOf(env.DB, account.id);
   }
-  return json({ account: accountJson(account, purchases, deps.now()) });
+  const session = await createSession(env.SESSION_SECRET!, account.id, deps.now());
+  return json({ session, account: accountJson(account, purchases, deps.now()) });
 }
 
 /** `DELETE /account`: revoca Apple si hay token y borra la cuenta con sus compras. */
 async function deleteAccountRoute(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
-  const account = await requireSession(request, env);
+  const account = await requireSession(request, env, deps);
   const key = appleSigninKey(env);
-  if (account.apple_refresh_token && key !== undefined) {
+  const refreshToken = account.apple_refresh_token
+    ? await openSecret(env.SESSION_SECRET!, account.apple_refresh_token)
+    : undefined;
+  if (account.apple_refresh_token && refreshToken === undefined) {
+    console.warn("No se pudo descifrar el token de Apple; la cuenta se borra igual");
+  }
+  if (refreshToken !== undefined && key !== undefined) {
     try {
       await revokeAppleToken(
         key,
         account.apple_client_id ?? csv(env.APPLE_CLIENT_IDS)[0],
-        account.apple_refresh_token,
+        refreshToken,
         deps.fetch,
       );
     } catch (e) {
@@ -203,9 +215,9 @@ async function deleteAccountRoute(request: Request, env: Env, deps: AccountDeps)
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 
-async function requireSession(request: Request, env: Env): Promise<AccountRow> {
+async function requireSession(request: Request, env: Env, deps: AccountDeps): Promise<AccountRow> {
   requireConfig(sessionsConfigured(env));
-  const account = await accountFromRequest(request, env);
+  const account = await accountFromRequest(request, env, deps.now());
   if (account === undefined) throw new ApiError("no_session");
   return account;
 }
@@ -214,7 +226,7 @@ async function requireSession(request: Request, env: Env): Promise<AccountRow> {
 
 /** `POST /pro/link`: valida la compra con la tienda y la guarda en la cuenta. */
 async function linkPro(request: Request, env: Env, deps: AccountDeps): Promise<Response> {
-  const account = await requireSession(request, env);
+  const account = await requireSession(request, env, deps);
   const body = await readJson(request);
   if (!isProProduct(body.productId)) throw new ApiError("invalid_receipt");
   const purchase = await lookupFromBody(body, env, deps);

@@ -94,9 +94,17 @@ void main() {
   test('leer la cuenta manda la sesión en X-Frecu-Session', () async {
     reply = {'account': _accountJson};
     final result = await api().fetch('s-1');
-    expect(result.dataOrNull?.id, 'acc_1');
+    expect(result.dataOrNull?.account.id, 'acc_1');
+    expect(result.dataOrNull?.session, isNull);
     expect(seen.single.method, 'GET');
     expect(seen.single.session, 's-1');
+  });
+
+  test('leer la cuenta entrega la sesión renovada', () async {
+    reply = {'session': 's-2', 'account': _accountJson};
+    final result = await api().fetch('s-1');
+    expect(result.dataOrNull?.account.id, 'acc_1');
+    expect(result.dataOrNull?.session, 's-2');
   });
 
   test('vincular una compra de Play manda el token de compra', () async {

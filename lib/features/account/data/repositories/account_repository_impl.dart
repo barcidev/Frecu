@@ -100,8 +100,10 @@ class AccountRepositoryImpl implements AccountRepository {
     switch (result) {
       case Success(:final data):
         if (_session != session) return Result.success(_account);
-        await _save(data);
-        return Result.success(data);
+        final renewed = data.session;
+        if (renewed != null) _session = renewed;
+        await _save(data.account, session: renewed);
+        return Result.success(data.account);
       case FailureResult(:final failure):
         if (_isNoSession(failure)) {
           await _forget();

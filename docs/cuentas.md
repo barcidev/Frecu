@@ -18,10 +18,16 @@ Prototipo aprobado el 2026-12-05: [`docs/diseno/prototipo/cuenta.html`](diseno/p
 | `provider` + `sub` (id de la cuenta de Google o Apple) | Reconocer la cuenta |
 | Correo (o el de relevo de Apple) | Mostrarlo en la app y avisar si una compra ya está en otra cuenta (enmascarado) |
 | Nombre | Mostrarlo en la app y sugerir el nombre visible |
-| Token de actualización de Apple (y el `client_id` con que se emitió) | Revocar el acceso de Apple al borrar la cuenta (exigido por Apple) |
+| Token de actualización de Apple, cifrado (y el `client_id` con que se emitió) | Revocar el acceso de Apple al borrar la cuenta (exigido por Apple) |
 | Compra de Pro: tienda, producto, id de la transacción original o token de compra, vencimiento | Que Pro valga en todos los teléfonos de la cuenta |
 
 Nada de la voz, los mensajes, las frecus ni la ubicación. Borrar la cuenta borra todas sus filas.
+
+El token de Apple se guarda cifrado con AES-256-GCM (`enc1.<iv>.<cifrado>`, `cloud/src/accounts/secret_box.ts`), con una clave derivada de `SESSION_SECRET` por HKDF: quien lea D1 sin los secretos del Worker no puede usarlo. Cambiar `SESSION_SECRET` deja ilegibles los tokens guardados (borrar la cuenta sigue funcionando, pero sin revocar en Apple) y cierra todas las sesiones.
+
+## Sesión
+
+`v1.<datos>.<firma>`: HMAC-SHA256 con `SESSION_SECRET` sobre `{sub, iat}` (id de cuenta y fecha de emisión). Vale 90 días desde `iat` y la cuenta debe seguir en D1. Cada `GET /account` devuelve una sesión nueva; la app lee la cuenta al abrir y guarda la nueva, así que solo vuelve a pedir entrar quien no abre la app en 90 días. En el teléfono, la sesión y una copia de la cuenta van en el almacén cifrado del sistema (Keychain / Keystore).
 
 ## API del Worker
 
@@ -33,7 +39,7 @@ Errores: cuerpo `{"error": "<código>"}` con estos códigos:
 | --- | --- | --- |
 | 400 | `bad_request` | Cuerpo o parámetros inválidos |
 | 401 | `invalid_token` | Token de Google/Apple inválido, vencido o de otra app |
-| 401 | `no_session` | Falta la sesión, es inválida o la cuenta ya no existe |
+| 401 | `no_session` | Falta la sesión, es inválida, venció (90 días) o la cuenta ya no existe |
 | 409 | `taken` | La compra ya pertenece a otra cuenta (`hint`: correo enmascarado, p. ej. `j•••@icloud.com`) |
 | 422 | `invalid_receipt` | La tienda no reconoce la compra o no es de Frecu Pro |
 | 429 | `rate_limited` | Demasiadas solicitudes |
@@ -77,7 +83,7 @@ Retorno del flujo web de Apple en Android (`response_mode=form_post`). Responde 
 
 ### `GET /account`
 
-Con `X-Frecu-Session`. Responde `{"account": {…}}`. Si el Pro guardado venció, el Worker vuelve a consultar la tienda antes de responder (renovaciones), como mucho una vez por hora por compra; si la tienda falla, responde con lo guardado.
+Con `X-Frecu-Session`. Responde `{"session": "<sesión nueva>", "account": {…}}`; la app reemplaza la suya por la nueva. Si el Pro guardado venció, el Worker vuelve a consultar la tienda antes de responder (renovaciones), como mucho una vez por hora por compra; si la tienda falla, responde con lo guardado.
 
 ### `DELETE /account`
 

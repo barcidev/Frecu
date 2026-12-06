@@ -37,7 +37,7 @@ class _FakeApi extends AccountApiDataSource {
     session: 's-1',
     account: googleAccount,
   ));
-  Result<Account>? fetched;
+  Result<Fetched>? fetched;
   Result<void> deleted = const Result.success(null);
   Result<Account> linked = const Result.success(googleAccount);
   final calls = <String>[];
@@ -60,9 +60,10 @@ class _FakeApi extends AccountApiDataSource {
   }
 
   @override
-  Future<Result<Account>> fetch(String session) async {
+  Future<Result<Fetched>> fetch(String session) async {
     calls.add('fetch:$session');
-    return fetched ?? const Result.success(googleAccount);
+    return fetched ??
+        const Result.success((account: googleAccount, session: null));
   }
 
   @override
@@ -145,6 +146,19 @@ void main() {
     expect(result.dataOrNull, isNull);
     expect(await repository.session(), isNull);
     expect(store.values, isEmpty);
+  });
+
+  test('refrescar guarda la sesión renovada', () async {
+    final repository = repo();
+    await repository.signIn(AuthProvider.google);
+    api.fetched = const Result.success((
+      account: googleAccount,
+      session: 's-2',
+    ));
+    final result = await repository.refresh();
+    expect(result.dataOrNull, googleAccount);
+    expect(await repository.session(), 's-2');
+    expect(store.values['account.session'], 's-2');
   });
 
   test('refrescar sin red conserva la cuenta', () async {
