@@ -22,6 +22,7 @@ import 'package:frecu/i18n/strings.g.dart';
 class _FakeStore implements ProRepository {
   final entitlement = StreamController<ProEntitlement?>.broadcast();
   final bought = <ProPlan>[];
+  final tokens = <String?>[];
   bool online = true;
   int restores = 0;
 
@@ -37,9 +38,10 @@ class _FakeStore implements ProRepository {
       : const Result.failure(Failure.network());
 
   @override
-  Future<Result<void>> buy(ProPlan plan) async {
+  Future<Result<void>> buy(ProPlan plan, {String? accountToken}) async {
     if (!online) return const Result.failure(Failure.network());
     bought.add(plan);
+    tokens.add(accountToken);
     return const Result.success(null);
   }
 
@@ -50,6 +52,9 @@ class _FakeStore implements ProRepository {
         ? const Result.success(null)
         : const Result.failure(Failure.network());
   }
+
+  @override
+  Future<void> syncPurchases() async {}
 
   @override
   Stream<StorePurchase> watchPurchases() => const Stream.empty();

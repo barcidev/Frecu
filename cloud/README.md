@@ -252,13 +252,15 @@ Si cambias `wrangler.toml`, regenera los tipos con `npx wrangler types`.
 Inicio de sesión con Google y Apple, cuentas en Cloudflare D1, validación de
 compras de Frecu Pro y el requisito de cuenta para abrir una frecu nueva por
 internet. El contrato completo (rutas `/auth/google`, `/auth/apple`,
-`/auth/apple/callback`, `GET|DELETE /account`, `/pro/link`, errores, objeto
-`account`) está en [`docs/cuentas.md`](../docs/cuentas.md).
+`/auth/apple/callback`, `/auth/apple/notifications`, `GET|DELETE /account`,
+`/pro/link`, errores, objeto `account`) está en
+[`docs/cuentas.md`](../docs/cuentas.md).
 
 Código en `src/accounts/` (`routes.ts` enruta; `session.ts`, `jwt.ts`,
 `google.ts`, `apple.ts`, `store_apple.ts`, `store_google.ts`, `db.ts`) y
-esquema en `migrations/0001_accounts.sql`. Las rutas pasan por `AUTH_LIMITER`
-(20/60 s por red/IP) y responden siempre con `Cache-Control: no-store`. El
+esquema en `migrations/` (`0001_accounts.sql`, `0002_sessions_purchases.sql`).
+Las rutas pasan por `AUTH_LIMITER` (20/60 s por red/IP; salvo
+`/auth/apple/notifications`, que llama Apple firmada) y responden siempre con `Cache-Control: no-store`. El
 Durable Object `Room` llama a `accountFromRequest` para exigir
 `X-Frecu-Session` al abrir una frecu nueva cuando `REQUIRE_HOST_ACCOUNT = "1"`.
 

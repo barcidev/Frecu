@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:frecu/core/constants/account_config.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
 import 'package:frecu/core/error/failure.dart';
@@ -16,11 +19,14 @@ sealed class SocialCredential {
 
 /// Token de identidad de Google.
 final class GoogleCredential extends SocialCredential {
-  /// Crea la credencial con su [idToken].
-  const GoogleCredential(this.idToken);
+  /// Crea la credencial con su [idToken] y el [nonce] con que se pidió.
+  const GoogleCredential(this.idToken, {this.nonce});
 
   /// JWT firmado por Google.
   final String idToken;
+
+  /// Nonce en claro; el token lleva su SHA-256 ([SignInNonce.hash]).
+  final String? nonce;
 }
 
 /// Credencial de Apple. Los nombres solo llegan la primera vez.
@@ -31,6 +37,8 @@ final class AppleCredential extends SocialCredential {
     required this.authorizationCode,
     this.givenName,
     this.familyName,
+    this.nonce,
+    this.userIdentifier,
   });
 
   /// JWT firmado por Apple.
@@ -44,6 +52,28 @@ final class AppleCredential extends SocialCredential {
 
   /// Apellido, solo la primera vez.
   final String? familyName;
+
+  /// Nonce en claro; el token lleva su SHA-256 ([SignInNonce.hash]).
+  final String? nonce;
+
+  /// Id de la persona en Apple (`sub`), si el sistema lo entrega.
+  final String? userIdentifier;
+}
+
+/// Nonce de un inicio de sesión: la app manda su SHA-256 (hex) a Google o
+/// Apple, que lo copian en el token, y el valor en claro al servidor, que
+/// exige que coincidan (un token robado no sirve sin el valor en claro).
+abstract final class SignInNonce {
+  /// Un valor aleatorio nuevo (32 bytes en base64url).
+  static String generate([Random? random]) {
+    final source = random ?? Random.secure();
+    final bytes = List<int>.generate(32, (_) => source.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  /// El SHA-256 en hex de [nonce], lo que va al proveedor.
+  static String hash(String nonce) =>
+      sha256.convert(utf8.encode(nonce)).toString();
 }
 
 /// Las hojas de Google y Apple del sistema.
@@ -79,6 +109,10 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
   final CloudConfig cloud;
 
   Future<void>? _googleReady;
+
+  /// Nonce de Google: `google_sign_in` 7 lo fija una sola vez, en
+  /// `initialize`, así que vale para todos los inicios de este arranque.
+  String? _googleNonce;
 
   bool get _googleConfigured =>
       config.googleServerClientId.isNotEmpty &&
@@ -127,10 +161,12 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
       await (_googleReady ??= GoogleSignIn.instance.initialize(
         clientId: ios ? config.googleIosClientId : null,
         serverClientId: config.googleServerClientId,
+        nonce: SignInNonce.hash(_googleNonce = SignInNonce.generate()),
       ));
     } on Object {
       // Una inicialización fallida no se guarda: el próximo intento la repite.
       _googleReady = null;
+      _googleNonce = null;
       rethrow;
     }
     final account = await GoogleSignIn.instance.authenticate();
@@ -140,10 +176,12 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
         Failure.account(AccountFailureReason.invalidToken),
       );
     }
-    return Result.success(GoogleCredential(token));
+    return Result.success(GoogleCredential(token, nonce: _googleNonce));
   }
 
   Future<Result<SocialCredential>> _apple() async {
+    final nonce = SignInNonce.generate();
+    final state = SignInNonce.generate();
     final credential = await SignInWithApple.getAppleIDCredential(
       scopes: const [
         AppleIDAuthorizationScopes.email,
@@ -155,6 +193,8 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
               clientId: config.appleServiceId,
               redirectUri: cloud.appleCallback,
             ),
+      nonce: SignInNonce.hash(nonce),
+      state: state,
     );
     final token = credential.identityToken;
     if (token == null || token.isEmpty) {
@@ -162,12 +202,19 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
         Failure.account(AccountFailureReason.invalidToken),
       );
     }
+    // El retorno (en Android, por el navegador) debe ser el de esta petición.
+    if (credential.state != state) {
+      AppLogger.w('Sign in with Apple answered another request');
+      return const Result.failure(Failure.account(AccountFailureReason.failed));
+    }
     return Result.success(
       AppleCredential(
         identityToken: token,
         authorizationCode: credential.authorizationCode,
         givenName: credential.givenName,
         familyName: credential.familyName,
+        nonce: nonce,
+        userIdentifier: credential.userIdentifier,
       ),
     );
   }

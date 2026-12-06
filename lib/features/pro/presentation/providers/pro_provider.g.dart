@@ -145,7 +145,7 @@ final class ProNotifierProvider
   }
 }
 
-String _$proNotifierHash() => r'e1f9fe9dd2498aef26144f15c4a03714249f1834';
+String _$proNotifierHash() => r'507d7e3a32cb0b044f38ff6cdc0ea127f8c42e18';
 
 /// Frecu Pro: sigue el derecho de la tienda y compra o restaura.
 

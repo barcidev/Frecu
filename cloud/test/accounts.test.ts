@@ -206,12 +206,14 @@ describe("POST /auth/google", () => {
       provider: "google",
       email: `${sub}@gmail.com`,
       name: "Jorge Palacio",
+      storeAccountToken: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
       pro: null,
     });
     expect(await verifySessionToken("secreto-de-sesion-de-prueba", first.session)).toBe(first.account.id);
 
     const second = await googleSignIn(sub, { name: "Jorge P." });
     expect(second.account.id).toBe(first.account.id);
+    expect(second.account.storeAccountToken).toBe(first.account.storeAccountToken);
     expect(second.account.name).toBe("Jorge P.");
     expect(await count("SELECT COUNT(*) AS n FROM accounts WHERE sub = ?", sub)).toBe(1);
   });

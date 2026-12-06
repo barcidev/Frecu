@@ -17,6 +17,7 @@ import 'package:frecu/features/pro/presentation/providers/pro_provider.dart';
 import 'package:frecu/features/settings/data/datasources/secure_key_value_store.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'account_provider.freezed.dart';
 part 'account_provider.g.dart';
@@ -32,7 +33,10 @@ AccountRepository accountRepository(Ref ref) {
   final repository = AccountRepositoryImpl(
     social: PluginSocialSignInDataSource(ios: Platform.isIOS),
     api: AccountApiDataSource(),
-    local: AccountLocalDataSource(FlutterSecureKeyValueStore()),
+    local: AccountLocalDataSource(
+      FlutterSecureKeyValueStore(),
+      preferences: SharedPreferencesAsync(),
+    ),
   );
   ref.onDispose(() => unawaited(repository.dispose()));
   return repository;
@@ -104,7 +108,9 @@ class AccountNotifier extends _$AccountNotifier {
 
   Future<void> _refreshAndLink() async {
     await ref.read(accountRepositoryProvider).refresh();
-    await _linkLast();
+    // Sin prueba guardada (p. ej. Pro de iOS comprado con una versión
+    // anterior), se pide a la tienda lo que ya tiene, sin preguntar nada.
+    if (!await _linkLast()) await _syncStore();
   }
 
   /// Entra con [provider]. Devuelve la falla (`cancelled` si la persona
@@ -119,6 +125,7 @@ class AccountNotifier extends _$AccountNotifier {
     switch (result) {
       case Success():
         await _linkLast();
+        unawaited(_syncStore());
         return null;
       case FailureResult(:final failure):
         return failure;
@@ -149,9 +156,19 @@ class AccountNotifier extends _$AccountNotifier {
   /// Ya se mostró el aviso de la compra de otra cuenta.
   void dismissTaken() => _update((s) => s.copyWith(takenBy: null));
 
-  Future<void> _linkLast() async {
+  /// Vincula la última compra guardada; `false` si no hay ninguna.
+  Future<bool> _linkLast() async {
     final purchase = await ref.read(proRepositoryProvider).lastPurchase();
-    if (purchase != null) await _link(purchase);
+    if (purchase == null) return false;
+    await _link(purchase);
+    return true;
+  }
+
+  /// Pide a la tienda las compras que ya conoce; cada una llega por
+  /// `watchPurchases` y se vincula a la cuenta.
+  Future<void> _syncStore() async {
+    if (!ref.mounted || !state.signedIn) return;
+    await ref.read(proRepositoryProvider).syncPurchases();
   }
 
   Future<void> _link(StorePurchase purchase) async {

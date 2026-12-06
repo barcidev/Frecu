@@ -10,6 +10,11 @@ interface AccountSecrets {
   APPLE_IAP_ISSUER_ID?: string;
   APPLE_IAP_PRIVATE_KEY?: string;
   GOOGLE_PLAY_SERVICE_ACCOUNT?: string;
+  /**
+   * `"1"`: `/auth/google` y `/auth/apple` rechazan tokens sin `nonce`
+   * (docs/cuentas.md). Variable opcional, sin él se aceptan (app anterior).
+   */
+  REQUIRE_SIGNIN_NONCE?: string;
 }
 
 interface Env extends AccountSecrets {}

@@ -79,6 +79,9 @@ async function accessToken(account: GooglePlayAccount, fetchFn: FetchFn, now: nu
 interface SubscriptionPurchaseV2 {
   subscriptionState?: unknown;
   linkedPurchaseToken?: unknown;
+  /** Presente en las compras de testers de licencia (sin cobro). */
+  testPurchase?: unknown;
+  externalAccountIdentifiers?: { obfuscatedExternalAccountId?: unknown };
   lineItems?: Array<{ productId?: unknown; expiryTime?: unknown }>;
 }
 
@@ -102,10 +105,21 @@ export async function lookupGoogleSubscription(
     console.warn(`Google Play Developer API respondió ${res.status}`);
     throw new ApiError("store_unavailable");
   }
-  return parseSubscription((await res.json()) as SubscriptionPurchaseV2, purchaseToken);
+  return parseSubscription((await res.json()) as SubscriptionPurchaseV2, purchaseToken, now);
 }
 
-function parseSubscription(body: SubscriptionPurchaseV2, purchaseToken: string): StorePurchase {
+/**
+ * Estados en que la suscripción ya no da Pro aunque `expiryTime` siga en el
+ * futuro: vencida o revocada (reembolso con revocación), suspendida por pago
+ * (`ON_HOLD`) o pausada.
+ */
+const NOT_ENTITLED = new Set([
+  "SUBSCRIPTION_STATE_EXPIRED",
+  "SUBSCRIPTION_STATE_ON_HOLD",
+  "SUBSCRIPTION_STATE_PAUSED",
+]);
+
+function parseSubscription(body: SubscriptionPurchaseV2, purchaseToken: string, now: number): StorePurchase {
   // Una compra pendiente de pago todavía no da Pro.
   if (body.subscriptionState === "SUBSCRIPTION_STATE_PENDING") throw new ApiError("invalid_receipt");
   let best: { productId: string; expiresAt: number } | undefined;
@@ -117,10 +131,23 @@ function parseSubscription(body: SubscriptionPurchaseV2, purchaseToken: string):
     }
   }
   if (best === undefined) throw new ApiError("invalid_receipt");
+  if (typeof body.subscriptionState === "string" && NOT_ENTITLED.has(body.subscriptionState)) {
+    best.expiresAt = Math.min(best.expiresAt, now);
+  }
   const linked = body.linkedPurchaseToken;
   const keys =
     typeof linked === "string" && linked.length > 0 && linked !== purchaseToken
       ? [purchaseToken, linked]
       : [purchaseToken];
-  return { store: "play", ...best, keys, lookupId: purchaseToken };
+  const obfuscated = body.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+  return {
+    store: "play",
+    ...best,
+    keys,
+    lookupId: purchaseToken,
+    environment: body.testPurchase !== undefined && body.testPurchase !== null ? "Sandbox" : "Production",
+    ...(typeof obfuscated === "string" && obfuscated.length > 0
+      ? { accountToken: obfuscated.toLowerCase() }
+      : {}),
+  };
 }

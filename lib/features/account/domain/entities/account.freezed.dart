@@ -277,7 +277,10 @@ as DateTime,
 /// @nodoc
 mixin _$Account {
 
- String get id; AuthProvider get provider; String? get email; String? get name; AccountPro? get pro;
+ String get id; AuthProvider get provider; String? get email; String? get name; AccountPro? get pro;/// UUID que liga las compras a esta cuenta: va como `appAccountToken`
+/// (App Store) y `obfuscatedAccountId` (Google Play) al comprar. Nulo en
+/// la copia guardada por versiones anteriores, hasta leer la cuenta.
+ String? get storeToken;
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -288,16 +291,16 @@ $AccountCopyWith<Account> get copyWith => _$AccountCopyWithImpl<Account>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro)&&(identical(other.storeToken, storeToken) || other.storeToken == storeToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro);
+int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro,storeToken);
 
 @override
 String toString() {
-  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro)';
+  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro, storeToken: $storeToken)';
 }
 
 
@@ -308,7 +311,7 @@ abstract mixin class $AccountCopyWith<$Res>  {
   factory $AccountCopyWith(Account value, $Res Function(Account) _then) = _$AccountCopyWithImpl;
 @useResult
 $Res call({
- String id, AuthProvider provider, String? email, String? name, AccountPro? pro
+ String id, AuthProvider provider, String? email, String? name, AccountPro? pro, String? storeToken
 });
 
 
@@ -325,14 +328,15 @@ class _$AccountCopyWithImpl<$Res>
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? provider = null,Object? email = freezed,Object? name = freezed,Object? pro = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? provider = null,Object? email = freezed,Object? name = freezed,Object? pro = freezed,Object? storeToken = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as AuthProvider,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,pro: freezed == pro ? _self.pro : pro // ignore: cast_nullable_to_non_nullable
-as AccountPro?,
+as AccountPro?,storeToken: freezed == storeToken ? _self.storeToken : storeToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of Account
@@ -429,10 +433,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro,  String? storeToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Account() when $default != null:
-return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _:
+return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro,_that.storeToken);case _:
   return orElse();
 
 }
@@ -450,10 +454,10 @@ return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro,  String? storeToken)  $default,) {final _that = this;
 switch (_that) {
 case _Account():
-return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _:
+return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro,_that.storeToken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -470,10 +474,10 @@ return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AuthProvider provider,  String? email,  String? name,  AccountPro? pro,  String? storeToken)?  $default,) {final _that = this;
 switch (_that) {
 case _Account() when $default != null:
-return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _:
+return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro,_that.storeToken);case _:
   return null;
 
 }
@@ -485,7 +489,7 @@ return $default(_that.id,_that.provider,_that.email,_that.name,_that.pro);case _
 
 
 class _Account extends Account {
-  const _Account({required this.id, required this.provider, this.email, this.name, this.pro}): super._();
+  const _Account({required this.id, required this.provider, this.email, this.name, this.pro, this.storeToken}): super._();
   
 
 @override final  String id;
@@ -493,6 +497,10 @@ class _Account extends Account {
 @override final  String? email;
 @override final  String? name;
 @override final  AccountPro? pro;
+/// UUID que liga las compras a esta cuenta: va como `appAccountToken`
+/// (App Store) y `obfuscatedAccountId` (Google Play) al comprar. Nulo en
+/// la copia guardada por versiones anteriores, hasta leer la cuenta.
+@override final  String? storeToken;
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
@@ -504,16 +512,16 @@ _$AccountCopyWith<_Account> get copyWith => __$AccountCopyWithImpl<_Account>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro)&&(identical(other.storeToken, storeToken) || other.storeToken == storeToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro);
+int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro,storeToken);
 
 @override
 String toString() {
-  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro)';
+  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro, storeToken: $storeToken)';
 }
 
 
@@ -524,7 +532,7 @@ abstract mixin class _$AccountCopyWith<$Res> implements $AccountCopyWith<$Res> {
   factory _$AccountCopyWith(_Account value, $Res Function(_Account) _then) = __$AccountCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AuthProvider provider, String? email, String? name, AccountPro? pro
+ String id, AuthProvider provider, String? email, String? name, AccountPro? pro, String? storeToken
 });
 
 
@@ -541,14 +549,15 @@ class __$AccountCopyWithImpl<$Res>
 
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? provider = null,Object? email = freezed,Object? name = freezed,Object? pro = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? provider = null,Object? email = freezed,Object? name = freezed,Object? pro = freezed,Object? storeToken = freezed,}) {
   return _then(_Account(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as AuthProvider,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,pro: freezed == pro ? _self.pro : pro // ignore: cast_nullable_to_non_nullable
-as AccountPro?,
+as AccountPro?,storeToken: freezed == storeToken ? _self.storeToken : storeToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

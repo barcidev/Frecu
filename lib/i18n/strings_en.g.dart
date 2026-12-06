@@ -425,9 +425,7 @@ class _Translations$account$en extends Translations$account$es {
 	@override String get cancel => 'Cancel';
 	@override String get deleted => 'We deleted your account';
 	@override String get deleteFailed => 'Couldn\'t delete the account. Check your connection and try again.';
-	@override String get signedIn => 'You signed in with your account';
 	@override String get signedOut => 'You signed out';
-	@override String get proLinked => 'Done: your account\'s Pro is active';
 	@override String get proOnAccount => 'Works on all your phones with this account.';
 	@override String proFromOtherStore({required Object store, required Object where}) => 'Bought on ${store}. To cancel it or change plans, go to ${where}.';
 	@override String get storeNameApple => 'the App Store';
@@ -2266,9 +2264,7 @@ extension on TranslationsEn {
 			'account.cancel' => 'Cancel',
 			'account.deleted' => 'We deleted your account',
 			'account.deleteFailed' => 'Couldn\'t delete the account. Check your connection and try again.',
-			'account.signedIn' => 'You signed in with your account',
 			'account.signedOut' => 'You signed out',
-			'account.proLinked' => 'Done: your account\'s Pro is active',
 			'account.proOnAccount' => 'Works on all your phones with this account.',
 			'account.proFromOtherStore' => ({required Object store, required Object where}) => 'Bought on ${store}. To cancel it or change plans, go to ${where}.',
 			'account.storeNameApple' => 'the App Store',

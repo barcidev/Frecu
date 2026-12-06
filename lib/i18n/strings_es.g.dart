@@ -826,14 +826,8 @@ class Translations$account$es {
 	/// es: 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.'
 	String get deleteFailed => 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.';
 
-	/// es: 'Entraste con tu cuenta'
-	String get signedIn => 'Entraste con tu cuenta';
-
 	/// es: 'Cerraste sesión'
 	String get signedOut => 'Cerraste sesión';
-
-	/// es: 'Listo: tu Pro de la cuenta está activo'
-	String get proLinked => 'Listo: tu Pro de la cuenta está activo';
 
 	/// es: 'Vale en todos tus teléfonos con esta cuenta.'
 	String get proOnAccount => 'Vale en todos tus teléfonos con esta cuenta.';
@@ -3642,9 +3636,7 @@ extension on Translations {
 			'account.cancel' => 'Cancelar',
 			'account.deleted' => 'Borramos tu cuenta',
 			'account.deleteFailed' => 'No se pudo borrar la cuenta. Revisa tu conexión e intenta otra vez.',
-			'account.signedIn' => 'Entraste con tu cuenta',
 			'account.signedOut' => 'Cerraste sesión',
-			'account.proLinked' => 'Listo: tu Pro de la cuenta está activo',
 			'account.proOnAccount' => 'Vale en todos tus teléfonos con esta cuenta.',
 			'account.proFromOtherStore' => ({required Object store, required Object where}) => 'Comprado en ${store}. Para cancelarlo o cambiar de plan, entra a ${where}.',
 			'account.storeNameApple' => 'el App Store',

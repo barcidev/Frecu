@@ -225,7 +225,37 @@ void main() {
     );
   });
 
+  test('C4: entrar manda el nonce en claro a Google y Apple', () async {
+    await api().signInGoogle('g', nonce: 'n1');
+    await api().signInApple(
+      identityToken: 'id',
+      authorizationCode: 'code',
+      nonce: 'n2',
+    );
+    expect(seen[0].body, {'idToken': 'g', 'nonce': 'n1'});
+    expect(seen[1].body, {
+      'identityToken': 'id',
+      'authorizationCode': 'code',
+      'nonce': 'n2',
+    });
+  });
+
   group('AccountJson', () {
+    test('C2: lee y guarda el token de compras de la cuenta (UUID)', () {
+      final account = AccountJson.parse({
+        ..._accountJson,
+        'storeAccountToken': '1E3D7923-44A5-53CA-969E-DA2F29FFFEC7',
+      })!;
+      expect(account.storeToken, '1e3d7923-44a5-53ca-969e-da2f29fffec7');
+      expect(AccountJson.parse(AccountJson.encode(account)), account);
+      expect(
+        AccountJson.parse({..._accountJson, 'storeAccountToken': 'no-es-uuid'})!
+            .storeToken,
+        isNull,
+      );
+      expect(AccountJson.parse(_accountJson)!.storeToken, isNull);
+    });
+
     test('ida y vuelta conserva la cuenta', () {
       final account = AccountJson.parse(_accountJson)!;
       expect(AccountJson.parse(AccountJson.encode(account)), account);

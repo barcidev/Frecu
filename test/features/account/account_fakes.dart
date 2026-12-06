@@ -100,6 +100,8 @@ class FakeAccountRepository implements AccountRepository {
 class FakeProStore implements ProRepository {
   final purchases = StreamController<StorePurchase>.broadcast();
   StorePurchase? last;
+  int syncs = 0;
+  final buys = <(ProPlan, String?)>[];
 
   @override
   Stream<ProEntitlement?> watchEntitlement() => Stream.value(null);
@@ -109,7 +111,13 @@ class FakeProStore implements ProRepository {
       const Result.failure(Failure.network());
 
   @override
-  Future<Result<void>> buy(ProPlan plan) async => const Result.success(null);
+  Future<Result<void>> buy(ProPlan plan, {String? accountToken}) async {
+    buys.add((plan, accountToken));
+    return const Result.success(null);
+  }
+
+  @override
+  Future<void> syncPurchases() async => syncs++;
 
   @override
   Future<Result<void>> restore() async => const Result.success(null);
