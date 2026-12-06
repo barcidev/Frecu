@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:frecu/core/error/failure.dart';
@@ -58,43 +59,75 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   final SharedPreferencesAsync _storage;
   final SecureKeyValueStore _secureStore;
 
+  /// Claves que lee [load], todas en una sola ida a `shared_preferences`.
+  static const _loadKeys = {
+    displayNameKey,
+    themePreferenceKey,
+    defaultTalkModeKey,
+    localePreferenceKey,
+    vibrationKey,
+    volumePttKey,
+    earpieceOnRaiseKey,
+    windFilterKey,
+    lockScreenControlsKey,
+    hotspotKey,
+  };
+
+  /// Se lee antes del primer cuadro: pide todas las preferencias en una sola
+  /// ida al sistema y, a la vez, la zona Wi-Fi del almacén cifrado, en vez de
+  /// una lectura tras otra.
   @override
   Future<Result<Preferences>> load() async {
     try {
       const defaults = Preferences();
-      final displayName = await _storage.getString(displayNameKey);
+      final secureRead = _secureStore.read(hotspotKey);
+      // Si `shared_preferences` falla antes, que un fallo del almacén cifrado
+      // no quede sin atender; si no, se espera abajo y llega al `catch`.
+      unawaited(secureRead.then<void>((_) {}, onError: (Object _) {}));
+      final stored = await _storage.getAll(allowList: _loadKeys);
+      final secureHotspot = await secureRead;
+      String? text(String key) => switch (stored[key]) {
+        final String value => value,
+        _ => null,
+      };
+      bool readBool(String key, bool fallback) =>
+          _boolOf(text(key)) ?? fallback;
+      T readEnum<T extends Enum>(String key, List<T> values, T fallback) =>
+          values.asNameMap()[text(key)] ?? fallback;
+
+      final displayName = text(displayNameKey);
       return Result.success(
         Preferences(
           displayName: displayName == null
               ? null
               : Preferences.normalizeDisplayName(displayName),
-          themePreference: await _readEnum(
+          themePreference: readEnum(
             themePreferenceKey,
             ThemePreference.values,
             defaults.themePreference,
           ),
-          defaultTalkMode: await _readEnum(
+          defaultTalkMode: readEnum(
             defaultTalkModeKey,
             TalkMode.values,
             defaults.defaultTalkMode,
           ),
-          localePreference: await _readEnum(
+          localePreference: readEnum(
             localePreferenceKey,
             LocalePreference.values,
             defaults.localePreference,
           ),
-          vibration: await _readBool(vibrationKey, defaults.vibration),
-          volumePtt: await _readBool(volumePttKey, defaults.volumePtt),
-          earpieceOnRaise: await _readBool(
+          vibration: readBool(vibrationKey, defaults.vibration),
+          volumePtt: readBool(volumePttKey, defaults.volumePtt),
+          earpieceOnRaise: readBool(
             earpieceOnRaiseKey,
             defaults.earpieceOnRaise,
           ),
-          windFilter: await _readBool(windFilterKey, defaults.windFilter),
-          lockScreenControls: await _readBool(
+          windFilter: readBool(windFilterKey, defaults.windFilter),
+          lockScreenControls: readBool(
             lockScreenControlsKey,
             defaults.lockScreenControls,
           ),
-          hotspot: await _loadHotspot(),
+          hotspot: await _loadHotspot(secureHotspot, text(hotspotKey)),
         ),
       );
     } on Object catch (e, st) {
@@ -179,14 +212,15 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
     }
   }
 
-  /// Lee la zona Wi-Fi desde almacenamiento seguro; si no existe allí pero sí
-  /// en `shared_preferences` (versión anterior), la migra automáticamente y
-  /// borra la copia heredada en texto claro.
-  Future<WifiCredentials?> _loadHotspot() async {
-    final secureRaw = await _secureStore.read(hotspotKey);
+  /// La zona Wi-Fi ya leída del almacenamiento seguro ([secureRaw]); si no
+  /// existe allí pero sí en `shared_preferences` ([legacyRaw], versión
+  /// anterior), la migra automáticamente y borra la copia heredada en texto
+  /// claro.
+  Future<WifiCredentials?> _loadHotspot(
+    String? secureRaw,
+    String? legacyRaw,
+  ) async {
     if (secureRaw != null) return _hotspotOf(secureRaw);
-
-    final legacyRaw = await _storage.getString(hotspotKey);
     if (legacyRaw == null) return null;
 
     final parsed = _hotspotOf(legacyRaw);
@@ -216,15 +250,6 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
     'false' => false,
     _ => null,
   };
-
-  Future<bool> _readBool(String key, bool fallback) async =>
-      _boolOf(await _storage.getString(key)) ?? fallback;
-
-  Future<T> _readEnum<T extends Enum>(
-    String key,
-    List<T> values,
-    T fallback,
-  ) async => values.asNameMap()[await _storage.getString(key)] ?? fallback;
 
   Future<Result<void>> _save(String key, String value) async {
     try {

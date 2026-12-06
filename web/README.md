@@ -1,6 +1,6 @@
 # web: el sitio de frecu.app
 
-Página pública de Frecu (landing, `/unirse`, política de privacidad y 404) con el sistema de diseño Portadora. Es un Worker de Cloudflare de solo assets, `frecu-web`, que sirve `public/` en el dominio `frecu.app`. No usa servicios de terceros: fuentes, scripts y estilos salen del propio sitio.
+Página pública de Frecu (landing, `/unirse`, política de privacidad, términos de uso y 404) con el sistema de diseño Portadora. Es un Worker de Cloudflare de solo assets, `frecu-web`, que sirve `public/` en el dominio `frecu.app`. No usa servicios de terceros: fuentes, scripts y estilos salen del propio sitio.
 
 - `public/`: lo que se publica. `vendor/` son copias del prototipo de `docs/diseno/`; `fonts/` lleva cada fuente con su licencia OFL.
 - `public/_headers`: CSP, cabeceras de seguridad y caché (fuentes un año e inmutables; HTML, CSS y JS 5 minutos). La `Permissions-Policy` niega la cámara en todo el sitio salvo en `/unirse` (`camera=(self)`, para el escáner).
@@ -35,9 +35,9 @@ La acción principal de `/unirse` es «Escanear QR»: `public/escaner.js` (módu
 
 Para actualizar jsQR: `npm pack jsqr@<versión>`, compara su sha512 con `npm view jsqr@<versión> dist.integrity`, copia `package/dist/jsQR.js` y `package/LICENSE` a `public/vendor-qr/` y actualiza el sha256 de `test/escaner.test.mjs`.
 
-## Regenerar la política de privacidad
+## Regenerar la política de privacidad y los términos
 
-`public/privacidad.html` se genera desde `docs/privacidad.md`; no lo edites a mano.
+`public/privacidad.html` se genera desde `docs/privacidad.md` y `public/terminos.html` (`/terminos`, los que enlaza la app en Android) desde `docs/terminos.md`; no los edites a mano. Cada página lleva el español y, tras `#en`, el inglés.
 
 ```sh
 python3 generar_privacidad.py
@@ -45,7 +45,7 @@ python3 generar_privacidad.py
 
 ## SEO y métricas
 
-- `public/index.html` lleva canonical, Open Graph, Twitter y datos estructurados JSON-LD (`<script type="application/ld+json">`, el único `<script>` sin `src` permitido: no se ejecuta). `public/robots.txt` y `public/sitemap.xml` anuncian `/`, `/privacidad` y `/unirse`; actualiza su `lastmod` al cambiar una página.
+- `public/index.html` lleva canonical, Open Graph, Twitter y datos estructurados JSON-LD (`<script type="application/ld+json">`, el único `<script>` sin `src` permitido: no se ejecuta). `public/robots.txt` y `public/sitemap.xml` anuncian `/`, `/privacidad`, `/terminos` y `/unirse`; actualiza su `lastmod` al cambiar una página.
 - Métricas: solo las analíticas que Cloudflare da del lado del servidor. El sitio no lleva scripts de analítica, cookies ni servicios externos, y la CSP no se toca por esto.
 
 ## Regenerar la imagen para compartir

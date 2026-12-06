@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Genera web/public/privacidad.html desde docs/privacidad.md con el estilo de la landing.
+"""Genera las páginas legales de web/public desde docs/ con el estilo de la landing:
+privacidad.html desde docs/privacidad.md y terminos.html desde docs/terminos.md.
 
 Uso, desde la raíz del repositorio:
-    python3 web/generar_privacidad.py              # reescribe la página
-    python3 web/generar_privacidad.py --comprobar  # sale con 1 si no está al día
+    python3 web/generar_privacidad.py              # reescribe las páginas
+    python3 web/generar_privacidad.py --comprobar  # sale con 1 si alguna no está al día
 
 Las notas para quien edita (citas «>») no se publican. Los datos por completar
 entre corchetes se resaltan para que no se publiquen sin llenar. Los correos del
@@ -15,8 +16,25 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-FUENTE = RAIZ / 'docs' / 'privacidad.md'
-DESTINO = RAIZ / 'web' / 'public' / 'privacidad.html'
+
+
+class Pagina:
+    """Una página legal: fuente en docs/, destino en web/public/ y su ficha."""
+
+    def __init__(self, nombre: str, titulo: str, descripcion: str):
+        self.ruta = nombre
+        self.fuente = RAIZ / 'docs' / f'{nombre}.md'
+        self.destino = RAIZ / 'web' / 'public' / f'{nombre}.html'
+        self.titulo = titulo
+        self.descripcion = descripcion
+
+
+PAGINAS = [
+    Pagina('privacidad', 'Política de privacidad',
+           'Cómo trata Frecu tus datos: cuenta opcional, sin analítica propia y sin grabar audio.'),
+    Pagina('terminos', 'Términos de uso',
+           'Las reglas para usar Frecu y Frecu Pro: suscripción, uso aceptable, SOS y responsabilidad.'),
+]
 
 # Títulos con ancla fija: las tiendas enlazan aquí para borrar la cuenta
 # (Google Play › Eliminación de cuentas: frecu.app/privacidad#cuenta).
@@ -80,24 +98,25 @@ def bloque(md: str) -> str:
     return '\n'.join(out)
 
 
-def generar() -> str:
-    es, en = FUENTE.read_text(encoding='utf-8').split('\n---\n', 1)
+def generar(pagina: Pagina) -> str:
+    es, en = pagina.fuente.read_text(encoding='utf-8').split('\n---\n', 1)
+    titulo, descripcion, ruta = pagina.titulo, pagina.descripcion, pagina.ruta
     cuerpo = (bloque(es) + '\n<hr id="en">\n<div lang="en">' + bloque(en) + '</div>')
     return f'''<!doctype html>
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Política de privacidad · Frecu</title>
-<meta name="description" content="Cómo trata Frecu tus datos: cuenta opcional, sin analítica propia y sin grabar audio.">
-<link rel="canonical" href="https://frecu.app/privacidad">
+<title>{titulo} · Frecu</title>
+<meta name="description" content="{descripcion}">
+<link rel="canonical" href="https://frecu.app/{ruta}">
 <meta name="theme-color" content="#060708">
 <meta property="og:site_name" content="Frecu">
 <meta property="og:locale" content="es_CO">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://frecu.app/privacidad">
-<meta property="og:title" content="Política de privacidad · Frecu">
-<meta property="og:description" content="Cómo trata Frecu tus datos: cuenta opcional, sin analítica propia y sin grabar audio.">
+<meta property="og:url" content="https://frecu.app/{ruta}">
+<meta property="og:title" content="{titulo} · Frecu">
+<meta property="og:description" content="{descripcion}">
 <meta property="og:image" content="https://frecu.app/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,24 +137,31 @@ def generar() -> str:
 <span class="kicker t-label"><i></i>Legal</span>
 {cuerpo}
 </main>
-<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><span class="t-label-s c3">Hecho en Colombia&nbsp;· Un producto de <a href="https://palyris.com/">Palyris</a>&nbsp;· ©&nbsp;2026&nbsp;Frecu</span></div></footer>
+<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><nav aria-label="Enlaces legales"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a></nav><span class="t-label-s c3">Hecho en Colombia&nbsp;· Un producto de <a href="https://palyris.com/">Palyris</a>&nbsp;· ©&nbsp;2026&nbsp;Frecu</span></div></footer>
 </body>
 </html>
 '''
 
 
 def main():
-    pagina = generar()
-    if '--comprobar' in sys.argv[1:]:
-        actual = DESTINO.read_text(encoding='utf-8') if DESTINO.exists() else ''
-        if actual != pagina:
-            print(f'{DESTINO.relative_to(RAIZ)} no está al día con docs/privacidad.md: '
-                  'ejecuta python3 web/generar_privacidad.py', file=sys.stderr)
-            sys.exit(1)
-        print(f'{DESTINO.relative_to(RAIZ)} está al día')
-        return
-    DESTINO.write_text(pagina, encoding='utf-8')
-    print(f'Escrito {DESTINO.relative_to(RAIZ)}')
+    comprobar = '--comprobar' in sys.argv[1:]
+    desfasadas = 0
+    for pagina in PAGINAS:
+        html_ = generar(pagina)
+        destino = pagina.destino.relative_to(RAIZ)
+        if comprobar:
+            actual = pagina.destino.read_text(encoding='utf-8') if pagina.destino.exists() else ''
+            if actual != html_:
+                print(f'{destino} no está al día con {pagina.fuente.relative_to(RAIZ)}: '
+                      'ejecuta python3 web/generar_privacidad.py', file=sys.stderr)
+                desfasadas += 1
+            else:
+                print(f'{destino} está al día')
+            continue
+        pagina.destino.write_text(html_, encoding='utf-8')
+        print(f'Escrito {destino}')
+    if desfasadas:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

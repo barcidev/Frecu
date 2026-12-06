@@ -229,3 +229,36 @@ Enlace con la pantalla apagada:
 - La batería se midió en PTT sin hablar. El consumo en micrófono abierto con la pantalla apagada no se midió.
 - AC19 pide otra frecu de 30 min con audio compartido. Se midieron 10 min con cada versión, como acota la spec.
 - No se probó Firebase Crashlytics real, ni encender y apagar la zona Wi-Fi con la frecu abierta.
+
+## Arranque: preferencias antes del primer cuadro (2026-12-06)
+
+Hallazgo C de la auditoría del 2026-12-05: antes de `runApp`, `PreferencesRepositoryImpl.load()` hacía 10 lecturas de `shared_preferences` una tras otra (cada una, una ida por el canal de plataforma) y después leía la zona Wi-Fi del almacén cifrado (Keystore / Keychain); además, `bootstrap` esperaba a Firebase antes de empezar a leer.
+
+Ahora:
+
+- `load()` pide las 10 claves en una sola ida (`SharedPreferencesAsync.getAll(allowList: …)`) y lee el almacén cifrado al mismo tiempo, no después.
+- `bootstrap` arranca Crashlytics (Firebase) y la lectura de preferencias a la vez; ninguno de los dos lanza.
+- El comportamiento no cambia: mismos valores por defecto, la misma migración de la zona Wi-Fi y, si `shared_preferences` o el almacén cifrado fallan, la app arranca con las preferencias por defecto. Única diferencia: un valor guardado con otro tipo (no texto) ahora se lee como el valor por defecto de esa preferencia, en vez de descartarlas todas.
+
+Medición sin teléfono: `test/features/settings/data/preferences_load_timing_test.dart` simula 4 ms por ida a `shared_preferences` y 20 ms para la primera lectura del almacén cifrado, y mide `load()` 20 veces con `Stopwatch` (Mac, `flutter test`; los temporizadores redondean hacia arriba algo más de 1 ms por espera).
+
+| | Idas a `shared_preferences` | El almacén cifrado empieza a | Media de `load()` |
+|---|---|---|---|
+| Antes (13935305) | 10, en serie | ~52 ms (al final) | 79,7 ms |
+| Después | 1 | ~0 ms (en paralelo) | 22,3 ms |
+
+En un teléfono la ganancia depende de cuánto tarde cada ida y la primera lectura del Keystore. Para medirla de verdad: APK profile, la app cerrada del todo, `adb shell am start -W app.frecu.movil/com.frecu.frecu.MainActivity` (su `TotalTime`) o el evento `Flutter.FirstFrame` del VM service, cinco veces antes y cinco después.
+
+## Banner bajo la sala: cómo medirlo (pendiente)
+
+Hallazgo C de la auditoría: el banner de AdMob (`LobbyAdBanner`, un `AdWidget`, vista de plataforma) vive en el inicio, y el inicio sigue montado debajo de la sala. No se pudo medir sin teléfono: `flutter test` no dibuja vistas de plataforma, no hay emulador Android en el Mac y el simulador de iOS solo corre en debug, que no sirve para fps.
+
+Qué se quiere saber: si con el banner cargado la sala pierde frames (composición de la vista de plataforma) o gasta CPU (el `AdView` nativo sigue refrescando aunque la sala lo tape).
+
+1. APK profile de la versión gratis con los ids de prueba públicos de Google: `flutter build apk --profile --dart-define=FRECU_ADMOB_BANNER=ca-app-pub-3940256099942544/9214589741`, con el id de app de prueba `ca-app-pub-3940256099942544~3347511713` en la propiedad de Gradle `FRECU_ADMOB_APP_ID` (ver `docs/plataforma.md`). Instalar con `adb install -r`; no usar `flutter drive`, que desinstala la app al terminar.
+2. Con internet, esperar en el inicio a que el banner cargue y abrir una frecu.
+3. Medir con el script de «Cómo se mide» (eventos `Flutter.Frame` por el VM service) las escenas «Sala en reposo» y «PTT mantenido», 60 s cada una.
+4. Repetir igual sin banner: con Pro, o abriendo la app sin internet para que el banner no cargue.
+5. Comparar raster p50/p90 y el % de frames > 16 ms con la tabla de arriba («Sala en reposo»: raster p90 2,0 ms). Para la CPU: `adb shell top -H -p $(adb shell pidof app.frecu.movil)` 60 s en la sala con y sin banner, o una traza de Perfetto.
+
+Si la sala empeora con el banner, la salida es desechar el `AdWidget` mientras la sala esté encima y volver a pedir el anuncio al volver al inicio.

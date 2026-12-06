@@ -2,7 +2,7 @@
 
 > Política de privacidad publicada en https://frecu.app/privacidad (regenerar web/public/privacidad.html con `python3 web/generar_privacidad.py`).
 
-**Última actualización:** 5 de diciembre de 2026
+**Última actualización:** 6 de diciembre de 2026
 **Responsable:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Resumen
@@ -35,9 +35,10 @@ Cuando abres o te unes a una frecu por internet:
 
 Puedes entrar con tu cuenta de Google o de Apple al empezar, desde Frecu Pro, en Ajustes o al abrir una frecu por internet. No hace falta para las frecus cercanas, para unirte a una frecu (tampoco por internet) ni para el SOS.
 
-- **Qué guardamos:** el identificador que Google o Apple dan a tu cuenta para Frecu, tu nombre, tu correo (si en Apple eliges «Ocultar mi correo», el de relevo de Apple) y, si tienes Frecu Pro, la tienda, el plan, el identificador de la compra y hasta cuándo vale. Con Apple guardamos además un token de Apple que solo sirve para revocar el acceso de Frecu cuando borras la cuenta.
+- **Qué guardamos:** el identificador que Google o Apple dan a tu cuenta para Frecu, tu nombre, tu correo (si en Apple eliges «Ocultar mi correo», el de relevo de Apple) y, si tienes Frecu Pro, la tienda, el plan, el identificador de la compra y hasta cuándo vale. Con Apple guardamos además un token de Apple, cifrado (AES-256-GCM), que solo sirve para revocar el acceso de Frecu cuando borras la cuenta.
 - **Para qué:** reconocerte al entrar en otro teléfono, que tu Pro valga en iPhone y Android, abrir frecus por internet a tu nombre y, si una compra ya está en otra cuenta, avisarte con su correo enmascarado (p. ej. j•••@icloud.com).
-- **Dónde:** en una base de datos de Cloudflare (D1), el mismo proveedor de nuestro punto de encuentro. En tu teléfono, cifrados, quedan la sesión y una copia de la cuenta para funcionar sin internet.
+- **Dónde:** en una base de datos de Cloudflare (D1), el mismo proveedor de nuestro punto de encuentro. En tu teléfono, cifrados (Keychain en iPhone, Keystore en Android), quedan la sesión y una copia de la cuenta para funcionar sin internet.
+- **Sesión:** vence a los 90 días sin abrir la app; cada vez que la abres con internet se renueva. Si vence, la app te pide entrar de nuevo solo cuando la cuenta hace falta.
 - **Google y Apple** procesan el inicio de sesión según sus propias políticas (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu no recibe tu contraseña.
 - **Para comprobar Frecu Pro**, nuestro servidor consulta la compra a Apple (App Store Server API) o a Google (Google Play Developer API) con su identificador.
 - **Nada de la frecu va a la cuenta:** ni tu voz, ni el audio compartido, ni los mensajes, ni tu ubicación, ni los códigos de acceso.
@@ -105,7 +106,7 @@ contacto@frecu.app
 
 > Published at https://frecu.app/privacidad#en (regenerate web/public/privacidad.html with `python3 web/generar_privacidad.py`).
 
-**Last updated:** December 5, 2026
+**Last updated:** December 6, 2026
 **Controller:** Jorge Palacio Barcinilla · contacto@frecu.app
 
 ## Summary
@@ -138,9 +139,10 @@ When you open or join a frecu over the internet:
 
 You can sign in with your Google or Apple account when you start, from Frecu Pro, in Settings or when opening a frecu over the internet. You don't need it for nearby frecus, to join a frecu (over the internet too) or for SOS.
 
-- **What we keep:** the identifier Google or Apple gives your account for Frecu, your name, your email (if you choose “Hide My Email” with Apple, Apple's relay address) and, if you have Frecu Pro, the store, the plan, the purchase identifier and until when it is valid. With Apple we also keep an Apple token that is only used to revoke Frecu's access when you delete your account.
+- **What we keep:** the identifier Google or Apple gives your account for Frecu, your name, your email (if you choose “Hide My Email” with Apple, Apple's relay address) and, if you have Frecu Pro, the store, the plan, the purchase identifier and until when it is valid. With Apple we also keep an Apple token, encrypted (AES-256-GCM), that is only used to revoke Frecu's access when you delete your account.
 - **Why:** to recognize you when you sign in on another phone, to make your Pro work on iPhone and Android, to open internet frecus under your account and, if a purchase already belongs to another account, to tell you with its masked email (e.g. j•••@icloud.com).
-- **Where:** in a Cloudflare database (D1), the same provider as our meeting point. On your phone, the session and a copy of the account are kept encrypted so the app works without internet.
+- **Where:** in a Cloudflare database (D1), the same provider as our meeting point. On your phone, the session and a copy of the account are kept encrypted (Keychain on iPhone, Keystore on Android) so the app works without internet.
+- **Session:** it expires after 90 days without opening the app; each time you open it with internet it is renewed. If it expires, the app asks you to sign in again only when the account is needed.
 - **Google and Apple** process the sign-in under their own policies (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu never receives your password.
 - **To check Frecu Pro**, our server asks Apple (App Store Server API) or Google (Google Play Developer API) about the purchase by its identifier.
 - **Nothing from the frecu goes to the account:** not your voice, shared audio, messages, location or access codes.

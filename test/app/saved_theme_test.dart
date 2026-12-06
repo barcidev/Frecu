@@ -25,6 +25,12 @@ final class _FailingStorage extends InMemorySharedPreferencesAsync {
     String key,
     SharedPreferencesOptions options,
   ) async => throw StateError('No se pudo leer $key');
+
+  @override
+  Future<Map<String, Object>> getPreferences(
+    GetPreferencesParameters parameters,
+    SharedPreferencesOptions options,
+  ) async => throw StateError('No se pudieron leer las preferencias');
 }
 
 /// Deja guardado [theme] antes de abrir la app; nulo si no hay nada guardado.

@@ -20,7 +20,7 @@ La política de privacidad está en `docs/privacidad.md` y su versión HTML se g
 
 - **Suscripciones:** dos productos de suscripción con el mismo id en las dos tiendas: `frecu_pro_monthly` (mensual) y `frecu_pro_annual` (anual), cada uno con un solo plan base sin prueba gratis. Precio de referencia: COP 3.900 al mes y COP 34.900 al año (por confirmar, P510). Sin servidor propio: la app sabe que es Pro por lo que entrega la tienda (ver `ProRepositoryImpl`).
 - **Anuncios:** AdMob con un banner adaptable en el inicio y un intersticial de video antes de abrir una frecu (solo a quien la abre, como mucho uno cada 20 min, nunca sin internet). Los ids reales van en `FRECU_ADMOB_APP_ID` (Android, propiedad de Gradle), `FRECU_ADMOB_APP_ID` en `ios/Flutter/AdMob.xcconfig` (iOS, va a `GADApplicationIdentifier`) y `--dart-define=FRECU_ADMOB_BANNER` / `FRECU_ADMOB_INTERSTITIAL` al compilar en release (ver `docs/plataforma.md`). En release sin ids no hay anuncios.
-- **Términos de uso:** el enlace de la pantalla Pro apunta al contrato de licencia estándar de Apple (EULA); si Frecu tiene unos propios, cambiar `ProLinks.terms`.
+- **Términos de uso:** Frecu tiene los suyos en `https://frecu.app/terminos` (fuente `docs/terminos.md`, se genera con `python3 web/generar_privacidad.py`; borrador para revisión legal). Decisión: en **Android** la pantalla Pro enlaza esos términos; en **iOS** sigue el contrato de licencia estándar de Apple (EULA), que es lo que se declara en App Store Connect, y los términos de Frecu lo citan como complemento para quien descarga del App Store. Falta cambiar `ProLinks.terms` (`lib/features/pro/presentation/pro_links.dart:12-16`) para que dependa de la plataforma.
 
 ## Cuentas con Google y Apple
 
@@ -66,8 +66,101 @@ Opcionales (diseño en `docs/cuentas.md`, prototipo en `docs/diseno/prototipo/cu
   - Associated Domains (`applinks:join.frecu.app`): abrir la app al tocar el enlace de una frecu.
   - Sign in with Apple (`com.apple.developer.applesignin`): entrar con Apple.
 - **Norma 2.5.9:** el botón de volumen para hablar solo existe en Android; en iPhone no se ofrece.
-- **Cifrado (exportación):** la voz y la señalización usan cifrado estándar exento (WebRTC DTLS-SRTP y TLS). `ITSAppUsesNonExemptEncryption` = `false` ya está declarado en `ios/Runner/Info.plist`.
+- **Cifrado (exportación):** ver «Cumplimiento de exportación (cifrado)» más abajo. Hoy `ios/Runner/Info.plist` declara `ITSAppUsesNonExemptEncryption` = `false`, y eso probablemente no refleja lo que hace la app: decisión legal pendiente.
+- **Manifiesto de privacidad:** `ios/Runner/PrivacyInfo.xcprivacy` (ver «Manifiesto de privacidad» más abajo).
 - **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`).
+
+## Respuestas listas para copiar (1.0.0+4, con cuentas)
+
+Resumen de las secciones de arriba para llenar los formularios. Supone Crashlytics **apagado** (sin `GoogleService-Info.plist` ni `google-services.json`); si se activa, sumar lo de «Datos de diagnóstico». Comparar con el formulario vigente antes de enviar.
+
+### Google Play › Contenido de la app › Seguridad de los datos
+
+Preguntas generales:
+
+- ¿Recoge o comparte datos de usuario de los tipos requeridos? **Sí**.
+- ¿Todos los datos recogidos se cifran en tránsito? **Sí** (HTTPS/WSS y DTLS-SRTP).
+- ¿Ofreces una forma de pedir que se borren los datos? **Sí**: en la app (Ajustes › Cuenta › Borrar cuenta) y por URL `https://frecu.app/privacidad#cuenta`.
+- ¿Cuentas creadas en la app? **Sí, con inicio de sesión de terceros (Google / Apple)**; URL de eliminación de cuentas: `https://frecu.app/privacidad#cuenta`.
+
+| Categoría › Tipo | Recogido | Compartido | ¿Efímero? | ¿Obligatorio? | Finalidad |
+|---|---|---|---|---|---|
+| Información personal › Nombre | Sí | No | No | Opcional | Funcionamiento de la app, Gestión de la cuenta |
+| Información personal › Dirección de correo electrónico | Sí | No | No | Opcional | Funcionamiento de la app, Gestión de la cuenta |
+| Información personal › IDs de usuario | Sí | No | No | Opcional | Funcionamiento de la app, Gestión de la cuenta |
+| Información financiera › Historial de compras | Sí | No | No | Opcional | Funcionamiento de la app |
+| Ubicación › Ubicación aproximada (AdMob, por la IP) | Sí | Sí (Google) | No | Obligatorio en la versión gratis | Publicidad o marketing, Análisis |
+| Ubicación › Ubicación precisa («Compartir mi ubicación», solo en directo a la frecu) | Sí | No | Sí | Opcional | Funcionamiento de la app |
+| Audio › Grabaciones de voz o sonido (voz y audio compartido en directo, relé TURN) | Sí | No | Sí | Opcional | Funcionamiento de la app |
+| Actividad en la app › Interacciones con la app (AdMob) | Sí | Sí (Google) | No | Obligatorio en la versión gratis | Publicidad o marketing, Análisis |
+| Información y rendimiento de la app › Diagnóstico (AdMob) | Sí | Sí (Google) | No | Obligatorio en la versión gratis | Publicidad o marketing, Análisis |
+| ID de dispositivo u otros IDs (ID de publicidad, AdMob) | Sí | Sí (Google) | No | Obligatorio en la versión gratis | Publicidad o marketing, Análisis |
+
+Notas: el nombre visible que ve la frecu y el que guarda la cuenta son el mismo tipo «Nombre» (opcional). Lo que pasa por el punto de encuentro (nombre visible, mensajes rápidos) se trata solo en memoria mientras la frecu está abierta: si el formulario lo pide, marcar **efímero**. Cloudflare es proveedor de servicios (procesa en nombre de Frecu), así que no cuenta como «compartido».
+
+### App Store Connect › Privacidad de la app
+
+¿Recoges datos de esta app? **Sí**. ¿Rastreas? **Sí** (AdMob con ATT).
+
+| Tipo | Uso | ¿Vinculado a la identidad? | ¿Rastreo? |
+|---|---|---|---|
+| Información de contacto › Nombre | Funcionalidad de la app | Sí | No |
+| Información de contacto › Correo electrónico | Funcionalidad de la app | Sí | No |
+| Identificadores › ID de usuario | Funcionalidad de la app | Sí | No |
+| Compras › Historial de compras | Funcionalidad de la app | Sí | No |
+| Identificadores › ID de dispositivo (IDFA, AdMob) | Publicidad de terceros, Análisis | Sí | **Sí** |
+| Datos de uso › Datos de publicidad (AdMob) | Publicidad de terceros, Análisis | Sí | No |
+| Datos de uso › Interacción con el producto (AdMob) | Publicidad de terceros, Análisis | Sí | No |
+| Ubicación › Ubicación aproximada (AdMob) | Publicidad de terceros, Análisis | Sí | No |
+| Diagnóstico › Datos de rendimiento y Otros datos de diagnóstico (AdMob) | Publicidad de terceros, Análisis | No | No |
+| Diagnóstico › Datos de fallos (AdMob) | Análisis | No | No |
+
+La voz, el audio compartido y la ubicación precisa solo viajan en tiempo real a la frecu y no se guardan: según la definición de Apple («recoger» es guardarlo más tiempo del necesario para atender la petición en tiempo real) no se declaran. Si la revisión lo pide, declarar **Ubicación precisa** y **Audio**, no vinculados y sin rastreo.
+
+### Manifiesto de privacidad (`ios/Runner/PrivacyInfo.xcprivacy`)
+
+Va en los recursos del target Runner. Los plugins con manifiesto propio (shared_preferences, almacenamiento seguro, url_launcher, in_app_purchase, google_sign_in, geolocator, permission_handler y otros) y los SDK nativos que lo traen (WebRTC-SDK, Google-Mobile-Ads-SDK, Firebase) se suman solos en el informe de Xcode. El de la app declara:
+
+- **API con motivo:** `UserDefaults` `CA92.1` (preferencias propias) y `SystemBootTime` `35F9.1` (`mach_absolute_time` en `flutter_webrtc`, que no trae manifiesto). Ningún otro plugin sin manifiesto usa marcas de tiempo de archivos, espacio en disco ni teclados activos.
+- **Rastreo:** `NSPrivacyTracking` = `true` (AdMob con ATT) y `NSPrivacyTrackingDomains` vacío a propósito: el SDK de Google no lista dominios en su manifiesto y sus dominios también sirven anuncios sin rastreo; si se listaran, iOS los bloquearía cuando la persona no permite el rastreo y no habría anuncios. Apple pide dominios cuando `NSPrivacyTracking` es `true`: si App Store Connect avisa por eso al subir, revisar la guía vigente de Google para AdMob antes de cambiarlo.
+- **Datos:** los de la cuenta (nombre, correo, ID de usuario, historial de compras: vinculados, sin rastreo, funcionalidad) y los de AdMob como su manifiesto 13.13.0.
+
+Antes de enviar: Xcode › Product › Archive › clic derecho en el archivo › **Generate Privacy Report**, y comparar el PDF con las etiquetas de arriba.
+
+### Notas para la revisión
+
+App Store (App Review Information › Notes), en inglés:
+
+> Frecu is a walkie-talkie for groups. Nearby frecus work over local Wi-Fi/Bluetooth without internet and without an account. Signing in (Sign in with Apple or Google) is optional: it is only required to **open** a frecu over the internet as its host, and to make Frecu Pro work across the user's devices. Joining a frecu, SOS and local use never require an account. You can sign in with your own Apple ID; no demo account is needed. Account deletion: Settings › Account › Delete account.
+> Frecu Pro (auto-renewable subscriptions frecu_pro_monthly and frecu_pro_annual) can be tested in the sandbox from the Frecu Pro screen; "Restore purchases" is on the same screen. The free version shows a home-screen banner and a short interstitial before opening a frecu (AdMob, with the ATT prompt).
+> Voice needs at least two devices in the same frecu: create a frecu on one device and scan its QR (or open its link) from another device or from a browser at https://frecu.app/unirse.
+
+Google Play (Contenido de la app › Acceso a la app): elegir **«Toda la funcionalidad está disponible sin acceso especial»** no es exacto, porque abrir por internet pide entrar; elegir **«Toda o parte de la funcionalidad está restringida»** y poner como instrucción: «Inicio de sesión opcional con Google o Apple usando cualquier cuenta propia; no se necesitan credenciales de prueba. Solo se pide para abrir una frecu por internet. Frecu Pro se prueba con una cuenta de verificador de licencias». Las compras de prueba: Play Console › Configuración › **Pruebas de licencias** (agregar las cuentas de quien prueba); en Apple, App Store Connect › Usuarios y acceso › **Sandbox** › Verificadores. El Worker valida las compras de Apple en producción y, si no las encuentra, en sandbox (las de revisión funcionan).
+
+### Cumplimiento de exportación (cifrado)
+
+Qué cifra la app y con qué:
+
+- **Voz, audio compartido y canal de datos:** WebRTC con **DTLS-SRTP** (DTLS 1.2 con ECDHE y SRTP con AES, RFC 5764 y RFC 3711). Lo implementa `flutter_webrtc` con la librería WebRTC de Google (pod `WebRTC-SDK`), que trae su propia BoringSSL. **No** es el cifrado del sistema operativo de Apple.
+- **HTTPS y WebSocket seguro** (Worker, cuentas, `/turn`): `dart:io` usa la BoringSSL del motor de Flutter, tampoco la del sistema.
+- **Almacén cifrado** (sesión, zona Wi-Fi): Keychain / Keystore del sistema.
+- Todo son algoritmos estándar (IETF/NIST); nada propietario.
+
+Lo que dicen las fuentes oficiales:
+
+- Apple: «Set the value to `NO` if your app—including any third-party libraries it links against—doesn't use encryption, or if it only uses forms of encryption that are exempt from export compliance documentation requirements. Otherwise, set it to `YES`.» ([Complying with Encryption Export Regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations), [ITSAppUsesNonExemptEncryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption)).
+- Apple, tabla de documentación ([Export compliance documentation for encryption](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption)): cifrado limitado al del sistema de Apple → no se sube nada; **algoritmo estándar no provisto por el sistema de Apple → subir la declaración de cifrado de Francia, solo si se distribuye en Francia**; algoritmos propietarios → CCATS de EE. UU. y declaración de Francia.
+- Apple también avisa que, con cifrado exento, puede tocar el informe anual de autoclasificación (misma página de «Complying…») y que el desarrollador responde por interpretar mal la regulación o reclamar una exención sin razón ([Overview of export compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance)).
+- EAR, [15 CFR 740.17(b)(1)](https://www.law.cornell.edu/cfr/text/15/740.17): autoriza exportar lo autoclasificado como 5A002/5D002 sujeto al informe de autoclasificación de 740.17(e)(3); lo que cumple la nota de mercado masivo (Nota 3 de la Categoría 5, Parte 2) queda como **5D992.c** tras la autoclasificación. El texto vigente de **740.17(e)(3)** limita el informe a componentes y «executable software» de mercado masivo (definido como software ejecutable de un componente de hardware, que «no incluye imágenes binarias completas del software de un producto final») y a productos que no son de mercado masivo. El informe, si toca, vence el **1 de febrero** del año siguiente, en CSV según el Suplemento 8 de la parte 742.
+- BIS: [Mass market](https://www.bis.gov/learn-support/encryption-controls/mass-market) y [Annual self-classification](https://www.bis.gov/learn-support/encryption-controls/annual-self-classification) siguen describiendo el informe anual para lo autoclasificado bajo 740.17(b)(1), sin distinguir productos finales.
+
+Análisis (no es asesoría legal):
+
+1. Frecu **sí usa cifrado no provisto por el sistema** (WebRTC/BoringSSL), estándar y no propietario. No le sirve la Nota 4 (su función principal es enviar y recibir información, voz), así que no queda fuera de la Categoría 5 por esa vía.
+2. Es un producto de **mercado masivo** (app gratuita o por suscripción en tiendas, la persona no cambia el cifrado, se instala sola): por 740.17(b)(1) se autoclasifica como **5D992.c**. No necesita CCATS (eso es para algoritmos propietarios o lo de 740.17(b)(2)/(b)(3)).
+3. **Informe anual de autoclasificación:** según el texto vigente de 740.17(e)(3), una app de consumo completa (producto final, no componente ni librería) parece **no** tener que reportarse; las páginas de BIS aún hablan del informe para todo (b)(1). Como es gratis y simple (una fila en CSV por correo a BIS y al coordinador ENC antes del 1 de febrero), la opción conservadora es presentarlo. Vale igual para Android: Google Play también exporta desde EE. UU.
+4. **Cuestionario de App Store Connect:** responder que **sí** usa cifrado y, en el tipo, **«Standard encryption algorithms instead of, or in addition to, using or accessing the encryption within Apple's operating system»**. Luego preguntará por **Francia**: si Frecu se distribuye allí, hay que subir la declaración de cifrado francesa (ANSSI) y, cuando Apple la apruebe, poner su código en `ITSEncryptionExportComplianceCode`.
+5. **`ITSAppUsesNonExemptEncryption`:** el `false` actual afirma que solo hay cifrado exento de documentación. Es defendible únicamente si Frecu **no** se ofrece en Francia (para Apple, el estándar no provisto por el sistema solo pide documentación francesa). Si se ofrece en Francia, corresponde `true` más `ITSEncryptionExportComplianceCode`. **Recomendación:** quitar la clave en el próximo envío para que App Store Connect haga el cuestionario, responder como en el punto 4 y fijar la clave según el resultado. No se cambió el `Info.plist`: lo decide la persona con asesoría legal.
 
 ## Pendiente antes de enviar
 
@@ -80,6 +173,9 @@ Opcionales (diseño en `docs/cuentas.md`, prototipo en `docs/diseno/prototipo/cu
   - Cambiar en las dos fichas y en las notas de revisión el texto «sin cuentas ni registro».
 
 - Publicar la política de privacidad en una URL y ponerla en las dos fichas.
+- Revisar con un abogado `docs/terminos.md`, desplegar `web/` (publica `/terminos` y la sección `#cuenta` al día) y cambiar `ProLinks.terms` para que Android enlace `https://frecu.app/terminos`.
+- Decidir la exportación (ver «Cumplimiento de exportación»): respuesta del cuestionario de Apple, Francia sí o no, `ITSAppUsesNonExemptEncryption` y, si se opta por lo conservador, el informe anual de autoclasificación a BIS antes del 1 de febrero.
+- Generar el Privacy Report de Xcode con el archivo de release y compararlo con las etiquetas.
 - Decidir si se activa Crashlytics: si sí, crear el proyecto de Firebase, declarar los datos de diagnóstico en las dos fichas y mencionarlos en la política de privacidad.
 - Grabar los videos del servicio en primer plano (micrófono, ubicación y `mediaProjection` al compartir el audio) y de la ubicación en segundo plano en iOS.
 - Probar con otro teléfono: invitado por Bluetooth, leer un Android que hace de etiqueta (desde Android y desde iPhone) y grabar una etiqueta física.

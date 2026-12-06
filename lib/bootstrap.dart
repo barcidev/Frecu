@@ -22,14 +22,19 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   installErrorHandlers(() => crashReporter);
 
   WidgetsFlutterBinding.ensureInitialized();
-  // Crashlytics solo con la configuración de Firebase de la persona y solo
-  // en release; sin ella queda desactivado.
-  crashReporter = await CrashReporter.start(
-    connect: connectFirebaseCrashlytics,
-    collect: shouldCollectCrashReports(),
-  );
   registerFontLicenses();
-  final container = await createAppContainer();
+  // Crashlytics solo con la configuración de Firebase de la persona y solo
+  // en release; sin ella queda desactivado. Arranca a la vez que se leen las
+  // preferencias (ninguno de los dos lanza): el primer cuadro espera solo al
+  // más lento.
+  final (reporter, container) = await (
+    CrashReporter.start(
+      connect: connectFirebaseCrashlytics,
+      collect: shouldCollectCrashReports(),
+    ),
+    createAppContainer(),
+  ).wait;
+  crashReporter = reporter;
   await applySavedLocale(container);
 
   final app = await builder();

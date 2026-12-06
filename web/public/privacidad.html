@@ -32,7 +32,7 @@
 <main class="lp-prose">
 <span class="kicker t-label"><i></i>Legal</span>
 <h1>Política de privacidad de Frecu</h1>
-<p><strong>Última actualización:</strong> 5 de diciembre de 2026<br><strong>Responsable:</strong> Jorge Palacio Barcinilla · <a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p>
+<p><strong>Última actualización:</strong> 6 de diciembre de 2026<br><strong>Responsable:</strong> Jorge Palacio Barcinilla · <a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p>
 <h2>Resumen</h2>
 <p>Frecu funciona sin internet y sin cuenta. La cuenta con Google o Apple es opcional: solo sirve para que Frecu Pro valga en todos tus teléfonos y para abrir frecus por internet (ver «Cuenta»). No vendemos datos personales ni guardamos tu voz, tus mensajes o tu ubicación. La versión gratis muestra anuncios de Google (AdMob), que pueden usar el identificador de publicidad de tu teléfono (ver «Anuncios»); con Frecu Pro no hay anuncios. Solo si abres o te unes a una frecu <strong>por internet</strong>, la señalización y, a veces, la voz o el audio compartido cifrados pasan por Cloudflare, el proveedor de nuestro punto de encuentro (ver «Frecus por internet»).</p>
 <h2>Qué usa la app y para qué</h2>
@@ -48,9 +48,10 @@
 <h2 id="cuenta">Cuenta (opcional)</h2>
 <p>Puedes entrar con tu cuenta de Google o de Apple al empezar, desde Frecu Pro, en Ajustes o al abrir una frecu por internet. No hace falta para las frecus cercanas, para unirte a una frecu (tampoco por internet) ni para el SOS.</p>
 <ul>
-<li><strong>Qué guardamos:</strong> el identificador que Google o Apple dan a tu cuenta para Frecu, tu nombre, tu correo (si en Apple eliges «Ocultar mi correo», el de relevo de Apple) y, si tienes Frecu Pro, la tienda, el plan, el identificador de la compra y hasta cuándo vale. Con Apple guardamos además un token de Apple que solo sirve para revocar el acceso de Frecu cuando borras la cuenta.</li>
+<li><strong>Qué guardamos:</strong> el identificador que Google o Apple dan a tu cuenta para Frecu, tu nombre, tu correo (si en Apple eliges «Ocultar mi correo», el de relevo de Apple) y, si tienes Frecu Pro, la tienda, el plan, el identificador de la compra y hasta cuándo vale. Con Apple guardamos además un token de Apple, cifrado (AES-256-GCM), que solo sirve para revocar el acceso de Frecu cuando borras la cuenta.</li>
 <li><strong>Para qué:</strong> reconocerte al entrar en otro teléfono, que tu Pro valga en iPhone y Android, abrir frecus por internet a tu nombre y, si una compra ya está en otra cuenta, avisarte con su correo enmascarado (p. ej. j•••@icloud.com).</li>
-<li><strong>Dónde:</strong> en una base de datos de Cloudflare (D1), el mismo proveedor de nuestro punto de encuentro. En tu teléfono, cifrados, quedan la sesión y una copia de la cuenta para funcionar sin internet.</li>
+<li><strong>Dónde:</strong> en una base de datos de Cloudflare (D1), el mismo proveedor de nuestro punto de encuentro. En tu teléfono, cifrados (Keychain en iPhone, Keystore en Android), quedan la sesión y una copia de la cuenta para funcionar sin internet.</li>
+<li><strong>Sesión:</strong> vence a los 90 días sin abrir la app; cada vez que la abres con internet se renueva. Si vence, la app te pide entrar de nuevo solo cuando la cuenta hace falta.</li>
 <li><strong>Google y Apple</strong> procesan el inicio de sesión según sus propias políticas (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu no recibe tu contraseña.</li>
 <li><strong>Para comprobar Frecu Pro</strong>, nuestro servidor consulta la compra a Apple (App Store Server API) o a Google (Google Play Developer API) con su identificador.</li>
 <li><strong>Nada de la frecu va a la cuenta:</strong> ni tu voz, ni el audio compartido, ni los mensajes, ni tu ubicación, ni los códigos de acceso.</li>
@@ -100,7 +101,7 @@
 <p><a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p>
 <hr id="en">
 <div lang="en"><h1>Frecu privacy policy</h1>
-<p><strong>Last updated:</strong> December 5, 2026<br><strong>Controller:</strong> Jorge Palacio Barcinilla · <a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p>
+<p><strong>Last updated:</strong> December 6, 2026<br><strong>Controller:</strong> Jorge Palacio Barcinilla · <a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p>
 <h2>Summary</h2>
 <p>Frecu works without internet and without an account. Signing in with Google or Apple is optional: it only makes Frecu Pro work on all your phones and lets you open frecus over the internet (see “Account”). We do not sell personal data or store your voice, messages or location. The free version shows ads from Google (AdMob), which may use your phone's advertising ID (see “Ads”); Frecu Pro has no ads. Only if you open or join a frecu <strong>over the internet</strong> do signaling and, sometimes, the encrypted voice or shared audio pass through Cloudflare, the provider of our meeting point (see “Frecus over the internet”).</p>
 <h2>What the app uses and why</h2>
@@ -116,9 +117,10 @@
 <h2 id="account">Account (optional)</h2>
 <p>You can sign in with your Google or Apple account when you start, from Frecu Pro, in Settings or when opening a frecu over the internet. You don't need it for nearby frecus, to join a frecu (over the internet too) or for SOS.</p>
 <ul>
-<li><strong>What we keep:</strong> the identifier Google or Apple gives your account for Frecu, your name, your email (if you choose “Hide My Email” with Apple, Apple's relay address) and, if you have Frecu Pro, the store, the plan, the purchase identifier and until when it is valid. With Apple we also keep an Apple token that is only used to revoke Frecu's access when you delete your account.</li>
+<li><strong>What we keep:</strong> the identifier Google or Apple gives your account for Frecu, your name, your email (if you choose “Hide My Email” with Apple, Apple's relay address) and, if you have Frecu Pro, the store, the plan, the purchase identifier and until when it is valid. With Apple we also keep an Apple token, encrypted (AES-256-GCM), that is only used to revoke Frecu's access when you delete your account.</li>
 <li><strong>Why:</strong> to recognize you when you sign in on another phone, to make your Pro work on iPhone and Android, to open internet frecus under your account and, if a purchase already belongs to another account, to tell you with its masked email (e.g. j•••@icloud.com).</li>
-<li><strong>Where:</strong> in a Cloudflare database (D1), the same provider as our meeting point. On your phone, the session and a copy of the account are kept encrypted so the app works without internet.</li>
+<li><strong>Where:</strong> in a Cloudflare database (D1), the same provider as our meeting point. On your phone, the session and a copy of the account are kept encrypted (Keychain on iPhone, Keystore on Android) so the app works without internet.</li>
+<li><strong>Session:</strong> it expires after 90 days without opening the app; each time you open it with internet it is renewed. If it expires, the app asks you to sign in again only when the account is needed.</li>
 <li><strong>Google and Apple</strong> process the sign-in under their own policies (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu never receives your password.</li>
 <li><strong>To check Frecu Pro</strong>, our server asks Apple (App Store Server API) or Google (Google Play Developer API) about the purchase by its identifier.</li>
 <li><strong>Nothing from the frecu goes to the account:</strong> not your voice, shared audio, messages, location or access codes.</li>
@@ -167,6 +169,6 @@
 <h2>Contact</h2>
 <p><a href="mailto:contacto@frecu.app">contacto@frecu.app</a></p></div>
 </main>
-<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><span class="t-label-s c3">Hecho en Colombia&nbsp;· Un producto de <a href="https://palyris.com/">Palyris</a>&nbsp;· ©&nbsp;2026&nbsp;Frecu</span></div></footer>
+<footer class="lp-foot"><div class="lp-wrap lp-foot-in"><a class="lp-brand" href="./"><b>Frecu</b></a><nav aria-label="Enlaces legales"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a></nav><span class="t-label-s c3">Hecho en Colombia&nbsp;· Un producto de <a href="https://palyris.com/">Palyris</a>&nbsp;· ©&nbsp;2026&nbsp;Frecu</span></div></footer>
 </body>
 </html>

@@ -60,7 +60,7 @@ manejadores=$(grep -HnE '\son[a-z]+="' "$PUB"/*.html 2>/dev/null || true)
 if [ -n "$manejadores" ]; then mal "manejadores en línea (onclick=…):"; echo "$manejadores"; else ok "ningún manejador en línea"; fi
 
 echo "Páginas"
-for f in privacidad.html 404.html; do
+for f in privacidad.html terminos.html 404.html; do
   if [ -f "$PUB/$f" ]; then ok "$f"; else mal "falta $f"; fi
   if [ -f "$PUB/$f" ] && grep -n '<script' "$PUB/$f" | grep -v 'src=' | grep -qvF '<script type="application/ld+json">'; then mal "$f tiene un <script> sin src"; fi
 done
@@ -73,10 +73,16 @@ else
 fi
 # La privacidad registrada debe ser lo que genera docs/privacidad.md (no la reescribe).
 if python3 generar_privacidad.py --comprobar >/dev/null 2>&1; then
-  ok "privacidad.html al día con docs/privacidad.md"
+  ok "privacidad.html y terminos.html al día con docs/privacidad.md y docs/terminos.md"
 else
-  mal "privacidad.html no está al día: python3 web/generar_privacidad.py"
+  mal "privacidad.html o terminos.html no están al día: python3 web/generar_privacidad.py"
 fi
+# Términos propios (Android los enlaza desde Frecu Pro): canonical, en el sitemap y enlazados en los pies.
+if grep -qF '<link rel="canonical" href="https://frecu.app/terminos">' "$PUB/terminos.html" 2>/dev/null; then ok "terminos.html: canonical"; else mal "terminos.html sin canonical https://frecu.app/terminos"; fi
+if grep -qF '<loc>https://frecu.app/terminos</loc>' "$PUB/sitemap.xml" 2>/dev/null; then ok "sitemap.xml anuncia /terminos"; else mal "sitemap.xml sin /terminos"; fi
+for f in index.html unirse.html privacidad.html; do
+  if grep -qE 'href="/?terminos(\.html)?"' "$PUB/$f" 2>/dev/null; then ok "$f enlaza los términos"; else mal "$f no enlaza /terminos"; fi
+done
 # Declaraciones obligatorias de privacidad v1.0 (STORE-001) y copy sin Frecu Pro / registro.
 for patron in 'mediaProjection' 'AudioPlaybackCapture' 'Google ML Kit' 'mobile_scanner' 'Firebase Crashlytics' 'localStorage'; do
   if grep -qF "$patron" "$PUB/privacidad.html" 2>/dev/null; then
@@ -137,7 +143,7 @@ echo "Marca"
 minuscula=$(grep -Hn '<b>frecu</b>' "$PUB"/*.html og/og.html generar_privacidad.py 2>/dev/null || true)
 if [ -n "$minuscula" ]; then mal "marca en minúscula (<b>frecu</b>):"; echo "$minuscula"; else ok "la marca dice <b>Frecu</b>"; fi
 # Frecu es un producto de Palyris: el pie de cada página lo enlaza (privacidad.html, desde generar_privacidad.py).
-for f in index.html unirse.html 404.html privacidad.html; do
+for f in index.html unirse.html 404.html privacidad.html terminos.html; do
   if python3 - "$PUB/$f" <<'PY3'
 import re, sys
 pies = re.findall(r'<footer class="lp-foot">(.*?)</footer>', open(sys.argv[1], encoding='utf-8').read(), re.S)

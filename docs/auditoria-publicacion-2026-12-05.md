@@ -58,6 +58,15 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 - Notas de revisión: la cuenta es opcional; solo se exige al anfitrión por internet.
 - Descripción del Services ID de Apple como «Frecu» (P528).
 
+### Avance de B y C (2026-12-06)
+
+- Términos propios en `docs/terminos.md` → `web/public/terminos.html` (`/terminos`, es y en, en el sitemap); falta revisión legal, desplegar y cambiar `ProLinks.terms` en Android.
+- Política: la sección `#cuenta` ya dice el cifrado del token de Apple y el plazo de 90 días de la sesión.
+- `docs/tiendas.md`: respuestas de Seguridad de los datos y etiquetas de Apple con cuentas, notas de revisión y análisis de exportación (WebRTC trae su propio cifrado: `ITSAppUsesNonExemptEncryption` queda como decisión legal).
+- `ios/Runner/PrivacyInfo.xcprivacy` propio, en los recursos de Runner.
+- Arranque: preferencias en una sola ida y en paralelo con el almacén cifrado y Firebase (`docs/rendimiento.md`).
+- Banner bajo la sala: sin teléfono no se pudo medir; el método está en `docs/rendimiento.md`.
+
 ## C. Primera actualización
 
 - Código de 4 cifras: tope global por frecu, 6 cifras o alfanumérico, PAKE para PIN; en BLE, sin olvido LRU de bloqueados.
