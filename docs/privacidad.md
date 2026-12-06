@@ -42,7 +42,7 @@ Puedes entrar con tu cuenta de Google o de Apple al empezar, desde Frecu Pro, en
 - **Google y Apple** procesan el inicio de sesión según sus propias políticas (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu no recibe tu contraseña.
 - **Para comprobar Frecu Pro**, nuestro servidor consulta la compra a Apple (App Store Server API) o a Google (Google Play Developer API) con su identificador.
 - **Nada de la frecu va a la cuenta:** ni tu voz, ni el audio compartido, ni los mensajes, ni tu ubicación, ni los códigos de acceso.
-- **Cerrar sesión y borrar la cuenta:** en Ajustes › Cuenta. Borrarla elimina de nuestro servidor todo lo anterior y revoca el acceso de Apple; la suscripción no se cancela sola: cancélala en Google Play o en tu cuenta de Apple. Si ya no tienes la app, escribe a contacto@frecu.app desde el correo de la cuenta y la borramos en 30 días.
+- **Cerrar sesión y borrar la cuenta:** en Ajustes › Cuenta. Borrarla elimina de nuestro servidor todo lo anterior y revoca el acceso de Apple; la suscripción no se cancela sola: cancélala en Google Play o en tu cuenta de Apple. Si ya no tienes la app, escribe a contacto@frecu.app desde el correo de la cuenta y la borramos en 30 días. Si entraste con Apple y elegiste «Ocultar mi correo», indícanos tu correo de relevo (…@privaterelay.appleid.com; en el iPhone, Ajustes › tu nombre › Iniciar sesión con Apple › Frecu): te escribiremos a esa dirección para que confirmes. También puedes reinstalar la app, entrar con Apple y borrarla en Ajustes › Cuenta.
 
 ## Anuncios (versión gratis)
 
@@ -146,7 +146,7 @@ You can sign in with your Google or Apple account when you start, from Frecu Pro
 - **Google and Apple** process the sign-in under their own policies (https://policies.google.com/privacy, https://www.apple.com/legal/privacy/). Frecu never receives your password.
 - **To check Frecu Pro**, our server asks Apple (App Store Server API) or Google (Google Play Developer API) about the purchase by its identifier.
 - **Nothing from the frecu goes to the account:** not your voice, shared audio, messages, location or access codes.
-- **Sign out and delete your account:** in Settings › Account. Deleting it removes all of the above from our server and revokes Apple's access; the subscription isn't cancelled automatically: cancel it in Google Play or your Apple account. If you no longer have the app, email contacto@frecu.app from the account's address and we will delete it within 30 days.
+- **Sign out and delete your account:** in Settings › Account. Deleting it removes all of the above from our server and revokes Apple's access; the subscription isn't cancelled automatically: cancel it in Google Play or your Apple account. If you no longer have the app, email contacto@frecu.app from the account's address and we will delete it within 30 days. If you signed in with Apple and chose “Hide My Email”, tell us your relay address (…@privaterelay.appleid.com; on iPhone, Settings › your name › Sign in with Apple › Frecu): we will write to that address so you can confirm. You can also reinstall the app, sign in with Apple and delete it in Settings › Account.
 
 ## Ads (free version)
 
