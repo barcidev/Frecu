@@ -46,7 +46,7 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 - A7: `allowedOrigins` listo; el tope de 64 KB por mensaje se mide en bytes al recibir, por la cabecera de cada trama, y cierra el socket sin juntar el mensaje.
 - A8: la pausa ahora se aplica en el `join` (cierre `4029`) y no con 429 en el upgrade. Quien vuelve con el `peerId` y `sessionToken` de un `welcome` anterior la salta.
 - A19: se quitó la imagen de arranque vacía (era transparente); la pantalla de arranque queda en el fondo oscuro.
-- Los arreglos del Worker (A1, A3, A8) no están desplegados.
+- A1, A3 y A8 se desplegaron el 2026-12-06 (versión 39b1226f). El TTL de 15 min, la cuota de 12 y lo del bloque C aún no.
 
 ## B. Antes de enviar: consolas, web y legal
 
@@ -60,8 +60,8 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 
 ### Avance de B y C (2026-12-06)
 
-- Términos propios en `docs/terminos.md` → `web/public/terminos.html` (`/terminos`, es y en, en el sitemap); falta revisión legal, desplegar y cambiar `ProLinks.terms` en Android.
-- Política: la sección `#cuenta` ya dice el cifrado del token de Apple y el plazo de 90 días de la sesión.
+- Términos propios en `docs/terminos.md` → `web/public/terminos.html` (`/terminos`, es y en, en el sitemap); Android ya los enlaza (`ProLinks.terms`); iOS sigue con el EULA de Apple. Falta revisión legal y desplegar.
+- Política: la sección `#cuenta` ya dice el cifrado del token de Apple, el plazo de 90 días de la sesión y cómo borrar con «Ocultar mi correo».
 - `docs/tiendas.md`: respuestas de Seguridad de los datos y etiquetas de Apple con cuentas, notas de revisión y análisis de exportación (WebRTC trae su propio cifrado: `ITSAppUsesNonExemptEncryption` queda como decisión legal).
 - `ios/Runner/PrivacyInfo.xcprivacy` propio, en los recursos de Runner.
 - Arranque: preferencias en una sola ida y en paralelo con el almacén cifrado y Firebase (`docs/rendimiento.md`).
@@ -69,19 +69,19 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 
 ## C. Primera actualización
 
-- Código de 4 cifras: ✔ tope global por frecu (15 rechazos en 60 s pausan 30 s) y en BLE sin olvido LRU de bloqueados (2026-12-06). Quedan 6 cifras o alfanumérico y PAKE para PIN.
+- Código de 4 cifras: ✔ tope global por frecu (15 rechazos en 60 s pausan 30 s) y en BLE sin olvido LRU de bloqueados (2026-12-06). Se mantienen 4 cifras (se teclean a mano); el código ya no viaja en claro gracias a TLS, así que PAKE deja de ser necesario salvo en el primer contacto por mDNS o IP.
 - ✔ Señalización local por TLS con certificado por frecu y huella en la invitación (TOFU por mDNS e IP); protocolo 2 (2026-12-06).
-- Reembolsos: Pro sigue activo hasta vencer; App Store Server Notifications v2 y Google RTDN, o reconsulta cada 24 h.
-- Vincular compras con `appAccountToken` / `obfuscatedAccountId`.
-- Revocar sesiones (`session_epoch`) y `nonce`/`state` en Apple (y Google).
-- Compras de sandbox aceptadas en producción: guardar el entorno.
-- Sesión que sobrevive a desinstalar en iOS (Keychain).
+- ✔ Reembolsos: reconsulta a la tienda cada 24 h de un Pro vigente; la fecha de reembolso adelanta el vencimiento. Quedan App Store Server Notifications v2 y RTDN (consolas).
+- ✔ Compras ligadas con `appAccountToken` / `obfuscatedAccountId` derivados del proveedor y el `sub`.
+- ✔ `session_epoch` en la sesión; `nonce` en Apple y Google y `state` en Apple. El servidor exige el nonce solo si llega o con `REQUIRE_SIGNIN_NONCE=1`.
+- ✔ Se guarda el entorno de cada compra (sin rechazar sandbox: App Review compra en sandbox).
+- ✔ Sesión borrada en el primer arranque tras instalar (marca `account.installed`).
 - ✔ HCE solo con la hoja de invitar abierta, `FLAG_SECURE` en Android y QR oculto al grabar en iOS; `h` solo privada o de enlace local (2026-12-06).
-- Arranque: ~10 lecturas de preferencias en serie y Keystore antes del primer cuadro.
-- Doble `POST /pro/link` en cada arranque; reconsulta sin fin de un Pro vencido; consultas D1 encadenadas.
-- Banner vivo debajo de la sala (medir fps).
-- Pro de iOS de versiones anteriores no se liga a la cuenta sin «Restaurar»; nombre de Apple perdido si falla la primera llamada; textos `account.proLinked`/`signedIn` sin usar.
-- `PrivacyInfo.xcprivacy` propio; borrado por correo con «Ocultar mi correo»; notificaciones servidor a servidor de Sign in with Apple.
+- ✔ Arranque: preferencias en una sola ida, en paralelo con el almacén cifrado y Firebase.
+- ✔ Una sola vinculación por arranque; reconsulta de un Pro vencido cada vez más espaciada; consultas D1 en `batch`.
+- Banner vivo debajo de la sala: medir fps en un teléfono (método en `docs/rendimiento.md`).
+- ✔ Pro de iOS de versiones anteriores se liga al entrar; nombre de Apple guardado hasta que el servidor lo confirma; textos sin usar eliminados.
+- ✔ `PrivacyInfo.xcprivacy` propio; borrado con «Ocultar mi correo» en la política y `docs/cuentas.md`; `POST /auth/apple/notifications` (falta registrar la URL en el portal de Apple).
 
 ## Revisado y correcto (resumen)
 
