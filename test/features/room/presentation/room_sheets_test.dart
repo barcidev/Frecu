@@ -22,6 +22,8 @@ import 'package:frecu/core/design/widgets/fr_icon_button.dart';
 import 'package:frecu/core/design/widgets/fr_segmented.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/result/result.dart';
+import 'package:frecu/core/screen/secure_screen.dart';
+import 'package:frecu/core/screen/secure_screen_provider.dart';
 import 'package:frecu/features/nfc_invite/domain/repositories/nfc_invite_repository.dart';
 import 'package:frecu/features/nfc_invite/presentation/providers/nfc_invite_provider.dart';
 import 'package:frecu/features/nfc_invite/presentation/widgets/nfc_write_sheet.dart';
@@ -71,8 +73,14 @@ class _FakeNfc implements NfcInviteRepository {
   @override
   Future<void> cancel() async {}
 
+  /// Lo que se pidió compartir por HCE: la invitación, o nulo al soltarla.
+  final List<String?> shared = [];
+
   @override
-  Future<bool> share(String? uri) async => false;
+  Future<bool> share(String? uri) async {
+    shared.add(uri);
+    return false;
+  }
 }
 
 class _ActiveRoom extends RoomNotifier {
@@ -121,9 +129,13 @@ void main() {
   late StreamController<Set<String>> speaking;
   late String localId;
   late _FakeNfc nfc;
+  late List<Object?> secureCalls;
+  late StreamController<Object?> captured;
 
   setUp(() {
     nfc = _FakeNfc();
+    secureCalls = [];
+    captured = StreamController<Object?>.broadcast();
     // El núcleo PTT, la malla y el inicio animan sin fin: con movimiento
     // reducido quedan quietos y pumpAndSettle termina.
     final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher
@@ -162,6 +174,7 @@ void main() {
     for (final controller in [participants, route, available, speaking]) {
       await controller.close();
     }
+    await captured.close();
   });
 
   /// Entra a [active] con [people] conectados.
@@ -181,6 +194,12 @@ void main() {
               () => _ActiveRoom(active ?? _ruta40),
             ),
             nfcInviteRepositoryProvider.overrideWithValue(nfc),
+            secureScreenProvider.overrideWithValue(
+              SecureScreen(
+                invoke: (method, arguments) async => secureCalls.add(arguments),
+                capturedEvents: captured.stream,
+              ),
+            ),
           ],
           child: FrecuApp(appRouter: router),
         ),
@@ -217,6 +236,68 @@ void main() {
       );
 
   group('Invitar', () {
+    testWidgets('La invitación solo se expone con la hoja abierta: el '
+        'teléfono hace de etiqueta NFC y la ventana va protegida mientras '
+        'se ve; al cerrarla, deja de hacerlo', (tester) async {
+      nfc.supported = true;
+      await enterRoom(tester);
+      expect(nfc.shared, isEmpty);
+      expect(secureCalls, isEmpty);
+
+      await tapKey(tester, 'invite_button');
+      final qr = tester.widget<InviteQr>(find.byType(InviteQr)).data;
+      expect(nfc.shared, [qr]);
+      expect(secureCalls, [true]);
+
+      Navigator.of(tester.element(find.byType(InviteSheet))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(InviteSheet), findsNothing);
+      expect(nfc.shared, [qr, null]);
+      expect(secureCalls, [true, false]);
+    });
+
+    testWidgets('Con la app en segundo plano deja de hacer de etiqueta y '
+        'vuelve al volver', (tester) async {
+      nfc.supported = true;
+      await enterRoom(tester);
+      await tapKey(tester, 'invite_button');
+      final qr = nfc.shared.single;
+
+      final binding = TestWidgetsFlutterBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(nfc.shared, [qr, null]);
+
+      binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(nfc.shared, [qr, null, qr]);
+    });
+
+    testWidgets('Mientras la pantalla se graba o se duplica (iPhone), el QR '
+        'se oculta', (tester) async {
+      await enterRoom(tester);
+      await tapKey(tester, 'invite_button');
+      expect(find.byType(InviteQr), findsOneWidget);
+
+      captured.add(true);
+      await tester.pumpAndSettle();
+      expect(find.byType(InviteQr), findsNothing);
+      expect(find.byKey(const Key('invite_qr_hidden')), findsOneWidget);
+      expect(
+        find.text(
+          'El QR se oculta mientras se graba o se duplica la pantalla.',
+        ),
+        findsOneWidget,
+      );
+
+      captured.add(false);
+      await tester.pumpAndSettle();
+      expect(find.byType(InviteQr), findsOneWidget);
+    });
+
     testWidgets('Sin NFC no hay recuadro de NFC', (tester) async {
       await enterRoom(tester);
       await tapKey(tester, 'invite_button');

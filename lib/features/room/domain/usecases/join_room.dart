@@ -12,7 +12,11 @@ final class JoinRoomParams {
     required this.accessCode,
     required this.displayName,
     this.port = NetworkConstants.signalingPort,
+    this.pin,
   });
+
+  /// Huella del certificado TLS del anfitrión, si la trae la invitación.
+  final String? pin;
 
   /// Dirección IP o host del anfitrión.
   final String hostAddress;
@@ -44,6 +48,7 @@ final class JoinRoom implements UseCase<Room, JoinRoomParams> {
       port: params.port,
       accessCode: params.accessCode,
       displayName: params.displayName,
+      pin: params.pin,
     );
   }
 }

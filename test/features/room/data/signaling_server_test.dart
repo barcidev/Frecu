@@ -110,7 +110,8 @@ void main() {
       final c1PeerJoinedCompleter = Completer<String>();
       final c1Sub = client1.messages.listen((msg) {
         msg.maybeWhen(
-          welcome: (peerId, _, _, _, _, _) => c1WelcomeCompleter.complete(peerId),
+          welcome: (peerId, _, _, _, _, _) =>
+              c1WelcomeCompleter.complete(peerId),
           peerJoined: (p, _) => c1PeerJoinedCompleter.complete(p.id),
           orElse: () {},
         );
@@ -129,7 +130,8 @@ void main() {
       final c2OfferCompleter = Completer<SignalingOfferMessage>();
       final c2Sub = client2.messages.listen((msg) {
         msg.maybeWhen(
-          welcome: (peerId, _, _, _, _, _) => c2WelcomeCompleter.complete(peerId),
+          welcome: (peerId, _, _, _, _, _) =>
+              c2WelcomeCompleter.complete(peerId),
           offer: (from, to, sdp, _) => c2OfferCompleter.complete(
             SignalingOfferMessage(from: from, to: to, sdp: sdp),
           ),
@@ -415,7 +417,11 @@ void main() {
         'displayName a 20 y rechaza nombres vacíos', () async {
       await server.start(accessCode: '1234', host: '127.0.0.1', port: 0);
       final pending = <_StubConnection>[];
-      for (var i = 0; i < SignalingServerDataSource.maxUnjoinedConnections; i++) {
+      for (
+        var i = 0;
+        i < SignalingServerDataSource.maxUnjoinedConnections;
+        i++
+      ) {
         final conn = _StubConnection();
         pending.add(conn);
         server.accept(conn);
@@ -431,7 +437,7 @@ void main() {
 
       final huge = _StubConnection();
       server.accept(huge);
-      huge.push('x' * (SignalingServerDataSource.maxMessageChars + 1));
+      huge.push('x' * (SignalingServerDataSource.maxMessageBytes + 1));
       await pumpEventQueue();
       expect(huge.closed, isTrue);
 
@@ -543,7 +549,10 @@ void main() {
 
       // Bob no expira en 350 ms si peerTimeout no se inyectó en 250 ms.
       await Future<void>.delayed(const Duration(milliseconds: 350));
-      expect(timedServer.participants.map((p) => p.displayName), contains('Bob'));
+      expect(
+        timedServer.participants.map((p) => p.displayName),
+        contains('Bob'),
+      );
     });
   });
 }

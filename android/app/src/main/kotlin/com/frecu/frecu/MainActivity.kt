@@ -28,6 +28,8 @@ class MainActivity : FlutterActivity() {
         FrecuWifi.install(this, messenger)
         // Invitar por NFC: el teléfono como etiqueta con la invitación.
         FrecuNfcHostService.install(this, messenger)
+        // Sin capturas ni recientes mientras se muestra el QR de la invitación.
+        FrecuSecureScreen.install(this, messenger)
         // La frecu activa: servicio en primer plano y tarjeta de reproductor.
         FrecuRoomService.install(this, messenger)
         // Compartir el audio del teléfono y oír el que comparten otros.

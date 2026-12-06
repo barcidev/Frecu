@@ -56,7 +56,7 @@ async function upgrade(
   return new TestSocket(res.webSocket!);
 }
 
-const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 1 });
+const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 2 });
 
 /** `POST /rooms/<id>/turn` desde [ip]. */
 function postTurn(id: string, ip: string): Promise<Response> {
@@ -221,7 +221,7 @@ describe("A1: límite por red y cuota de TURN por sala", () => {
     expect(statuses[10]).toBe(429);
   });
 
-  it("A1: el anfitrión solo recibe (1 + 1) × 6 credenciales por hora; luego 429 con Retry-After", async () => {
+  it("A1: el anfitrión solo recibe (1 + 1) × 12 credenciales por hora; luego 429 con Retry-After", async () => {
     const id = newRoomId();
     const hostIp = newIp();
     await openHost(id, hostIp);
@@ -260,8 +260,9 @@ describe("A1: límite por red y cuota de TURN por sala", () => {
       ips.push(ip);
     }
     const room = roomStub(id);
-    // Cada persona: al entrar, 4 reconexiones (welcome) y la renovación de los 50 min.
-    for (let round = 0; round < 6; round++) {
+    // Cada persona en una hora: al entrar, 5 reconexiones (welcome) y las 6
+    // renovaciones de cada 10 min.
+    for (let round = 0; round < 12; round++) {
       for (const ip of ips) expect((await room.turnAccess(ip)).kind).toBe("member");
     }
   });

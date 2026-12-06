@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/core/constants/cloud_config.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/datasources/cloud_relay_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -93,6 +94,7 @@ class _GatedServer extends SignalingServerDataSource {
     String host = '0.0.0.0',
     int port = 0,
     RoomNote? note,
+    TlsIdentity? tls,
   }) async {
     final waiting = gate;
     if (waiting != null) {
@@ -105,6 +107,7 @@ class _GatedServer extends SignalingServerDataSource {
       host: host,
       port: port,
       note: note,
+      tls: tls,
     );
   }
 }

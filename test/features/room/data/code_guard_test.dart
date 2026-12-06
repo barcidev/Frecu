@@ -7,9 +7,12 @@ void main() {
 
   setUp(() => now = DateTime(2026, 12, 2, 10));
 
-  CodeGuard guard() => CodeGuard(
+  /// Sin [roomMaxRejects], la pausa de toda la frecu no entra en juego: estas
+  /// pruebas miran el registro por dirección.
+  CodeGuard guard({int roomMaxRejects = 1000}) => CodeGuard(
     maxAttempts: 5,
     lockout: const Duration(minutes: 1),
+    roomMaxRejects: roomMaxRejects,
     now: () => now,
   );
 
@@ -70,5 +73,37 @@ void main() {
     expect(constantTimeStringEquals('48210', '4821'), isFalse);
     expect(constantTimeStringEquals('áé', 'áé'), isTrue);
     expect(constantTimeStringEquals('áé', 'ae'), isFalse);
+  });
+
+  test('15 códigos incorrectos de direcciones distintas en 60 s pausan la '
+      'frecu 30 s, salvo para quien vuelve a su lugar', () {
+    final codes = guard(roomMaxRejects: 15);
+    for (var i = 0; i < 14; i++) {
+      expect(wrong(codes, '10.0.0.$i'), isFalse);
+    }
+    expect(codes.paused, isFalse);
+    expect(right(codes, '10.0.1.1'), isTrue);
+    expect(wrong(codes, '10.0.0.14'), isFalse);
+    expect(codes.paused, isTrue);
+
+    expect(right(codes, '10.0.1.2'), isFalse);
+    expect(
+      codes.admits('10.0.1.3', '4821', expected: '4821', returning: true),
+      isTrue,
+    );
+
+    now = now.add(const Duration(seconds: 31));
+    expect(codes.paused, isFalse);
+    expect(right(codes, '10.0.1.2'), isTrue);
+  });
+
+  test('los rechazos fuera de la ventana de 60 s no suman para la pausa', () {
+    final codes = guard(roomMaxRejects: 15);
+    for (var i = 0; i < 14; i++) {
+      expect(wrong(codes, '10.0.0.$i'), isFalse);
+    }
+    now = now.add(const Duration(seconds: 61));
+    expect(wrong(codes, '10.0.0.20'), isFalse);
+    expect(codes.paused, isFalse);
   });
 }

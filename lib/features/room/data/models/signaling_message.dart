@@ -10,7 +10,12 @@ part 'signaling_message.g.dart';
 
 /// Versión del protocolo de señalización que habla esta app (`v` del TXT y
 /// `protocolVersion` del `join`). Los campos aditivos no la cambian.
-const int signalingProtocolVersion = 1;
+///
+/// 2: la señalización local va por WebSocket sobre TLS (`wss`) con un
+/// certificado autofirmado por frecu, fijado por su huella (`f` de la
+/// invitación, `pin` del `join`, de cada miembro de `room_state` y de
+/// `host_handover`). Una app con `v=1` no puede hablar con una de `v=2`.
+const int signalingProtocolVersion = 2;
 
 /// Valores de `client` en el `join` (aditivo, `v=1`).
 abstract final class JoinClient {
@@ -27,7 +32,9 @@ sealed class SignalingMessage with _$SignalingMessage {
   /// (aditivo), el turno de la sucesión que conoce: un servidor con un turno
   /// menor lo rechaza con `stale_term`. Con [client] (aditivo), quién se
   /// une: `web` para el invitado desde el navegador ([JoinClient.web]); la
-  /// app no lo manda.
+  /// app no lo manda. Con [pin], la huella del certificado TLS con el que
+  /// este teléfono abrirá su servidor si toma la frecu: va en su miembro de
+  /// `room_state` para que quien lo siga lo exija.
   const factory SignalingMessage.join({
     required String displayName,
     required String accessCode,
@@ -36,6 +43,7 @@ sealed class SignalingMessage with _$SignalingMessage {
     @JsonKey(includeIfNull: false) int? term,
     @JsonKey(includeIfNull: false) String? client,
     @JsonKey(includeIfNull: false) String? sessionToken,
+    @JsonKey(includeIfNull: false) String? pin,
     @Default('join') String type,
   }) = SignalingJoinMessage;
 
@@ -206,14 +214,15 @@ sealed class SignalingMessage with _$SignalingMessage {
   /// El anfitrión pasa la frecu a [to] y sale: quien la recibe la abre con
   /// el turno [term], y los demás se reconectan a su IP con su mismo id. Con
   /// [address] y [port] (aditivos), la frecu ya la lleva [to] allí: así va
-  /// quien no lo tiene en su sucesión. Es aditivo: una app anterior lo
-  /// descarta.
+  /// quien no lo tiene en su sucesión; con [pin], la huella del certificado
+  /// TLS de su servidor. Es aditivo: una app anterior lo descarta.
   @FreezedUnionValue('host_handover')
   const factory SignalingMessage.hostHandover({
     required String to,
     required int term,
     @JsonKey(includeIfNull: false) String? address,
     @JsonKey(includeIfNull: false) int? port,
+    @JsonKey(includeIfNull: false) String? pin,
     @Default('host_handover') String type,
   }) = SignalingHostHandoverMessage;
 

@@ -19,7 +19,9 @@ final class BuildInviteQr implements UseCase<String, RoomInvite> {
   ///
   /// Si la invitación tiene nota, suma al final `n` con su semitono (0–23),
   /// si tiene nombre, `name` tras ella, y si trae la red de la frecu, `ws`
-  /// con su nombre y `wk` con su clave (sin clave, la red es abierta).
+  /// con su nombre y `wk` con su clave (sin clave, la red es abierta). Con
+  /// dirección local y huella, `f` con la huella del certificado TLS del
+  /// anfitrión.
   String buildUri(RoomInvite invite) {
     final name = invite.name?.trim() ?? '';
     final ssid = invite.wifi?.ssid ?? '';
@@ -37,6 +39,7 @@ final class BuildInviteQr implements UseCase<String, RoomInvite> {
         if (ssid.isNotEmpty) 'ws': ssid,
         if (ssid.isNotEmpty && key.isNotEmpty) 'wk': key,
         if (invite.internetId case final internetId?) 'x': internetId,
+        if (invite.host.isNotEmpty && invite.pin != null) 'f': invite.pin,
       },
     );
     return uri.toString();

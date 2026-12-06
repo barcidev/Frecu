@@ -22,7 +22,7 @@ import { TURN_API, turnCredentials } from "../src/turn";
 
 const BASE = "https://frecu.test";
 const HSTS = "max-age=31536000; includeSubDomains";
-const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 1 });
+const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 2 });
 
 let seq = 0;
 function newRoomId(): string {
@@ -293,7 +293,7 @@ describe("A8: pausa por red y regreso con sessionToken", () => {
     await new Promise((r) => setTimeout(r, 30));
     host.messages.length = 0;
 
-    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 1, peerId: "p1", sessionToken: TOKEN };
+    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 2, peerId: "p1", sessionToken: TOKEN };
     const returning = await joinFrom(host, id, memberIp, back);
     expect(returning.c).toBeDefined();
 
@@ -321,7 +321,7 @@ describe("A8: pausa por red y regreso con sessionToken", () => {
     const stranger = await joinFrom(host, id, `${net}::99`);
     expect(stranger.c).toBeUndefined();
 
-    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 1, peerId: "p9", sessionToken: TOKEN };
+    const back = { type: "join", displayName: "Ana", accessCode: "", protocolVersion: 2, peerId: "p9", sessionToken: TOKEN };
     expect((await joinFrom(host, id, `${net}::2`, back)).c).toBeDefined();
   });
 
@@ -368,7 +368,7 @@ describe("A8: pausa por red y regreso con sessionToken", () => {
 
 describe("AC5, AC6, AC7, AC8, AC9: config, crypto, debug, HSTS, Origin y sin sourcemaps", () => {
   it("AC5: variables de entorno de producción reflejan wrangler.toml endurecido", () => {
-    expect(env.TURN_TTL_SECONDS).toBe("3600");
+    expect(env.TURN_TTL_SECONDS).toBe("900");
     expect(env.ANDROID_CERT_SHA256).toBe(
       "C4:5F:3D:64:90:8D:3C:28:C7:0E:A1:7A:D9:F1:55:C6:EC:E7:BB:A0:65:67:B3:CE:EE:3C:59:F8:8F:BA:A5:37",
     );

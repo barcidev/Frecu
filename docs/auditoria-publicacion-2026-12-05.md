@@ -42,8 +42,8 @@ Rama `feat/cuentas-google-apple` (1.0.0+4). Cinco revisiones independientes (seg
 
 Corregido en la rama, con pruebas, salvo lo que se anota:
 
-- A1: límite de `/turn` por red (IPv4 o /64) y cuota por sala de (miembros + 1) × 6 credenciales por hora. El TTL sigue en 1 h porque la app y el invitado web renuevan cada 50 min; para bajarlo hay que cambiar antes las dos. Contra muchas salas propias solo protegen los límites por red y `REQUIRE_HOST_ACCOUNT=1`.
-- A7: `allowedOrigins` listo; el tope de 64 KB por mensaje aún se mira después de recibirlo entero.
+- A1: límite de `/turn` por red (IPv4 o /64) y cuota por sala de (miembros + 1) × 12 credenciales por hora. TTL de 15 min (`TURN_TTL_SECONDS = 900`); la app y el invitado web renuevan cada 10 min. Contra muchas salas propias solo protegen los límites por red y `REQUIRE_HOST_ACCOUNT=1`.
+- A7: `allowedOrigins` listo; el tope de 64 KB por mensaje se mide en bytes al recibir, por la cabecera de cada trama, y cierra el socket sin juntar el mensaje.
 - A8: la pausa ahora se aplica en el `join` (cierre `4029`) y no con 429 en el upgrade. Quien vuelve con el `peerId` y `sessionToken` de un `welcome` anterior la salta.
 - A19: se quitó la imagen de arranque vacía (era transparente); la pantalla de arranque queda en el fondo oscuro.
 - Los arreglos del Worker (A1, A3, A8) no están desplegados.
@@ -60,14 +60,14 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 
 ## C. Primera actualización
 
-- Código de 4 cifras: tope global por frecu, 6 cifras o alfanumérico, PAKE para PIN; en BLE, sin olvido LRU de bloqueados.
-- Señalización local sin autenticar (posible intermediario en Wi-Fi compartida); `hostSecret` de relevo viaja en claro por la red local.
+- Código de 4 cifras: ✔ tope global por frecu (15 rechazos en 60 s pausan 30 s) y en BLE sin olvido LRU de bloqueados (2026-12-06). Quedan 6 cifras o alfanumérico y PAKE para PIN.
+- ✔ Señalización local por TLS con certificado por frecu y huella en la invitación (TOFU por mDNS e IP); protocolo 2 (2026-12-06).
 - Reembolsos: Pro sigue activo hasta vencer; App Store Server Notifications v2 y Google RTDN, o reconsulta cada 24 h.
 - Vincular compras con `appAccountToken` / `obfuscatedAccountId`.
 - Revocar sesiones (`session_epoch`) y `nonce`/`state` en Apple (y Google).
 - Compras de sandbox aceptadas en producción: guardar el entorno.
 - Sesión que sobrevive a desinstalar en iOS (Keychain).
-- HCE y QR exponen la invitación mientras dura la frecu (`FLAG_SECURE`, HCE solo con la hoja abierta); `h` del QR acepta hosts públicos.
+- ✔ HCE solo con la hoja de invitar abierta, `FLAG_SECURE` en Android y QR oculto al grabar en iOS; `h` solo privada o de enlace local (2026-12-06).
 - Arranque: ~10 lecturas de preferencias en serie y Keystore antes del primer cuadro.
 - Doble `POST /pro/link` en cada arranque; reconsulta sin fin de un Pro vencido; consultas D1 encadenadas.
 - Banner vivo debajo de la sala (medir fps).

@@ -46,6 +46,7 @@ _RoomMember _$RoomMemberFromJson(Map<String, dynamic> json) => _RoomMember(
   displayName: json['displayName'] as String,
   joinedAt: DateTime.parse(json['joinedAt'] as String),
   address: json['address'] as String?,
+  pin: json['pin'] as String?,
 );
 
 Map<String, dynamic> _$RoomMemberToJson(_RoomMember instance) =>
@@ -54,4 +55,5 @@ Map<String, dynamic> _$RoomMemberToJson(_RoomMember instance) =>
       'displayName': instance.displayName,
       'joinedAt': instance.joinedAt.toIso8601String(),
       'address': ?instance.address,
+      'pin': ?instance.pin,
     };

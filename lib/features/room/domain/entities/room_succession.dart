@@ -66,6 +66,11 @@ sealed class RoomMember with _$RoomMember {
 
     /// Su IPv4 en la red local, si entró por ella; por internet, nula.
     @JsonKey(includeIfNull: false) String? address,
+
+    /// Huella del certificado TLS con el que abrirá su servidor si toma la
+    /// frecu (la que mandó en su `join`); quien lo siga solo acepta ese
+    /// certificado.
+    @JsonKey(includeIfNull: false) String? pin,
   }) = _RoomMember;
 
   /// Deserializa desde JSON.

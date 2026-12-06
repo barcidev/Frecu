@@ -191,8 +191,8 @@ void main() {
       expect(gate.check('4827', accessCode: '4827'), isTrue);
     });
 
-    test('AC3: 5 fallos de centralA bloquean solo a centralA y no a centralB, '
-        'y acota el registro a 64 centrales', () {
+    test('AC3: 5 fallos de centralA bloquean solo a centralA y no a '
+        'centralB', () {
       final now = DateTime(2026, 11, 10, 12);
       final gate = BluetoothUnlockGate(now: () => now);
       final expected = BluetoothInviteProtocol.unlockProof(
@@ -218,11 +218,64 @@ void main() {
         gate.checkProof(expected, expected: expected, centralId: 'centralB'),
         isTrue,
       );
+    });
 
-      for (var i = 0; i < BluetoothUnlockGate.maxTrackedCentrals + 20; i++) {
-        gate.checkProof(wrong, expected: expected, centralId: 'c-$i');
+    test('acota el registro a 64 centrales sin olvidar a las bloqueadas: '
+        'inundar con ids nuevos no desaloja un bloqueo', () {
+      var now = DateTime(2026, 11, 10, 12);
+      // Sin el tope de toda la frecu, para mirar solo el registro.
+      final gate = BluetoothUnlockGate(now: () => now, roomFailureLimit: 1000);
+      for (var i = 0; i < BluetoothUnlockGate.maxFailures; i++) {
+        gate.check('0000', accessCode: '4827', centralId: 'atacante');
+      }
+      for (var i = 0; i < BluetoothUnlockGate.maxTrackedCentrals * 3; i++) {
+        gate.check('0000', accessCode: '4827', centralId: 'c-$i');
       }
       expect(gate.trackedCount, BluetoothUnlockGate.maxTrackedCentrals);
+      expect(
+        gate.check('4827', accessCode: '4827', centralId: 'atacante'),
+        isFalse,
+      );
+      // Con el registro lleno de centrales con fallos recientes, una nueva
+      // espera.
+      expect(
+        gate.check('4827', accessCode: '4827', centralId: 'nueva'),
+        isFalse,
+      );
+
+      now = now.add(BluetoothUnlockGate.window);
+      expect(
+        gate.check('4827', accessCode: '4827', centralId: 'nueva'),
+        isTrue,
+      );
+    });
+
+    test('15 fallos de centrales distintas en 60 s pausan a todas 30 s', () {
+      var now = DateTime(2026, 11, 10, 12);
+      final gate = BluetoothUnlockGate(now: () => now);
+      for (var i = 0; i < BluetoothUnlockGate.maxRoomFailures; i++) {
+        expect(
+          gate.check('0000', accessCode: '4827', centralId: 'c-$i'),
+          isFalse,
+        );
+        now = now.add(const Duration(seconds: 2));
+      }
+      expect(
+        gate.check('4827', accessCode: '4827', centralId: 'otra'),
+        isFalse,
+      );
+      now = now.add(BluetoothUnlockGate.roomPause);
+      expect(gate.check('4827', accessCode: '4827', centralId: 'otra'), isTrue);
+    });
+
+    test('14 fallos en 60 s no pausan la frecu', () {
+      var now = DateTime(2026, 11, 10, 12);
+      final gate = BluetoothUnlockGate(now: () => now);
+      for (var i = 0; i < BluetoothUnlockGate.maxRoomFailures - 1; i++) {
+        gate.check('0000', accessCode: '4827', centralId: 'c-$i');
+        now = now.add(const Duration(seconds: 1));
+      }
+      expect(gate.check('4827', accessCode: '4827', centralId: 'otra'), isTrue);
     });
   });
 

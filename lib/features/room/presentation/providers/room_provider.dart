@@ -184,8 +184,9 @@ Future<String?> localIp(Ref ref) {
 DateTime Function() roomClock(Ref ref) => DateTime.now;
 
 /// Cada cuánto se renuevan las credenciales TURN de una frecu por internet:
-/// el punto de encuentro las da por 1 h (`TURN_TTL_SECONDS = 3600`).
-const Duration turnRenewalInterval = Duration(minutes: 50);
+/// el punto de encuentro las da por 15 min (`TURN_TTL_SECONDS = 900`), así
+/// que se renuevan con 5 min de margen.
+const Duration turnRenewalInterval = Duration(minutes: 10);
 
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;
@@ -326,6 +327,7 @@ class RoomNotifier extends _$RoomNotifier {
     required String displayName,
     RoomNote? note,
     WifiCredentials? wifi,
+    String? pin,
   }) async {
     final repository = ref.read(roomRepositoryProvider);
     final voice = _voiceListening();
@@ -335,6 +337,7 @@ class RoomNotifier extends _$RoomNotifier {
       port: port,
       accessCode: accessCode,
       displayName: displayName,
+      pin: pin,
     );
     switch (result) {
       case Success(:final data):
@@ -446,6 +449,7 @@ class RoomNotifier extends _$RoomNotifier {
     state = room.copyWith(
       hostAddress: change.hostAddress,
       port: change.port,
+      tlsPin: change.pin,
       hosting: change.you || (room.hosting && !ceded),
       inherited: change.you || (room.inherited && !ceded),
     );

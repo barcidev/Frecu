@@ -20,7 +20,8 @@ mixin _$HostChange {
  bool get you;/// Por qué cambió.
  HostChangeReason get reason;/// IPv4 de quien la lleva, para la invitación.
  String get hostAddress;/// Puerto de su servidor.
- int get port;/// Nombre de quien la llevaba, si se conoce.
+ int get port;/// Huella del certificado TLS de su servidor, para la invitación.
+ String? get pin;/// Nombre de quien la llevaba, si se conoce.
  String? get previousHost;
 /// Create a copy of HostChange
 /// with the given fields replaced by the non-null parameter values.
@@ -32,16 +33,16 @@ $HostChangeCopyWith<HostChange> get copyWith => _$HostChangeCopyWithImpl<HostCha
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,previousHost);
+int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,pin,previousHost);
 
 @override
 String toString() {
-  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, previousHost: $previousHost)';
+  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, pin: $pin, previousHost: $previousHost)';
 }
 
 
@@ -52,7 +53,7 @@ abstract mixin class $HostChangeCopyWith<$Res>  {
   factory $HostChangeCopyWith(HostChange value, $Res Function(HostChange) _then) = _$HostChangeCopyWithImpl;
 @useResult
 $Res call({
- String hostId, String hostName, bool you, HostChangeReason reason, String hostAddress, int port, String? previousHost
+ String hostId, String hostName, bool you, HostChangeReason reason, String hostAddress, int port, String? pin, String? previousHost
 });
 
 
@@ -69,7 +70,7 @@ class _$HostChangeCopyWithImpl<$Res>
 
 /// Create a copy of HostChange
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? hostId = null,Object? hostName = null,Object? you = null,Object? reason = null,Object? hostAddress = null,Object? port = null,Object? previousHost = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? hostId = null,Object? hostName = null,Object? you = null,Object? reason = null,Object? hostAddress = null,Object? port = null,Object? pin = freezed,Object? previousHost = freezed,}) {
   return _then(_self.copyWith(
 hostId: null == hostId ? _self.hostId : hostId // ignore: cast_nullable_to_non_nullable
 as String,hostName: null == hostName ? _self.hostName : hostName // ignore: cast_nullable_to_non_nullable
@@ -77,7 +78,8 @@ as String,you: null == you ? _self.you : you // ignore: cast_nullable_to_non_nul
 as bool,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as HostChangeReason,hostAddress: null == hostAddress ? _self.hostAddress : hostAddress // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,previousHost: freezed == previousHost ? _self.previousHost : previousHost // ignore: cast_nullable_to_non_nullable
+as int,pin: freezed == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
+as String?,previousHost: freezed == previousHost ? _self.previousHost : previousHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? previousHost)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? pin,  String? previousHost)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HostChange() when $default != null:
-return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.previousHost);case _:
+return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.pin,_that.previousHost);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAdd
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? previousHost)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? pin,  String? previousHost)  $default,) {final _that = this;
 switch (_that) {
 case _HostChange():
-return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.previousHost);}
+return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.pin,_that.previousHost);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -198,10 +200,10 @@ return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAdd
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? previousHost)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String hostId,  String hostName,  bool you,  HostChangeReason reason,  String hostAddress,  int port,  String? pin,  String? previousHost)?  $default,) {final _that = this;
 switch (_that) {
 case _HostChange() when $default != null:
-return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.previousHost);case _:
+return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAddress,_that.port,_that.pin,_that.previousHost);case _:
   return null;
 
 }
@@ -213,7 +215,7 @@ return $default(_that.hostId,_that.hostName,_that.you,_that.reason,_that.hostAdd
 
 
 class _HostChange implements HostChange {
-  const _HostChange({required this.hostId, required this.hostName, required this.you, required this.reason, required this.hostAddress, required this.port, this.previousHost});
+  const _HostChange({required this.hostId, required this.hostName, required this.you, required this.reason, required this.hostAddress, required this.port, this.pin, this.previousHost});
   
 
 /// Id de quien lleva ahora la frecu.
@@ -228,6 +230,8 @@ class _HostChange implements HostChange {
 @override final  String hostAddress;
 /// Puerto de su servidor.
 @override final  int port;
+/// Huella del certificado TLS de su servidor, para la invitación.
+@override final  String? pin;
 /// Nombre de quien la llevaba, si se conoce.
 @override final  String? previousHost;
 
@@ -241,16 +245,16 @@ _$HostChangeCopyWith<_HostChange> get copyWith => __$HostChangeCopyWithImpl<_Hos
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,previousHost);
+int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,pin,previousHost);
 
 @override
 String toString() {
-  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, previousHost: $previousHost)';
+  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, pin: $pin, previousHost: $previousHost)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$HostChangeCopyWith<$Res> implements $HostChangeCopyWith<$
   factory _$HostChangeCopyWith(_HostChange value, $Res Function(_HostChange) _then) = __$HostChangeCopyWithImpl;
 @override @useResult
 $Res call({
- String hostId, String hostName, bool you, HostChangeReason reason, String hostAddress, int port, String? previousHost
+ String hostId, String hostName, bool you, HostChangeReason reason, String hostAddress, int port, String? pin, String? previousHost
 });
 
 
@@ -278,7 +282,7 @@ class __$HostChangeCopyWithImpl<$Res>
 
 /// Create a copy of HostChange
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? hostId = null,Object? hostName = null,Object? you = null,Object? reason = null,Object? hostAddress = null,Object? port = null,Object? previousHost = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? hostId = null,Object? hostName = null,Object? you = null,Object? reason = null,Object? hostAddress = null,Object? port = null,Object? pin = freezed,Object? previousHost = freezed,}) {
   return _then(_HostChange(
 hostId: null == hostId ? _self.hostId : hostId // ignore: cast_nullable_to_non_nullable
 as String,hostName: null == hostName ? _self.hostName : hostName // ignore: cast_nullable_to_non_nullable
@@ -286,7 +290,8 @@ as String,you: null == you ? _self.you : you // ignore: cast_nullable_to_non_nul
 as bool,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as HostChangeReason,hostAddress: null == hostAddress ? _self.hostAddress : hostAddress // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,previousHost: freezed == previousHost ? _self.previousHost : previousHost // ignore: cast_nullable_to_non_nullable
+as int,pin: freezed == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
+as String?,previousHost: freezed == previousHost ? _self.previousHost : previousHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

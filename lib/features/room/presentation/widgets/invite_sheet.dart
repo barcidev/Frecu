@@ -12,12 +12,15 @@ import 'package:frecu/core/design/motion/reduced_motion.dart';
 import 'package:frecu/core/design/widgets/fr_button.dart';
 import 'package:frecu/core/design/widgets/fr_sheet.dart';
 import 'package:frecu/core/design/widgets/signal_signature.dart';
+import 'package:frecu/core/screen/secure_screen.dart';
+import 'package:frecu/core/screen/secure_screen_provider.dart';
 import 'package:frecu/features/network/domain/entities/wifi_credentials.dart';
 import 'package:frecu/features/nfc_invite/presentation/providers/nfc_invite_provider.dart';
 import 'package:frecu/features/nfc_invite/presentation/widgets/nfc_write_sheet.dart';
 import 'package:frecu/features/room/domain/entities/room.dart';
 import 'package:frecu/features/room/domain/entities/room_invite.dart';
 import 'package:frecu/features/room/domain/usecases/build_invite_qr.dart';
+import 'package:frecu/features/room/presentation/pages/room_nfc_share.dart';
 import 'package:frecu/features/room/presentation/providers/room_provider.dart';
 import 'package:frecu/features/room/presentation/providers/share_provider.dart';
 import 'package:frecu/features/room/presentation/widgets/room_header.dart';
@@ -27,7 +30,13 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 /// Hoja para invitar a la frecu (`SH.invite` del prototipo): el QR de la
 /// invitación y, debajo, la nota, el código de acceso y la IP del anfitrión.
-class InviteSheet extends ConsumerWidget {
+///
+/// La invitación solo se expone mientras la hoja está abierta: en Android el
+/// teléfono hace de etiqueta NFC ([RoomNfcShare]) solo entonces (y no con la
+/// app en segundo plano), y la ventana lleva `FLAG_SECURE` para que el QR no
+/// salga en capturas ni en recientes; en iPhone el QR se oculta mientras la
+/// pantalla se graba o se duplica ([SecureScreen]).
+class InviteSheet extends ConsumerStatefulWidget {
   /// Crea la hoja de [room].
   const InviteSheet({required this.room, super.key});
 
@@ -39,7 +48,47 @@ class InviteSheet extends ConsumerWidget {
       showFrSheet<void>(context, builder: (_) => InviteSheet(room: room));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InviteSheet> createState() => _InviteSheetState();
+}
+
+class _InviteSheetState extends ConsumerState<InviteSheet> {
+  final RoomNfcShare _nfc = RoomNfcShare();
+  late final SecureScreen _screen;
+  late final AppLifecycleListener _lifecycle;
+  StreamSubscription<bool>? _capture;
+
+  /// La pantalla se graba o se duplica (iPhone): el QR no se muestra.
+  bool _captured = false;
+
+  Room get room => widget.room;
+
+  @override
+  void initState() {
+    super.initState();
+    _screen = ref.read(secureScreenProvider);
+    unawaited(_screen.setSecure(secure: true));
+    _capture = _screen.watchCaptured().listen((captured) {
+      if (mounted) setState(() => _captured = captured);
+    });
+    _nfc.start(ref);
+    // Con la app en segundo plano el teléfono deja de hacer de etiqueta.
+    _lifecycle = AppLifecycleListener(
+      onHide: _nfc.stop,
+      onShow: () => _nfc.start(ref),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    unawaited(_capture?.cancel());
+    _nfc.stop();
+    unawaited(_screen.setSecure(secure: false));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final fr = context.fr;
     final copy = t.room.sheets.invite;
     final nfc = ref.watch(nfcSupportedProvider).value ?? false;
@@ -54,6 +103,7 @@ class InviteSheet extends ConsumerWidget {
         name: room.name,
         wifi: wifi,
         internetId: room.internetId,
+        pin: room.tlsPin,
       ),
     );
     final (:link, :short) = _link(ref);
@@ -73,7 +123,9 @@ class InviteSheet extends ConsumerWidget {
               title: copy.title,
               message: wifi == null ? copy.message : copy.messageWifi,
             ),
-          Center(child: InviteQr(data: uri)),
+          Center(
+            child: _captured ? const _HiddenInviteQr() : InviteQr(data: uri),
+          ),
           _InviteFacts(room: room, internet: link != null),
           if (link != null)
             InviteShareLink(link: link, short: short)
@@ -112,6 +164,35 @@ class InviteSheet extends ConsumerWidget {
       if (room.name.trim().isNotEmpty) 'name': room.name.trim(),
     });
     return (link: link, short: false);
+  }
+}
+
+/// Lugar del QR mientras la pantalla se graba o se duplica (iPhone): el
+/// marco sin el código, con el motivo.
+class _HiddenInviteQr extends StatelessWidget {
+  const _HiddenInviteQr();
+
+  @override
+  Widget build(BuildContext context) {
+    final fr = context.fr;
+    final c = fr.colors;
+    return Container(
+      key: const Key('invite_qr_hidden'),
+      width: InviteQr.size,
+      height: InviteQr.size,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: c.bg2,
+        borderRadius: BorderRadius.circular(34),
+        border: Border.all(color: c.line2),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        t.room.sheets.invite.qrHidden,
+        textAlign: TextAlign.center,
+        style: fr.type.bodyS.copyWith(color: c.tx2),
+      ),
+    );
   }
 }
 

@@ -320,6 +320,7 @@ class _ScanQrPageState extends ConsumerState<ScanQrPage>
             displayName: ref.joinDisplayName,
             note: invite.note,
             wifi: invite.wifi,
+            pin: invite.pin,
           );
     }
     if (!mounted) return;

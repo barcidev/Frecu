@@ -98,5 +98,56 @@ void main() {
         );
       },
     );
+
+    test('h solo acepta IPv4 de red local: privadas y de enlace local', () {
+      for (final host in [
+        '10.0.0.2',
+        '172.16.0.1',
+        '172.20.10.1',
+        '172.31.255.254',
+        '192.168.43.1',
+        '169.254.10.20',
+      ]) {
+        final invite = parseUsecase
+            .parse('frecu://join?h=$host&p=47800&r=r&c=4821')
+            .dataOrNull;
+        expect(invite?.host, host, reason: host);
+      }
+      for (final host in [
+        '1.2.3.4',
+        '8.8.8.8',
+        '172.32.0.1',
+        '172.15.0.1',
+        '127.0.0.1',
+        '0.0.0.0',
+        '192.168.1',
+        '192.168.1.256',
+        'evil.example.com',
+        '[::1]',
+        'fe80::1',
+      ]) {
+        expect(
+          parseUsecase
+              .parse(
+                'frecu://join?h=${Uri.encodeQueryComponent(host)}'
+                '&p=47800&r=r&c=4821',
+              )
+              .isFailure,
+          isTrue,
+          reason: host,
+        );
+      }
+    });
+
+    test('una h pública con x se ignora: se entra solo por internet', () {
+      const id = '0123456789abcdef0123456789abcdef';
+      final invite = parseUsecase
+          .parse('frecu://join?h=8.8.8.8&p=47800&r=r&c=4821&x=$id')
+          .dataOrNull;
+      expect(invite, isNotNull);
+      expect(invite!.host, isEmpty);
+      expect(invite.port, 0);
+      expect(invite.internetId, id);
+    });
   });
 }

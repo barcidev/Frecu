@@ -21,7 +21,7 @@ describe("AC6: mensajes de contrato con la app", () => {
   it("AC6: el join del invitado web es igual a join_web.json", () => {
     const join = joinMessage("Sofi", "7788");
     expect(JSON.parse(encode(join))).toEqual(joinWeb);
-    expect(PROTOCOL_VERSION).toBe(1);
+    expect(PROTOCOL_VERSION).toBe(2);
   });
 
   it("AC6: welcome_web.json se lee con web en el participante web", () => {

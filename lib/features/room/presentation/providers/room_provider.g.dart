@@ -660,7 +660,7 @@ final class RoomNotifierProvider
   }
 }
 
-String _$roomNotifierHash() => r'e292e9a3a636ac96aed1022771532551c97af608';
+String _$roomNotifierHash() => r'e41456e78f2c5f514ed1c8ec761ba2c929f4b9b3';
 
 /// Gestor del ciclo de vida y estado de la sala activa.
 

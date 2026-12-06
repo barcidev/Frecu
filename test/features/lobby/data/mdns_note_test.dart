@@ -109,7 +109,7 @@ void main() {
       expect(registeredTxt(), {
         'roomId': 'room-123',
         'name': 'Frecu Alpha',
-        'v': '1',
+        'v': '2',
         'n': '16',
       });
 
@@ -173,7 +173,7 @@ void main() {
       expect(registeredTxt(), {
         'roomId': 'room-123',
         'name': 'Frecu Alpha',
-        'v': '1',
+        'v': '2',
       });
 
       await repository.dispose();

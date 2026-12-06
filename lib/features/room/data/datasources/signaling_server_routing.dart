@@ -9,8 +9,7 @@ extension _Routing on SignalingServerDataSource {
     String? assignedPeerId,
     Object? data,
   ) {
-    if (data is! String ||
-        data.length > SignalingServerDataSource.maxMessageChars) {
+    if (data is! String || _exceedsMessageBytes(data)) {
       _unjoined.remove(channel)?.cancel();
       unawaited(channel.close());
       return assignedPeerId;
@@ -30,6 +29,16 @@ extension _Routing on SignalingServerDataSource {
       _routeFrom(assignedPeerId, message);
     }
     return assignedPeerId;
+  }
+
+  /// Si [data] pasa de [SignalingServerDataSource.maxMessageBytes] en UTF-8.
+  /// Cada unidad UTF-16 ocupa de 1 a 3 bytes: solo se codifica si no lo
+  /// decide el largo.
+  static bool _exceedsMessageBytes(String data) {
+    const max = SignalingServerDataSource.maxMessageBytes;
+    if (data.length > max) return true;
+    if (data.length * 3 <= max) return false;
+    return utf8.encode(data).length > max;
   }
 
   void _onChannelEnded(SignalingConnection channel, String? assignedPeerId) {
@@ -110,6 +119,7 @@ extension _Routing on SignalingServerDataSource {
     Participant participant, {
     required String? seat,
     required String? held,
+    String? pin,
   }) {
     _seat(participant, channel);
     final token = _sessionTokens[participant.id] ??= _newSessionToken();
@@ -127,7 +137,11 @@ extension _Routing on SignalingServerDataSource {
     if (held == null) {
       _announceJoin(channel, participant, returning: seat != null);
     }
-    _enlist(participant, address: channel.remote ? null : channel.remoteKey);
+    _enlist(
+      participant,
+      address: channel.remote ? null : channel.remoteKey,
+      pin: pin,
+    );
     _broadcastSuccession();
   }
 

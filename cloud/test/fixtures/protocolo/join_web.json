@@ -2,6 +2,6 @@
   "type": "join",
   "displayName": "Sofi",
   "accessCode": "7788",
-  "protocolVersion": 1,
+  "protocolVersion": 2,
   "client": "web"
 }

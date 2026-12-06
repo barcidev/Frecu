@@ -16,6 +16,7 @@ extension _Messages on RoomRepositoryImpl {
     _isClosed = false;
     _isHost = host;
     _internetId = null;
+    _identity = null;
     _following = false;
     _outranked = null;
     _localParticipantId = null;
@@ -89,6 +90,7 @@ extension _Messages on RoomRepositoryImpl {
         accessCode: accessCode,
         peerId: peerId,
         term: _succession.current?.term,
+        pin: _identity?.pin,
       ),
     );
     return welcome.future.timeout(
@@ -226,6 +228,11 @@ extension _Messages on RoomRepositoryImpl {
       createdAt: DateTime.now(),
       note: note,
       internetId: _internetId,
+      tlsPin: _internetId != null
+          ? null
+          : _isHost
+          ? _server.tlsPin
+          : _target?.pin,
       alias: _relay.alias,
       hostOwnsNetwork: participants.any((p) => p.isHost && p.ownsNetwork),
     );

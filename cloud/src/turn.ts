@@ -7,8 +7,11 @@
 
 export const TURN_API = "https://rtc.live.cloudflare.com/v1/turn/keys";
 export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
-/** Vida de las credenciales si `TURN_TTL_SECONDS` falta o no vale: 1 h. */
-export const DEFAULT_TURN_TTL_SECONDS = 60 * 60;
+/**
+ * Vida de las credenciales si `TURN_TTL_SECONDS` falta o no vale: 15 min. La
+ * app y el invitado web las renuevan cada 10 min.
+ */
+export const DEFAULT_TURN_TTL_SECONDS = 15 * 60;
 /** Tiempo máximo de espera a Cloudflare Realtime TURN (4 s). */
 export const TURN_FETCH_TIMEOUT_MS = 4_000;
 const MIN_TURN_TTL_SECONDS = 60;

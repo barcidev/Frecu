@@ -115,7 +115,7 @@ async function connectGuest(
 }
 
 /** El `join` con que todo invitado empieza (el Durable Object solo mira `type`). */
-const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 1 });
+const JOIN = JSON.stringify({ type: "join", displayName: "Ana", accessCode: "1234", protocolVersion: 2 });
 
 /**
  * Conecta un invitado, envía su `join` y devuelve también su id `c` según el
@@ -500,7 +500,7 @@ describe("TURN", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe(
       "Bearer secreto-de-prueba",
     );
-    expect(JSON.parse(init.body as string)).toEqual({ ttl: 3600 });
+    expect(JSON.parse(init.body as string)).toEqual({ ttl: 900 });
   });
 
   it("no duplica el STUN si Cloudflare ya lo trae", async () => {
@@ -527,7 +527,7 @@ describe("TURN", () => {
     expect(turnApiCalls(spy)).toBe(0);
   });
 
-  it("AC1: el anfitrión y un invitado admitido reciben 200 con ttl de 1 h", async () => {
+  it("AC1: el anfitrión y un invitado admitido reciben 200 con ttl de 15 min", async () => {
     const id = newRoomId();
     const hostIp = newIp();
     const guestIp = newIp();
@@ -540,7 +540,7 @@ describe("TURN", () => {
     expect(turnApiCalls(spy)).toBe(2);
     for (const [input, init] of spy.mock.calls) {
       if (!String(input).startsWith(TURN_API)) continue;
-      expect(JSON.parse(init!.body as string)).toEqual({ ttl: 3600 });
+      expect(JSON.parse(init!.body as string)).toEqual({ ttl: 900 });
     }
   });
 

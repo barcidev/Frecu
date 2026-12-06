@@ -91,12 +91,20 @@ abstract final class RejectReason {
 }
 
 /// Bloqueo por códigos incorrectos: tras [maxAttempts] desde una misma
-/// dirección en [lockout], esa dirección queda bloqueada hasta que pase.
+/// dirección en [lockout], esa dirección queda bloqueada hasta que pase; y,
+/// como el Worker (`cloud/src/room_auth.ts`), tras [roomMaxRejects] de
+/// cualquier dirección en [roomWindow], la frecu entera deja de aceptar
+/// `join` nuevos durante [roomPause] (con el código de 4 cifras, muchas
+/// direcciones no bastan para adivinarlo). Quien vuelve a su lugar
+/// ([admits] con `returning`) no queda en pausa.
 class CodeGuard {
   /// Crea el bloqueo con su umbral y su duración.
   CodeGuard({
     required this.maxAttempts,
     required this.lockout,
+    this.roomMaxRejects = 15,
+    this.roomWindow = const Duration(seconds: 60),
+    this.roomPause = const Duration(seconds: 30),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -106,30 +114,76 @@ class CodeGuard {
   /// Tiempo que una dirección queda bloqueada tras agotar los intentos.
   final Duration lockout;
 
+  /// Códigos incorrectos de toda la frecu en [roomWindow] que la pausan.
+  final int roomMaxRejects;
+
+  /// Ventana de los códigos incorrectos de toda la frecu.
+  final Duration roomWindow;
+
+  /// Cuánto dura la pausa de la frecu.
+  final Duration roomPause;
+
   /// Reloj del bloqueo (`DateTime.now`, salvo en pruebas).
   final DateTime Function() _now;
 
   final Map<String, List<DateTime>> _failed = {};
+  final List<DateTime> _roomRejects = [];
+  DateTime? _pausedUntil;
 
   /// Direcciones con intentos fallidos aún vigentes.
   int get trackedAddresses => _failed.length;
 
-  /// Si [address] no está bloqueada y trae el código [expected]; si trae
-  /// otro, cuenta el intento. Antes olvida los intentos vencidos de todas
-  /// las direcciones, para que el registro no crezca en una frecu larga.
-  bool admits(String? address, String code, {required String expected}) {
+  /// Si la frecu está en pausa por demasiados códigos incorrectos.
+  bool get paused {
+    final until = _pausedUntil;
+    return until != null && _now().isBefore(until);
+  }
+
+  /// Si [address] no está bloqueada, la frecu no está en pausa (salvo para
+  /// quien vuelve a su lugar, [returning]) y trae el código [expected]; si
+  /// trae otro, cuenta el intento para la dirección y para la frecu. Antes
+  /// olvida los intentos vencidos de todas las direcciones, para que el
+  /// registro no crezca en una frecu larga.
+  bool admits(
+    String? address,
+    String code, {
+    required String expected,
+    bool returning = false,
+  }) {
     _prune();
     if (_isLockedOut(address)) {
       AppLogger.w('Too many wrong access codes from $address');
       return false;
     }
+    if (!returning && paused) {
+      AppLogger.w('Room paused after too many wrong access codes');
+      return false;
+    }
     if (constantTimeStringEquals(code, expected)) return true;
-    if (address != null) (_failed[address] ??= []).add(_now());
+    final now = _now();
+    if (address != null) (_failed[address] ??= []).add(now);
+    _countRoomReject(now);
     return false;
   }
 
-  /// Olvida los intentos (frecu nueva).
-  void clear() => _failed.clear();
+  /// Olvida los intentos y la pausa (frecu nueva).
+  void clear() {
+    _failed.clear();
+    _roomRejects.clear();
+    _pausedUntil = null;
+  }
+
+  void _countRoomReject(DateTime now) {
+    final since = now.subtract(roomWindow);
+    _roomRejects
+      ..removeWhere((at) => !at.isAfter(since))
+      ..add(now);
+    if (_roomRejects.length >= roomMaxRejects) {
+      _roomRejects.clear();
+      _pausedUntil = now.add(roomPause);
+      AppLogger.w('Pausing new joins for $roomPause');
+    }
+  }
 
   /// Quita los intentos anteriores a [lockout] y las direcciones sin
   /// intentos vigentes.

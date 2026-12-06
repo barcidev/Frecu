@@ -76,7 +76,8 @@ class MdnsDataSource {
     final txt = <String, Uint8List?>{
       'roomId': Uint8List.fromList(utf8.encode(roomId)),
       'name': Uint8List.fromList(utf8.encode(name)),
-      'v': Uint8List.fromList(utf8.encode('1')),
+      // Versión del protocolo de señalización (2: por TLS).
+      'v': Uint8List.fromList(utf8.encode('2')),
       if (note != null)
         'n': Uint8List.fromList(utf8.encode(note.semitone.toString())),
     };

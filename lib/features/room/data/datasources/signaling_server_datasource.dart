@@ -5,6 +5,9 @@ import 'dart:math';
 
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/network/tls_identity.dart';
+import 'package:frecu/core/network/tls_sockets.dart';
+import 'package:frecu/features/room/data/datasources/guarded_web_socket.dart';
 import 'package:frecu/features/room/data/datasources/host_probe.dart';
 import 'package:frecu/features/room/data/datasources/room_succession.dart';
 import 'package:frecu/features/room/data/datasources/signaling_connection.dart';
@@ -14,8 +17,6 @@ import 'package:frecu/features/room/domain/entities/room_note.dart';
 import 'package:frecu/features/share_audio/domain/usecases/shared_audio_allowance.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
-import 'package:shelf_web_socket/shelf_web_socket.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 export 'package:frecu/features/room/data/datasources/signaling_connection.dart'
     show RejectReason, SignalingConnection;
@@ -29,7 +30,8 @@ part 'signaling_server_routing.dart';
 /// `offer`, `answer`, `ice` y `talk_state` es siempre el id que el servidor
 /// asignó al socket, nunca el que dice el mensaje. Tras [maxCodeAttempts]
 /// códigos incorrectos desde la misma dirección, esa dirección queda
-/// bloqueada durante [codeLockout].
+/// bloqueada durante [codeLockout]; tras 15 de cualquier dirección en 60 s,
+/// la frecu entera no acepta `join` nuevos durante 30 s ([CodeGuard]).
 class SignalingServerDataSource {
   /// Constructor con umbral de timeout, comprobación de watchdog y límite de
   /// intentos del código configurables.
@@ -40,6 +42,7 @@ class SignalingServerDataSource {
     this.maxCodeAttempts = 5,
     this.codeLockout = const Duration(minutes: 1),
     this.joinTimeout = const Duration(seconds: 10),
+    this.tlsHandshakeTimeout = const Duration(seconds: 10),
     DateTime Function()? clock,
     bool Function()? unlimitedShare,
     this.freeShare = SharedAudioAllowance.free,
@@ -54,8 +57,11 @@ class SignalingServerDataSource {
   /// Máximo de conexiones simultáneas aceptadas sin completar `join`.
   static const int maxUnjoinedConnections = 16;
 
-  /// Tamaño máximo permitido por trama WebSocket recibida (64 KB en chars).
-  static const int maxMessageChars = 64 * 1024;
+  /// Tamaño máximo de un mensaje recibido, en bytes UTF-8 (64 KB): en la
+  /// red local se aplica al recibir, por las cabeceras de sus tramas, y el
+  /// socket se cierra sin juntar el mensaje entero
+  /// ([guardedWebSocketHandler]); por el relé, al llegar cada mensaje.
+  static const int maxMessageBytes = 64 * 1024;
 
   /// Largo máximo permitido para `displayName` en runas Unicode.
   static const int maxDisplayNameLength = 20;
@@ -84,7 +90,15 @@ class SignalingServerDataSource {
   /// se cierra.
   final Duration joinTimeout;
 
+  /// Plazo de una conexión para completar el apretón TLS; si no lo hace, se
+  /// cierra ([TlsServerSocket]). Como mucho hay 16 apretones a la vez.
+  final Duration tlsHandshakeTimeout;
+
   HttpServer? _server;
+
+  /// Socket TLS que escucha bajo [_server]: `HttpServer.listenOn` no lo
+  /// cierra al cerrarse.
+  TlsServerSocket? _listener;
   String _accessCode = '';
   String? _roomName;
   int _peerCounter = 0;
@@ -221,7 +235,14 @@ class SignalingServerDataSource {
   /// Se fija antes de [start], como [succession].
   InheritedRoom? inherited;
 
+  /// Huella del certificado TLS con el que escucha, o nula sin TLS.
+  String? get tlsPin => _tls?.pin;
+  TlsIdentity? _tls;
+
   /// Inicia el servidor de señalización de una frecu nueva.
+  ///
+  /// Con [tls] escucha WebSocket sobre TLS (`wss`) con ese certificado, como
+  /// siempre en la app; sin él, WebSocket sin cifrar (solo en pruebas).
   ///
   /// Si ya había uno en marcha (una frecu anterior que no se cerró), lo
   /// detiene antes: la frecu nueva nunca hereda el código ni los
@@ -232,6 +253,7 @@ class SignalingServerDataSource {
     String host = '0.0.0.0',
     int port = NetworkConstants.signalingPort,
     RoomNote? note,
+    TlsIdentity? tls,
   }) async {
     if (isRunning) {
       AppLogger.w('Signaling server was still running: restarting it');
@@ -259,20 +281,35 @@ class SignalingServerDataSource {
       final address = info is HttpConnectionInfo
           ? info.remoteAddress.address
           : null;
-      return webSocketHandler(
-        (WebSocketChannel channel, String? subprotocol) =>
-            accept(LocalConnection(channel, address)),
-        // Ningún origen web: la app (dart:io) no manda `Origin` y el
-        // invitado web entra por el relé, así que una petición con `Origin`
-        // es una página de la red local y recibe 403.
-        allowedOrigins: const <String>[],
+      // Ningún origen web: la app (dart:io) no manda `Origin` y el invitado
+      // web entra por el relé, así que una petición con `Origin` es una
+      // página de la red local y recibe 403.
+      return guardedWebSocketHandler(
+        (channel) => accept(LocalConnection(channel, address)),
+        maxMessageBytes: maxMessageBytes,
       )(request);
     }
 
     try {
-      _server = await shelf_io.serve(handler, host, port);
+      if (tls == null) {
+        _server = await shelf_io.serve(handler, host, port);
+      } else {
+        // `HttpServer.bindSecure` no tiene plazo para el apretón TLS.
+        final listener = _listener = await TlsServerSocket.bind(
+          host,
+          port,
+          tls.serverContext(),
+          handshakeTimeout: tlsHandshakeTimeout,
+        );
+        final server = _server = HttpServer.listenOn(listener);
+        shelf_io.serveRequests(server, handler);
+      }
+      _tls = tls;
       _startWatchdog();
-      AppLogger.i('Signaling server started on $host:${_server!.port}');
+      AppLogger.i(
+        'Signaling server started on $host:${_server!.port}'
+        '${tls == null ? ' without TLS' : ''}',
+      );
     } on Object catch (e, stackTrace) {
       AppLogger.e('Failed to start signaling server', e, stackTrace);
       rethrow;
@@ -369,21 +406,32 @@ class SignalingServerDataSource {
       channel,
       normalized,
       returning: seat != null || held != null,
+      vouched: held != null || _vouchedSeat(channel, seat),
     )) {
       return null;
     }
     final peerId = seat ?? held ?? 'peer_${++_peerCounter}';
     final participant = _buildParticipant(peerId, normalized, channel);
-    _completeJoin(channel, participant, seat: seat, held: held);
+    _completeJoin(
+      channel,
+      participant,
+      seat: seat,
+      held: held,
+      pin: normalized.pin,
+    );
     return peerId;
   }
 
   /// Suma a [participant] a la sucesión con su IPv4 local ([address]).
   /// Quien entra desde el navegador nunca recibe la frecu: no se suma, así
   /// que no se sugiere ni se le espera en una caída.
-  void _enlist(Participant participant, {String? address}) {
+  void _enlist(Participant participant, {String? address, String? pin}) {
     if (participant.web) return;
-    succession.add(participant, address: address);
+    succession.add(
+      participant,
+      address: address,
+      pin: address != null && TlsPin.isValid(pin) ? pin : null,
+    );
   }
 
   /// Sienta a [participant] con su socket [channel]. Si vuelve a su lugar
@@ -430,16 +478,27 @@ class SignalingServerDataSource {
   /// Si el `join` puede entrar: misma versión, sin bloqueo, código correcto
   /// y lugar libre (quien vuelve a su lugar heredado ya lo tiene). Si no,
   /// lo rechaza.
+  ///
+  /// [vouched]: vuelve a su lugar con su `sessionToken`, o a su lugar
+  /// heredado desde su misma IP, o es este teléfono (loopback): no lo
+  /// detiene la pausa de la frecu por códigos incorrectos.
   bool _admits(
     SignalingConnection channel,
     SignalingJoinMessage join, {
     required bool returning,
+    bool vouched = false,
   }) {
     if (join.protocolVersion != signalingProtocolVersion) {
       _reject(channel, RejectReason.versionMismatch);
       return false;
     }
-    if (!_codeAccepted(channel, join.accessCode)) return false;
+    if (!_codeAccepted(
+      channel,
+      join.accessCode,
+      returning: vouched || _isLoopback(channel),
+    )) {
+      return false;
+    }
     final term = join.term;
     if (term != null && term > succession.term) {
       _reject(channel, RejectReason.staleTerm);
@@ -455,12 +514,41 @@ class SignalingServerDataSource {
 
   /// Sin bloqueo y con el código correcto; si no, rechaza y cuenta el
   /// intento.
-  bool _codeAccepted(SignalingConnection channel, String accessCode) {
-    if (_codes.admits(channel.remoteKey, accessCode, expected: _accessCode)) {
+  bool _codeAccepted(
+    SignalingConnection channel,
+    String accessCode, {
+    bool returning = false,
+  }) {
+    if (_codes.admits(
+      channel.remoteKey,
+      accessCode,
+      expected: _accessCode,
+      returning: returning,
+    )) {
       return true;
     }
     _reject(channel, RejectReason.invalidAccessCode);
     return false;
+  }
+
+  /// Si [channel] es este mismo teléfono: el anfitrión se une a su propio
+  /// servidor por loopback.
+  static bool _isLoopback(SignalingConnection channel) {
+    if (channel.remote) return false;
+    final address = InternetAddress.tryParse(channel.remoteKey ?? '');
+    return address != null && address.isLoopback;
+  }
+
+  /// Si quien vuelve al lugar heredado [seat] llega desde la IP que tenía en
+  /// la sucesión: así no lo detiene la pausa por códigos incorrectos.
+  bool _vouchedSeat(SignalingConnection channel, String? seat) {
+    if (seat == null || channel.remote) return false;
+    final address = channel.remoteKey;
+    if (address == null) return false;
+    return _taken?.seats.any(
+          (member) => member.id == seat && member.address == address,
+        ) ??
+        false;
   }
 
   /// Responde a otro anfitrión que pregunta por esta frecu con su turno y su
@@ -498,6 +586,8 @@ class SignalingServerDataSource {
       address: address,
       term: succession.term,
       host: host,
+      // La huella de quien pregunta, por su id; si no, la de su IP.
+      pin: succession.pinOf(probe.host) ?? succession.pinAt(address),
     );
     if (rival != null) onRival?.call(rival);
   }
@@ -597,7 +687,13 @@ class SignalingServerDataSource {
     if (nextHash != null) {
       onAuthorizeHandover?.call(nextTerm: nextTerm, nextHash: nextHash);
     }
-    _broadcast(SignalingMessage.hostHandover(to: to, term: nextTerm));
+    _broadcast(
+      SignalingMessage.hostHandover(
+        to: to,
+        term: nextTerm,
+        pin: succession.pinOf(to),
+      ),
+    );
     if (host != null) _broadcast(SignalingMessage.peerLeft(peerId: host.id));
     await _stopHandingOver();
     return true;
@@ -614,6 +710,7 @@ class SignalingServerDataSource {
         term: rival.term,
         address: rival.address,
         port: rival.port,
+        pin: rival.pin,
       ),
     );
     await _stopHandingOver();
@@ -673,6 +770,9 @@ class SignalingServerDataSource {
 
     await _server?.close(force: true);
     _server = null;
+    await _listener?.close();
+    _listener = null;
+    _tls = null;
     _closing = false;
     AppLogger.i('Signaling server stopped');
   }

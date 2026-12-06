@@ -17,6 +17,7 @@ SignalingJoinMessage _$SignalingJoinMessageFromJson(
   term: (json['term'] as num?)?.toInt(),
   client: json['client'] as String?,
   sessionToken: json['sessionToken'] as String?,
+  pin: json['pin'] as String?,
   type: json['type'] as String? ?? 'join',
 );
 
@@ -30,6 +31,7 @@ Map<String, dynamic> _$SignalingJoinMessageToJson(
   'term': ?instance.term,
   'client': ?instance.client,
   'sessionToken': ?instance.sessionToken,
+  'pin': ?instance.pin,
   'type': instance.type,
 };
 
@@ -322,6 +324,7 @@ SignalingHostHandoverMessage _$SignalingHostHandoverMessageFromJson(
   term: (json['term'] as num).toInt(),
   address: json['address'] as String?,
   port: (json['port'] as num?)?.toInt(),
+  pin: json['pin'] as String?,
   type: json['type'] as String? ?? 'host_handover',
 );
 
@@ -332,6 +335,7 @@ Map<String, dynamic> _$SignalingHostHandoverMessageToJson(
   'term': instance.term,
   'address': ?instance.address,
   'port': ?instance.port,
+  'pin': ?instance.pin,
   'type': instance.type,
 };
 

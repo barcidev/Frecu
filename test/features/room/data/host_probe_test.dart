@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/datasources/host_probe.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
@@ -73,12 +74,22 @@ class _FakeProbeConnection implements SignalingConnection {
   }
 }
 
-RoomMember _member(String id, String name, String address) => RoomMember(
-  id: id,
-  displayName: name,
-  joinedAt: DateTime(2026, 11, 11, 16),
-  address: address,
-);
+RoomMember _member(String id, String name, String address, {String? pin}) =>
+    RoomMember(
+      id: id,
+      displayName: name,
+      joinedAt: DateTime(2026, 11, 11, 16),
+      address: address,
+      pin: pin,
+    );
+
+/// Une a [peer] al servidor local (por TLS) en [port] con el certificado
+/// [identity].
+Future<void> _connect(_Peer peer, int port, TlsIdentity identity) =>
+    peer.client.connect(
+      Uri(scheme: 'wss', host: '127.0.0.1', port: port),
+      pin: identity.pin,
+    );
 
 RoomSuccession _state(int term, List<RoomMember> members) => RoomSuccession(
   term: term,
@@ -182,14 +193,18 @@ void main() {
         term: 1,
         host: 'peer_1',
         serverPort: 47800,
+        pin: null,
       );
-      expect(captured?.toString(), 'ws://[fe80::1]:47800');
+      expect(captured?.toString(), 'wss://[fe80::1]:47800');
     });
   });
 
   group('AC9: el servidor responde y cede', () {
     late SignalingServerDataSource server;
+    late TlsIdentity identity;
     final peers = <_Peer>[];
+
+    setUpAll(() async => identity = await TlsIdentity.generate());
 
     setUp(() => server = SignalingServerDataSource(maxCodeAttempts: 1));
 
@@ -204,7 +219,7 @@ void main() {
     Future<_Peer> join(String name, {String code = '4821'}) async {
       final peer = _Peer(SignalingClientDataSource());
       peers.add(peer);
-      await peer.client.connect(Uri.parse('ws://127.0.0.1:${server.port}'));
+      await _connect(peer, server.port, identity);
       peer.client.send(
         SignalingMessage.join(displayName: name, accessCode: code),
       );
@@ -229,9 +244,31 @@ void main() {
         roomName: 'Ruta 40',
         host: '127.0.0.1',
         port: 0,
+        tls: identity,
       );
       await join('Andrés');
     }
+
+    test('AC9: sin la huella del certificado no pregunta y con otra no '
+        'conecta; con la suya recibe al rival con esa huella', () async {
+      await start(term: 2);
+      Future<HostRival?> askWith(String? pin) => HostProbe().ask(
+        '127.0.0.1',
+        server.port,
+        accessCode: '4821',
+        term: 1,
+        host: 'peer_1',
+        serverPort: 47800,
+        pin: pin,
+      );
+
+      expect(await askWith(null), isNull);
+      final other = await TlsIdentity.generate();
+      expect(await askWith(other.pin), isNull);
+      final rival = await askWith(identity.pin);
+      expect(rival?.term, 2);
+      expect(rival?.pin, identity.pin);
+    });
 
     test('AC9: responde host_probe con su turno, su id y su puerto; quien '
         'pregunta con un turno menor sabe que perdió', () async {
@@ -246,6 +283,7 @@ void main() {
         term: 1,
         host: 'peer_1',
         serverPort: 47800,
+        pin: identity.pin,
       );
 
       expect(rival, isNotNull);
@@ -270,6 +308,7 @@ void main() {
         term: 2,
         host: 'peer_2',
         serverPort: 47801,
+        pin: identity.pin,
       );
 
       expect(rival, isNull);
@@ -292,6 +331,7 @@ void main() {
         term: 2,
         host: 'peer_2',
         serverPort: 47801,
+        pin: identity.pin,
       );
 
       expect(rival, isNull);
@@ -404,15 +444,22 @@ void main() {
         hostAddress: '127.0.0.1',
         term: 2,
       );
-      await winner.start(accessCode: '4821', host: '127.0.0.1', port: 0);
+      final identity = await TlsIdentity.generate();
+      await winner.start(
+        accessCode: '4821',
+        host: '127.0.0.1',
+        port: 0,
+        tls: identity,
+      );
       final ana = _Peer(SignalingClientDataSource());
       addTearDown(ana.close);
-      await ana.client.connect(Uri.parse('ws://127.0.0.1:${winner.port}'));
+      await _connect(ana, winner.port, identity);
       ana.client.send(
         const SignalingMessage.join(displayName: 'Ana', accessCode: '4821'),
       );
       await _until(() => ana.received.any((m) => m is SignalingWelcomeMessage));
 
+      // La huella de Ana viene en la sucesión (`room_state`).
       final probe =
           HostProbe(
             port: winner.port,
@@ -420,7 +467,7 @@ void main() {
           )..remember(
             _state(1, [
               _member('peer_1', 'Andrés', '192.168.1.20'),
-              _member('peer_2', 'Ana', '127.0.0.1'),
+              _member('peer_2', 'Ana', '127.0.0.1', pin: identity.pin),
             ]),
           );
       addTearDown(probe.stop);
@@ -437,6 +484,7 @@ void main() {
       expect(rivals.single.term, 2);
       expect(rivals.single.address, '127.0.0.1');
       expect(rivals.single.port, winner.port);
+      expect(rivals.single.pin, identity.pin);
       expect(probe.running, isFalse);
     });
   });
@@ -520,6 +568,7 @@ void main() {
         hostAddress: '127.0.0.1',
         term: 2,
       );
+      // Con `connect` inyectado la prueba no pasa por TLS.
       await winner.start(accessCode: '4821', host: '127.0.0.1', port: 0);
       final ana = _Peer(SignalingClientDataSource());
       addTearDown(ana.close);
@@ -539,7 +588,7 @@ void main() {
         connect: (uri) {
           attempts++;
           if (away) throw StateError('fuera de alcance');
-          return WebSocketChannel.connect(uri);
+          return WebSocketChannel.connect(uri.replace(scheme: 'ws'));
         },
       )..remember(before);
       addTearDown(probe.stop);
@@ -587,6 +636,7 @@ void main() {
       });
 
       final watch = Stopwatch()..start();
+      final pin = (await TlsIdentity.generate()).pin;
       final rival = await HostProbe(timeout: ms * 200).ask(
         '127.0.0.1',
         silent.port,
@@ -594,6 +644,7 @@ void main() {
         term: 1,
         host: 'peer_1',
         serverPort: 47800,
+        pin: pin,
       );
 
       expect(rival, isNull);

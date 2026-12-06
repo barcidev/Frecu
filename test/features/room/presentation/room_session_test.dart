@@ -17,6 +17,7 @@ import 'package:frecu/app/router/app_router.gr.dart';
 import 'package:frecu/core/design/widgets/status_island.dart';
 import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/haptics/haptics.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/bluetooth_invite/domain/repositories/bluetooth_invite_repository.dart';
 import 'package:frecu/features/bluetooth_invite/presentation/providers/bluetooth_invite_provider.dart';
@@ -86,7 +87,7 @@ class _FakeSignaling extends SignalingClientDataSource {
   Stream<bool> get connectionState => _connection.stream;
 
   @override
-  Future<void> connect(Uri uri) async {
+  Future<void> connect(Uri uri, {String? pin}) async {
     _connected = true;
     _connection.add(true);
   }
@@ -151,6 +152,7 @@ class _FakeServer extends SignalingServerDataSource {
     String host = '0.0.0.0',
     int port = 47800,
     RoomNote? note,
+    TlsIdentity? tls,
   }) async => _running = true;
 
   @override
@@ -264,6 +266,10 @@ class _FakePc extends Fake implements RTCPeerConnection {
 const _andres = Participant(id: 'peer_1', displayName: 'Andrés', isHost: true);
 const Result<void> _ok = Result.success(null);
 
+/// Certificado de las frecus de prueba: generarlo en otro isolate no
+/// termina con el reloj falso de las pruebas de widgets.
+final TlsIdentity _identity = TlsIdentity.generateSync();
+
 void main() {
   setUpAll(() {
     registerFallbackValue(TalkMode.pushToTalk);
@@ -283,6 +289,7 @@ void main() {
       rooms = RoomRepositoryImpl(
         serverDataSource: _FakeServer(),
         clientDataSource: signaling,
+        tlsIdentity: () async => _identity,
         networkInterfacesProvider: () async => [],
       );
       audio = _MockAudioSession();
@@ -531,6 +538,7 @@ void main() {
       rooms = RoomRepositoryImpl(
         serverDataSource: _FakeServer(),
         clientDataSource: signaling,
+        tlsIdentity: () async => _identity,
         foregroundServiceDataSource: service,
         networkInterfacesProvider: () async => [],
         reconnectBaseDelay: const Duration(seconds: 4),
@@ -1290,10 +1298,14 @@ void main() {
       expect(bleInvite.calls.last, 'stop');
     });
 
-    testWidgets('Invitar por NFC: mientras se está en la frecu, el teléfono '
+    testWidgets('Invitar por NFC: con la hoja de invitar abierta, el teléfono '
         'hace de etiqueta con la invitación del QR, con la red nueva si '
         'cambia, y deja de hacerlo al salir', (tester) async {
       final router = await enter(tester);
+      // Sin la hoja abierta no hace de etiqueta.
+      expect(nfc.shared, isEmpty);
+      await tester.tap(find.byKey(const Key('invite_button')));
+      await tester.pumpAndSettle();
       expect(nfc.shared, hasLength(1));
       final first = Uri.parse(nfc.shared.single!);
       expect(first.scheme, 'frecu');

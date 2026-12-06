@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/network/network_return.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/datasources/room_succession.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
@@ -189,7 +190,7 @@ class HostTakeover {
   void forget() => previousHost = null;
 
   /// Avisa que [hostName] ([hostId]) lleva ahora la frecu, en [hostAddress]
-  /// y [port]; [you] si es este teléfono.
+  /// y [port] con el certificado de huella [pin]; [you] si es este teléfono.
   void announce({
     required String hostId,
     required String hostName,
@@ -197,6 +198,7 @@ class HostTakeover {
     required HostChangeReason reason,
     required String hostAddress,
     required int port,
+    String? pin,
   }) {
     if (_changes.isClosed) return;
     _changes.add(
@@ -207,6 +209,7 @@ class HostTakeover {
         reason: reason,
         hostAddress: hostAddress,
         port: port,
+        pin: pin,
         previousHost: previousHost,
       ),
     );
@@ -218,7 +221,8 @@ class HostTakeover {
   /// [previousHostId], a quienes responde `host_changed` con [reason], y
   /// también a los invitados web ([webGuests]), fuera de la sucesión. Si el
   /// puerto aún está ocupado (el anterior lo está soltando), reintenta
-  /// [attempts] veces cada [retry].
+  /// [attempts] veces cada [retry]. Con [tls], el servidor va por TLS con
+  /// ese certificado.
   static Future<void> openServer(
     SignalingServerDataSource server, {
     required RoomSuccession state,
@@ -229,6 +233,7 @@ class HostTakeover {
     required int port,
     HostChangeReason reason = HostChangeReason.left,
     List<Participant> webGuests = const [],
+    TlsIdentity? tls,
     int attempts = 10,
     Duration retry = const Duration(milliseconds: 300),
   }) async {
@@ -257,6 +262,7 @@ class HostTakeover {
           roomName: state.name,
           note: state.note,
           port: port,
+          tls: tls,
         );
         return;
       } on SocketException catch (e) {

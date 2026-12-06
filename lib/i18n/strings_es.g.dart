@@ -2444,6 +2444,9 @@ class Translations$room$sheets$invite$es {
 	/// es: 'Código QR de invitación'
 	String get qr => 'Código QR de invitación';
 
+	/// es: 'El QR se oculta mientras se graba o se duplica la pantalla.'
+	String get qrHidden => 'El QR se oculta mientras se graba o se duplica la pantalla.';
+
 	/// es: 'Desde Frecu › Escanear. El QR ya lleva la red, su clave y el código.'
 	String get messageWifi => 'Desde Frecu › Escanear. El QR ya lleva la red, su clave y el código.';
 
@@ -3246,6 +3249,7 @@ extension on Translations {
 			'room.sheets.invite.port' => ({required Object port}) => 'Puerto ${port}',
 			'room.sheets.invite.footer' => ({required Object list}) => 'También aparece en “${list}” para quien esté en tu red.',
 			'room.sheets.invite.qr' => 'Código QR de invitación',
+			'room.sheets.invite.qrHidden' => 'El QR se oculta mientras se graba o se duplica la pantalla.',
 			'room.sheets.invite.messageWifi' => 'Desde Frecu › Escanear. El QR ya lleva la red, su clave y el código.',
 			'room.sheets.invite.wifiKey' => ({required Object key}) => 'Clave ${key}',
 			'room.sheets.invite.wifiOpen' => 'Red abierta, sin clave',
@@ -3474,9 +3478,9 @@ extension on Translations {
 			'messages.kinds.fuel' => 'Necesito combustible',
 			'messages.kinds.ok' => 'Todo bien',
 			'messages.kinds.onMyWay' => 'Voy en camino',
-			'messages.kinds.sos' => 'SOS',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Mantén para enviar SOS',
 			'messages.sosHoldHelp' => 'Alarma para todos hasta que alguien la atienda',
 			'messages.sent' => ({required Object text}) => 'Enviado · ${text}',

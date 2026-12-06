@@ -7,8 +7,8 @@
  * mensajes de contrato de `cloud/test/fixtures/protocolo/`.
  */
 
-/** Versión del protocolo (`protocolVersion` del `join`). Los campos aditivos no la cambian. */
-export const PROTOCOL_VERSION = 1;
+/** Versión del protocolo (`protocolVersion` del `join`; 2 desde la señalización local por TLS). Los campos aditivos no la cambian. */
+export const PROTOCOL_VERSION = 2;
 
 /** `client` del `join` del invitado desde el navegador (aditivo, `v=1`). */
 export const WEB_CLIENT = "web";
