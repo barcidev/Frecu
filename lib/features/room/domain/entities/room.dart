@@ -30,6 +30,10 @@ sealed class Room with _$Room {
     /// QR y en el enlace para invitar.
     String? internetId,
 
+    /// Huella del certificado TLS del servidor del anfitrión vigente: va en
+    /// el QR (`f`) para invitar. Nula por internet o si no se conoce.
+    String? tlsPin,
+
     /// Alias de la frecu por internet que dio el punto de encuentro
     /// (`7KQ2X9`), para el enlace corto. Lo recibe el anfitrión y solo vale
     /// en este teléfono: no viaja en JSON.

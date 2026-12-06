@@ -49,7 +49,7 @@ class _FakeClient extends SignalingClientDataSource {
   Stream<bool> get connectionState => _connection.stream;
 
   @override
-  Future<void> connect(Uri uri) async {
+  Future<void> connect(Uri uri, {String? pin}) async {
     connects++;
     await disconnect();
     final error = connectError;

@@ -17,6 +17,7 @@ _RoomInvite _$RoomInviteFromJson(Map<String, dynamic> json) => _RoomInvite(
       ? null
       : WifiCredentials.fromJson(json['wifi'] as Map<String, dynamic>),
   internetId: json['internetId'] as String?,
+  pin: json['pin'] as String?,
 );
 
 Map<String, dynamic> _$RoomInviteToJson(_RoomInvite instance) =>
@@ -29,4 +30,5 @@ Map<String, dynamic> _$RoomInviteToJson(_RoomInvite instance) =>
       'name': instance.name,
       'wifi': instance.wifi,
       'internetId': instance.internetId,
+      'pin': instance.pin,
     };

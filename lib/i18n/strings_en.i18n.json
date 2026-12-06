@@ -326,6 +326,7 @@
         "port": "Port $port",
         "footer": "It also shows up in “$list” for anyone on your network.",
         "qr": "Invite QR code",
+        "qrHidden": "The QR code is hidden while the screen is being recorded or mirrored.",
         "messageWifi": "From Frecu › Scan. The QR already carries the network, its password and the code.",
         "wifiKey": "Password $key",
         "wifiOpen": "Open network, no password",

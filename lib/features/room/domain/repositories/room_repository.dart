@@ -19,12 +19,16 @@ abstract interface class RoomRepository {
     RoomReach reach = RoomReach.local,
   });
 
-  /// Se une a una frecu existente dada la dirección del anfitrión y credenciales.
+  /// Se une a una frecu existente dada la dirección del anfitrión y
+  /// credenciales. Con [pin] (la huella `f` de la invitación) solo acepta el
+  /// servidor con ese certificado; sin ella (mDNS o IP a mano), acepta el
+  /// primero que vea y lo exige al reconectar.
   Future<Result<Room>> joinRoom({
     required String hostAddress,
     required int port,
     required String accessCode,
     required String displayName,
+    String? pin,
   });
 
   /// Se une a una frecu abierta por internet, por su [internetId], a

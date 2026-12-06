@@ -27,6 +27,7 @@ extension _Takeover on RoomRepositoryImpl {
         reason: HostChangeReason.outranked,
         hostAddress: rival.address,
         port: rival.port,
+        pin: rival.pin,
       );
   }
 
@@ -67,6 +68,7 @@ extension _Takeover on RoomRepositoryImpl {
       accessCode: state.accessCode,
       displayName: me.displayName,
       peerId: me.id,
+      pin: rival.pin,
     );
     await _client.disconnect();
     _handleClientConnectionChange(false);
@@ -78,7 +80,7 @@ extension _Takeover on RoomRepositoryImpl {
   Uri? _yieldUri(RoomSuccession? state, HostRival rival) {
     if (state == null || !state.handover) return null;
     if (state.reach == RoomReach.local) {
-      return Uri(scheme: 'ws', host: rival.address, port: rival.port);
+      return Uri(scheme: 'wss', host: rival.address, port: rival.port);
     }
     final internetId = _internetId;
     return internetId == null ? null : cloudConfig.guestSocket(internetId);
@@ -116,6 +118,7 @@ extension _Takeover on RoomRepositoryImpl {
         address,
         port: message.port,
         peerId: _localParticipantId,
+        pin: message.pin ?? heir?.pin,
       );
       return;
     }
@@ -152,6 +155,9 @@ extension _Takeover on RoomRepositoryImpl {
     _clientSubscription = null;
     try {
       await _client.disconnect();
+      // El certificado cuya huella anunció en su `join`: quienes lo siguen
+      // lo exigen.
+      final identity = _identity ??= await _newIdentity();
       await HostTakeover.openServer(
         _server,
         state: state,
@@ -162,9 +168,13 @@ extension _Takeover on RoomRepositoryImpl {
         port: target.port,
         reason: reason,
         webGuests: _webGuests(me, previousHostId),
+        tls: identity,
       );
       if (session != _session) return await _abandonTakeover();
-      await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
+      await _client.connect(
+        RoomRepositoryImpl._localUri('127.0.0.1', _server.port),
+        pin: identity.pin,
+      );
       await _claimHostSeat(session, me, state, address, target);
       if (session != _session) return await _abandonTakeover();
       if (state.reach == RoomReach.internet) {
@@ -359,6 +369,7 @@ extension _Takeover on RoomRepositoryImpl {
       reason: reason,
       hostAddress: address,
       port: _server.port,
+      pin: _server.tlsPin,
     );
   }
 
@@ -375,6 +386,7 @@ extension _Takeover on RoomRepositoryImpl {
       reason: reason == 'lost' ? HostChangeReason.lost : HostChangeReason.left,
       hostAddress: target.host,
       port: target.port,
+      pin: target.pin,
     );
   }
 }

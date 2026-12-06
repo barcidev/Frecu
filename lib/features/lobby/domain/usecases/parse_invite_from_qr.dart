@@ -51,6 +51,14 @@ final class ParseInviteFromQr implements UseCase<RoomInvite, String> {
     return CloudConfig.isRoomId(id) ? id : null;
   }
 
+  /// Lee la huella `f` del certificado TLS del anfitrión: SHA-256 en
+  /// base64url sin relleno (43 caracteres). Ausente o mal formada es sin
+  /// huella: se acepta el primer certificado que se vea.
+  String? _parsePin(String? value) {
+    final pin = value?.trim() ?? '';
+    return RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(pin) ? pin : null;
+  }
+
   RoomNote? _parseNote(String? noteStr) {
     return RoomNote.tryFromSemitone(int.tryParse(noteStr?.trim() ?? ''));
   }
@@ -77,8 +85,10 @@ final class ParseInviteFromQr implements UseCase<RoomInvite, String> {
     final rawHost = uri.queryParameters['h']?.trim() ?? '';
     final rawPort = _parsePort(uri.queryParameters['p']);
     // Por internet basta el id: sin una dirección local válida, se entra
-    // solo por la nube.
-    final local = rawHost.isNotEmpty && rawPort != null;
+    // solo por la nube. Una `h` que no es de una red local (una IP pública o
+    // un nombre) no cuenta: una invitación no debe llevar a nadie a
+    // conectarse a un servidor de internet con el código de la frecu.
+    final local = isPrivateLanHost(rawHost) && rawPort != null;
     final host = local ? rawHost : '';
     final port = local ? rawPort : 0;
     final roomId =
@@ -107,9 +117,33 @@ final class ParseInviteFromQr implements UseCase<RoomInvite, String> {
         name: _parseName(uri.queryParameters['name']),
         wifi: _parseWifi(uri.queryParameters['ws'], uri.queryParameters['wk']),
         internetId: internetId,
+        pin: local ? _parsePin(uri.queryParameters['f']) : null,
       ),
     );
   }
+}
+
+/// Si [host] es una IPv4 de una red local: privada (10/8, 172.16/12,
+/// 192.168/16) o de enlace local (169.254/16). Es lo único que acepta `h`:
+/// el anfitrión de una frecu local siempre está en una de ellas (también la
+/// zona Wi-Fi del iPhone, 172.20.10.x).
+bool isPrivateLanHost(String host) {
+  final parts = host.split('.');
+  if (parts.length != 4) return false;
+  final octets = <int>[];
+  for (final part in parts) {
+    if (part.isEmpty || part.length > 3 || !RegExp(r'^\d+$').hasMatch(part)) {
+      return false;
+    }
+    final value = int.parse(part);
+    if (value > 255) return false;
+    octets.add(value);
+  }
+  final [a, b, _, _] = octets;
+  return a == 10 ||
+      (a == 172 && b >= 16 && b <= 31) ||
+      (a == 192 && b == 168) ||
+      (a == 169 && b == 254);
 }
 
 extension on String {

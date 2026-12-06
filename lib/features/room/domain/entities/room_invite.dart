@@ -29,6 +29,11 @@ sealed class RoomInvite with _$RoomInvite {
     /// (`x`). Con él, [host] y [port] pueden venir vacíos: se entra por
     /// internet.
     String? internetId,
+
+    /// Huella del certificado TLS del servidor del anfitrión (`f`, SHA-256
+    /// en base64url sin relleno): quien se une solo acepta ese certificado.
+    /// Nula si la invitación no la trae (por internet, o sin red local).
+    String? pin,
   }) = _RoomInvite;
 
   /// Deserializa desde JSON.

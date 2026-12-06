@@ -67,12 +67,13 @@ export const HOST_CLOSED_CODE = 4001;
 
 /**
  * Credenciales TURN por persona de la sala y por hora. La cuota de la sala es
- * (anfitrión + invitados admitidos + 1) × 6 en la última hora: 108 con 16
- * invitados, 12 con el anfitrión solo. La app y el invitado web piden una al
- * entrar, otra en cada `welcome` (reconexión o traspaso) y otra cada 50 min,
- * así que caben unas 4 reconexiones por persona y hora.
+ * (anfitrión + invitados admitidos + 1) × 12 en la última hora: 204 con 16
+ * invitados, 24 con el anfitrión solo. Vencen a los 15 min
+ * (`TURN_TTL_SECONDS = 900`) y la app y el invitado web piden una al entrar,
+ * otra en cada `welcome` (reconexión o traspaso) y otra cada 10 min (6 por
+ * hora), así que caben unas 5 reconexiones por persona y hora.
  */
-export const TURN_GRANTS_PER_MEMBER = 6;
+export const TURN_GRANTS_PER_MEMBER = 12;
 
 /** Ventana de la cuota de credenciales TURN por sala (1 h). */
 export const TURN_GRANT_WINDOW_MS = 60 * 60 * 1000;

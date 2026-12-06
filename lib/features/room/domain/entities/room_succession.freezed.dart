@@ -346,7 +346,10 @@ mixin _$RoomMember {
 
  String get id; String get displayName;/// Cuándo llegó a la frecu.
  DateTime get joinedAt;/// Su IPv4 en la red local, si entró por ella; por internet, nula.
-@JsonKey(includeIfNull: false) String? get address;
+@JsonKey(includeIfNull: false) String? get address;/// Huella del certificado TLS con el que abrirá su servidor si toma la
+/// frecu (la que mandó en su `join`); quien lo siga solo acepta ese
+/// certificado.
+@JsonKey(includeIfNull: false) String? get pin;
 /// Create a copy of RoomMember
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -359,16 +362,16 @@ $RoomMemberCopyWith<RoomMember> get copyWith => _$RoomMemberCopyWithImpl<RoomMem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address)&&(identical(other.pin, pin) || other.pin == pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address);
+int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address,pin);
 
 @override
 String toString() {
-  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address)';
+  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address, pin: $pin)';
 }
 
 
@@ -379,7 +382,7 @@ abstract mixin class $RoomMemberCopyWith<$Res>  {
   factory $RoomMemberCopyWith(RoomMember value, $Res Function(RoomMember) _then) = _$RoomMemberCopyWithImpl;
 @useResult
 $Res call({
- String id, String displayName, DateTime joinedAt,@JsonKey(includeIfNull: false) String? address
+ String id, String displayName, DateTime joinedAt,@JsonKey(includeIfNull: false) String? address,@JsonKey(includeIfNull: false) String? pin
 });
 
 
@@ -396,12 +399,13 @@ class _$RoomMemberCopyWithImpl<$Res>
 
 /// Create a copy of RoomMember
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? joinedAt = null,Object? address = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? joinedAt = null,Object? address = freezed,Object? pin = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,pin: freezed == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -484,10 +488,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  String? pin)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RoomMember() when $default != null:
-return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);case _:
+return $default(_that.id,_that.displayName,_that.joinedAt,_that.address,_that.pin);case _:
   return orElse();
 
 }
@@ -505,10 +509,10 @@ return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  String? pin)  $default,) {final _that = this;
 switch (_that) {
 case _RoomMember():
-return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);}
+return $default(_that.id,_that.displayName,_that.joinedAt,_that.address,_that.pin);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -522,10 +526,10 @@ return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String displayName,  DateTime joinedAt, @JsonKey(includeIfNull: false)  String? address, @JsonKey(includeIfNull: false)  String? pin)?  $default,) {final _that = this;
 switch (_that) {
 case _RoomMember() when $default != null:
-return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);case _:
+return $default(_that.id,_that.displayName,_that.joinedAt,_that.address,_that.pin);case _:
   return null;
 
 }
@@ -537,7 +541,7 @@ return $default(_that.id,_that.displayName,_that.joinedAt,_that.address);case _:
 @JsonSerializable()
 
 class _RoomMember implements RoomMember {
-  const _RoomMember({required this.id, required this.displayName, required this.joinedAt, @JsonKey(includeIfNull: false) this.address});
+  const _RoomMember({required this.id, required this.displayName, required this.joinedAt, @JsonKey(includeIfNull: false) this.address, @JsonKey(includeIfNull: false) this.pin});
   factory _RoomMember.fromJson(Map<String, dynamic> json) => _$RoomMemberFromJson(json);
 
 @override final  String id;
@@ -546,6 +550,10 @@ class _RoomMember implements RoomMember {
 @override final  DateTime joinedAt;
 /// Su IPv4 en la red local, si entró por ella; por internet, nula.
 @override@JsonKey(includeIfNull: false) final  String? address;
+/// Huella del certificado TLS con el que abrirá su servidor si toma la
+/// frecu (la que mandó en su `join`); quien lo siga solo acepta ese
+/// certificado.
+@override@JsonKey(includeIfNull: false) final  String? pin;
 
 /// Create a copy of RoomMember
 /// with the given fields replaced by the non-null parameter values.
@@ -560,16 +568,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address)&&(identical(other.pin, pin) || other.pin == pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address);
+int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address,pin);
 
 @override
 String toString() {
-  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address)';
+  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address, pin: $pin)';
 }
 
 
@@ -580,7 +588,7 @@ abstract mixin class _$RoomMemberCopyWith<$Res> implements $RoomMemberCopyWith<$
   factory _$RoomMemberCopyWith(_RoomMember value, $Res Function(_RoomMember) _then) = __$RoomMemberCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String displayName, DateTime joinedAt,@JsonKey(includeIfNull: false) String? address
+ String id, String displayName, DateTime joinedAt,@JsonKey(includeIfNull: false) String? address,@JsonKey(includeIfNull: false) String? pin
 });
 
 
@@ -597,12 +605,13 @@ class __$RoomMemberCopyWithImpl<$Res>
 
 /// Create a copy of RoomMember
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = null,Object? joinedAt = null,Object? address = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = null,Object? joinedAt = null,Object? address = freezed,Object? pin = freezed,}) {
   return _then(_RoomMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,pin: freezed == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

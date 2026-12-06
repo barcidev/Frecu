@@ -39,6 +39,7 @@ class RoomBluetoothInvite {
       name: room.name,
       wifi: wifi,
       internetId: room.internetId,
+      pin: room.tlsPin,
     );
   });
 

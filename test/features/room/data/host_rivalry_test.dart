@@ -3,13 +3,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/datasources/host_probe.dart';
 import 'package:frecu/features/room/data/datasources/signaling_client_datasource.dart';
 import 'package:frecu/features/room/data/datasources/signaling_server_datasource.dart';
 import 'package:frecu/features/room/data/repositories/room_repository_impl.dart';
 import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/repositories/room_handover.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:web_socket_channel/io.dart';
 
 /// Interfaz de red falsa con sus IPv4.
 class _Interface implements NetworkInterface {
@@ -234,11 +235,13 @@ void main() {
         hostPort: hostPort,
         anaProxy: anaProxy,
         leoProxy: leoProxy,
-        // Ana pregunta a la IP de Andrés: en pruebas, su servidor.
+        // Ana pregunta a la IP de Andrés: en pruebas, su servidor (por TLS,
+        // sin fijar la huella: la IP de la prueba no es la de Andrés).
         anaProbe: HostProbe(
           interval: const Duration(milliseconds: 100),
-          connect: (uri) => WebSocketChannel.connect(
+          connect: (uri) => IOWebSocketChannel.connect(
             uri.replace(host: '127.0.0.1', port: hostPort),
+            customClient: TlsPin.client(),
           ),
         ),
       );

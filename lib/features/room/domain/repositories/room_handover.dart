@@ -40,6 +40,9 @@ sealed class HostChange with _$HostChange {
     /// Puerto de su servidor.
     required int port,
 
+    /// Huella del certificado TLS de su servidor, para la invitación.
+    String? pin,
+
     /// Nombre de quien la llevaba, si se conoce.
     String? previousHost,
   }) = _HostChange;

@@ -167,6 +167,7 @@ class _PinJoinSheetState extends ConsumerState<PinJoinSheet>
           displayName: ref.joinDisplayName,
           note: invite.note,
           wifi: invite.wifi,
+          pin: invite.pin,
         );
     if (!mounted) return leaveCancelledJoin(container, result);
     switch (result) {

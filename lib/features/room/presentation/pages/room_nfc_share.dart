@@ -7,17 +7,20 @@ import 'package:frecu/features/room/domain/entities/room_invite.dart';
 import 'package:frecu/features/room/domain/usecases/build_invite_qr.dart';
 import 'package:frecu/features/room/presentation/providers/room_provider.dart';
 
-/// Invitación por NFC en la frecu activa: mientras se está en ella, un
-/// teléfono Android hace de etiqueta con la misma invitación del QR, para
-/// quien acerque el suyo («Acerca otro teléfono al tuyo»). Al salir deja de
-/// hacerlo. En iPhone no se puede: solo se graban etiquetas.
+/// Invitación por NFC en la frecu activa: mientras la hoja de invitar está
+/// abierta (y la app a la vista), un teléfono Android hace de etiqueta con
+/// la misma invitación del QR, para quien acerque el suyo («Acerca otro
+/// teléfono al tuyo»). Al cerrarla, o al salir, deja de hacerlo. En iPhone
+/// no se puede: solo se graban etiquetas.
 class RoomNfcShare {
   NfcInviteRepository? _repository;
   ProviderSubscription<String?>? _watch;
   String? _current;
 
-  /// Empieza a seguir la frecu con [ref] (en el `initState`).
+  /// Empieza a seguir la frecu con [ref] (en el `initState`); si ya la
+  /// sigue, no hace nada.
   void start(WidgetRef ref) {
+    if (_watch != null) return;
     _repository = ref.read(nfcInviteRepositoryProvider);
     _watch = ref.listenManual<String?>(
       _invite,
@@ -40,6 +43,7 @@ class RoomNfcShare {
         name: room.name,
         wifi: room.wifi,
         internetId: room.internetId,
+        pin: room.tlsPin,
       ),
     );
   });

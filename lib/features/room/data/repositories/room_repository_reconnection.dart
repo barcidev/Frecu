@@ -111,6 +111,7 @@ extension _Reconnection on RoomRepositoryImpl {
         _target = target.toward(
           member.address ?? '',
           peerId: _localParticipantId,
+          pin: member.pin,
         );
         return _attemptRejoin(session, attempt);
       case FailoverTake():
@@ -155,8 +156,12 @@ extension _Reconnection on RoomRepositoryImpl {
     final target = _target;
     if (target == null) return true;
     try {
-      await _client.connect(target.uri);
+      await _client.connect(target.uri, pin: target.pin);
       if (!_stillReconnecting(session)) return true;
+      // Sin huella conocida (TOFU), la que vio queda para después.
+      if (identical(_target, target)) {
+        _target = target.withPin(_client.serverPin);
+      }
 
       final welcome = Completer<Result<Room>>();
       _listen(
@@ -176,6 +181,7 @@ extension _Reconnection on RoomRepositoryImpl {
           peerId: target.peerId ?? _localParticipantId,
           term: _succession.current?.term,
           sessionToken: _sessionToken,
+          pin: _identity?.pin,
         ),
       );
       final result = await welcome.future.timeout(
@@ -241,6 +247,7 @@ class _JoinTarget {
     required this.accessCode,
     required this.displayName,
     this.peerId,
+    this.pin,
   });
 
   final Uri uri;
@@ -249,14 +256,32 @@ class _JoinTarget {
   final String accessCode;
   final String displayName;
 
+  /// Huella del certificado TLS del servidor local de [host]: solo acepta
+  /// ese. Nula por internet o si aún no la conoce (TOFU).
+  final String? pin;
+
+  /// La misma frecu con la huella [pin], si aún no tenía.
+  _JoinTarget withPin(String? pin) => pin == null || this.pin != null
+      ? this
+      : _JoinTarget(
+          uri: uri,
+          host: host,
+          port: port,
+          accessCode: accessCode,
+          displayName: displayName,
+          peerId: peerId,
+          pin: pin,
+        );
+
   /// Lugar al que volver (su mismo id) en la frecu que tomó otro
   /// anfitrión; nulo para volver con un id nuevo.
   final String? peerId;
 
   /// La misma frecu en el servidor de quien la tomó, en [host] (y en
-  /// [port], si cambia). Sin [host] (por internet), el mismo socket de
-  /// invitado.
-  _JoinTarget toward(String host, {int? port, String? peerId}) => host.isEmpty
+  /// [port], si cambia), con el certificado de huella [pin]. Sin [host]
+  /// (por internet), el mismo socket de invitado.
+  _JoinTarget toward(String host, {int? port, String? peerId, String? pin}) =>
+      host.isEmpty
       ? _JoinTarget(
           uri: uri,
           host: this.host,
@@ -264,13 +289,15 @@ class _JoinTarget {
           accessCode: accessCode,
           displayName: displayName,
           peerId: peerId,
+          pin: this.pin,
         )
       : _JoinTarget(
-          uri: Uri.parse('ws://$host:${port ?? this.port}'),
+          uri: RoomRepositoryImpl._localUri(host, port ?? this.port),
           host: host,
           port: port ?? this.port,
           accessCode: accessCode,
           displayName: displayName,
           peerId: peerId,
+          pin: pin,
         );
 }

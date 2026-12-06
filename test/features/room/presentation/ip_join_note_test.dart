@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frecu/app/app.dart';
 import 'package:frecu/app/router/app_router.dart';
 import 'package:frecu/core/constants/network_constants.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/lobby/domain/entities/nearby_room.dart';
 import 'package:frecu/features/lobby/domain/repositories/discovery_repository.dart';
@@ -40,6 +41,7 @@ class _LoopbackServer extends SignalingServerDataSource {
     int port = NetworkConstants.signalingPort,
     RoomNote? note,
     String? roomName,
+    TlsIdentity? tls,
   }) {
     return super.start(
       accessCode: accessCode,
@@ -47,6 +49,7 @@ class _LoopbackServer extends SignalingServerDataSource {
       port: 0,
       note: note,
       roomName: roomName,
+      tls: tls,
     );
   }
 }
@@ -60,8 +63,10 @@ class _HostPortClient extends SignalingClientDataSource {
   final int Function() _hostPort;
 
   @override
-  Future<void> connect(Uri uri) =>
-      super.connect(uri.replace(host: '127.0.0.1', port: _hostPort()));
+  Future<void> connect(Uri uri, {String? pin}) => super.connect(
+    uri.replace(host: '127.0.0.1', port: _hostPort()),
+    pin: pin,
+  );
 }
 
 void main() {

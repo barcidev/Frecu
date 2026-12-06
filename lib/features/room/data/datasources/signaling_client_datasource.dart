@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:frecu/core/constants/network_constants.dart';
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Cliente WebSocket para conectarse al servidor de señalización de una sala.
@@ -17,8 +20,8 @@ class SignalingClientDataSource {
     this.cloudPingInterval = defaultCloudPingInterval,
     this.hostSilenceTimeout = defaultHostSilenceTimeout,
     this.watchdogInterval = const Duration(seconds: 1),
-    WebSocketChannel Function(Uri uri)? channelFactory,
-  }) : _channelFactory = channelFactory ?? WebSocketChannel.connect;
+    this.channelFactory,
+  });
 
   /// Latido corto del invitado por internet: el Durable Object lo responde
   /// solo con [beatAck], sin despertarse ni pasarlo al anfitrión. Cadenas
@@ -60,9 +63,19 @@ class SignalingClientDataSource {
   /// Cada cuánto se miran los plazos.
   final Duration watchdogInterval;
 
-  final WebSocketChannel Function(Uri uri) _channelFactory;
+  /// Abre el canal en pruebas; nulo, la conexión real (por TLS en local).
+  final WebSocketChannel Function(Uri uri)? channelFactory;
 
   WebSocketChannel? _channel;
+
+  /// Huella del certificado del servidor local (`wss`) de la última
+  /// conexión abierta, o nula (por internet o sin TLS).
+  String? _serverPin;
+
+  /// Huella del certificado TLS del servidor local al que conectó: la de la
+  /// invitación o, sin ella, la que vio al conectar (TOFU), para exigirla al
+  /// reconectar. Nula por internet o sin TLS.
+  String? get serverPin => _serverPin;
   StreamSubscription<dynamic>? _subscription;
   Timer? _heartbeatTimer;
   Timer? _watchdogTimer;
@@ -102,24 +115,47 @@ class SignalingClientDataSource {
 
   /// Conecta con el servidor de señalización en la URI indicada.
   ///
+  /// Un servidor local va por `wss` con su certificado autofirmado: con
+  /// [pin] solo se acepta el certificado de esa huella; sin ella, el primero
+  /// que se vea (TOFU), cuya huella queda en [serverPin]. Por internet
+  /// (`wss` al punto de encuentro) vale la confianza del sistema.
+  ///
   /// Espera como mucho [connectTimeout] a que el WebSocket abra; si no abre
   /// lanza la excepción del intento (`TimeoutException`,
-  /// `WebSocketChannelException`, `SocketException`…) y el cliente queda
+  /// `WebSocketChannelException`, `SocketException`, `HandshakeException`
+  /// si el certificado no es el de la huella…) y el cliente queda
   /// desconectado sin haber emitido nada.
-  Future<void> connect(Uri uri) async {
+  Future<void> connect(Uri uri, {String? pin}) async {
     final generation = ++_connectGeneration;
     await _close();
 
     WebSocketChannel? pending;
+    HttpClient? client;
+    String? seen;
     try {
-      pending = _channelFactory(uri);
+      final factory = channelFactory;
+      if (factory != null) {
+        pending = factory(uri);
+      } else if (isLocalTlsUri(uri)) {
+        client = TlsPin.client(
+          pin: pin,
+          onSeen: (value) => seen = value,
+          connectionTimeout: connectTimeout,
+        );
+        pending = IOWebSocketChannel.connect(uri, customClient: client);
+      } else {
+        pending = WebSocketChannel.connect(uri);
+      }
       await pending.ready.timeout(connectTimeout);
     } on Object catch (e) {
       AppLogger.w('Failed to connect to signaling server at $uri: $e');
       // Si abre tarde, que no quede un socket huérfano.
       pending?.sink.close().ignore();
+      client?.close(force: true);
       rethrow;
     }
+    // El socket ya se soltó del cliente HTTP: cerrarlo no lo corta.
+    client?.close();
 
     final channel = pending;
     if (generation != _connectGeneration) {
@@ -127,6 +163,7 @@ class SignalingClientDataSource {
       throw StateError('Connection to $uri superseded by a newer one');
     }
     _channel = channel;
+    _serverPin = isLocalTlsUri(uri) ? (seen ?? pin) : null;
     _lastReceivedTime = DateTime.now();
     _lastFromHostTime = _lastReceivedTime;
     _lastPingTime = _lastReceivedTime;
@@ -198,6 +235,11 @@ class SignalingClientDataSource {
     channel.sink.close().ignore();
     _handleDisconnected(channel);
   }
+
+  /// Si [uri] es el servidor local de un anfitrión sobre TLS (`wss` que no
+  /// es el socket de invitado del punto de encuentro).
+  static bool isLocalTlsUri(Uri uri) =>
+      uri.scheme == 'wss' && !isCloudGuestUri(uri);
 
   /// Si [uri] es el socket de invitado del Worker (`…/rooms/<id>/guest`).
   static bool isCloudGuestUri(Uri uri) {

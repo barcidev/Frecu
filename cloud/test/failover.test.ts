@@ -161,7 +161,7 @@ describe("AC6: room_state, host_handover y join de vuelta", () => {
       type: "join",
       displayName: "Sofi",
       accessCode: "7788",
-      protocolVersion: 1,
+      protocolVersion: 2,
       client: "web",
       peerId: "peer_3",
       term: 2,
@@ -216,7 +216,7 @@ describe("AC1: el anfitrión se cae", () => {
     expect(last().url).toBe(URL);
     last().open();
     expect(last().sent).toEqual([
-      { type: "join", displayName: "Sofi", accessCode: "7788", protocolVersion: 1, client: "web", peerId: "peer_3", term: 3 },
+      { type: "join", displayName: "Sofi", accessCode: "7788", protocolVersion: 2, client: "web", peerId: "peer_3", term: 3 },
     ]);
   });
 

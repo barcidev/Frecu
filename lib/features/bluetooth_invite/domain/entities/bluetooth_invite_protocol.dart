@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -311,14 +310,31 @@ abstract final class BluetoothInviteProtocol {
 final class _CentralAttempts {
   final List<DateTime> failures = [];
   DateTime? lockedUntil;
+
+  /// Si ya no hay nada que recordar: sin fallos en [window] ni bloqueo.
+  bool isIdle(DateTime now, Duration window) {
+    failures.removeWhere((at) => now.difference(at) >= window);
+    final until = lockedUntil;
+    return failures.isEmpty && (until == null || !now.isBefore(until));
+  }
 }
 
-/// Limita los intentos fallidos que acepta el anfitrión por Bluetooth de forma
-/// aislada por cada central (`centralId`): tras [maxFailures] en [window],
-/// rechaza solo a esa central durante [lockout].
+/// Limita los intentos fallidos que acepta el anfitrión por Bluetooth: por
+/// cada central (`centralId`), tras [maxFailures] en [window] rechaza a esa
+/// central durante [lockout]; y por toda la frecu, tras [maxRoomFailures]
+/// de cualquier central en [roomWindow] rechaza a todas durante
+/// [roomPause] (una central puede cambiar de id a voluntad).
+///
+/// Las centrales con fallos recientes o bloqueadas nunca se olvidan para
+/// hacer sitio: con [maxTrackedCentrals] así, una central nueva se rechaza
+/// (inundar con ids nuevos no desaloja ningún bloqueo).
 class BluetoothUnlockGate {
-  /// Crea el límite; [now] reemplaza al reloj en pruebas.
-  BluetoothUnlockGate({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  /// Crea el límite; [now] reemplaza al reloj y [roomFailureLimit] al tope
+  /// de toda la frecu en pruebas.
+  BluetoothUnlockGate({
+    DateTime Function()? now,
+    this.roomFailureLimit = maxRoomFailures,
+  }) : _now = now ?? DateTime.now;
 
   /// Códigos o pruebas equivocados permitidos en [window].
   static const int maxFailures = 5;
@@ -329,11 +345,26 @@ class BluetoothUnlockGate {
   /// Cuánto tiempo queda bloqueada una central al superar [maxFailures].
   static const Duration lockout = Duration(seconds: 30);
 
+  /// Fallos de todas las centrales en [roomWindow] que pausan la frecu,
+  /// como el Worker (`ROOM_REJECT_LIMIT`).
+  static const int maxRoomFailures = 15;
+
+  /// Ventana de los fallos de toda la frecu.
+  static const Duration roomWindow = Duration(seconds: 60);
+
+  /// Cuánto rechaza a todas las centrales al llegar a [maxRoomFailures].
+  static const Duration roomPause = Duration(seconds: 30);
+
   /// Número máximo de centrales rastreadas simultáneamente en memoria.
   static const int maxTrackedCentrals = 64;
 
+  /// Fallos de toda la frecu en [roomWindow] que la pausan.
+  final int roomFailureLimit;
+
   final DateTime Function() _now;
-  final LinkedHashMap<String, _CentralAttempts> _states = LinkedHashMap();
+  final Map<String, _CentralAttempts> _states = {};
+  final List<DateTime> _roomFailures = [];
+  DateTime? _pausedUntil;
 
   /// Cantidad de centrales actualmente registradas en el gate.
   int get trackedCount => _states.length;
@@ -351,14 +382,18 @@ class BluetoothUnlockGate {
   );
 
   /// Verifica [proof] contra [expected] en tiempo constante para [centralId],
-  /// aplicando límite de fallos y bloqueo independiente por central.
+  /// aplicando el límite de fallos por central y el de toda la frecu.
   bool checkProof(
     List<int> proof, {
     required List<int> expected,
     String centralId = '',
   }) {
     final now = _now();
-    final state = _touch(centralId);
+    final paused = _pausedUntil;
+    if (paused != null && now.isBefore(paused)) return false;
+    _pausedUntil = null;
+    final state = _stateFor(centralId, now);
+    if (state == null) return false;
     final until = state.lockedUntil;
     if (until != null && now.isBefore(until)) return false;
     state.lockedUntil = null;
@@ -372,25 +407,36 @@ class BluetoothUnlockGate {
       state.failures.clear();
       state.lockedUntil = now.add(lockout);
     }
+    _countRoomFailure(now);
     return false;
   }
 
-  _CentralAttempts _touch(String centralId) {
-    final existing = _states.remove(centralId);
-    if (existing != null) {
-      _states[centralId] = existing;
-      return existing;
+  void _countRoomFailure(DateTime now) {
+    _roomFailures
+      ..removeWhere((at) => now.difference(at) >= roomWindow)
+      ..add(now);
+    if (_roomFailures.length >= roomFailureLimit) {
+      _roomFailures.clear();
+      _pausedUntil = now.add(roomPause);
     }
-    while (_states.length >= maxTrackedCentrals) {
-      _states.remove(_states.keys.first);
+  }
+
+  /// El registro de [centralId]; si es nueva y no hay sitio ni olvidando a
+  /// las centrales sin fallos recientes ni bloqueo, nulo.
+  _CentralAttempts? _stateFor(String centralId, DateTime now) {
+    final existing = _states[centralId];
+    if (existing != null) return existing;
+    if (_states.length >= maxTrackedCentrals) {
+      _states.removeWhere((_, state) => state.isIdle(now, window));
+      if (_states.length >= maxTrackedCentrals) return null;
     }
-    final created = _CentralAttempts();
-    _states[centralId] = created;
-    return created;
+    return _states[centralId] = _CentralAttempts();
   }
 
   /// Olvida todos los fallos y bloqueos (frecu nueva).
   void reset() {
     _states.clear();
+    _roomFailures.clear();
+    _pausedUntil = null;
   }
 }

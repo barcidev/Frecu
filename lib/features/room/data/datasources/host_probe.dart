@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:frecu/core/logging/app_logger.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/domain/entities/room_reach.dart';
 import 'package:frecu/features/room/domain/entities/room_succession.dart';
@@ -28,7 +29,8 @@ int _rank(String id) =>
     int.tryParse(id.replaceFirst('peer_', '')) ?? 0x7fffffff;
 
 /// Otro teléfono que lleva la misma frecu con un turno que gana: [host] con
-/// el turno [term], en [address] y [port].
+/// el turno [term], en [address] y [port], con el certificado TLS de huella
+/// [pin].
 class HostRival {
   /// Crea el rival.
   const HostRival({
@@ -36,7 +38,12 @@ class HostRival {
     required this.term,
     required this.address,
     required this.port,
+    this.pin,
   });
+
+  /// Huella del certificado TLS de su servidor (la de su miembro en la
+  /// sucesión); nula por internet.
+  final String? pin;
 
   /// Id de quien la lleva.
   final String host;
@@ -61,6 +68,7 @@ class HostRival {
     required String address,
     required int term,
     required String host,
+    String? pin,
   }) {
     if (!isValidPort(probe.port) || probe.term > term + 1) return null;
     final wins = outranks(
@@ -75,6 +83,7 @@ class HostRival {
       term: probe.term,
       address: address,
       port: probe.port,
+      pin: pin,
     );
   }
 }
@@ -136,6 +145,11 @@ class HostProbe {
   /// IPv4 de cada persona que se vio en la sucesión en esta sesión.
   final Map<String, String> _seen = {};
 
+  /// Huellas de los certificados TLS que anunciaron quienes estuvieron en
+  /// cada IPv4: solo se pregunta a un servidor con una de ellas (el
+  /// `host_probe` lleva el código).
+  final Map<String, Set<String>> _pins = {};
+
   /// IPs que rechazaron el código: llevan otra frecu.
   final Set<String> _refused = {};
 
@@ -150,6 +164,7 @@ class HostProbe {
   void remember(RoomSuccession? state) {
     if (state == null) {
       _seen.clear();
+      _pins.clear();
       _refused.clear();
       _backoff.clear();
       return;
@@ -158,6 +173,7 @@ class HostProbe {
       final address = member.address;
       if (address == null) continue;
       _seen[member.id] = address;
+      if (member.pin case final pin?) (_pins[address] ??= {}).add(pin);
       // Volvió a la frecu: si sale otra vez, se pregunta desde cero.
       _backoff.remove(address);
     }
@@ -214,21 +230,28 @@ class HostProbe {
       for (final address in absent(state)) {
         final now = _clock();
         if (!_due(address, now)) continue;
-        final reply = await _probe(
+        final answer = await _probe(
           address,
           port ?? serverPort,
           accessCode: state.accessCode,
           term: state.term,
           host: me,
           serverPort: serverPort,
+          pins: _pins[address] ?? const {},
         );
         if (generation != _generation) return;
-        if (reply == null) {
+        if (answer == null) {
           _unanswered(address, now);
           continue;
         }
         _backoff.remove(address);
-        final rival = _judge(reply, address, term: state.term, host: me);
+        final rival = _judge(
+          answer.reply,
+          address,
+          term: state.term,
+          host: me,
+          pin: answer.pin,
+        );
         if (rival == null) continue;
         stop();
         onRival(rival);
@@ -268,10 +291,11 @@ class HostProbe {
     );
   }
 
-  /// Pregunta en [address] y [port] con el turno [term] de [host], que
-  /// lleva la frecu de [accessCode] en [serverPort]. Devuelve el rival si
-  /// su respuesta gana; nulo si no gana, si no responde o si rechaza el
-  /// código (y entonces esa IP no se vuelve a preguntar).
+  /// Pregunta en [address] y [port], al servidor con el certificado de
+  /// huella [pin], con el turno [term] de [host], que lleva la frecu de
+  /// [accessCode] en [serverPort]. Devuelve el rival si su respuesta gana;
+  /// nulo si no gana, si no responde o si rechaza el código (y entonces esa
+  /// IP no se vuelve a preguntar).
   Future<HostRival?> ask(
     String address,
     int port, {
@@ -279,33 +303,47 @@ class HostProbe {
     required int term,
     required String host,
     required int serverPort,
+    required String? pin,
   }) async {
-    final reply = await _probe(
+    final answer = await _probe(
       address,
       port,
       accessCode: accessCode,
       term: term,
       host: host,
       serverPort: serverPort,
+      pins: {?pin},
     );
-    return reply == null
+    return answer == null
         ? null
-        : _judge(reply, address, term: term, host: host);
+        : _judge(
+            answer.reply,
+            address,
+            term: term,
+            host: host,
+            pin: answer.pin ?? pin,
+          );
   }
 
-  /// Envía el `host_probe` a [address] y [port]; devuelve su respuesta, o
-  /// nula si no responde (o el puerto no es válido).
-  Future<SignalingMessage?> _probe(
+  /// Envía el `host_probe` a [address] y [port] por TLS, solo a un servidor
+  /// con un certificado de huella en [pins]; devuelve su respuesta y la
+  /// huella que vio, o nula si no responde, si el puerto no es válido o sin
+  /// huellas (el `host_probe` lleva el código: nunca va a un servidor sin
+  /// fijar).
+  Future<_Answer?> _probe(
     String address,
     int port, {
     required String accessCode,
     required int term,
     required String host,
     required int serverPort,
+    required Set<String> pins,
   }) async {
     if (!HostRival.isValidPort(port)) return null;
+    if (pins.isEmpty && _connect == null) return null;
     return _exchange(
-      Uri(scheme: 'ws', host: address, port: port),
+      Uri(scheme: 'wss', host: address, port: port),
+      pins,
       SignalingMessage.hostProbe(
         accessCode: accessCode,
         term: term,
@@ -322,6 +360,7 @@ class HostProbe {
     String address, {
     required int term,
     required String host,
+    String? pin,
   }) {
     return switch (reply) {
       SignalingRejectedMessage() => _refuse(address),
@@ -330,6 +369,7 @@ class HostProbe {
         address: address,
         term: term,
         host: host,
+        pin: pin,
       ),
       // Una respuesta que no es de `host_probe`: nadie disputa la frecu.
       // Cada mensaje va nombrado para que el compilador avise si llega uno
@@ -365,10 +405,16 @@ class HostProbe {
   }
 
   /// Envía [probe] a [uri] y devuelve su respuesta (`host_probe` o
-  /// `rejected`); nula si no responde a tiempo.
-  Future<SignalingMessage?> _exchange(Uri uri, SignalingMessage probe) async {
+  /// `rejected`) y la huella del certificado que vio; nula si no responde a
+  /// tiempo.
+  Future<_Answer?> _exchange(
+    Uri uri,
+    Set<String> pins,
+    SignalingMessage probe,
+  ) async {
     WebSocketChannel? channel;
     HttpClient? client;
+    String? seen;
     try {
       final connect = _connect;
       if (connect != null) {
@@ -376,7 +422,11 @@ class HostProbe {
       } else {
         // `connectionTimeout` corta el intento TCP de fondo (no solo la
         // espera) y cerrar el cliente al final aborta el que siga abierto.
-        client = HttpClient()..connectionTimeout = timeout;
+        client = TlsPin.client(
+          anyOf: pins,
+          onSeen: (pin) => seen = pin,
+          connectionTimeout: timeout,
+        );
         channel = IOWebSocketChannel.connect(
           uri,
           connectTimeout: timeout,
@@ -385,13 +435,14 @@ class HostProbe {
       }
       await channel.ready.timeout(timeout);
       channel.sink.add(jsonEncode(probe.toJson()));
-      return await channel.stream
+      final reply = await channel.stream
           .map(SignalingMessage.tryDecode)
           .firstWhere(
             (m) =>
                 m is SignalingHostProbeMessage || m is SignalingRejectedMessage,
           )
           .timeout(timeout);
+      return (reply: reply!, pin: seen);
     } on Object catch (e) {
       AppLogger.d('No host answered at $uri: $e');
       return null;
@@ -409,6 +460,10 @@ class HostProbe {
     }
   }
 }
+
+/// Respuesta a un `host_probe` y la huella del certificado de quien la dio
+/// (nula si la conexión no fue por TLS, en pruebas).
+typedef _Answer = ({SignalingMessage reply, String? pin});
 
 /// Retroceso de una IP que no responde: sin respuesta desde [since], la
 /// próxima pregunta va en [next], tras esperar [delay].

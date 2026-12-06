@@ -8,6 +8,7 @@ import 'package:frecu/core/logging/app_logger.dart';
 import 'package:frecu/core/network/cloud_reach.dart';
 import 'package:frecu/core/network/lan_address.dart';
 import 'package:frecu/core/network/network_return.dart';
+import 'package:frecu/core/network/tls_identity.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/features/room/data/datasources/cloud_relay_datasource.dart';
 import 'package:frecu/features/room/data/datasources/foreground_service_datasource.dart';
@@ -66,7 +67,9 @@ class RoomRepositoryImpl
     HostProbe? hostProbe,
     this._keepReconnecting,
     this._accountSession,
+    Future<TlsIdentity> Function()? tlsIdentity,
   }) : _server = serverDataSource,
+       _newIdentity = tlsIdentity ?? TlsIdentity.generate,
        _probe = hostProbe ?? HostProbe(),
        _cloudReachable = cloudReachable ?? CloudReach(cloudConfig).reachable,
        _client = clientDataSource,
@@ -151,6 +154,14 @@ class RoomRepositoryImpl
   /// La sesión de la cuenta de Frecu, que el punto de encuentro pide para
   /// abrir una frecu nueva por internet (`X-Frecu-Session`); nula sin cuenta.
   final Future<String?> Function()? _accountSession;
+
+  /// Genera el certificado TLS de cada sesión ([TlsIdentity.generate]).
+  final Future<TlsIdentity> Function() _newIdentity;
+
+  /// Certificado TLS de este teléfono en la sesión: con él escucha su
+  /// servidor (al abrir la frecu o al tomarla) y su huella va en su `join`,
+  /// para que quien lo siga tras un traspaso lo exija.
+  TlsIdentity? _identity;
 
   /// Traspaso de la frecu entre anfitriones.
   final HostTakeover _takeover = HostTakeover();
@@ -306,13 +317,18 @@ class RoomRepositoryImpl
         internetId: internetId,
         hostSecret: hostSecret,
       );
+      final identity = _identity = await _newIdentity();
       await _server.start(
         accessCode: accessCode,
         roomName: name,
         note: note,
         port: signalingPort,
+        tls: identity,
       );
-      await _client.connect(Uri.parse('ws://127.0.0.1:${_server.port}'));
+      await _client.connect(
+        _localUri('127.0.0.1', _server.port),
+        pin: identity.pin,
+      );
       if (internetId != null && hostSecret != null) {
         _internetId = internetId;
         // Con el primer turno: si se cae, la nube espera a su sucesor. Abrir
@@ -392,25 +408,36 @@ class RoomRepositoryImpl
     }
   }
 
+  /// URI del servidor local de una frecu en [host] y [port]: WebSocket sobre
+  /// TLS (`wss`). [Uri] pone los corchetes de una IPv6.
+  static Uri _localUri(String host, int port) =>
+      Uri(scheme: 'wss', host: host, port: port);
+
   @override
   Future<Result<Room>> joinRoom({
     required String hostAddress,
     required int port,
     required String accessCode,
     required String displayName,
+    String? pin,
   }) async {
     final session = await _beginSession(host: false);
     _roomName = '';
-    final uri = Uri.parse('ws://$hostAddress:$port');
-    _target = _JoinTarget(
-      uri: uri,
-      host: hostAddress,
-      port: port,
-      accessCode: accessCode,
-      displayName: displayName,
-    );
     try {
-      await _client.connect(uri);
+      final uri = _localUri(hostAddress, port);
+      _target = _JoinTarget(
+        uri: uri,
+        host: hostAddress,
+        port: port,
+        accessCode: accessCode,
+        displayName: displayName,
+        pin: pin,
+      );
+      _identity = await _newIdentity();
+      await _client.connect(uri, pin: pin);
+      // Sin huella en la invitación (mDNS, IP), la que vio queda para
+      // reconectar: desde entonces exige ese mismo certificado (TOFU).
+      _target = _target?.withPin(_client.serverPin);
       final result = await _join(
         session,
         displayName: displayName,
@@ -440,6 +467,8 @@ class RoomRepositoryImpl
       return const Result.failure(Failure.hostUnreachable());
     }
     _internetId = internetId;
+    // Por si toma la frecu: su servidor local también va por TLS.
+    _identity = await _newIdentity();
     final uri = cloudConfig.guestSocket(internetId);
     _target = _JoinTarget(
       uri: uri,

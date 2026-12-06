@@ -492,8 +492,8 @@ function isIceServer(value: unknown): boolean {
 
 /** Espera antes de repetir un `POST /turn` que dio 403. */
 export const TURN_RETRY_MS = 1_000;
-/** Cada cuánto se renuevan las credenciales TURN (50 min, acorde al TTL de 1 h). */
-export const TURN_REFRESH_MS = 3_000_000;
+/** Cada cuánto se renuevan las credenciales TURN (10 min: vencen a los 15, `TURN_TTL_SECONDS = 900`). */
+export const TURN_REFRESH_MS = 600_000;
 
 type TurnFetch = (
   url: string,
@@ -547,7 +547,7 @@ export class LazyIceServers {
     return this.current ? Promise.resolve(this.current) : this.servers;
   }
 
-  /** Pide credenciales nuevas (cada 50 min o tras `rejoined`); ignora respuestas sin TURN. */
+  /** Pide credenciales nuevas (cada 10 min o tras `rejoined`); ignora respuestas sin TURN. */
   async refresh(): Promise<IceServer[] | null> {
     if (this.stopped) return null;
     if (!this.started) {

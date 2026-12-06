@@ -81,7 +81,7 @@ void main() {
         final txt = registeredService!.txt!;
         expect(utf8.decode(txt['roomId']!), 'room-123');
         expect(utf8.decode(txt['name']!), 'Frecu Alpha');
-        expect(utf8.decode(txt['v']!), '1');
+        expect(utf8.decode(txt['v']!), '2');
 
         final stopResult = await repository.stopPublishing();
         expect(stopResult.isSuccess, isTrue);

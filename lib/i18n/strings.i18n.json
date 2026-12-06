@@ -326,6 +326,7 @@
         "port": "Puerto $port",
         "footer": "También aparece en “$list” para quien esté en tu red.",
         "qr": "Código QR de invitación",
+        "qrHidden": "El QR se oculta mientras se graba o se duplica la pantalla.",
         "messageWifi": "Desde Frecu › Escanear. El QR ya lleva la red, su clave y el código.",
         "wifiKey": "Clave $key",
         "wifiOpen": "Red abierta, sin clave",

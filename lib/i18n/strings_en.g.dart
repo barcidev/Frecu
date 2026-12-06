@@ -1285,6 +1285,7 @@ class _Translations$room$sheets$invite$en extends Translations$room$sheets$invit
 	@override String port({required Object port}) => 'Port ${port}';
 	@override String footer({required Object list}) => 'It also shows up in “${list}” for anyone on your network.';
 	@override String get qr => 'Invite QR code';
+	@override String get qrHidden => 'The QR code is hidden while the screen is being recorded or mirrored.';
 	@override String get messageWifi => 'From Frecu › Scan. The QR already carries the network, its password and the code.';
 	@override String wifiKey({required Object key}) => 'Password ${key}';
 	@override String get wifiOpen => 'Open network, no password';
@@ -1868,6 +1869,7 @@ extension on TranslationsEn {
 			'room.sheets.invite.port' => ({required Object port}) => 'Port ${port}',
 			'room.sheets.invite.footer' => ({required Object list}) => 'It also shows up in “${list}” for anyone on your network.',
 			'room.sheets.invite.qr' => 'Invite QR code',
+			'room.sheets.invite.qrHidden' => 'The QR code is hidden while the screen is being recorded or mirrored.',
 			'room.sheets.invite.messageWifi' => 'From Frecu › Scan. The QR already carries the network, its password and the code.',
 			'room.sheets.invite.wifiKey' => ({required Object key}) => 'Password ${key}',
 			'room.sheets.invite.wifiOpen' => 'Open network, no password',
@@ -2096,9 +2098,9 @@ extension on TranslationsEn {
 			'messages.kinds.fuel' => 'I need fuel',
 			'messages.kinds.ok' => 'All good',
 			'messages.kinds.onMyWay' => 'On my way',
-			'messages.kinds.sos' => 'SOS',
 			_ => null,
 		} ?? switch (path) {
+			'messages.kinds.sos' => 'SOS',
 			'messages.sosHold' => 'Hold to send SOS',
 			'messages.sosHoldHelp' => 'Alarm for everyone until someone answers',
 			'messages.sent' => ({required Object text}) => 'Sent · ${text}',

@@ -1,6 +1,6 @@
 // AC10: el invitado web pide TURN después del `welcome` (socket ya abierto), con un reintento a 1 s si recibe 403.
 // AC5 (SEC-017): tope de 128 entradas por par en pendingIce (Mesh, SharedAudio) y early (BoundedSignalQueue).
-// AC7 (FUNC-001): renovación automática TURN cada 50 min y al reconectar (`rejoined`), actualizando Mesh y SharedAudio, y limpieza al salir.
+// AC7 (FUNC-001): renovación automática TURN cada 10 min y al reconectar (`rejoined`), actualizando Mesh y SharedAudio, y limpieza al salir.
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import {
@@ -153,9 +153,9 @@ describe("AC10: TURN del invitado web tras el welcome", () => {
   });
 });
 
-describe("AC7: renovación TURN cada 50 min y al reconectar (rejoined)", () => {
-  it("AC7: renueva automáticamente cada 50 min (3_000_000 ms), propaga a Mesh y SharedAudio, y cancela al cerrar", async () => {
-    expect(TURN_REFRESH_MS).toBe(3_000_000);
+describe("AC7: renovación TURN cada 10 min y al reconectar (rejoined)", () => {
+  it("AC7: renueva automáticamente cada 10 min (600_000 ms), propaga a Mesh y SharedAudio, y cancela al cerrar", async () => {
+    expect(TURN_REFRESH_MS).toBe(600_000);
     const clock = new FakeClock();
     const responses = [SERVERS, SERVERS_2, SERVERS_3];
     let calls = 0;

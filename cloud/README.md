@@ -12,7 +12,7 @@ SHA-256 del secreto del anfitrión. No hay servidor propio que mantener.
 | --- | --- |
 | `GET /rooms/<id>/host?term=<n>` (WebSocket) | El primero que llega reclama la sala enviando el secreto en la cabecera `Authorization: Bearer <s>` (nunca en `?secret=`, que se rechaza). Comparación en tiempo constante con `crypto.subtle.timingSafeEqual`. Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Secreto no autorizado → `403`. Solo acepta `term <= current + 1` y bloquea desplazar a un anfitrión vivo sin un sobre `handover` previo. En un relevo válido rota el secreto al hash del sucesor, reemplaza la conexión anterior (`4000`) y cierra a sus invitados (`1012`); con un turno menor que el vigente → `409`. `term` es opcional (entero >= 1; sin él cuenta como 0; mal formado → `400`). Con `REQUIRE_HOST_ACCOUNT = "1"`, abrir una sala nueva exige además `X-Frecu-Session` válida (si no → `401 {"error":"no_session"}`; ver [Cuentas y Frecu Pro](#cuentas-y-frecu-pro)). |
 | `GET /rooms/<id>/guest` (WebSocket) | Valida `Origin` y aplica `ROOM_LIMITER` (20/60 s). Sin anfitrión conectado → `404`. Pausa por intentos fallidos (cierres del anfitrión a invitados sin `admit`): 5 en 60 s desde una misma red (IPv4 exacta o /64 de IPv6) pausan esa red 30 s, y 15 en 60 s en total pausan la sala 30 s; la pausa se aplica al `join` (cierre `4029`), no al upgrade, y no alcanza a quien vuelve con el `peerId` y el `sessionToken` de un `welcome` anterior (la sala guarda su hash al ver pasar ese `welcome`). Máximo 16 invitados con `join` a la vez y 16 sockets sin `join` (`503`). El socket no ocupa plaza ni se anuncia al anfitrión (`open`) hasta su primer mensaje, que debe ser un `join` (si no, `1008`; si ya no hay plaza, `1013`); sin `join` en 10 s se cierra (`1008`). Responde solo `{"type":"beat"}` con `{"type":"beat_ack"}`, sin despertar a la sala. |
-| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (`3600` = 1 h; timeout `AbortSignal.timeout(4000)`; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para el anfitrión vigente o un invitado admitido explícitamente con `{"t":"admit","c":…}`: la IP (`CF-Connecting-IP`) debe ser de la red de ese WebSocket abierto (IPv4 exacta o prefijo /64 en IPv6; si no → `403`). Más de 10 peticiones por minuto desde la misma red —IPv4 exacta o /64 de IPv6— (`TURN_LIMITER`) → `429`. Cuota por sala: (anfitrión + invitados admitidos + 1) × 6 credenciales en la última hora (108 con 16 invitados); agotada → `429` con `Retry-After` hasta que se libere una. Sin anfitrión → `404`. |
+| `POST /rooms/<id>/turn` | Credenciales TURN de Cloudflare Realtime como `{"iceServers":[…]}`, más `stun:stun.cloudflare.com:3478`, que vencen en `TURN_TTL_SECONDS` (`900` = 15 min; timeout `AbortSignal.timeout(4000)`; ver [TURN solo para miembros](#turn-solo-para-miembros)). Solo para el anfitrión vigente o un invitado admitido explícitamente con `{"t":"admit","c":…}`: la IP (`CF-Connecting-IP`) debe ser de la red de ese WebSocket abierto (IPv4 exacta o prefijo /64 en IPv6; si no → `403`). Más de 10 peticiones por minuto desde la misma red —IPv4 exacta o /64 de IPv6— (`TURN_LIMITER`) → `429`. Cuota por sala: (anfitrión + invitados admitidos + 1) × 12 credenciales en la última hora (204 con 16 invitados); agotada → `429` con `Retry-After` hasta que se libere una. Sin anfitrión → `404`. |
 | `GET /.well-known/assetlinks.json` y `GET /.well-known/apple-app-site-association` | Asocian el dominio a la app (App Links de Android y Universal Links de iOS para `/j/*` y `/??????`): JSON (`application/json`) sin redirección, con `Cache-Control: public, max-age=3600`. Otro archivo → `404`; un método que no sea `GET` ni `HEAD` → `405`. Ver [Abrir la app desde el enlace](#abrir-la-app-desde-el-enlace). |
 | `GET /a/<alias>` | Limitado por `ALIAS_LIMITER` (30/60 s). Datos públicos de la frecu que tiene el alias: `{"room":"<id>","name":…,"n":…}` (`name` y `n` solo si el anfitrión mandó `room_info`), con `Cache-Control: no-store` y nunca el código. Alias libre → `404` con caché corta (`max-age=10`); mal formado → `400`. No importan las mayúsculas. |
 | `GET /<alias>` | Limitado por `ALIAS_LIMITER` (30/60 s) y caché breve de 5 s mediante Cache API. Enlace corto (`join.frecu.app/7KQ2X9#4827`): la página del invitado, con su CSP, el `<title>` y las metas Open Graph de la vista previa (`og:title` «<nombre> · <nota>», como «Ruta del domingo · Mi₅»; `og:description` fija; `og:image` `https://frecu.app/og.png` seguida de `og:image:type` `image/png`, `og:image:width` `1200` y `og:image:height` `630`; `twitter:card` `summary_large_image`), escapados. Si el alias está libre, se sirve igual con el título «Frecu». Las rutas fijas (`j`, `a`, `rooms`, `healthz`) se evalúan antes. |
@@ -88,10 +88,11 @@ los registros del Worker.
   a los miembros que abren el socket por una familia y piden TURN por la otra
   (IPv4↔IPv6), que la regla no cubre; esos se quedan con el STUN de Cloudflare.
 - **Vida corta y timeout:** `TURN_TTL_SECONDS` en `[vars]` de `wrangler.toml`
-  (`3600` = 1 h; `src/turn.ts` la acota entre 60 s y 24 h y aplica
-  `AbortSignal.timeout(4000)` al API de Cloudflare Realtime). No se puede bajar
-  de 50 min sin cambiar antes la app y el invitado web, que renuevan cada
-  50 min: los enlaces que se creen después usarían credenciales vencidas.
+  (`900` = 15 min; sin ella o inválida, también 15 min; `src/turn.ts` la acota
+  entre 60 s y 24 h y aplica `AbortSignal.timeout(4000)` al API de Cloudflare
+  Realtime). No se puede bajar de 12 min sin cambiar antes la app y el
+  invitado web, que renuevan cada 10 min: los enlaces que se creen después
+  usarían credenciales vencidas.
 - **Límites por IP/red:** `TURN_LIMITER` (`10` por `60 s`), `ROOM_LIMITER` (`20`
   por `60 s` en upgrades `/rooms/<id>/host|guest`) y `ALIAS_LIMITER` (`30` por
   `60 s` en `/a/<alias>` y `/<alias>`). Se comprueban antes de despertar a la
@@ -99,17 +100,17 @@ los registros del Worker.
   red (`ipNetwork(ip).key`), también en `TURN_LIMITER`: rotar la IPv6 dentro
   del /64 no da más peticiones.
 - **Cuota por sala:** el Durable Object entrega como mucho
-  (anfitrión + invitados admitidos + 1) × 6 credenciales en la última hora
-  (`TURN_GRANTS_PER_MEMBER`, `src/room.ts`): 12 con el anfitrión solo, 108 con
-  16 invitados. Cada persona pide al entrar, en cada `welcome` y cada 50 min,
-  así que caben unas 4 reconexiones por persona y hora. Agotada, `429` con
+  (anfitrión + invitados admitidos + 1) × 12 credenciales en la última hora
+  (`TURN_GRANTS_PER_MEMBER`, `src/room.ts`): 24 con el anfitrión solo, 204 con
+  16 invitados. Cada persona pide al entrar, en cada `welcome` y cada 10 min
+  (6 por hora), así que caben unas 5 reconexiones por persona y hora. Agotada, `429` con
   `Retry-After` hasta que venza la entrega más vieja que hace falta; la app
   sigue con las credenciales que tenía.
 - **Quién pide y cuándo:** la app instalada pide tras el `welcome` (cuando el
-  anfitrión ya envió `admit`) y renueva cada **50 min**
+  anfitrión ya envió `admit`) y renueva cada **10 min**
   (`turnRenewalInterval`). El invitado web también pide al recibir el `welcome`
   (`LazyIceServers` en `guest/mesh.ts`), repite una vez a 1 s si recibe `403`, y
-  renueva cada **50 min** y tras `rejoined` actualizando `mesh` y `share`.
+  renueva cada **10 min** y tras `rejoined` actualizando `mesh` y `share`.
 
 ### Corte de compatibilidad
 
@@ -121,8 +122,8 @@ Al desplegar esta versión:
 - Un anfitrión conectado desde antes (su socket hibernado no guardó el hash)
   recibe `403` en `/turn` hasta que reconecte su relé; un invitado sin `admit`
   del anfitrión también recibe `403` y sigue con el STUN de Cloudflare.
-- Las credenciales nuevas vencen en 1 h (`3600` s) y se renuevan
-  automáticamente cada 50 min tanto en la app Flutter como en el invitado web.
+- Las credenciales nuevas vencen en 15 min (`900` s) y se renuevan
+  automáticamente cada 10 min tanto en la app Flutter como en el invitado web.
 
 ## Página del invitado web
 

@@ -23,9 +23,19 @@ class SuccessionLedger {
   final Map<String, RoomMember> _members = {};
   final Set<String> _knownAddresses = {};
   final Map<String, String> _heirSecrets = {};
+  final Map<String, String> _pins = {};
+  final Map<String, String> _peerPins = {};
 
   /// Si [address] perteneció alguna vez a la sucesión de esta sesión.
   bool knowsAddress(String address) => _knownAddresses.contains(address);
+
+  /// Huella del certificado TLS que anunció quien estuvo en [address] en
+  /// esta sesión, o nula.
+  String? pinAt(String address) => _pins[address];
+
+  /// Huella del certificado TLS que anunció [peerId] en esta sesión (aunque
+  /// ya no esté en la sucesión), o nula.
+  String? pinOf(String peerId) => _members[peerId]?.pin ?? _peerPins[peerId];
 
   /// Resumen SHA-256 en hexadecimal minúsculas de [value].
   static String sha256Hex(String value) =>
@@ -48,11 +58,13 @@ class SuccessionLedger {
   }
 
   /// Hashes SHA-256 de los herederos activos (en orden de llegada, máx. 16).
-  List<String> get successorHashes => List<String>.unmodifiable([
-    for (final id in _members.keys)
-      if (id != _hostId && _heirSecrets[id] != null)
-        sha256Hex(_heirSecrets[id]!),
-  ].take(16));
+  List<String> get successorHashes => List<String>.unmodifiable(
+    [
+      for (final id in _members.keys)
+        if (id != _hostId && _heirSecrets[id] != null)
+          sha256Hex(_heirSecrets[id]!),
+    ].take(16),
+  );
 
   /// Turno vigente del anfitrión.
   int get term => _term;
@@ -81,8 +93,9 @@ class SuccessionLedger {
 
   /// Suma a [participant] al final de la sucesión. El anfitrión lleva la
   /// IPv4 de la invitación; un invitado, la de su socket local ([address]).
+  /// [pin] es la huella del certificado con el que abrirá su servidor.
   /// Quien vuelve a su lugar heredado lo conserva, con su hora de llegada.
-  void add(Participant participant, {String? address}) {
+  void add(Participant participant, {String? address, String? pin}) {
     if (participant.isHost) {
       _hostId = participant.id;
       _heirSecrets.remove(participant.id);
@@ -90,20 +103,24 @@ class SuccessionLedger {
       _heirSecrets[participant.id] ??= _newHeirSecret();
     }
     final memberAddress = participant.isHost ? _hostAddress : address;
-    _rememberAddress(memberAddress);
-    _rememberAddress(address);
+    final memberPin = pin ?? _members[participant.id]?.pin;
+    if (memberPin != null) _peerPins[participant.id] = memberPin;
+    _rememberAddress(memberAddress, pin: memberPin);
+    _rememberAddress(address, pin: memberPin);
     _members[participant.id] = RoomMember(
       id: participant.id,
       displayName: participant.displayName,
       joinedAt: _members[participant.id]?.joinedAt ?? DateTime.now(),
       address: memberAddress,
+      pin: memberPin,
     );
   }
 
   /// Guarda el lugar heredado de [member] en una frecu que se toma, con su
   /// id y su hora de llegada, hasta que vuelva o se vaya.
   void seed(RoomMember member) {
-    _rememberAddress(member.address);
+    _rememberAddress(member.address, pin: member.pin);
+    if (member.pin case final pin?) _peerPins[member.id] = pin;
     _members[member.id] = member;
     if (_hostSecret != null && member.id != _hostId) {
       _heirSecrets[member.id] ??= _newHeirSecret();
@@ -121,6 +138,8 @@ class SuccessionLedger {
     _members.clear();
     _knownAddresses.clear();
     _heirSecrets.clear();
+    _pins.clear();
+    _peerPins.clear();
     _hostId = null;
   }
 
@@ -133,8 +152,10 @@ class SuccessionLedger {
     return buffer.toString();
   }
 
-  void _rememberAddress(String? address) {
-    if (address != null && address.isNotEmpty) _knownAddresses.add(address);
+  void _rememberAddress(String? address, {String? pin}) {
+    if (address == null || address.isEmpty) return;
+    _knownAddresses.add(address);
+    if (pin != null) _pins[address] = pin;
   }
 
   /// La sucesión con el estado de la frecu, para `room_state`.
