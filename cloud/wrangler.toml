@@ -81,7 +81,7 @@ simple = { limit = 20, period = 60 }
 [[d1_databases]]
 binding = "DB"
 database_name = "frecu-accounts"
-database_id = "d0856e25-6a0d-4948-bacb-e2637a7ef9c3"
+database_id = "d401fb48-213c-4f7a-8e66-d10161bceb0e"
 migrations_dir = "migrations"
 
 [observability]
@@ -164,7 +164,7 @@ simple = { limit = 20, period = 60 }
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "frecu-accounts-staging"
-database_id = "98283167-21fc-45f2-9c6b-1dd4059b225a"
+database_id = "ccc179d8-3be8-4d1b-a954-f9911192c59f"
 migrations_dir = "migrations"
 
 [env.staging.observability]
