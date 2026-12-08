@@ -15,6 +15,13 @@
 		5A4E0C032F0A1B0000C6A001 /* ShareAudioEq.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C022F0A1B0000C6A001 /* ShareAudioEq.swift */; };
 		5A4E0C052F0A1B0000C6A001 /* StereoPlayoutDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C042F0A1B0000C6A001 /* StereoPlayoutDevice.swift */; };
 		5A4E0C072F0A1B0000C6A001 /* WindSuppressor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C062F0A1B0000C6A001 /* WindSuppressor.swift */; };
+		5A4E0C092F0A1B0000C6A001 /* FrecuSecureScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C082F0A1B0000C6A001 /* FrecuSecureScreen.swift */; };
+		5A4E0C0B2F0A1B0000C6A001 /* FrecuAudioRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C0A2F0A1B0000C6A001 /* FrecuAudioRoute.swift */; };
+		5A4E0C0D2F0A1B0000C6A001 /* FrecuWifi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C0C2F0A1B0000C6A001 /* FrecuWifi.swift */; };
+		5A4E0C0F2F0A1B0000C6A001 /* FrecuHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C0E2F0A1B0000C6A001 /* FrecuHaptics.swift */; };
+		5A4E0C112F0A1B0000C6A001 /* FrecuProximity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C102F0A1B0000C6A001 /* FrecuProximity.swift */; };
+		5A4E0C132F0A1B0000C6A001 /* WindFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C122F0A1B0000C6A001 /* WindFilter.swift */; };
+		5A4E0C152F0A1B0000C6A001 /* AudioFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4E0C142F0A1B0000C6A001 /* AudioFilters.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -63,6 +70,13 @@
 		5A4E0C022F0A1B0000C6A001 /* ShareAudioEq.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareAudioEq.swift; sourceTree = "<group>"; };
 		5A4E0C042F0A1B0000C6A001 /* StereoPlayoutDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoPlayoutDevice.swift; sourceTree = "<group>"; };
 		5A4E0C062F0A1B0000C6A001 /* WindSuppressor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindSuppressor.swift; sourceTree = "<group>"; };
+		5A4E0C082F0A1B0000C6A001 /* FrecuSecureScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrecuSecureScreen.swift; sourceTree = "<group>"; };
+		5A4E0C0A2F0A1B0000C6A001 /* FrecuAudioRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrecuAudioRoute.swift; sourceTree = "<group>"; };
+		5A4E0C0C2F0A1B0000C6A001 /* FrecuWifi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrecuWifi.swift; sourceTree = "<group>"; };
+		5A4E0C0E2F0A1B0000C6A001 /* FrecuHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrecuHaptics.swift; sourceTree = "<group>"; };
+		5A4E0C102F0A1B0000C6A001 /* FrecuProximity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrecuProximity.swift; sourceTree = "<group>"; };
+		5A4E0C122F0A1B0000C6A001 /* WindFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindFilter.swift; sourceTree = "<group>"; };
+		5A4E0C142F0A1B0000C6A001 /* AudioFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFilters.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7FB017216F491E8386717F20 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -182,6 +196,13 @@
 				5A4E0C022F0A1B0000C6A001 /* ShareAudioEq.swift */,
 				5A4E0C042F0A1B0000C6A001 /* StereoPlayoutDevice.swift */,
 				5A4E0C062F0A1B0000C6A001 /* WindSuppressor.swift */,
+				5A4E0C082F0A1B0000C6A001 /* FrecuSecureScreen.swift */,
+				5A4E0C0A2F0A1B0000C6A001 /* FrecuAudioRoute.swift */,
+				5A4E0C0C2F0A1B0000C6A001 /* FrecuWifi.swift */,
+				5A4E0C0E2F0A1B0000C6A001 /* FrecuHaptics.swift */,
+				5A4E0C102F0A1B0000C6A001 /* FrecuProximity.swift */,
+				5A4E0C122F0A1B0000C6A001 /* WindFilter.swift */,
+				5A4E0C142F0A1B0000C6A001 /* AudioFilters.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -444,6 +465,13 @@
 				5A4E0C032F0A1B0000C6A001 /* ShareAudioEq.swift in Sources */,
 				5A4E0C052F0A1B0000C6A001 /* StereoPlayoutDevice.swift in Sources */,
 				5A4E0C072F0A1B0000C6A001 /* WindSuppressor.swift in Sources */,
+				5A4E0C092F0A1B0000C6A001 /* FrecuSecureScreen.swift in Sources */,
+				5A4E0C0B2F0A1B0000C6A001 /* FrecuAudioRoute.swift in Sources */,
+				5A4E0C0D2F0A1B0000C6A001 /* FrecuWifi.swift in Sources */,
+				5A4E0C0F2F0A1B0000C6A001 /* FrecuHaptics.swift in Sources */,
+				5A4E0C112F0A1B0000C6A001 /* FrecuProximity.swift in Sources */,
+				5A4E0C132F0A1B0000C6A001 /* WindFilter.swift in Sources */,
+				5A4E0C152F0A1B0000C6A001 /* AudioFilters.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
