@@ -1,7 +1,7 @@
 /**
  * Rutas de cuentas (docs/cuentas.md): `/auth/google`, `/auth/apple`,
- * `/auth/apple/callback`, `/auth/apple/notifications`, `/account` y
- * `/pro/link`.
+ * `/auth/apple/callback`, `/auth/apple/notifications`, `/account`,
+ * `/pro/link` y los avisos de las tiendas (`/store/…/notifications`).
  */
 import { ipNetwork } from "../ip";
 import { ipOf } from "../room_auth";
@@ -28,7 +28,7 @@ import {
   updatePurchasesStatement,
 } from "./db";
 import { verifyGoogleIdToken } from "./google";
-import { ApiError, apiError, json } from "./http";
+import { ApiError, apiError, json, readBody, readJson, requireConfig, requireString } from "./http";
 import { type FetchFn, JwksUnavailable, JwtError } from "./jwt";
 import { openSecret, sealSecret } from "./secret_box";
 import {
@@ -40,6 +40,7 @@ import {
 } from "./session";
 import { PRO_PLANS, isProProduct, storeAccountToken, type StorePurchase } from "./store";
 import { appleIapKey, lookupAppleSubscription } from "./store_apple";
+import { appleStoreNotifications, googleStoreNotifications } from "./store_notifications";
 import { googlePlayAccount, lookupGoogleSubscription } from "./store_google";
 
 /** Dependencias inyectables (las pruebas simulan la red y el reloj). */
@@ -52,9 +53,6 @@ export const DEFAULT_DEPS: AccountDeps = {
   fetch: (input, init) => fetch(input, init),
   now: () => Date.now(),
 };
-
-/** Tope del cuerpo de una petición (JSON o formulario). */
-const MAX_BODY_BYTES = 16 * 1024;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -89,7 +87,7 @@ type Handler = (request: Request, env: Env, deps: AccountDeps) => Promise<Respon
 
 interface Endpoint {
   methods: Record<string, Handler>;
-  /** Sin `AUTH_LIMITER`: lo llama Apple, no la app (y va firmado). */
+  /** Sin `AUTH_LIMITER`: lo llama Apple o Google, no la app. */
   unlimited?: boolean;
 }
 
@@ -100,6 +98,8 @@ const ENDPOINTS: Record<string, Endpoint> = {
   "auth/apple/notifications": { methods: { POST: appleNotifications }, unlimited: true },
   account: { methods: { GET: getAccountRoute, DELETE: deleteAccountRoute } },
   "pro/link": { methods: { POST: linkPro } },
+  "store/apple/notifications": { methods: { POST: appleStoreNotifications }, unlimited: true },
+  "store/google/notifications": { methods: { POST: googleStoreNotifications }, unlimited: true },
 };
 
 /** Atiende una ruta de cuentas, o `undefined` si [parts] no es una de ellas (404). */
@@ -509,38 +509,6 @@ function csv(value: string | undefined): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-}
-
-function requireConfig(ok: boolean): void {
-  if (!ok) throw new ApiError("not_configured");
-}
-
-async function readBody(request: Request): Promise<string> {
-  const length = Number(request.headers.get("Content-Length") ?? "0");
-  if (length > MAX_BODY_BYTES) throw new ApiError("bad_request");
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > MAX_BODY_BYTES) throw new ApiError("bad_request");
-  return new TextDecoder().decode(bytes);
-}
-
-async function readJson(request: Request): Promise<Record<string, unknown>> {
-  const text = await readBody(request);
-  try {
-    const value: unknown = JSON.parse(text);
-    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-      return value as Record<string, unknown>;
-    }
-  } catch {
-    // Cae al 400.
-  }
-  throw new ApiError("bad_request");
-}
-
-function requireString(value: unknown, max: number): string {
-  if (typeof value !== "string" || value.length === 0 || value.length > max) {
-    throw new ApiError("bad_request");
-  }
-  return value;
 }
 
 function optionalString(value: unknown, max: number): string | undefined {

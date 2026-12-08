@@ -46,3 +46,38 @@ export class ApiError extends Error {
     return apiError(this.code, this.extra);
   }
 }
+
+/** Tope del cuerpo de una petición (JSON o formulario). */
+const MAX_BODY_BYTES = 16 * 1024;
+
+export function requireConfig(ok: boolean): void {
+  if (!ok) throw new ApiError("not_configured");
+}
+
+export async function readBody(request: Request): Promise<string> {
+  const length = Number(request.headers.get("Content-Length") ?? "0");
+  if (length > MAX_BODY_BYTES) throw new ApiError("bad_request");
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > MAX_BODY_BYTES) throw new ApiError("bad_request");
+  return new TextDecoder().decode(bytes);
+}
+
+export async function readJson(request: Request): Promise<Record<string, unknown>> {
+  const text = await readBody(request);
+  try {
+    const value: unknown = JSON.parse(text);
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+      return value as Record<string, unknown>;
+    }
+  } catch {
+    // Cae al 400.
+  }
+  throw new ApiError("bad_request");
+}
+
+export function requireString(value: unknown, max: number): string {
+  if (typeof value !== "string" || value.length === 0 || value.length > max) {
+    throw new ApiError("bad_request");
+  }
+  return value;
+}

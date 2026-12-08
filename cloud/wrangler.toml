@@ -110,7 +110,7 @@ new_sqlite_classes = ["Alias"]
 #   npx wrangler secret put TURN_KEY_ID
 #   npx wrangler secret put TURN_KEY
 # Los de cuentas (SESSION_SECRET, APPLE_SIGNIN_*, APPLE_IAP_*,
-# GOOGLE_PLAY_SERVICE_ACCOUNT) son opcionales a propósito: cada ruta responde
+# GOOGLE_PLAY_SERVICE_ACCOUNT, PLAY_RTDN_TOKEN) son opcionales a propósito: cada ruta responde
 # 503 `not_configured` si le falta lo suyo (docs/cuentas.md).
 [secrets]
 required = ["TURN_KEY_ID", "TURN_KEY"]

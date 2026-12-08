@@ -69,6 +69,7 @@ const ROUTES: Record<string, Route> = {
   "auth/3": accountsRoute,
   "account/1": accountsRoute,
   "pro/2": accountsRoute,
+  "store/3": accountsRoute,
 };
 
 /** `GET /healthz`: comprobación ligera sin despertar Durable Objects. */

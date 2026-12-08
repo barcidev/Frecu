@@ -71,7 +71,7 @@ Corregido en la rama, con pruebas, salvo lo que se anota:
 
 - Código de 4 cifras: ✔ tope global por frecu (15 rechazos en 60 s pausan 30 s) y en BLE sin olvido LRU de bloqueados (2026-12-06). Se mantienen 4 cifras (se teclean a mano); el código ya no viaja en claro gracias a TLS, así que PAKE deja de ser necesario salvo en el primer contacto por mDNS o IP.
 - ✔ Señalización local por TLS con certificado por frecu y huella en la invitación (TOFU por mDNS e IP); protocolo 2 (2026-12-06).
-- ✔ Reembolsos: reconsulta a la tienda cada 24 h de un Pro vigente; la fecha de reembolso adelanta el vencimiento. Quedan App Store Server Notifications v2 y RTDN (consolas).
+- ✔ Reembolsos: reconsulta a la tienda cada 24 h de un Pro vigente; la fecha de reembolso adelanta el vencimiento. Avisos de App Store Server Notifications v2 y RTDN de Play en `/store/…/notifications` (2026-12-08); falta configurarlos en las consolas y desplegar (docs/cuentas.md).
 - ✔ Compras ligadas con `appAccountToken` / `obfuscatedAccountId` derivados del proveedor y el `sub`.
 - ✔ `session_epoch` en la sesión; `nonce` en Apple y Google y `state` en Apple. El servidor exige el nonce solo si llega o con `REQUIRE_SIGNIN_NONCE=1`.
 - ✔ Se guarda el entorno de cada compra (sin rechazar sandbox: App Review compra en sandbox).

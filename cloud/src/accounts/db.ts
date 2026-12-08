@@ -289,6 +289,26 @@ export function touchPurchasesStatement(
     .bind(now, expireAt ?? null, accountId, lookupId);
 }
 
+/**
+ * Compras de [store] guardadas con alguno de [ids] como clave o como id de
+ * consulta, de cualquier cuenta (avisos de las tiendas).
+ */
+export async function purchasesByStoreIds(
+  db: D1Database,
+  store: Store,
+  ids: readonly string[],
+): Promise<PurchaseRow[]> {
+  const marks = ids.map(() => "?").join(", ");
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM purchases
+       WHERE store = ? AND (purchase_key IN (${marks}) OR lookup_id IN (${marks}))`,
+    )
+    .bind(store, ...ids, ...ids)
+    .all<PurchaseRow>();
+  return results;
+}
+
 /** Ejecuta [statements] y relee las compras de la cuenta en el mismo `batch`. */
 export async function applyAndReadPurchases(
   db: D1Database,

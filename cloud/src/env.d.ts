@@ -11,6 +11,11 @@ interface AccountSecrets {
   APPLE_IAP_PRIVATE_KEY?: string;
   GOOGLE_PLAY_SERVICE_ACCOUNT?: string;
   /**
+   * Secreto de la URL push de Pub/Sub para las notificaciones en tiempo real
+   * de Google Play (`/store/google/notifications?token=…`).
+   */
+  PLAY_RTDN_TOKEN?: string;
+  /**
    * `"1"`: `/auth/google` y `/auth/apple` rechazan tokens sin `nonce`
    * (docs/cuentas.md). Variable opcional, sin él se aceptan (app anterior).
    */
