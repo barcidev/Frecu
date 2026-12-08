@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frecu/app/intro/intro_curve.dart';
+import 'package:frecu/app/intro/intro_mark.dart';
 import 'package:frecu/app/theme/app_theme.dart';
 import 'package:frecu/core/design/fr_theme.dart';
 import 'package:frecu/core/design/motion/reduced_motion.dart';
-import 'package:frecu/core/design/tokens/fr_type.dart';
 import 'package:frecu/features/settings/presentation/providers/app_version_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 
@@ -250,10 +250,10 @@ class FrecuIntro extends ConsumerWidget {
           left: 0,
           right: 0,
           top: center.dy + 132,
-          child: _Mark(
+          child: IntroMark(
             progress: still
                 ? kAlwaysCompleteAnimation
-                : time.drive(_Keyframe(2.08, 2.704, fr.motion.easeOut)),
+                : time.drive(IntroKeyframe(2.08, 2.704, fr.motion.easeOut)),
           ),
         ),
         Positioned(
@@ -263,143 +263,14 @@ class FrecuIntro extends ConsumerWidget {
           child: FadeTransition(
             opacity: still
                 ? kAlwaysCompleteAnimation
-                : time.drive(const _Keyframe(2.6, 3.12, Curves.ease)),
-            child: _Foot(version: version, style: fr.type.labelS, color: c.tx3),
+                : time.drive(const IntroKeyframe(2.6, 3.12, Curves.ease)),
+            child: IntroFoot(
+              version: version,
+              style: fr.type.labelS,
+              color: c.tx3,
+            ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// Avance de 0 a 1 entre [from] y [to] segundos, con [curve].
-class _Keyframe extends Animatable<double> {
-  const _Keyframe(this.from, this.to, this.curve);
-
-  final double from;
-  final double to;
-  final Curve curve;
-
-  @override
-  double transform(double t) =>
-      curve.transform(((t - from) / (to - from)).clamp(0.0, 1.0));
-}
-
-/// «frecu» y «Voz de grupo. Sin internet.», que suben 14 px y se enfocan
-/// con [progress]; solo se reconstruye cuando ese avance cambia.
-class _Mark extends StatefulWidget {
-  const _Mark({required this.progress});
-
-  final Animation<double> progress;
-
-  @override
-  State<_Mark> createState() => _MarkState();
-}
-
-class _MarkState extends State<_Mark> {
-  late double _progress = widget.progress.value;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.progress.addListener(_onTick);
-  }
-
-  @override
-  void didUpdateWidget(_Mark oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.progress == widget.progress) return;
-    oldWidget.progress.removeListener(_onTick);
-    widget.progress.addListener(_onTick);
-    _progress = widget.progress.value;
-  }
-
-  @override
-  void dispose() {
-    widget.progress.removeListener(_onTick);
-    super.dispose();
-  }
-
-  void _onTick() {
-    final progress = widget.progress.value;
-    if (progress != _progress) setState(() => _progress = progress);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fr = context.fr;
-    final progress = _progress;
-    final blur = 8 * (1 - progress);
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          t.splash.title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: FrFonts.ui,
-            fontSize: 46,
-            height: 1,
-            letterSpacing: -1.84,
-            fontWeight: const FontWeight(790),
-            fontVariations: const [
-              FontVariation.weight(790),
-              FontVariation.width(125),
-            ],
-            color: fr.colors.tx1,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          t.splash.tagline,
-          textAlign: TextAlign.center,
-          style: fr.type.body.copyWith(height: 1, color: fr.colors.tx2),
-        ),
-      ],
-    );
-    return Opacity(
-      opacity: progress,
-      child: Transform.translate(
-        offset: Offset(0, 14 * (1 - progress)),
-        child: blur > 0.01
-            ? ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: content,
-              )
-            : content,
-      ),
-    );
-  }
-}
-
-/// Pie: versión, «Red local» y «Malla P2P» separados por puntos.
-class _Foot extends StatelessWidget {
-  const _Foot({
-    required this.version,
-    required this.style,
-    required this.color,
-  });
-
-  final String? version;
-  final TextStyle style;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final version = this.version;
-    final items = [
-      if (version != null) t.splash.version(version: version),
-      t.splash.localNetwork,
-      t.splash.mesh,
-    ];
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 18,
-      children: [
-        for (final (i, item) in items.indexed) ...[
-          if (i > 0) Text('·', style: style.copyWith(color: color)),
-          Text(item.toUpperCase(), style: style.copyWith(color: color)),
-        ],
       ],
     );
   }
