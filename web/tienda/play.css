@@ -1,0 +1,85 @@
+/* ==========================================================================
+   FRECU · Imágenes de la ficha de Google Play — sobre los tokens de Portadora
+   ========================================================================== */
+
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg-0); }
+html.feature, html.feature body { width: 1024px; height: 500px; }
+body::before { background-size: 30px 30px; mask-image: radial-gradient(ellipse 95% 60% at 50% 18%, #000 25%, transparent 100%); }
+
+#slide { position: relative; z-index: 1; width: 100%; height: 100%; overflow: hidden; }
+
+/* ---------- Fondos ---------- */
+.pl-glow { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px); }
+.pl-glow.sig { background: radial-gradient(closest-side, rgba(var(--signal-rgb), .24), transparent); }
+.pl-glow.alert { background: radial-gradient(closest-side, rgba(var(--alert-rgb), .30), transparent); }
+.pl-dial { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
+.pl-bgcurve { position: absolute; pointer-events: none; }
+
+/* Lámina lima: tinta sobre señal (D8: de día el verde es relleno, no letra) */
+.lime { background: var(--signal); }
+html.lime-bg body { background: var(--signal); }
+html.lime-bg body::before { background-image: radial-gradient(rgba(10, 12, 5, .16) 1.2px, transparent 1.5px); }
+.lime .pl-k, .lime h1, .lime .pl-sub { color: #0C0F0D; }
+.lime .pl-k i { background: #0C0F0D; box-shadow: none; }
+.lime h1 em { color: var(--signal); background: #0C0F0D; padding: 0 .14em .04em; margin: 0 -.04em; border-radius: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lime .pl-sub { color: rgba(12, 15, 13, .78); }
+
+/* ---------- Texto ---------- */
+.pl-copy { position: absolute; left: 84px; right: 84px; top: 118px; z-index: 5; }
+.pl-k { display: inline-flex; align-items: center; gap: 14px; color: var(--tx-2); font: 500 25px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+.pl-k i { width: 12px; height: 12px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 16px rgba(var(--signal-rgb), .7); flex: none; }
+.pl-k.alert i { background: var(--alert); box-shadow: 0 0 16px rgba(var(--alert-rgb), .8); }
+h1 { margin-top: 30px; font: 770 116px/.94 var(--f-ui); font-stretch: 125%; letter-spacing: -.045em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--signal-fg); }
+h1 em.alert { color: var(--alert); }
+.pl-sub { margin-top: 30px; max-width: 880px; color: var(--tx-2); font: 400 37px/1.38 var(--f-ui); text-wrap: pretty; }
+
+/* ---------- Teléfonos ---------- */
+.pl-phone { position: absolute; z-index: 3; }
+.pl-phone > .phone { box-shadow: 0 0 0 2px #23272c, 0 0 0 9px #090a0c, 0 0 0 10px #2c3137, 0 80px 120px -30px rgba(0,0,0,.9), 0 0 180px -40px rgba(var(--signal-rgb), .22); }
+.lime .pl-phone > .phone { box-shadow: 0 0 0 2px #23272c, 0 0 0 9px #090a0c, 0 0 0 10px #2c3137, 0 70px 110px -30px rgba(20, 28, 0, .55); }
+.pl-phone.back { z-index: 2; filter: brightness(.8); }
+
+/* ---------- Tarjetas flotantes (como la app: superficies de cristal) ---------- */
+.pl-chip { position: absolute; z-index: 6; display: flex; align-items: center; gap: 18px; padding: 22px 30px 22px 24px; border-radius: 30px;
+  background: linear-gradient(180deg, rgba(34, 38, 42, .92), rgba(18, 20, 23, .94)); color: var(--tx-1);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.08), inset 0 1.5px 0 rgba(255,255,255,.12), 0 40px 80px -24px rgba(0,0,0,.8);
+  backdrop-filter: blur(18px); }
+.pl-chip b { display: block; font: 680 32px/1.1 var(--f-ui); font-stretch: 112%; letter-spacing: -.01em; }
+.pl-chip small { display: block; margin-top: 8px; color: var(--tx-3); font: 500 19px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .1em; text-transform: uppercase; }
+.pl-chip .ic { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; flex: none; background: rgba(var(--signal-rgb), .14); color: var(--signal); }
+.pl-chip .ic svg { width: 34px; height: 34px; }
+.pl-chip .ic.alert { background: rgba(var(--alert-rgb), .16); color: var(--alert); }
+.pl-chip .ic.warn { background: rgba(var(--warn-rgb), .16); color: var(--warn); }
+.pl-chip canvas.sg { width: 64px; height: 64px; flex: none; }
+.pl-chip.ink { background: #0C0F0D; }
+
+/* ---------- Lámina de funciones ---------- */
+.pl-grid { position: absolute; left: 84px; right: 84px; top: 610px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; z-index: 4; }
+.pl-feat { position: relative; padding: 34px 32px 34px; border-radius: 36px; min-height: 236px; display: flex; flex-direction: column; gap: 18px;
+  background: linear-gradient(180deg, rgba(28, 31, 35, .9), rgba(14, 16, 18, .92));
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.07), inset 0 1.5px 0 rgba(255,255,255,.1); }
+.pl-feat .ic { width: 70px; height: 70px; border-radius: 22px; display: grid; place-items: center; background: rgba(var(--signal-rgb), .13); color: var(--signal); }
+.pl-feat .ic svg { width: 36px; height: 36px; }
+.pl-feat b { font: 680 34px/1.12 var(--f-ui); font-stretch: 112%; letter-spacing: -.015em; }
+.pl-feat span { color: var(--tx-3); font: 400 25px/1.35 var(--f-ui); }
+.pl-sign { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; z-index: 4; }
+.pl-sign canvas { width: 70px; height: 70px; }
+.pl-sign b { font: 780 54px/1 var(--f-ui); font-stretch: 125%; letter-spacing: -.03em; }
+.pl-sign span { color: var(--tx-3); font: 500 22px/1 var(--f-mono); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; margin-left: 10px; }
+
+/* ---------- Gráfico de funciones (1024 × 500) ---------- */
+.ft { position: absolute; inset: 0; }
+.ft .pl-copy { left: 64px; top: 0; bottom: 0; right: auto; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+.ft .brand { display: inline-flex; align-items: center; gap: 12px; }
+.ft .brand canvas { width: 44px; height: 44px; }
+.ft .brand b { font: 780 34px/1 var(--f-ui); font-stretch: 125%; letter-spacing: -.03em; }
+.ft h1 { margin-top: 26px; font-size: 62px; }
+.ft .pl-k { margin-top: 26px; font-size: 15px; gap: 10px; }
+.ft .pl-k i { width: 8px; height: 8px; }
+
+/* Captura fija: sin animaciones CSS, cada pieza en su estado final */
+*, *::before, *::after { animation: none !important; transition: none !important; }
+
+/* Titulares largos: un punto menos para que el teléfono quepa entero */
+.tight h1 { font-size: 100px; }
