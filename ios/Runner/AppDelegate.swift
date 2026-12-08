@@ -387,6 +387,8 @@ final class WindFilter: NSObject, ExternalAudioProcessingDelegate {
         switch call.method {
         case "setEnabled": result(shared.setEnabled(call.arguments as? Bool ?? false))
         case "stats": result(shared.stats())
+        // iOS no tiene la captura de depuración: sin eventos, sin error.
+        case "captureEvent": result(nil)
         default: result(FlutterMethodNotImplemented)
         }
       }
