@@ -129,15 +129,16 @@ void main() {
     test('frecu/wifi conecta con NEHotspotConfiguration sin joinOnce y olvida '
         'solo la red que conectó', () {
       final delegate = _read('ios/Runner/AppDelegate.swift');
+      final wifi = _read('ios/Runner/FrecuWifi.swift');
 
-      expect(delegate, contains('import NetworkExtension'));
       expect(delegate, contains('FrecuWifi.install(messenger:'));
-      expect(delegate, contains('"frecu/wifi"'));
-      expect(delegate, contains('NEHotspotConfiguration('));
-      expect(delegate, contains('configuration.joinOnce = false'));
-      expect(delegate, contains('case .alreadyAssociated:'));
-      expect(delegate, contains('case .userDenied:'));
-      expect(delegate, contains('removeConfiguration(forSSID: ssid)'));
+      expect(wifi, contains('import NetworkExtension'));
+      expect(wifi, contains('"frecu/wifi"'));
+      expect(wifi, contains('NEHotspotConfiguration('));
+      expect(wifi, contains('configuration.joinOnce = false'));
+      expect(wifi, contains('case .alreadyAssociated:'));
+      expect(wifi, contains('case .userDenied:'));
+      expect(wifi, contains('removeConfiguration(forSSID: ssid)'));
     });
   });
 }
