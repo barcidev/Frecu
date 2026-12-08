@@ -1,5 +1,7 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { GOOGLE_JWKS_URL } from "../src/accounts/google";
+import { clearJwksCache } from "../src/accounts/jwt";
 import { APP_STORE_API } from "../src/accounts/store_apple";
 import {
   ANDROID_PUBLISHER_API,
@@ -7,20 +9,35 @@ import {
   clearGoogleTokenCache,
 } from "../src/accounts/store_google";
 import { NOTIFY_MIN_GAP_MS } from "../src/accounts/store_notifications";
-import { call, ecKey, FakeNet, jsonResponse, rsaKey, signedInfo, type TestKey, testEnv } from "./accounts_helpers";
+import {
+  BASE,
+  call,
+  ecKey,
+  FakeNet,
+  idToken,
+  jsonResponse,
+  nowS,
+  rsaKey,
+  signedInfo,
+  type TestKey,
+  testEnv,
+} from "./accounts_helpers";
 
 // Avisos de las tiendas (src/accounts/store_notifications.ts): el aviso solo
 // dice qué compra mirar; el estado sale siempre de la API de la tienda.
 
 const DAY = 24 * 60 * 60 * 1000;
-const RTDN = "secreto-de-pubsub";
+const PUSHER = "frecu-worker-play@frecu-516818.iam.gserviceaccount.com";
+const RTDN_PATH = "/store/google/notifications";
 
 let storeKey: TestKey;
+let googleKey: TestKey;
 let fullEnv: Env;
 
 beforeAll(async () => {
   const [iapKey, playKey] = await Promise.all([ecKey("IAP1"), rsaKey("play1")]);
   storeKey = await ecKey("STORE1");
+  googleKey = await rsaKey("g1");
   fullEnv = testEnv({
     APPLE_IAP_KEY_ID: "IAP1",
     APPLE_IAP_ISSUER_ID: "emisor-de-prueba",
@@ -30,11 +47,14 @@ beforeAll(async () => {
       private_key: playKey.pem,
       token_uri: GOOGLE_OAUTH_TOKEN_URL,
     }),
-    PLAY_RTDN_TOKEN: RTDN,
+    PLAY_RTDN_SERVICE_ACCOUNT: PUSHER,
   });
 });
 
-beforeEach(() => clearGoogleTokenCache());
+beforeEach(() => {
+  clearGoogleTokenCache();
+  clearJwksCache();
+});
 
 let seq = 0;
 function newId(prefix: string): string {
@@ -191,7 +211,28 @@ describe("App Store Server Notifications v2", () => {
 // ── Google Play (RTDN por Pub/Sub) ───────────────────────────────────────
 
 function play(): FakeNet {
-  return new FakeNet().on(GOOGLE_OAUTH_TOKEN_URL, () => jsonResponse({ access_token: "ya29.prueba", expires_in: 3600 }));
+  return new FakeNet()
+    .on(GOOGLE_OAUTH_TOKEN_URL, () => jsonResponse({ access_token: "ya29.prueba", expires_in: 3600 }))
+    .on(GOOGLE_JWKS_URL, () => jsonResponse({ keys: [googleKey.jwk] }));
+}
+
+/** El token OIDC con que Pub/Sub firma un envío push. */
+async function pushToken(claims: Record<string, unknown> = {}): Promise<Record<string, string>> {
+  const token = await idToken(googleKey, {
+    iss: "https://accounts.google.com",
+    aud: `${BASE}${RTDN_PATH}`,
+    sub: "1234567890",
+    email: PUSHER,
+    email_verified: true,
+    iat: nowS(),
+    exp: nowS() + 3600,
+    ...claims,
+  });
+  return { Authorization: `Bearer ${token}` };
+}
+
+async function rtdn(body: unknown, deps: FakeNet, claims: Record<string, unknown> = {}): Promise<Response> {
+  return call("POST", RTDN_PATH, { env: fullEnv, deps: deps.deps(), body, headers: await pushToken(claims) });
 }
 
 function playUrl(token: string): string {
@@ -218,19 +259,26 @@ function playSubscription(state: string, expires: number, linkedPurchaseToken?: 
 }
 
 describe("Notificaciones en tiempo real de Google Play", () => {
-  it("sin el secreto de la URL responde 401 y no consulta la tienda", async () => {
-    const quiet = new FakeNet();
-    for (const path of ["/store/google/notifications", "/store/google/notifications?token=otro"]) {
-      const res = await call("POST", path, { env: fullEnv, deps: quiet.deps(), body: subscriptionNotice("tok") });
-      expect(res.status).toBe(401);
+  it("sin token, con otra audiencia, otra cuenta o sin email verificado responde 401", async () => {
+    const quiet = play();
+    const none = await call("POST", RTDN_PATH, { env: fullEnv, deps: quiet.deps(), body: subscriptionNotice("tok") });
+    expect(none.status).toBe(401);
+    for (const claims of [
+      { aud: "https://otra.app/store/google/notifications" },
+      { email: "otra@proyecto.iam.gserviceaccount.com" },
+      { email_verified: false },
+      { iss: "https://evil.example" },
+    ]) {
+      expect((await rtdn(subscriptionNotice("tok"), quiet, claims)).status).toBe(401);
     }
-    expect(quiet.calls).toHaveLength(0);
+    expect(quiet.callsTo(GOOGLE_OAUTH_TOKEN_URL)).toHaveLength(0);
   });
 
-  it("sin PLAY_RTDN_TOKEN configurado responde 503", async () => {
-    const res = await call("POST", `/store/google/notifications?token=${RTDN}`, {
-      env: { ...fullEnv, PLAY_RTDN_TOKEN: undefined } as Env,
+  it("sin PLAY_RTDN_SERVICE_ACCOUNT configurada responde 503", async () => {
+    const res = await call("POST", RTDN_PATH, {
+      env: { ...fullEnv, PLAY_RTDN_SERVICE_ACCOUNT: undefined } as Env,
       body: subscriptionNotice("tok"),
+      headers: await pushToken(),
     });
     expect(res.status).toBe(503);
   });
@@ -240,11 +288,7 @@ describe("Notificaciones en tiempo real de Google Play", () => {
     const token = newId("tok");
     await seedPurchase(accountId, "play", token, Date.now() + 20 * DAY);
     const store = play().on(playUrl(token), () => playSubscription("SUBSCRIPTION_STATE_EXPIRED", Date.now() + 20 * DAY));
-    const res = await call("POST", `/store/google/notifications?token=${RTDN}`, {
-      env: fullEnv,
-      deps: store.deps(),
-      body: subscriptionNotice(token, 12),
-    });
+    const res = await rtdn(subscriptionNotice(token, 12), store);
     expect(res.status).toBe(200);
     expect((await purchase(token))!.expires_at).toBeLessThanOrEqual(Date.now());
   });
@@ -254,11 +298,7 @@ describe("Notificaciones en tiempo real de Google Play", () => {
     const token = newId("tok");
     await seedPurchase(accountId, "play", token, Date.now() + 20 * DAY);
     const store = play().on(playUrl(token), () => new Response("gone", { status: 410 }));
-    await call("POST", `/store/google/notifications?token=${RTDN}`, {
-      env: fullEnv,
-      deps: store.deps(),
-      body: pubSub({ voidedPurchaseNotification: { purchaseToken: token, orderId: "GPA.1", productType: 1 } }),
-    });
+    await rtdn(pubSub({ voidedPurchaseNotification: { purchaseToken: token, orderId: "GPA.1", productType: 1 } }), store);
     expect((await purchase(token))!.expires_at).toBeLessThanOrEqual(Date.now());
   });
 
@@ -269,11 +309,7 @@ describe("Notificaciones en tiempo real de Google Play", () => {
     await seedPurchase(accountId, "play", oldToken, Date.now() - DAY);
     const expires = Date.now() + 30 * DAY;
     const store = play().on(playUrl(newToken), () => playSubscription("SUBSCRIPTION_STATE_ACTIVE", expires, oldToken));
-    await call("POST", `/store/google/notifications?token=${RTDN}`, {
-      env: fullEnv,
-      deps: store.deps(),
-      body: subscriptionNotice(newToken, 4),
-    });
+    await rtdn(subscriptionNotice(newToken, 4), store);
     expect(await purchase(newToken)).toMatchObject({ account_id: accountId, expires_at: expires, lookup_id: newToken });
     expect(await purchase(oldToken)).toMatchObject({ account_id: accountId, lookup_id: newToken });
   });
@@ -281,23 +317,19 @@ describe("Notificaciones en tiempo real de Google Play", () => {
   it("un token que no enlaza con ninguna cuenta no se guarda", async () => {
     const token = newId("tok");
     const store = play().on(playUrl(token), () => playSubscription("SUBSCRIPTION_STATE_ACTIVE", Date.now() + DAY));
-    const res = await call("POST", `/store/google/notifications?token=${RTDN}`, {
-      env: fullEnv,
-      deps: store.deps(),
-      body: subscriptionNotice(token, 4),
-    });
+    const res = await rtdn(subscriptionNotice(token, 4), store);
     expect(res.status).toBe(200);
     expect(await purchase(token)).toBeNull();
   });
 
   it("de otro paquete o sin suscripción (prueba) responde 200 sin consultar", async () => {
-    const quiet = new FakeNet();
+    const quiet = play();
     const other = pubSub({ packageName: "com.otra.app", subscriptionNotification: { purchaseToken: "x" } });
     const test = pubSub({ testNotification: { version: "1.0" } });
     for (const body of [other, test]) {
-      const res = await call("POST", `/store/google/notifications?token=${RTDN}`, { env: fullEnv, deps: quiet.deps(), body });
+      const res = await rtdn(body, quiet);
       expect(res.status).toBe(200);
     }
-    expect(quiet.calls).toHaveLength(0);
+    expect(quiet.callsTo(GOOGLE_OAUTH_TOKEN_URL)).toHaveLength(0);
   });
 });

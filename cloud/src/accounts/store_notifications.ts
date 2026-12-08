@@ -3,9 +3,10 @@
  *
  * - `POST /store/apple/notifications`: App Store Server Notifications v2
  *   (`{"signedPayload": "<JWS>"}`).
- * - `POST /store/google/notifications?token=…`: notificaciones en tiempo real
- *   de Google Play por un envío push de Pub/Sub. `token` es el secreto
- *   `PLAY_RTDN_TOKEN`, que va en la URL de la suscripción push.
+ * - `POST /store/google/notifications`: notificaciones en tiempo real de
+ *   Google Play por un envío push de Pub/Sub autenticado: Google firma cada
+ *   envío con un token OIDC de la cuenta de servicio `PLAY_RTDN_SERVICE_ACCOUNT`
+ *   y con la URL de la ruta como audiencia. Sin secreto compartido.
  *
  * Del aviso solo se toma el id de la compra: su estado se vuelve a pedir a la
  * tienda con su API autenticada. Así un aviso falso no da ni quita Pro, y un
@@ -23,7 +24,8 @@ import {
   touchPurchasesStatement,
 } from "./db";
 import { ApiError, json, readJson, requireConfig, requireString } from "./http";
-import { decodeJwsPayload } from "./jwt";
+import { GOOGLE_ISSUERS, GOOGLE_JWKS_URL } from "./google";
+import { decodeJwsPayload, JwksUnavailable, JwtError, verifyJwt } from "./jwt";
 import type { AccountDeps } from "./routes";
 import type { StorePurchase } from "./store";
 import { appleIapKey, lookupAppleSubscription } from "./store_apple";
@@ -63,17 +65,16 @@ export async function appleStoreNotifications(
   return json({});
 }
 
-/** `POST /store/google/notifications?token=…`. */
+/** `POST /store/google/notifications`. */
 export async function googleStoreNotifications(
   request: Request,
   env: Env,
   deps: AccountDeps,
 ): Promise<Response> {
   const account = googlePlayAccount(env);
-  const secret = env.PLAY_RTDN_TOKEN?.trim();
-  requireConfig(env.DB !== undefined && account !== undefined && !!secret);
-  const token = new URL(request.url).searchParams.get("token") ?? "";
-  if (!(await sameSecret(token, secret!))) throw new ApiError("invalid_token");
+  const pusher = env.PLAY_RTDN_SERVICE_ACCOUNT?.trim();
+  requireConfig(env.DB !== undefined && account !== undefined && !!pusher);
+  await requirePubSubPush(request, pusher!, deps);
   const body = await readJson(request);
   const notification = pubSubData(body);
   if (notification.packageName !== account!.packageName) {
@@ -181,9 +182,31 @@ function record(value: unknown): Record<string, unknown> {
     : {};
 }
 
-/** Compara secretos en tiempo constante (por sus SHA-256). */
-async function sameSecret(given: string, expected: string): Promise<boolean> {
-  const digest = (text: string) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  const [a, b] = await Promise.all([digest(given), digest(expected)]);
-  return crypto.subtle.timingSafeEqual(a, b);
+/**
+ * Exige el token OIDC con que Pub/Sub firma un envío push: emitido por Google,
+ * para la URL de esta ruta y de la cuenta de servicio [serviceAccount]. Si no,
+ * 401 (Pub/Sub reintenta; un tercero no puede hacerse pasar por Google).
+ */
+async function requirePubSubPush(request: Request, serviceAccount: string, deps: AccountDeps): Promise<void> {
+  const auth = request.headers.get("Authorization") ?? "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (token.length === 0) throw new ApiError("invalid_token");
+  const url = new URL(request.url);
+  let claims: Record<string, unknown>;
+  try {
+    claims = await verifyJwt(token, {
+      jwksUrl: GOOGLE_JWKS_URL,
+      issuers: GOOGLE_ISSUERS,
+      audiences: [`${url.origin}${url.pathname}`],
+      fetch: deps.fetch,
+      now: deps.now(),
+    });
+  } catch (e) {
+    if (e instanceof JwksUnavailable) throw new ApiError("store_unavailable");
+    if (e instanceof JwtError) throw new ApiError("invalid_token");
+    throw e;
+  }
+  if (claims.email !== serviceAccount || claims.email_verified !== true) {
+    throw new ApiError("invalid_token");
+  }
 }

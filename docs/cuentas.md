@@ -125,7 +125,7 @@ Un reembolso de Google Play sin revocar la suscripción no quita el Pro (Google 
 Del aviso solo se toma el id de la compra; su estado se vuelve a pedir a la API de la tienda, así que un aviso falso no da ni quita Pro. Responden 200 aunque la compra no esté ligada (la tienda no reintenta) y 502 si la tienda no contesta (sí reintenta). Una misma compra no se consulta dos veces en menos de 10 s.
 
 - `POST /store/apple/notifications`: App Store Server Notifications v2 (`{"signedPayload"}`: `REFUND`, `REVOKE`, `DID_RENEW`, `EXPIRED`…). Solo consulta compras que ya están en alguna cuenta. En App Store Connect › Frecu › Información de la app › Notificaciones del servidor de App Store: versión 2, la misma URL `https://join.frecu.app/store/apple/notifications` en producción y en sandbox.
-- `POST /store/google/notifications?token=<PLAY_RTDN_TOKEN>`: notificaciones en tiempo real de Google Play (suscripciones y compras anuladas) por un envío push de Pub/Sub. Sin el secreto correcto responde 401. Un token nuevo enlazado (`linkedPurchaseToken`) a una compra guardada, como una resuscripción o un cambio de plan, se liga a la misma cuenta. Configuración en Google Cloud (el proyecto de la cuenta de servicio): crear el tema `play-rtdn`, dar a `google-play-developer-notifications@system.gserviceaccount.com` el rol «Publicador de Pub/Sub» en el tema, crear una suscripción **push** con extremo `https://join.frecu.app/store/google/notifications?token=<PLAY_RTDN_TOKEN>`, y en Play Console › Monetizar con Play › Configuración de monetización poner el tema `projects/<proyecto>/topics/play-rtdn`, marcar suscripciones y compras anuladas, y pulsar «Enviar notificación de prueba».
+- `POST /store/google/notifications`: notificaciones en tiempo real de Google Play (suscripciones y compras anuladas) por un envío push **autenticado** de Pub/Sub: cada envío trae un token OIDC firmado por Google para la cuenta de servicio `PLAY_RTDN_SERVICE_ACCOUNT`, con la URL de la ruta como audiencia; si no, 401. No hay secreto compartido. Un token de compra nuevo enlazado (`linkedPurchaseToken`) a una compra guardada, como una resuscripción o un cambio de plan, se liga a la misma cuenta. Configuración en Google Cloud (proyecto `frecu-516818`): tema `play-rtdn`; a `google-play-developer-notifications@system.gserviceaccount.com` el rol «Publicador de Pub/Sub» en el tema; suscripción **push** `play-rtdn-worker` con extremo `https://join.frecu.app/store/google/notifications`, autenticación activada con la cuenta de servicio `frecu-worker-play@frecu-516818.iam.gserviceaccount.com` y audiencia igual al extremo. En Play Console › Monetizar con Play › Configuración de monetización: tema `projects/frecu-516818/topics/play-rtdn`, suscripciones y compras anuladas, y «Enviar notificación de prueba».
 
 ### `DELETE /account`
 
@@ -160,6 +160,7 @@ Variables (`wrangler.toml`):
 - `APPLE_CLIENT_IDS`: `app.frecu.movil` y el Services ID de Android, separados por coma.
 - `APPLE_TEAM_ID`: `44YB79XJL7`.
 - `APPLE_BUNDLE_ID`: `app.frecu.movil`. `ANDROID_PACKAGE`: `app.frecu.movil`.
+- `PLAY_RTDN_SERVICE_ACCOUNT`: `frecu-worker-play@frecu-516818.iam.gserviceaccount.com`, la cuenta con que Pub/Sub firma los [avisos de Google Play](#avisos-de-las-tiendas). Sin ella, `/store/google/notifications` responde 503.
 - `REQUIRE_HOST_ACCOUNT`: `"1"` para exigir cuenta al abrir por internet.
 - `REQUIRE_SIGNIN_NONCE` (opcional): `"1"` para rechazar tokens de Google y Apple sin `nonce` (ver [Nonce](#nonce)).
 
@@ -169,7 +170,6 @@ Secretos (`npx wrangler secret put …` desde `cloud/`):
 - `APPLE_SIGNIN_KEY_ID`, `APPLE_SIGNIN_PRIVATE_KEY`: clave «Sign in with Apple» (.p8) para canjear y revocar tokens.
 - `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`: clave de compras dentro de la app (App Store Connect › Usuarios y acceso › Integraciones).
 - `GOOGLE_PLAY_SERVICE_ACCOUNT`: JSON de la cuenta de servicio con acceso a la API de Google Play Developer.
-- `PLAY_RTDN_TOKEN`: secreto aleatorio (32 bytes en base64url) que va en la URL push de Pub/Sub de [Avisos de las tiendas](#avisos-de-las-tiendas). Sin él, `/store/google/notifications` responde 503.
 
 Base de datos: `npx wrangler d1 create frecu-accounts`, copiar el `database_id` en `wrangler.toml` y aplicar `npx wrangler d1 migrations apply frecu-accounts --remote` (incluye `0002_sessions_purchases.sql`: `session_epoch`, `email_disabled` y `purchases.environment`, y `0003_purchases_lookup.sql`: índice para los avisos de las tiendas; aplicarlas **antes** de desplegar el Worker que las usa). Staging usa su propia base, `frecu-accounts-staging` (lo mismo con `--env staging`).
 
