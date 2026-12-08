@@ -54,6 +54,8 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-store small { color: var(--signal-fg); }
 .lp-store b { font: 680 18px/1 var(--f-ui); font-stretch: 112%; letter-spacing: -.01em; }
 .lp-store svg { color: var(--tx-2); width: 24px; height: 24px; }
+a.lp-store { transition: background .2s var(--e-inout), box-shadow .2s var(--e-inout); }
+a.lp-store:hover { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-3), inset 0 1px 0 var(--spec); }
 .lp-join { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .lp-join > span { color: var(--tx-3); font: 400 14px/1.4 var(--f-ui); }
 .lp-meta { margin-top: 40px; display: flex; gap: 0; border-top: 1px solid var(--line-1); }
@@ -145,6 +147,8 @@ main { padding: 0; min-width: 0; overflow-x: clip; }
 .lp-end > :not(canvas) { position: relative; }
 .lp-end h2 { font: 780 84px/.95 var(--f-ui); font-stretch: 125%; letter-spacing: -.04em; text-wrap: balance; max-width: 900px; }
 .lp-end p { color: var(--tx-2); font: 400 18px/1.55 var(--f-ui); max-width: 480px; }
+.lp-end p a { color: var(--tx-1); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.lp-end p a:hover { text-decoration-color: currentColor; }
 
 /* Pie */
 .lp-foot { border-top: 1px solid var(--line-1); }
