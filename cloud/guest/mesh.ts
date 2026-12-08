@@ -7,33 +7,24 @@
  * Sin DOM: recibe la fábrica de conexiones, el micrófono y el reloj.
  */
 
-import { currentDebugEnv, isDebugEnvironment, type DebugEnv } from "./diag";
+import type { IceServer } from "./ice";
+import { tuneOpus } from "./opus";
 import type { IceMessage, SdpMessage } from "./protocol";
 import { systemClock, type Clock } from "./session";
 
-/** STUN de Cloudflare: lo que queda si TURN no responde. */
-export const CLOUDFLARE_STUN = "stun:stun.cloudflare.com:3478";
-/** Espera máxima a TURN. */
-export const TURN_TIMEOUT_MS = 5_000;
-/**
- * `relay=1` en el fragmento (`#4827&relay=1`, `#c=…&relay=1`) o en la consulta
- * (`?relay=1`): solo para pruebas de consumo. Cualquier otro valor, o su
- * ausencia, no la activa.
- */
-export function relayRequested(hash: string, search: string): boolean {
-  const has = (raw: string, lead: string): boolean => new URLSearchParams(raw.startsWith(lead) ? raw.slice(1) : raw).get("relay") === "1";
-  return has(hash, "#") || has(search, "?");
-}
-
-/** `relay=1` solo se permite cuando el entorno de depuración está habilitado explícitamente. */
-export function relayAllowed(hash: string, search: string, env: DebugEnv = currentDebugEnv()): boolean {
-  return isDebugEnvironment(env) && relayRequested(hash, search);
-}
-
-/** La configuración de un par; con [on], solo candidatos del relé TURN. Sin [on], la misma. */
-export function withRelay<T extends object>(config: T, on: boolean): T & { iceTransportPolicy?: "relay" } {
-  return on ? { ...config, iceTransportPolicy: "relay" } : config;
-}
+export {
+  CLOUDFLARE_STUN,
+  fetchIceServers,
+  LazyIceServers,
+  relayAllowed,
+  relayRequested,
+  TURN_REFRESH_MS,
+  TURN_RETRY_MS,
+  TURN_TIMEOUT_MS,
+  withRelay,
+} from "./ice";
+export type { IceServer } from "./ice";
+export { tuneOpus, tuneOpusWith } from "./opus";
 
 /** Un enlace que no conecta en este tiempo queda desconectado. */
 export const LINK_TIMEOUT_MS = 15_000;
@@ -71,12 +62,6 @@ export class BoundedSignalQueue {
   clear(): void {
     this.perPeer.clear();
   }
-}
-
-export interface IceServer {
-  urls: string | string[];
-  username?: string;
-  credential?: string;
 }
 
 export interface SessionDescription {
@@ -383,227 +368,4 @@ function candidateOf(m: IceMessage): IceCandidateInit {
 
 function tuned(d: Description, type: SessionDescription["type"]): SessionDescription {
   return { type, sdp: tuneOpus(d.sdp ?? "") };
-}
-
-/* ---------- Opus a 48 kbps, como `tuneOpus` de opus_sdp.dart ---------- */
-
-const OPUS_VOICE: Record<string, string> = {
-  maxaveragebitrate: "48000",
-  maxplaybackrate: "48000",
-  useinbandfec: "1",
-  stereo: "0",
-};
-
-const OPUS_RTPMAP = /^a=rtpmap:(\d+) opus\/48000/i;
-
-/** [sdp] con los parámetros de voz en el `a=fmtp` de cada Opus (ver [tuneOpusWith]). */
-export function tuneOpus(sdp: string): string {
-  return tuneOpusWith(sdp, OPUS_VOICE);
-}
-
-/**
- * [sdp] con [params] en el `a=fmtp` de cada Opus: sobrescribe los que ya
- * están en su sitio, conserva los demás, añade los que faltan y, sin
- * `a=fmtp`, lo añade tras su `a=rtpmap`. Respeta el salto de línea, es
- * idempotente y sin Opus devuelve el mismo texto. Las claves de [params]
- * van en minúsculas.
- */
-export function tuneOpusWith(sdp: string, params: Readonly<Record<string, string>>): string {
-  const eol = sdp.includes("\r\n") ? "\r\n" : "\n";
-  const lines = sdp.split(eol);
-  const opus = new Set(lines.map((l) => OPUS_RTPMAP.exec(l)?.[1]).filter((pt): pt is string => !!pt));
-  if (opus.size === 0) return sdp;
-  const withFmtp = new Set(lines.map((l) => fmtpPayload(l, opus)).filter((pt): pt is string => !!pt));
-  const out: string[] = [];
-  for (const line of lines) {
-    const pt = fmtpPayload(line, opus);
-    if (pt) {
-      out.push(`a=fmtp:${pt} ${mergeParams(line.slice(`a=fmtp:${pt} `.length), params)}`);
-      continue;
-    }
-    out.push(line);
-    const rtpmapPt = OPUS_RTPMAP.exec(line)?.[1];
-    if (rtpmapPt && !withFmtp.has(rtpmapPt)) out.push(`a=fmtp:${rtpmapPt} ${mergeParams("", params)}`);
-  }
-  return out.join(eol);
-}
-
-function fmtpPayload(line: string, opus: Set<string>): string | undefined {
-  for (const pt of opus) if (line.startsWith(`a=fmtp:${pt} `)) return pt;
-  return undefined;
-}
-
-function mergeParams(params: string, wanted: Readonly<Record<string, string>>): string {
-  const merged: string[] = [];
-  const seen = new Set<string>();
-  for (const param of params.split(";")) {
-    const trimmed = param.trim();
-    if (!trimmed) continue;
-    const key = trimmed.split("=")[0].trim();
-    const value = wanted[key.toLowerCase()];
-    if (value === undefined) {
-      merged.push(trimmed);
-      continue;
-    }
-    seen.add(key.toLowerCase());
-    merged.push(`${key}=${value}`);
-  }
-  for (const [key, value] of Object.entries(wanted)) if (!seen.has(key)) merged.push(`${key}=${value}`);
-  return merged.join(";");
-}
-
-/* ---------- TURN ---------- */
-
-type FetchLike = (url: string, init: { method: string }) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
-
-/**
- * Los servidores ICE de `POST /rooms/<id>/turn` (STUN y TURN de Cloudflare).
- * Si no responde bien en 5 s, queda el STUN de Cloudflare, como la app.
- */
-export async function fetchIceServers(
-  fetchFn: FetchLike,
-  roomId: string,
-  clock: Clock = systemClock,
-): Promise<IceServer[]> {
-  const fallback: IceServer[] = [{ urls: [CLOUDFLARE_STUN] }];
-  let timer: unknown;
-  const timeout = new Promise<null>((resolve) => {
-    timer = clock.setTimeout(() => resolve(null), TURN_TIMEOUT_MS);
-  });
-  const request = (async () => {
-    const res = await fetchFn(`/rooms/${roomId}/turn`, { method: "POST" });
-    return res.ok ? iceServersOf(await res.json()) : null;
-  })().catch(() => null);
-  const servers = await Promise.race([request, timeout]);
-  clock.clearTimeout(timer);
-  return servers ?? fallback;
-}
-
-function iceServersOf(body: unknown): IceServer[] | null {
-  const list = (body as { iceServers?: unknown } | null)?.iceServers;
-  if (!Array.isArray(list) || list.length === 0) return null;
-  return list.every(isIceServer) ? (list as IceServer[]) : null;
-}
-
-function isIceServer(value: unknown): boolean {
-  const urls = (value as { urls?: unknown } | null)?.urls;
-  return typeof urls === "string" || (Array.isArray(urls) && urls.every((u) => typeof u === "string"));
-}
-
-/** Espera antes de repetir un `POST /turn` que dio 403. */
-export const TURN_RETRY_MS = 1_000;
-/** Cada cuánto se renuevan las credenciales TURN (10 min: vencen a los 15, `TURN_TTL_SECONDS = 900`). */
-export const TURN_REFRESH_MS = 600_000;
-
-type TurnFetch = (
-  url: string,
-  init: { method: string },
-) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
-
-function carriesTurn(servers: IceServer[]): boolean {
-  return servers.some((s) => {
-    const urls = Array.isArray(s.urls) ? s.urls : [s.urls];
-    return urls.some((u) => u.startsWith("turn:") || u.startsWith("turns:"));
-  });
-}
-
-/**
- * Los servidores ICE del invitado. El Worker solo da TURN a una IP con socket
- * abierto en la sala, así que se piden al recibir el `welcome` ([start]); la
- * promesa [servers] existe desde antes para la malla y el audio compartido.
- * Un 403 (el socket aún no cuenta) se repite una vez tras [TURN_RETRY_MS].
- * Renueva automáticamente cada [TURN_REFRESH_MS] y bajo demanda en [refresh].
- */
-export class LazyIceServers {
-  readonly servers: Promise<IceServer[]>;
-  private resolve!: (servers: IceServer[]) => void;
-  private started = false;
-  private stopped = false;
-  private current: IceServer[] | null = null;
-  private refreshTimer: unknown = null;
-  private retryTimer: unknown = null;
-
-  constructor(
-    private readonly roomId: string,
-    private readonly fetchFn: TurnFetch,
-    private readonly clock: Clock = systemClock,
-    private readonly onRefresh?: (servers: IceServer[]) => void,
-  ) {
-    this.servers = new Promise((resolve) => (this.resolve = resolve));
-  }
-
-  start(): void {
-    if (this.started || this.stopped) return;
-    this.started = true;
-    void this.fetch().then((servers) => {
-      this.current = servers;
-      this.resolve(servers);
-      if (!this.stopped) this.scheduleRefresh();
-    });
-  }
-
-  /** Devuelve las credenciales más recientes si ya existen, o la promesa inicial. */
-  latest(): Promise<IceServer[]> {
-    return this.current ? Promise.resolve(this.current) : this.servers;
-  }
-
-  /** Pide credenciales nuevas (cada 10 min o tras `rejoined`); ignora respuestas sin TURN. */
-  async refresh(): Promise<IceServer[] | null> {
-    if (this.stopped) return null;
-    if (!this.started) {
-      this.start();
-      return this.servers;
-    }
-    this.clearRefreshTimer();
-    const servers = await this.fetch();
-    if (this.stopped) return null;
-    if (carriesTurn(servers)) {
-      this.current = servers;
-      this.onRefresh?.(servers);
-    }
-    this.scheduleRefresh();
-    return this.current;
-  }
-
-  /** Cancela temporizadores pendientes al salir de la frecu. */
-  stop(): void {
-    this.stopped = true;
-    this.clearRefreshTimer();
-    if (this.retryTimer !== null) {
-      this.clock.clearTimeout(this.retryTimer);
-      this.retryTimer = null;
-    }
-  }
-
-  private fetch(): Promise<IceServer[]> {
-    return fetchIceServers((url, init) => this.retryForbidden(url, init), this.roomId, this.clock);
-  }
-
-  private scheduleRefresh(): void {
-    this.clearRefreshTimer();
-    this.refreshTimer = this.clock.setTimeout(() => {
-      this.refreshTimer = null;
-      void this.refresh();
-    }, TURN_REFRESH_MS);
-  }
-
-  private clearRefreshTimer(): void {
-    if (this.refreshTimer !== null) {
-      this.clock.clearTimeout(this.refreshTimer);
-      this.refreshTimer = null;
-    }
-  }
-
-  private async retryForbidden(url: string, init: { method: string }) {
-    const first = await this.fetchFn(url, init);
-    if (first.status !== 403 || this.stopped) return first;
-    await new Promise<void>((resolve) => {
-      this.retryTimer = this.clock.setTimeout(() => {
-        this.retryTimer = null;
-        resolve();
-      }, TURN_RETRY_MS);
-    });
-    if (this.stopped) return first;
-    return this.fetchFn(url, init);
-  }
 }
