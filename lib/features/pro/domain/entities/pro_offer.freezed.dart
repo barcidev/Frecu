@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pro_offer.dart';
@@ -9,6 +9,7 @@ part of 'pro_offer.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ProOfferCopyWith<ProOffer> get copyWith => _$ProOfferCopyWithImpl<ProOffer>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProOffer&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.price, price) || other.price == price));
+  final _this = this as ProOffer;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProOffer&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.price, _this.price) || other.price == _this.price));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,price);
+int get hashCode {
+  final _this = this as ProOffer;
+  return Object.hash(runtimeType,_this.plan,_this.price);
+}
 
 @override
 String toString() {
-  return 'ProOffer(plan: $plan, price: $price)';
+  final _this = this as ProOffer;
+  return 'ProOffer(plan: ${_this.plan}, price: ${_this.price})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ProOfferCopyWithImpl<$Res>
 /// Create a copy of ProOffer
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? price = null,}) {
-  return _then(_self.copyWith(
+  return _then(ProOffer(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as ProPlan,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as String,
@@ -223,16 +229,18 @@ _$ProOfferCopyWith<_ProOffer> get copyWith => __$ProOfferCopyWithImpl<_ProOffer>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProOffer&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.price, price) || other.price == price));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProOffer&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.price, price) || other.price == price));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,price);
+int get hashCode {
+    return Object.hash(runtimeType,plan,price);
+}
 
 @override
 String toString() {
-  return 'ProOffer(plan: $plan, price: $price)';
+    return 'ProOffer(plan: $plan, price: $price)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'room.dart';
@@ -9,6 +9,7 @@ part of 'room.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -45,16 +46,21 @@ $RoomCopyWith<Room> get copyWith => _$RoomCopyWithImpl<Room>(this as Room, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Room&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.note, note) || other.note == note)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.tlsPin, tlsPin) || other.tlsPin == tlsPin)&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.hosting, hosting) || other.hosting == hosting)&&(identical(other.hostOwnsNetwork, hostOwnsNetwork) || other.hostOwnsNetwork == hostOwnsNetwork)&&(identical(other.inherited, inherited) || other.inherited == inherited));
+  final _this = this as Room;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Room&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.hostAddress, _this.hostAddress) || other.hostAddress == _this.hostAddress)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.accessCode, _this.accessCode) || other.accessCode == _this.accessCode)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.maxParticipants, _this.maxParticipants) || other.maxParticipants == _this.maxParticipants)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.wifi, _this.wifi) || other.wifi == _this.wifi)&&(identical(other.internetId, _this.internetId) || other.internetId == _this.internetId)&&(identical(other.tlsPin, _this.tlsPin) || other.tlsPin == _this.tlsPin)&&(identical(other.alias, _this.alias) || other.alias == _this.alias)&&(identical(other.hosting, _this.hosting) || other.hosting == _this.hosting)&&(identical(other.hostOwnsNetwork, _this.hostOwnsNetwork) || other.hostOwnsNetwork == _this.hostOwnsNetwork)&&(identical(other.inherited, _this.inherited) || other.inherited == _this.inherited));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,hostAddress,port,accessCode,createdAt,maxParticipants,note,wifi,internetId,tlsPin,alias,hosting,hostOwnsNetwork,inherited);
+int get hashCode {
+  final _this = this as Room;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.hostAddress,_this.port,_this.accessCode,_this.createdAt,_this.maxParticipants,_this.note,_this.wifi,_this.internetId,_this.tlsPin,_this.alias,_this.hosting,_this.hostOwnsNetwork,_this.inherited);
+}
 
 @override
 String toString() {
-  return 'Room(id: $id, name: $name, hostAddress: $hostAddress, port: $port, accessCode: $accessCode, createdAt: $createdAt, maxParticipants: $maxParticipants, note: $note, wifi: $wifi, internetId: $internetId, tlsPin: $tlsPin, alias: $alias, hosting: $hosting, hostOwnsNetwork: $hostOwnsNetwork, inherited: $inherited)';
+  final _this = this as Room;
+  return 'Room(id: ${_this.id}, name: ${_this.name}, hostAddress: ${_this.hostAddress}, port: ${_this.port}, accessCode: ${_this.accessCode}, createdAt: ${_this.createdAt}, maxParticipants: ${_this.maxParticipants}, note: ${_this.note}, wifi: ${_this.wifi}, internetId: ${_this.internetId}, tlsPin: ${_this.tlsPin}, alias: ${_this.alias}, hosting: ${_this.hosting}, hostOwnsNetwork: ${_this.hostOwnsNetwork}, inherited: ${_this.inherited})';
 }
 
 
@@ -83,7 +89,7 @@ class _$RoomCopyWithImpl<$Res>
 /// Create a copy of Room
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? hostAddress = null,Object? port = null,Object? accessCode = null,Object? createdAt = null,Object? maxParticipants = null,Object? note = freezed,Object? wifi = freezed,Object? internetId = freezed,Object? tlsPin = freezed,Object? alias = freezed,Object? hosting = null,Object? hostOwnsNetwork = null,Object? inherited = null,}) {
-  return _then(_self.copyWith(
+  return _then(Room(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,hostAddress: null == hostAddress ? _self.hostAddress : hostAddress // ignore: cast_nullable_to_non_nullable
@@ -307,16 +313,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Room&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.note, note) || other.note == note)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.tlsPin, tlsPin) || other.tlsPin == tlsPin)&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.hosting, hosting) || other.hosting == hosting)&&(identical(other.hostOwnsNetwork, hostOwnsNetwork) || other.hostOwnsNetwork == hostOwnsNetwork)&&(identical(other.inherited, inherited) || other.inherited == inherited));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Room&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.note, note) || other.note == note)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.tlsPin, tlsPin) || other.tlsPin == tlsPin)&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.hosting, hosting) || other.hosting == hosting)&&(identical(other.hostOwnsNetwork, hostOwnsNetwork) || other.hostOwnsNetwork == hostOwnsNetwork)&&(identical(other.inherited, inherited) || other.inherited == inherited));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,hostAddress,port,accessCode,createdAt,maxParticipants,note,wifi,internetId,tlsPin,alias,hosting,hostOwnsNetwork,inherited);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,hostAddress,port,accessCode,createdAt,maxParticipants,note,wifi,internetId,tlsPin,alias,hosting,hostOwnsNetwork,inherited);
+}
 
 @override
 String toString() {
-  return 'Room(id: $id, name: $name, hostAddress: $hostAddress, port: $port, accessCode: $accessCode, createdAt: $createdAt, maxParticipants: $maxParticipants, note: $note, wifi: $wifi, internetId: $internetId, tlsPin: $tlsPin, alias: $alias, hosting: $hosting, hostOwnsNetwork: $hostOwnsNetwork, inherited: $inherited)';
+    return 'Room(id: $id, name: $name, hostAddress: $hostAddress, port: $port, accessCode: $accessCode, createdAt: $createdAt, maxParticipants: $maxParticipants, note: $note, wifi: $wifi, internetId: $internetId, tlsPin: $tlsPin, alias: $alias, hosting: $hosting, hostOwnsNetwork: $hostOwnsNetwork, inherited: $inherited)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'account_provider.dart';
@@ -9,6 +9,7 @@ part of 'account_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -31,16 +32,21 @@ $AccountStateCopyWith<AccountState> get copyWith => _$AccountStateCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountState&&(identical(other.account, account) || other.account == account)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.signingIn, signingIn) || other.signingIn == signingIn)&&(identical(other.deleting, deleting) || other.deleting == deleting)&&(identical(other.takenBy, takenBy) || other.takenBy == takenBy));
+  final _this = this as AccountState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountState&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.loaded, _this.loaded) || other.loaded == _this.loaded)&&(identical(other.signingIn, _this.signingIn) || other.signingIn == _this.signingIn)&&(identical(other.deleting, _this.deleting) || other.deleting == _this.deleting)&&(identical(other.takenBy, _this.takenBy) || other.takenBy == _this.takenBy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,account,loaded,signingIn,deleting,takenBy);
+int get hashCode {
+  final _this = this as AccountState;
+  return Object.hash(runtimeType,_this.account,_this.loaded,_this.signingIn,_this.deleting,_this.takenBy);
+}
 
 @override
 String toString() {
-  return 'AccountState(account: $account, loaded: $loaded, signingIn: $signingIn, deleting: $deleting, takenBy: $takenBy)';
+  final _this = this as AccountState;
+  return 'AccountState(account: ${_this.account}, loaded: ${_this.loaded}, signingIn: ${_this.signingIn}, deleting: ${_this.deleting}, takenBy: ${_this.takenBy})';
 }
 
 
@@ -69,7 +75,7 @@ class _$AccountStateCopyWithImpl<$Res>
 /// Create a copy of AccountState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? account = freezed,Object? loaded = null,Object? signingIn = freezed,Object? deleting = null,Object? takenBy = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AccountState(
 account: freezed == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
 as Account?,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
 as bool,signingIn: freezed == signingIn ? _self.signingIn : signingIn // ignore: cast_nullable_to_non_nullable
@@ -253,16 +259,18 @@ _$AccountStateCopyWith<_AccountState> get copyWith => __$AccountStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountState&&(identical(other.account, account) || other.account == account)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.signingIn, signingIn) || other.signingIn == signingIn)&&(identical(other.deleting, deleting) || other.deleting == deleting)&&(identical(other.takenBy, takenBy) || other.takenBy == takenBy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountState&&(identical(other.account, account) || other.account == account)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.signingIn, signingIn) || other.signingIn == signingIn)&&(identical(other.deleting, deleting) || other.deleting == deleting)&&(identical(other.takenBy, takenBy) || other.takenBy == takenBy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,account,loaded,signingIn,deleting,takenBy);
+int get hashCode {
+    return Object.hash(runtimeType,account,loaded,signingIn,deleting,takenBy);
+}
 
 @override
 String toString() {
-  return 'AccountState(account: $account, loaded: $loaded, signingIn: $signingIn, deleting: $deleting, takenBy: $takenBy)';
+    return 'AccountState(account: $account, loaded: $loaded, signingIn: $signingIn, deleting: $deleting, takenBy: $takenBy)';
 }
 
 

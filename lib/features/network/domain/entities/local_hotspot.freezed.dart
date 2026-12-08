@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'local_hotspot.dart';
@@ -9,6 +9,7 @@ part of 'local_hotspot.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $LocalHotspotCopyWith<LocalHotspot> get copyWith => _$LocalHotspotCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspot&&(identical(other.credentials, credentials) || other.credentials == credentials)&&(identical(other.interfaceName, interfaceName) || other.interfaceName == interfaceName)&&(identical(other.address, address) || other.address == address));
+  final _this = this as LocalHotspot;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspot&&(identical(other.credentials, _this.credentials) || other.credentials == _this.credentials)&&(identical(other.interfaceName, _this.interfaceName) || other.interfaceName == _this.interfaceName)&&(identical(other.address, _this.address) || other.address == _this.address));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,credentials,interfaceName,address);
+int get hashCode {
+  final _this = this as LocalHotspot;
+  return Object.hash(runtimeType,_this.credentials,_this.interfaceName,_this.address);
+}
 
 @override
 String toString() {
-  return 'LocalHotspot(credentials: $credentials, interfaceName: $interfaceName, address: $address)';
+  final _this = this as LocalHotspot;
+  return 'LocalHotspot(credentials: ${_this.credentials}, interfaceName: ${_this.interfaceName}, address: ${_this.address})';
 }
 
 
@@ -63,7 +69,7 @@ class _$LocalHotspotCopyWithImpl<$Res>
 /// Create a copy of LocalHotspot
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? credentials = null,Object? interfaceName = freezed,Object? address = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(LocalHotspot(
 credentials: null == credentials ? _self.credentials : credentials // ignore: cast_nullable_to_non_nullable
 as WifiCredentials,interfaceName: freezed == interfaceName ? _self.interfaceName : interfaceName // ignore: cast_nullable_to_non_nullable
 as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
@@ -228,16 +234,18 @@ _$LocalHotspotCopyWith<_LocalHotspot> get copyWith => __$LocalHotspotCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocalHotspot&&(identical(other.credentials, credentials) || other.credentials == credentials)&&(identical(other.interfaceName, interfaceName) || other.interfaceName == interfaceName)&&(identical(other.address, address) || other.address == address));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LocalHotspot&&(identical(other.credentials, credentials) || other.credentials == credentials)&&(identical(other.interfaceName, interfaceName) || other.interfaceName == interfaceName)&&(identical(other.address, address) || other.address == address));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,credentials,interfaceName,address);
+int get hashCode {
+    return Object.hash(runtimeType,credentials,interfaceName,address);
+}
 
 @override
 String toString() {
-  return 'LocalHotspot(credentials: $credentials, interfaceName: $interfaceName, address: $address)';
+    return 'LocalHotspot(credentials: $credentials, interfaceName: $interfaceName, address: $address)';
 }
 
 

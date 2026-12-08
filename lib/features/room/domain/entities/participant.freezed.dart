@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'participant.dart';
@@ -9,6 +9,7 @@ part of 'participant.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -38,16 +39,21 @@ $ParticipantCopyWith<Participant> get copyWith => _$ParticipantCopyWithImpl<Part
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Participant&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isSpeaking, isSpeaking) || other.isSpeaking == isSpeaking)&&(identical(other.isMuted, isMuted) || other.isMuted == isMuted)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.remote, remote) || other.remote == remote)&&(identical(other.ownsNetwork, ownsNetwork) || other.ownsNetwork == ownsNetwork)&&(identical(other.web, web) || other.web == web)&&(identical(other.linkQuality, linkQuality) || other.linkQuality == linkQuality));
+  final _this = this as Participant;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Participant&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.isHost, _this.isHost) || other.isHost == _this.isHost)&&(identical(other.isSpeaking, _this.isSpeaking) || other.isSpeaking == _this.isSpeaking)&&(identical(other.isMuted, _this.isMuted) || other.isMuted == _this.isMuted)&&(identical(other.connectionState, _this.connectionState) || other.connectionState == _this.connectionState)&&(identical(other.remote, _this.remote) || other.remote == _this.remote)&&(identical(other.ownsNetwork, _this.ownsNetwork) || other.ownsNetwork == _this.ownsNetwork)&&(identical(other.web, _this.web) || other.web == _this.web)&&(identical(other.linkQuality, _this.linkQuality) || other.linkQuality == _this.linkQuality));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,isHost,isSpeaking,isMuted,connectionState,remote,ownsNetwork,web,linkQuality);
+int get hashCode {
+  final _this = this as Participant;
+  return Object.hash(runtimeType,_this.id,_this.displayName,_this.isHost,_this.isSpeaking,_this.isMuted,_this.connectionState,_this.remote,_this.ownsNetwork,_this.web,_this.linkQuality);
+}
 
 @override
 String toString() {
-  return 'Participant(id: $id, displayName: $displayName, isHost: $isHost, isSpeaking: $isSpeaking, isMuted: $isMuted, connectionState: $connectionState, remote: $remote, ownsNetwork: $ownsNetwork, web: $web, linkQuality: $linkQuality)';
+  final _this = this as Participant;
+  return 'Participant(id: ${_this.id}, displayName: ${_this.displayName}, isHost: ${_this.isHost}, isSpeaking: ${_this.isSpeaking}, isMuted: ${_this.isMuted}, connectionState: ${_this.connectionState}, remote: ${_this.remote}, ownsNetwork: ${_this.ownsNetwork}, web: ${_this.web}, linkQuality: ${_this.linkQuality})';
 }
 
 
@@ -76,7 +82,7 @@ class _$ParticipantCopyWithImpl<$Res>
 /// Create a copy of Participant
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? isHost = null,Object? isSpeaking = null,Object? isMuted = null,Object? connectionState = null,Object? remote = null,Object? ownsNetwork = null,Object? web = null,Object? linkQuality = null,}) {
-  return _then(_self.copyWith(
+  return _then(Participant(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
@@ -259,16 +265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Participant&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isSpeaking, isSpeaking) || other.isSpeaking == isSpeaking)&&(identical(other.isMuted, isMuted) || other.isMuted == isMuted)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.remote, remote) || other.remote == remote)&&(identical(other.ownsNetwork, ownsNetwork) || other.ownsNetwork == ownsNetwork)&&(identical(other.web, web) || other.web == web)&&(identical(other.linkQuality, linkQuality) || other.linkQuality == linkQuality));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Participant&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isSpeaking, isSpeaking) || other.isSpeaking == isSpeaking)&&(identical(other.isMuted, isMuted) || other.isMuted == isMuted)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.remote, remote) || other.remote == remote)&&(identical(other.ownsNetwork, ownsNetwork) || other.ownsNetwork == ownsNetwork)&&(identical(other.web, web) || other.web == web)&&(identical(other.linkQuality, linkQuality) || other.linkQuality == linkQuality));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,isHost,isSpeaking,isMuted,connectionState,remote,ownsNetwork,web,linkQuality);
+int get hashCode {
+    return Object.hash(runtimeType,id,displayName,isHost,isSpeaking,isMuted,connectionState,remote,ownsNetwork,web,linkQuality);
+}
 
 @override
 String toString() {
-  return 'Participant(id: $id, displayName: $displayName, isHost: $isHost, isSpeaking: $isSpeaking, isMuted: $isMuted, connectionState: $connectionState, remote: $remote, ownsNetwork: $ownsNetwork, web: $web, linkQuality: $linkQuality)';
+    return 'Participant(id: $id, displayName: $displayName, isHost: $isHost, isSpeaking: $isSpeaking, isMuted: $isMuted, connectionState: $connectionState, remote: $remote, ownsNetwork: $ownsNetwork, web: $web, linkQuality: $linkQuality)';
 }
 
 

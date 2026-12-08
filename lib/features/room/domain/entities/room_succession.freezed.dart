@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'room_succession.dart';
@@ -9,6 +9,7 @@ part of 'room_succession.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -40,16 +41,21 @@ $RoomSuccessionCopyWith<RoomSuccession> get copyWith => _$RoomSuccessionCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomSuccession&&(identical(other.term, term) || other.term == term)&&(identical(other.handover, handover) || other.handover == handover)&&(identical(other.name, name) || other.name == name)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&const DeepCollectionEquality().equals(other.members, members)&&(identical(other.note, note) || other.note == note)&&(identical(other.reach, reach) || other.reach == reach)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.hostSecret, hostSecret) || other.hostSecret == hostSecret));
+  final _this = this as RoomSuccession;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomSuccession&&(identical(other.term, _this.term) || other.term == _this.term)&&(identical(other.handover, _this.handover) || other.handover == _this.handover)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.accessCode, _this.accessCode) || other.accessCode == _this.accessCode)&&const DeepCollectionEquality().equals(other.members, _this.members)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.reach, _this.reach) || other.reach == _this.reach)&&(identical(other.internetId, _this.internetId) || other.internetId == _this.internetId)&&(identical(other.hostSecret, _this.hostSecret) || other.hostSecret == _this.hostSecret));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,term,handover,name,accessCode,const DeepCollectionEquality().hash(members),note,reach,internetId,hostSecret);
+int get hashCode {
+  final _this = this as RoomSuccession;
+  return Object.hash(runtimeType,_this.term,_this.handover,_this.name,_this.accessCode,const DeepCollectionEquality().hash(_this.members),_this.note,_this.reach,_this.internetId,_this.hostSecret);
+}
 
 @override
 String toString() {
-  return 'RoomSuccession(term: $term, handover: $handover, name: $name, accessCode: $accessCode, members: $members, note: $note, reach: $reach, internetId: $internetId, hostSecret: $hostSecret)';
+  final _this = this as RoomSuccession;
+  return 'RoomSuccession(term: ${_this.term}, handover: ${_this.handover}, name: ${_this.name}, accessCode: ${_this.accessCode}, members: ${_this.members}, note: ${_this.note}, reach: ${_this.reach}, internetId: ${_this.internetId}, hostSecret: ${_this.hostSecret})';
 }
 
 
@@ -78,7 +84,7 @@ class _$RoomSuccessionCopyWithImpl<$Res>
 /// Create a copy of RoomSuccession
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? term = null,Object? handover = null,Object? name = null,Object? accessCode = null,Object? members = null,Object? note = freezed,Object? reach = null,Object? internetId = freezed,Object? hostSecret = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RoomSuccession(
 term: null == term ? _self.term : term // ignore: cast_nullable_to_non_nullable
 as int,handover: null == handover ? _self.handover : handover // ignore: cast_nullable_to_non_nullable
 as bool,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -273,16 +279,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomSuccession&&(identical(other.term, term) || other.term == term)&&(identical(other.handover, handover) || other.handover == handover)&&(identical(other.name, name) || other.name == name)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&const DeepCollectionEquality().equals(other.members, members)&&(identical(other.note, note) || other.note == note)&&(identical(other.reach, reach) || other.reach == reach)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.hostSecret, hostSecret) || other.hostSecret == hostSecret));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomSuccession&&(identical(other.term, term) || other.term == term)&&(identical(other.handover, handover) || other.handover == handover)&&(identical(other.name, name) || other.name == name)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&const DeepCollectionEquality().equals(other.members, members)&&(identical(other.note, note) || other.note == note)&&(identical(other.reach, reach) || other.reach == reach)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.hostSecret, hostSecret) || other.hostSecret == hostSecret));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,term,handover,name,accessCode,const DeepCollectionEquality().hash(members),note,reach,internetId,hostSecret);
+int get hashCode {
+    return Object.hash(runtimeType,term,handover,name,accessCode,const DeepCollectionEquality().hash(members),note,reach,internetId,hostSecret);
+}
 
 @override
 String toString() {
-  return 'RoomSuccession(term: $term, handover: $handover, name: $name, accessCode: $accessCode, members: $members, note: $note, reach: $reach, internetId: $internetId, hostSecret: $hostSecret)';
+    return 'RoomSuccession(term: $term, handover: $handover, name: $name, accessCode: $accessCode, members: $members, note: $note, reach: $reach, internetId: $internetId, hostSecret: $hostSecret)';
 }
 
 
@@ -362,16 +370,21 @@ $RoomMemberCopyWith<RoomMember> get copyWith => _$RoomMemberCopyWithImpl<RoomMem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address)&&(identical(other.pin, pin) || other.pin == pin));
+  final _this = this as RoomMember;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomMember&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.joinedAt, _this.joinedAt) || other.joinedAt == _this.joinedAt)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.pin, _this.pin) || other.pin == _this.pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address,pin);
+int get hashCode {
+  final _this = this as RoomMember;
+  return Object.hash(runtimeType,_this.id,_this.displayName,_this.joinedAt,_this.address,_this.pin);
+}
 
 @override
 String toString() {
-  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address, pin: $pin)';
+  final _this = this as RoomMember;
+  return 'RoomMember(id: ${_this.id}, displayName: ${_this.displayName}, joinedAt: ${_this.joinedAt}, address: ${_this.address}, pin: ${_this.pin})';
 }
 
 
@@ -400,7 +413,7 @@ class _$RoomMemberCopyWithImpl<$Res>
 /// Create a copy of RoomMember
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = null,Object? joinedAt = null,Object? address = freezed,Object? pin = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RoomMember(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,joinedAt: null == joinedAt ? _self.joinedAt : joinedAt // ignore: cast_nullable_to_non_nullable
@@ -568,16 +581,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address)&&(identical(other.pin, pin) || other.pin == pin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomMember&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.joinedAt, joinedAt) || other.joinedAt == joinedAt)&&(identical(other.address, address) || other.address == address)&&(identical(other.pin, pin) || other.pin == pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,joinedAt,address,pin);
+int get hashCode {
+    return Object.hash(runtimeType,id,displayName,joinedAt,address,pin);
+}
 
 @override
 String toString() {
-  return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address, pin: $pin)';
+    return 'RoomMember(id: $id, displayName: $displayName, joinedAt: $joinedAt, address: $address, pin: $pin)';
 }
 
 

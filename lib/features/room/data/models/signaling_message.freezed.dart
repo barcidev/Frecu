@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'signaling_message.dart';
@@ -9,6 +9,7 @@ part of 'signaling_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 SignalingMessage _$SignalingMessageFromJson(
@@ -135,16 +136,21 @@ $SignalingMessageCopyWith<SignalingMessage> get copyWith => _$SignalingMessageCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingMessage&&(identical(other.type, type) || other.type == type));
+  final _this = this as SignalingMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingMessage&&(identical(other.type, _this.type) || other.type == _this.type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type);
+int get hashCode {
+  final _this = this as SignalingMessage;
+  return Object.hash(runtimeType,_this.type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage(type: $type)';
+  final _this = this as SignalingMessage;
+  return 'SignalingMessage(type: ${_this.type})';
 }
 
 
@@ -468,16 +474,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingJoinMessage&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.term, term) || other.term == term)&&(identical(other.client, client) || other.client == client)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingJoinMessage&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.term, term) || other.term == term)&&(identical(other.client, client) || other.client == client)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,displayName,accessCode,protocolVersion,peerId,term,client,sessionToken,pin,type);
+int get hashCode {
+    return Object.hash(runtimeType,displayName,accessCode,protocolVersion,peerId,term,client,sessionToken,pin,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.join(displayName: $displayName, accessCode: $accessCode, protocolVersion: $protocolVersion, peerId: $peerId, term: $term, client: $client, sessionToken: $sessionToken, pin: $pin, type: $type)';
+    return 'SignalingMessage.join(displayName: $displayName, accessCode: $accessCode, protocolVersion: $protocolVersion, peerId: $peerId, term: $term, client: $client, sessionToken: $sessionToken, pin: $pin, type: $type)';
 }
 
 
@@ -550,16 +558,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingWelcomeMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.note, note) || other.note == note)&&(identical(other.roomName, roomName) || other.roomName == roomName)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingWelcomeMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.note, note) || other.note == note)&&(identical(other.roomName, roomName) || other.roomName == roomName)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,const DeepCollectionEquality().hash(participants),note,roomName,sessionToken,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,const DeepCollectionEquality().hash(participants),note,roomName,sessionToken,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.welcome(peerId: $peerId, participants: $participants, note: $note, roomName: $roomName, sessionToken: $sessionToken, type: $type)';
+    return 'SignalingMessage.welcome(peerId: $peerId, participants: $participants, note: $note, roomName: $roomName, sessionToken: $sessionToken, type: $type)';
 }
 
 
@@ -637,16 +647,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRejectedMessage&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRejectedMessage&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,reason,type);
+int get hashCode {
+    return Object.hash(runtimeType,reason,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.rejected(reason: $reason, type: $type)';
+    return 'SignalingMessage.rejected(reason: $reason, type: $type)';
 }
 
 
@@ -708,16 +720,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPeerJoinedMessage&&(identical(other.participant, participant) || other.participant == participant)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPeerJoinedMessage&&(identical(other.participant, participant) || other.participant == participant)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,participant,type);
+int get hashCode {
+    return Object.hash(runtimeType,participant,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.peerJoined(participant: $participant, type: $type)';
+    return 'SignalingMessage.peerJoined(participant: $participant, type: $type)';
 }
 
 
@@ -788,16 +802,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPeerLeftMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPeerLeftMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.peerLeft(peerId: $peerId, type: $type)';
+    return 'SignalingMessage.peerLeft(peerId: $peerId, type: $type)';
 }
 
 
@@ -861,16 +877,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingOfferMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingOfferMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,sdp,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,sdp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.offer(from: $from, to: $to, sdp: $sdp, type: $type)';
+    return 'SignalingMessage.offer(from: $from, to: $to, sdp: $sdp, type: $type)';
 }
 
 
@@ -936,16 +954,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingAnswerMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingAnswerMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,sdp,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,sdp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.answer(from: $from, to: $to, sdp: $sdp, type: $type)';
+    return 'SignalingMessage.answer(from: $from, to: $to, sdp: $sdp, type: $type)';
 }
 
 
@@ -1013,16 +1033,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingIceMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.candidate, candidate) || other.candidate == candidate)&&(identical(other.sdpMid, sdpMid) || other.sdpMid == sdpMid)&&(identical(other.sdpMLineIndex, sdpMLineIndex) || other.sdpMLineIndex == sdpMLineIndex)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingIceMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.candidate, candidate) || other.candidate == candidate)&&(identical(other.sdpMid, sdpMid) || other.sdpMid == sdpMid)&&(identical(other.sdpMLineIndex, sdpMLineIndex) || other.sdpMLineIndex == sdpMLineIndex)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,candidate,sdpMid,sdpMLineIndex,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,candidate,sdpMid,sdpMLineIndex,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.ice(from: $from, to: $to, candidate: $candidate, sdpMid: $sdpMid, sdpMLineIndex: $sdpMLineIndex, type: $type)';
+    return 'SignalingMessage.ice(from: $from, to: $to, candidate: $candidate, sdpMid: $sdpMid, sdpMLineIndex: $sdpMLineIndex, type: $type)';
 }
 
 
@@ -1090,16 +1112,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingTalkStateMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.isSpeaking, isSpeaking) || other.isSpeaking == isSpeaking)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingTalkStateMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.isSpeaking, isSpeaking) || other.isSpeaking == isSpeaking)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,isSpeaking,muted,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,isSpeaking,muted,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.talkState(peerId: $peerId, isSpeaking: $isSpeaking, muted: $muted, type: $type)';
+    return 'SignalingMessage.talkState(peerId: $peerId, isSpeaking: $isSpeaking, muted: $muted, type: $type)';
 }
 
 
@@ -1164,16 +1188,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingQuickMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingQuickMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,kind,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,kind,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.quickMessage(peerId: $peerId, kind: $kind, type: $type)';
+    return 'SignalingMessage.quickMessage(peerId: $peerId, kind: $kind, type: $type)';
 }
 
 
@@ -1239,16 +1265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPositionMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPositionMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lon, lon) || other.lon == lon)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,lat,lon,accuracy,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,lat,lon,accuracy,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.position(peerId: $peerId, lat: $lat, lon: $lon, accuracy: $accuracy, type: $type)';
+    return 'SignalingMessage.position(peerId: $peerId, lat: $lat, lon: $lon, accuracy: $accuracy, type: $type)';
 }
 
 
@@ -1315,16 +1343,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareAudioMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.active, active) || other.active == active)&&(identical(other.left, left) || other.left == left)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareAudioMessage&&(identical(other.peerId, peerId) || other.peerId == peerId)&&(identical(other.active, active) || other.active == active)&&(identical(other.left, left) || other.left == left)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,peerId,active,left,type);
+int get hashCode {
+    return Object.hash(runtimeType,peerId,active,left,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.shareAudio(peerId: $peerId, active: $active, left: $left, type: $type)';
+    return 'SignalingMessage.shareAudio(peerId: $peerId, active: $active, left: $left, type: $type)';
 }
 
 
@@ -1390,16 +1420,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareOfferMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareOfferMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,sdp,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,sdp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.shareOffer(from: $from, to: $to, sdp: $sdp, type: $type)';
+    return 'SignalingMessage.shareOffer(from: $from, to: $to, sdp: $sdp, type: $type)';
 }
 
 
@@ -1465,16 +1497,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareAnswerMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareAnswerMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.sdp, sdp) || other.sdp == sdp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,sdp,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,sdp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.shareAnswer(from: $from, to: $to, sdp: $sdp, type: $type)';
+    return 'SignalingMessage.shareAnswer(from: $from, to: $to, sdp: $sdp, type: $type)';
 }
 
 
@@ -1542,16 +1576,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareIceMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.candidate, candidate) || other.candidate == candidate)&&(identical(other.sdpMid, sdpMid) || other.sdpMid == sdpMid)&&(identical(other.sdpMLineIndex, sdpMLineIndex) || other.sdpMLineIndex == sdpMLineIndex)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingShareIceMessage&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.candidate, candidate) || other.candidate == candidate)&&(identical(other.sdpMid, sdpMid) || other.sdpMid == sdpMid)&&(identical(other.sdpMLineIndex, sdpMLineIndex) || other.sdpMLineIndex == sdpMLineIndex)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,from,to,candidate,sdpMid,sdpMLineIndex,type);
+int get hashCode {
+    return Object.hash(runtimeType,from,to,candidate,sdpMid,sdpMLineIndex,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.shareIce(from: $from, to: $to, candidate: $candidate, sdpMid: $sdpMid, sdpMLineIndex: $sdpMLineIndex, type: $type)';
+    return 'SignalingMessage.shareIce(from: $from, to: $to, candidate: $candidate, sdpMid: $sdpMid, sdpMLineIndex: $sdpMLineIndex, type: $type)';
 }
 
 
@@ -1617,16 +1653,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPingMessage&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPingMessage&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,timestamp,type);
+int get hashCode {
+    return Object.hash(runtimeType,timestamp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.ping(timestamp: $timestamp, type: $type)';
+    return 'SignalingMessage.ping(timestamp: $timestamp, type: $type)';
 }
 
 
@@ -1688,16 +1726,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPongMessage&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingPongMessage&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,timestamp,type);
+int get hashCode {
+    return Object.hash(runtimeType,timestamp,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.pong(timestamp: $timestamp, type: $type)';
+    return 'SignalingMessage.pong(timestamp: $timestamp, type: $type)';
 }
 
 
@@ -1759,16 +1799,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRoomStateMessage&&(identical(other.state, state) || other.state == state)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRoomStateMessage&&(identical(other.state, state) || other.state == state)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,state,type);
+int get hashCode {
+    return Object.hash(runtimeType,state,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.roomState(state: $state, type: $type)';
+    return 'SignalingMessage.roomState(state: $state, type: $type)';
 }
 
 
@@ -1843,16 +1885,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostHandoverMessage&&(identical(other.to, to) || other.to == to)&&(identical(other.term, term) || other.term == term)&&(identical(other.address, address) || other.address == address)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostHandoverMessage&&(identical(other.to, to) || other.to == to)&&(identical(other.term, term) || other.term == term)&&(identical(other.address, address) || other.address == address)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,to,term,address,port,pin,type);
+int get hashCode {
+    return Object.hash(runtimeType,to,term,address,port,pin,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.hostHandover(to: $to, term: $term, address: $address, port: $port, pin: $pin, type: $type)';
+    return 'SignalingMessage.hostHandover(to: $to, term: $term, address: $address, port: $port, pin: $pin, type: $type)';
 }
 
 
@@ -1921,16 +1965,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostProbeMessage&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.term, term) || other.term == term)&&(identical(other.host, host) || other.host == host)&&(identical(other.port, port) || other.port == port)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostProbeMessage&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.term, term) || other.term == term)&&(identical(other.host, host) || other.host == host)&&(identical(other.port, port) || other.port == port)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accessCode,term,host,port,type);
+int get hashCode {
+    return Object.hash(runtimeType,accessCode,term,host,port,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.hostProbe(accessCode: $accessCode, term: $term, host: $host, port: $port, type: $type)';
+    return 'SignalingMessage.hostProbe(accessCode: $accessCode, term: $term, host: $host, port: $port, type: $type)';
 }
 
 
@@ -1997,16 +2043,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostChangedMessage&&(identical(other.host, host) || other.host == host)&&(identical(other.term, term) || other.term == term)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingHostChangedMessage&&(identical(other.host, host) || other.host == host)&&(identical(other.term, term) || other.term == term)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,host,term,reason,type);
+int get hashCode {
+    return Object.hash(runtimeType,host,term,reason,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.hostChanged(host: $host, term: $term, reason: $reason, type: $type)';
+    return 'SignalingMessage.hostChanged(host: $host, term: $term, reason: $reason, type: $type)';
 }
 
 
@@ -2070,16 +2118,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRoomClosedMessage&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingRoomClosedMessage&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,reason,type);
+int get hashCode {
+    return Object.hash(runtimeType,reason,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.roomClosed(reason: $reason, type: $type)';
+    return 'SignalingMessage.roomClosed(reason: $reason, type: $type)';
 }
 
 
@@ -2140,16 +2190,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingLeaveMessage&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SignalingLeaveMessage&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type);
+int get hashCode {
+    return Object.hash(runtimeType,type);
+}
 
 @override
 String toString() {
-  return 'SignalingMessage.leave(type: $type)';
+    return 'SignalingMessage.leave(type: $type)';
 }
 
 

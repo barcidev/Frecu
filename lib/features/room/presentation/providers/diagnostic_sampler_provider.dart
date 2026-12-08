@@ -198,7 +198,7 @@ class DiagnosticSampler {
   }
 
   void _followShare() {
-    if (_shareSub != null || !_ref.exists(shareAudioRepositoryProvider)) {
+    if (_shareSub != null || !_ref.read(shareAudioRepositoryProvider.exists)) {
       return;
     }
     _shareSub = _ref

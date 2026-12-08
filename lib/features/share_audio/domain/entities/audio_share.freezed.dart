@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'audio_share.dart';
@@ -9,6 +9,7 @@ part of 'audio_share.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AudioShareCopyWith<AudioShare> get copyWith => _$AudioShareCopyWithImpl<AudioSh
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
+  final _this = this as AudioShare;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioShare&&(identical(other.sharerId, _this.sharerId) || other.sharerId == _this.sharerId)&&(identical(other.mine, _this.mine) || other.mine == _this.mine)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.endsAt, _this.endsAt) || other.endsAt == _this.endsAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt,endsAt);
+int get hashCode {
+  final _this = this as AudioShare;
+  return Object.hash(runtimeType,_this.sharerId,_this.mine,_this.startedAt,_this.endsAt);
+}
 
 @override
 String toString() {
-  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt, endsAt: $endsAt)';
+  final _this = this as AudioShare;
+  return 'AudioShare(sharerId: ${_this.sharerId}, mine: ${_this.mine}, startedAt: ${_this.startedAt}, endsAt: ${_this.endsAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$AudioShareCopyWithImpl<$Res>
 /// Create a copy of AudioShare
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? sharerId = null,Object? mine = null,Object? startedAt = null,Object? endsAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AudioShare(
 sharerId: null == sharerId ? _self.sharerId : sharerId // ignore: cast_nullable_to_non_nullable
 as String,mine: null == mine ? _self.mine : mine // ignore: cast_nullable_to_non_nullable
 as bool,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
@@ -227,16 +233,18 @@ _$AudioShareCopyWith<_AudioShare> get copyWith => __$AudioShareCopyWithImpl<_Aud
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioShare&&(identical(other.sharerId, sharerId) || other.sharerId == sharerId)&&(identical(other.mine, mine) || other.mine == mine)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sharerId,mine,startedAt,endsAt);
+int get hashCode {
+    return Object.hash(runtimeType,sharerId,mine,startedAt,endsAt);
+}
 
 @override
 String toString() {
-  return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt, endsAt: $endsAt)';
+    return 'AudioShare(sharerId: $sharerId, mine: $mine, startedAt: $startedAt, endsAt: $endsAt)';
 }
 
 

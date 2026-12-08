@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'failure.dart';
@@ -9,6 +9,7 @@ part of 'failure.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$Failure {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Failure);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Failure);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'Failure()';
+    return 'Failure()';
 }
 
 
@@ -250,16 +251,18 @@ _$NetworkFailureCopyWith<_NetworkFailure> get copyWith => __$NetworkFailureCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NetworkFailure&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NetworkFailure&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'Failure.network(message: $message)';
+    return 'Failure.network(message: $message)';
 }
 
 
@@ -316,16 +319,18 @@ _$PermissionDeniedFailureCopyWith<_PermissionDeniedFailure> get copyWith => __$P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PermissionDeniedFailure&&(identical(other.permission, permission) || other.permission == permission));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PermissionDeniedFailure&&(identical(other.permission, permission) || other.permission == permission));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,permission);
+int get hashCode {
+    return Object.hash(runtimeType,permission);
+}
 
 @override
 String toString() {
-  return 'Failure.permissionDenied(permission: $permission)';
+    return 'Failure.permissionDenied(permission: $permission)';
 }
 
 
@@ -377,7 +382,7 @@ class _RoomFullFailure implements Failure {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomFullFailure);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomFullFailure);
 }
 
 
@@ -386,7 +391,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'Failure.roomFull()';
+    return 'Failure.roomFull()';
 }
 
 
@@ -409,7 +414,7 @@ class _InvalidAccessCodeFailure implements Failure {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvalidAccessCodeFailure);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvalidAccessCodeFailure);
 }
 
 
@@ -418,7 +423,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'Failure.invalidAccessCode()';
+    return 'Failure.invalidAccessCode()';
 }
 
 
@@ -441,7 +446,7 @@ class _HostUnreachableFailure implements Failure {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostUnreachableFailure);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostUnreachableFailure);
 }
 
 
@@ -450,7 +455,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'Failure.hostUnreachable()';
+    return 'Failure.hostUnreachable()';
 }
 
 
@@ -473,7 +478,7 @@ class _VersionMismatchFailure implements Failure {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VersionMismatchFailure);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VersionMismatchFailure);
 }
 
 
@@ -482,7 +487,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'Failure.versionMismatch()';
+    return 'Failure.versionMismatch()';
 }
 
 
@@ -510,16 +515,18 @@ _$AudioFailureCopyWith<_AudioFailure> get copyWith => __$AudioFailureCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioFailure&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioFailure&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'Failure.audio(message: $message)';
+    return 'Failure.audio(message: $message)';
 }
 
 
@@ -576,16 +583,18 @@ _$HotspotFailureCopyWith<_HotspotFailure> get copyWith => __$HotspotFailureCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HotspotFailure&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HotspotFailure&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'Failure.hotspot(reason: $reason)';
+    return 'Failure.hotspot(reason: $reason)';
 }
 
 
@@ -642,16 +651,18 @@ _$WifiJoinFailureCopyWith<_WifiJoinFailure> get copyWith => __$WifiJoinFailureCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WifiJoinFailure&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WifiJoinFailure&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'Failure.wifiJoin(reason: $reason)';
+    return 'Failure.wifiJoin(reason: $reason)';
 }
 
 
@@ -708,16 +719,18 @@ _$NfcFailureCopyWith<_NfcFailure> get copyWith => __$NfcFailureCopyWithImpl<_Nfc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NfcFailure&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NfcFailure&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'Failure.nfc(reason: $reason)';
+    return 'Failure.nfc(reason: $reason)';
 }
 
 
@@ -775,16 +788,18 @@ _$AccountFailureCopyWith<_AccountFailure> get copyWith => __$AccountFailureCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountFailure&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hint, hint) || other.hint == hint));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountFailure&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hint, hint) || other.hint == hint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason,hint);
+int get hashCode {
+    return Object.hash(runtimeType,reason,hint);
+}
 
 @override
 String toString() {
-  return 'Failure.account(reason: $reason, hint: $hint)';
+    return 'Failure.account(reason: $reason, hint: $hint)';
 }
 
 
@@ -843,16 +858,18 @@ _$UnexpectedFailureCopyWith<_UnexpectedFailure> get copyWith => __$UnexpectedFai
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnexpectedFailure&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnexpectedFailure&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+int get hashCode {
+    return Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error));
+}
 
 @override
 String toString() {
-  return 'Failure.unexpected(message: $message, error: $error)';
+    return 'Failure.unexpected(message: $message, error: $error)';
 }
 
 

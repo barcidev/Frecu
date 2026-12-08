@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'preferences.dart';
@@ -9,6 +9,7 @@ part of 'preferences.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -38,16 +39,21 @@ $PreferencesCopyWith<Preferences> get copyWith => _$PreferencesCopyWithImpl<Pref
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.lockScreenControls, lockScreenControls) || other.lockScreenControls == lockScreenControls)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
+  final _this = this as Preferences;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.themePreference, _this.themePreference) || other.themePreference == _this.themePreference)&&(identical(other.defaultTalkMode, _this.defaultTalkMode) || other.defaultTalkMode == _this.defaultTalkMode)&&(identical(other.localePreference, _this.localePreference) || other.localePreference == _this.localePreference)&&(identical(other.vibration, _this.vibration) || other.vibration == _this.vibration)&&(identical(other.volumePtt, _this.volumePtt) || other.volumePtt == _this.volumePtt)&&(identical(other.earpieceOnRaise, _this.earpieceOnRaise) || other.earpieceOnRaise == _this.earpieceOnRaise)&&(identical(other.windFilter, _this.windFilter) || other.windFilter == _this.windFilter)&&(identical(other.lockScreenControls, _this.lockScreenControls) || other.lockScreenControls == _this.lockScreenControls)&&(identical(other.hotspot, _this.hotspot) || other.hotspot == _this.hotspot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,lockScreenControls,hotspot);
+int get hashCode {
+  final _this = this as Preferences;
+  return Object.hash(runtimeType,_this.displayName,_this.themePreference,_this.defaultTalkMode,_this.localePreference,_this.vibration,_this.volumePtt,_this.earpieceOnRaise,_this.windFilter,_this.lockScreenControls,_this.hotspot);
+}
 
 @override
 String toString() {
-  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, lockScreenControls: $lockScreenControls, hotspot: $hotspot)';
+  final _this = this as Preferences;
+  return 'Preferences(displayName: ${_this.displayName}, themePreference: ${_this.themePreference}, defaultTalkMode: ${_this.defaultTalkMode}, localePreference: ${_this.localePreference}, vibration: ${_this.vibration}, volumePtt: ${_this.volumePtt}, earpieceOnRaise: ${_this.earpieceOnRaise}, windFilter: ${_this.windFilter}, lockScreenControls: ${_this.lockScreenControls}, hotspot: ${_this.hotspot})';
 }
 
 
@@ -76,7 +82,7 @@ class _$PreferencesCopyWithImpl<$Res>
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? themePreference = null,Object? defaultTalkMode = null,Object? localePreference = null,Object? vibration = null,Object? volumePtt = null,Object? earpieceOnRaise = null,Object? windFilter = null,Object? lockScreenControls = null,Object? hotspot = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Preferences(
 displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,themePreference: null == themePreference ? _self.themePreference : themePreference // ignore: cast_nullable_to_non_nullable
 as ThemePreference,defaultTalkMode: null == defaultTalkMode ? _self.defaultTalkMode : defaultTalkMode // ignore: cast_nullable_to_non_nullable
@@ -271,16 +277,18 @@ _$PreferencesCopyWith<_Preferences> get copyWith => __$PreferencesCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.lockScreenControls, lockScreenControls) || other.lockScreenControls == lockScreenControls)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Preferences&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.defaultTalkMode, defaultTalkMode) || other.defaultTalkMode == defaultTalkMode)&&(identical(other.localePreference, localePreference) || other.localePreference == localePreference)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.volumePtt, volumePtt) || other.volumePtt == volumePtt)&&(identical(other.earpieceOnRaise, earpieceOnRaise) || other.earpieceOnRaise == earpieceOnRaise)&&(identical(other.windFilter, windFilter) || other.windFilter == windFilter)&&(identical(other.lockScreenControls, lockScreenControls) || other.lockScreenControls == lockScreenControls)&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,lockScreenControls,hotspot);
+int get hashCode {
+    return Object.hash(runtimeType,displayName,themePreference,defaultTalkMode,localePreference,vibration,volumePtt,earpieceOnRaise,windFilter,lockScreenControls,hotspot);
+}
 
 @override
 String toString() {
-  return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, lockScreenControls: $lockScreenControls, hotspot: $hotspot)';
+    return 'Preferences(displayName: $displayName, themePreference: $themePreference, defaultTalkMode: $defaultTalkMode, localePreference: $localePreference, vibration: $vibration, volumePtt: $volumePtt, earpieceOnRaise: $earpieceOnRaise, windFilter: $windFilter, lockScreenControls: $lockScreenControls, hotspot: $hotspot)';
 }
 
 

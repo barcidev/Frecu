@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'nearby_room.dart';
@@ -9,6 +9,7 @@ part of 'nearby_room.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -32,16 +33,21 @@ $NearbyRoomCopyWith<NearbyRoom> get copyWith => _$NearbyRoomCopyWithImpl<NearbyR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NearbyRoom&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.note, note) || other.note == note)&&(identical(other.bluetoothId, bluetoothId) || other.bluetoothId == bluetoothId));
+  final _this = this as NearbyRoom;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NearbyRoom&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.hostAddress, _this.hostAddress) || other.hostAddress == _this.hostAddress)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.protocolVersion, _this.protocolVersion) || other.protocolVersion == _this.protocolVersion)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.bluetoothId, _this.bluetoothId) || other.bluetoothId == _this.bluetoothId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roomId,name,hostAddress,port,protocolVersion,note,bluetoothId);
+int get hashCode {
+  final _this = this as NearbyRoom;
+  return Object.hash(runtimeType,_this.roomId,_this.name,_this.hostAddress,_this.port,_this.protocolVersion,_this.note,_this.bluetoothId);
+}
 
 @override
 String toString() {
-  return 'NearbyRoom(roomId: $roomId, name: $name, hostAddress: $hostAddress, port: $port, protocolVersion: $protocolVersion, note: $note, bluetoothId: $bluetoothId)';
+  final _this = this as NearbyRoom;
+  return 'NearbyRoom(roomId: ${_this.roomId}, name: ${_this.name}, hostAddress: ${_this.hostAddress}, port: ${_this.port}, protocolVersion: ${_this.protocolVersion}, note: ${_this.note}, bluetoothId: ${_this.bluetoothId})';
 }
 
 
@@ -70,7 +76,7 @@ class _$NearbyRoomCopyWithImpl<$Res>
 /// Create a copy of NearbyRoom
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? roomId = null,Object? name = null,Object? hostAddress = null,Object? port = null,Object? protocolVersion = null,Object? note = freezed,Object? bluetoothId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NearbyRoom(
 roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,hostAddress: null == hostAddress ? _self.hostAddress : hostAddress // ignore: cast_nullable_to_non_nullable
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NearbyRoom&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.note, note) || other.note == note)&&(identical(other.bluetoothId, bluetoothId) || other.bluetoothId == bluetoothId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NearbyRoom&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.name, name) || other.name == name)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.note, note) || other.note == note)&&(identical(other.bluetoothId, bluetoothId) || other.bluetoothId == bluetoothId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roomId,name,hostAddress,port,protocolVersion,note,bluetoothId);
+int get hashCode {
+    return Object.hash(runtimeType,roomId,name,hostAddress,port,protocolVersion,note,bluetoothId);
+}
 
 @override
 String toString() {
-  return 'NearbyRoom(roomId: $roomId, name: $name, hostAddress: $hostAddress, port: $port, protocolVersion: $protocolVersion, note: $note, bluetoothId: $bluetoothId)';
+    return 'NearbyRoom(roomId: $roomId, name: $name, hostAddress: $hostAddress, port: $port, protocolVersion: $protocolVersion, note: $note, bluetoothId: $bluetoothId)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'room_status.dart';
@@ -9,6 +9,7 @@ part of 'room_status.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$RoomStatus {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomStatus);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomStatus);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RoomStatus()';
+    return 'RoomStatus()';
 }
 
 
@@ -203,7 +204,7 @@ class _RoomStatusIdle implements RoomStatus {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusIdle);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusIdle);
 }
 
 
@@ -212,7 +213,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RoomStatus.idle()';
+    return 'RoomStatus.idle()';
 }
 
 
@@ -235,7 +236,7 @@ class _RoomStatusConnecting implements RoomStatus {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusConnecting);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusConnecting);
 }
 
 
@@ -244,7 +245,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RoomStatus.connecting()';
+    return 'RoomStatus.connecting()';
 }
 
 
@@ -267,7 +268,7 @@ class _RoomStatusConnected implements RoomStatus {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusConnected);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusConnected);
 }
 
 
@@ -276,7 +277,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RoomStatus.connected()';
+    return 'RoomStatus.connected()';
 }
 
 
@@ -305,16 +306,18 @@ _$RoomStatusReconnectingCopyWith<_RoomStatusReconnecting> get copyWith => __$Roo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusReconnecting&&(identical(other.retryIn, retryIn) || other.retryIn == retryIn)&&(identical(other.attempt, attempt) || other.attempt == attempt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusReconnecting&&(identical(other.retryIn, retryIn) || other.retryIn == retryIn)&&(identical(other.attempt, attempt) || other.attempt == attempt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,retryIn,attempt);
+int get hashCode {
+    return Object.hash(runtimeType,retryIn,attempt);
+}
 
 @override
 String toString() {
-  return 'RoomStatus.reconnecting(retryIn: $retryIn, attempt: $attempt)';
+    return 'RoomStatus.reconnecting(retryIn: $retryIn, attempt: $attempt)';
 }
 
 
@@ -372,16 +375,18 @@ _$RoomStatusClosedCopyWith<_RoomStatusClosed> get copyWith => __$RoomStatusClose
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusClosed&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomStatusClosed&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'RoomStatus.closed(reason: $reason)';
+    return 'RoomStatus.closed(reason: $reason)';
 }
 
 

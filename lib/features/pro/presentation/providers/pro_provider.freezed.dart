@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pro_provider.dart';
@@ -9,6 +9,7 @@ part of 'pro_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -29,16 +30,21 @@ $ProStateCopyWith<ProState> get copyWith => _$ProStateCopyWithImpl<ProState>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProState&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&const DeepCollectionEquality().equals(other.offers, offers)&&(identical(other.offersFailed, offersFailed) || other.offersFailed == offersFailed)&&(identical(other.busy, busy) || other.busy == busy));
+  final _this = this as ProState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProState&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&const DeepCollectionEquality().equals(other.offers, _this.offers)&&(identical(other.offersFailed, _this.offersFailed) || other.offersFailed == _this.offersFailed)&&(identical(other.busy, _this.busy) || other.busy == _this.busy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,const DeepCollectionEquality().hash(offers),offersFailed,busy);
+int get hashCode {
+  final _this = this as ProState;
+  return Object.hash(runtimeType,_this.entitlement,const DeepCollectionEquality().hash(_this.offers),_this.offersFailed,_this.busy);
+}
 
 @override
 String toString() {
-  return 'ProState(entitlement: $entitlement, offers: $offers, offersFailed: $offersFailed, busy: $busy)';
+  final _this = this as ProState;
+  return 'ProState(entitlement: ${_this.entitlement}, offers: ${_this.offers}, offersFailed: ${_this.offersFailed}, busy: ${_this.busy})';
 }
 
 
@@ -67,7 +73,7 @@ class _$ProStateCopyWithImpl<$Res>
 /// Create a copy of ProState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? entitlement = freezed,Object? offers = null,Object? offersFailed = null,Object? busy = null,}) {
-  return _then(_self.copyWith(
+  return _then(ProState(
 entitlement: freezed == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as ProEntitlement?,offers: null == offers ? _self.offers : offers // ignore: cast_nullable_to_non_nullable
 as List<ProOffer>,offersFailed: null == offersFailed ? _self.offersFailed : offersFailed // ignore: cast_nullable_to_non_nullable
@@ -247,16 +253,18 @@ _$ProStateCopyWith<_ProState> get copyWith => __$ProStateCopyWithImpl<_ProState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProState&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&const DeepCollectionEquality().equals(other.offers, offers)&&(identical(other.offersFailed, offersFailed) || other.offersFailed == offersFailed)&&(identical(other.busy, busy) || other.busy == busy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProState&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&const DeepCollectionEquality().equals(other.offers, offers)&&(identical(other.offersFailed, offersFailed) || other.offersFailed == offersFailed)&&(identical(other.busy, busy) || other.busy == busy));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,const DeepCollectionEquality().hash(offers),offersFailed,busy);
+int get hashCode {
+    return Object.hash(runtimeType,entitlement,const DeepCollectionEquality().hash(offers),offersFailed,busy);
+}
 
 @override
 String toString() {
-  return 'ProState(entitlement: $entitlement, offers: $offers, offersFailed: $offersFailed, busy: $busy)';
+    return 'ProState(entitlement: $entitlement, offers: $offers, offersFailed: $offersFailed, busy: $busy)';
 }
 
 

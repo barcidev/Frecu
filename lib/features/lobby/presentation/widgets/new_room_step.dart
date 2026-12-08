@@ -128,7 +128,7 @@ class _NewRoomStepState extends ConsumerState<NewRoomStep> {
   /// guardada. Por internet no hay: nadie entra por la red local.
   Future<WifiCredentials?> _wifi(RoomReach reach) async {
     if (reach == RoomReach.internet) return null;
-    final network = ref.exists(localHotspotProvider)
+    final network = ref.read(localHotspotProvider.exists)
         ? ref.read(localHotspotProvider)
         : null;
     return switch (network) {

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'account.dart';
@@ -9,6 +9,7 @@ part of 'account.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AccountProCopyWith<AccountPro> get copyWith => _$AccountProCopyWithImpl<Account
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountPro&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.store, store) || other.store == store)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  final _this = this as AccountPro;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccountPro&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.store, _this.store) || other.store == _this.store)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,store,expiresAt);
+int get hashCode {
+  final _this = this as AccountPro;
+  return Object.hash(runtimeType,_this.plan,_this.store,_this.expiresAt);
+}
 
 @override
 String toString() {
-  return 'AccountPro(plan: $plan, store: $store, expiresAt: $expiresAt)';
+  final _this = this as AccountPro;
+  return 'AccountPro(plan: ${_this.plan}, store: ${_this.store}, expiresAt: ${_this.expiresAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$AccountProCopyWithImpl<$Res>
 /// Create a copy of AccountPro
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? store = null,Object? expiresAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(AccountPro(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as ProPlan,store: null == store ? _self.store : store // ignore: cast_nullable_to_non_nullable
 as ProStore,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$AccountProCopyWith<_AccountPro> get copyWith => __$AccountProCopyWithImpl<_Acc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountPro&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.store, store) || other.store == store)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccountPro&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.store, store) || other.store == store)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,store,expiresAt);
+int get hashCode {
+    return Object.hash(runtimeType,plan,store,expiresAt);
+}
 
 @override
 String toString() {
-  return 'AccountPro(plan: $plan, store: $store, expiresAt: $expiresAt)';
+    return 'AccountPro(plan: $plan, store: $store, expiresAt: $expiresAt)';
 }
 
 
@@ -291,16 +299,21 @@ $AccountCopyWith<Account> get copyWith => _$AccountCopyWithImpl<Account>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro)&&(identical(other.storeToken, storeToken) || other.storeToken == storeToken));
+  final _this = this as Account;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Account&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.pro, _this.pro) || other.pro == _this.pro)&&(identical(other.storeToken, _this.storeToken) || other.storeToken == _this.storeToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro,storeToken);
+int get hashCode {
+  final _this = this as Account;
+  return Object.hash(runtimeType,_this.id,_this.provider,_this.email,_this.name,_this.pro,_this.storeToken);
+}
 
 @override
 String toString() {
-  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro, storeToken: $storeToken)';
+  final _this = this as Account;
+  return 'Account(id: ${_this.id}, provider: ${_this.provider}, email: ${_this.email}, name: ${_this.name}, pro: ${_this.pro}, storeToken: ${_this.storeToken})';
 }
 
 
@@ -329,7 +342,7 @@ class _$AccountCopyWithImpl<$Res>
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? provider = null,Object? email = freezed,Object? name = freezed,Object? pro = freezed,Object? storeToken = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Account(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as AuthProvider,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -512,16 +525,18 @@ _$AccountCopyWith<_Account> get copyWith => __$AccountCopyWithImpl<_Account>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro)&&(identical(other.storeToken, storeToken) || other.storeToken == storeToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Account&&(identical(other.id, id) || other.id == id)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.pro, pro) || other.pro == pro)&&(identical(other.storeToken, storeToken) || other.storeToken == storeToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,provider,email,name,pro,storeToken);
+int get hashCode {
+    return Object.hash(runtimeType,id,provider,email,name,pro,storeToken);
+}
 
 @override
 String toString() {
-  return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro, storeToken: $storeToken)';
+    return 'Account(id: $id, provider: $provider, email: $email, name: $name, pro: $pro, storeToken: $storeToken)';
 }
 
 

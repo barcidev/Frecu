@@ -119,7 +119,7 @@ RoomRepository roomRepository(Ref ref) {
     foregroundServiceDataSource: foregroundService,
     cloudConfig: ref.watch(cloudConfigProvider),
     // Con la red de Frecu al aire, su IPv4 es la de la invitación.
-    preferredLanInterface: () => ref.exists(localHotspotProvider)
+    preferredLanInterface: () => ref.read(localHotspotProvider.exists)
         ? ref.read(localHotspotProvider.notifier).interfaceName
         : null,
     keepReconnecting: () =>
@@ -235,7 +235,7 @@ class RoomNotifier extends _$RoomNotifier {
     try {
       final listener = AppLifecycleListener(
         onStateChange: (state) {
-          if (ref.exists(voiceRepositoryProvider)) {
+          if (ref.read(voiceRepositoryProvider.exists)) {
             _pollVoiceFor(ref.read(voiceRepositoryProvider), state);
           }
         },
@@ -459,7 +459,7 @@ class RoomNotifier extends _$RoomNotifier {
   /// y la sesión de audio termina por su cuenta.
   void _leaveVoice() {
     _newVoiceSession();
-    if (!ref.exists(voiceRepositoryProvider)) return;
+    if (!ref.read(voiceRepositoryProvider.exists)) return;
     try {
       unawaited(
         ref.read(voiceRepositoryProvider).leaveMesh().catchError((
@@ -490,7 +490,7 @@ class RoomNotifier extends _$RoomNotifier {
   void _releaseNetwork() {
     try {
       unawaited(ref.read(wifiJoinRepositoryProvider).release());
-      if (ref.exists(localHotspotProvider)) {
+      if (ref.read(localHotspotProvider.exists)) {
         unawaited(ref.read(localHotspotProvider.notifier).stop());
       }
     } on Object catch (error, stackTrace) {

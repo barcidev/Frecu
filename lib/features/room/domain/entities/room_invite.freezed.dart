@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'room_invite.dart';
@@ -9,6 +9,7 @@ part of 'room_invite.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -38,16 +39,21 @@ $RoomInviteCopyWith<RoomInvite> get copyWith => _$RoomInviteCopyWithImpl<RoomInv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomInvite&&(identical(other.host, host) || other.host == host)&&(identical(other.port, port) || other.port == port)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.note, note) || other.note == note)&&(identical(other.name, name) || other.name == name)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.pin, pin) || other.pin == pin));
+  final _this = this as RoomInvite;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomInvite&&(identical(other.host, _this.host) || other.host == _this.host)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.roomId, _this.roomId) || other.roomId == _this.roomId)&&(identical(other.accessCode, _this.accessCode) || other.accessCode == _this.accessCode)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.wifi, _this.wifi) || other.wifi == _this.wifi)&&(identical(other.internetId, _this.internetId) || other.internetId == _this.internetId)&&(identical(other.pin, _this.pin) || other.pin == _this.pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,host,port,roomId,accessCode,note,name,wifi,internetId,pin);
+int get hashCode {
+  final _this = this as RoomInvite;
+  return Object.hash(runtimeType,_this.host,_this.port,_this.roomId,_this.accessCode,_this.note,_this.name,_this.wifi,_this.internetId,_this.pin);
+}
 
 @override
 String toString() {
-  return 'RoomInvite(host: $host, port: $port, roomId: $roomId, accessCode: $accessCode, note: $note, name: $name, wifi: $wifi, internetId: $internetId, pin: $pin)';
+  final _this = this as RoomInvite;
+  return 'RoomInvite(host: ${_this.host}, port: ${_this.port}, roomId: ${_this.roomId}, accessCode: ${_this.accessCode}, note: ${_this.note}, name: ${_this.name}, wifi: ${_this.wifi}, internetId: ${_this.internetId}, pin: ${_this.pin})';
 }
 
 
@@ -76,7 +82,7 @@ class _$RoomInviteCopyWithImpl<$Res>
 /// Create a copy of RoomInvite
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? host = null,Object? port = null,Object? roomId = null,Object? accessCode = null,Object? note = freezed,Object? name = freezed,Object? wifi = freezed,Object? internetId = freezed,Object? pin = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RoomInvite(
 host: null == host ? _self.host : host // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
 as int,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -281,16 +287,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomInvite&&(identical(other.host, host) || other.host == host)&&(identical(other.port, port) || other.port == port)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.note, note) || other.note == note)&&(identical(other.name, name) || other.name == name)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.pin, pin) || other.pin == pin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomInvite&&(identical(other.host, host) || other.host == host)&&(identical(other.port, port) || other.port == port)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.accessCode, accessCode) || other.accessCode == accessCode)&&(identical(other.note, note) || other.note == note)&&(identical(other.name, name) || other.name == name)&&(identical(other.wifi, wifi) || other.wifi == wifi)&&(identical(other.internetId, internetId) || other.internetId == internetId)&&(identical(other.pin, pin) || other.pin == pin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,host,port,roomId,accessCode,note,name,wifi,internetId,pin);
+int get hashCode {
+    return Object.hash(runtimeType,host,port,roomId,accessCode,note,name,wifi,internetId,pin);
+}
 
 @override
 String toString() {
-  return 'RoomInvite(host: $host, port: $port, roomId: $roomId, accessCode: $accessCode, note: $note, name: $name, wifi: $wifi, internetId: $internetId, pin: $pin)';
+    return 'RoomInvite(host: $host, port: $port, roomId: $roomId, accessCode: $accessCode, note: $note, name: $name, wifi: $wifi, internetId: $internetId, pin: $pin)';
 }
 
 

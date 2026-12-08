@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'local_hotspot_provider.dart';
@@ -9,6 +9,7 @@ part of 'local_hotspot_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$LocalHotspotState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocalHotspotState()';
+    return 'LocalHotspotState()';
 }
 
 
@@ -203,7 +204,7 @@ class LocalHotspotOff implements LocalHotspotState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotOff);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotOff);
 }
 
 
@@ -212,7 +213,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocalHotspotState.off()';
+    return 'LocalHotspotState.off()';
 }
 
 
@@ -235,7 +236,7 @@ class LocalHotspotStarting implements LocalHotspotState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotStarting);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotStarting);
 }
 
 
@@ -244,7 +245,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocalHotspotState.starting()';
+    return 'LocalHotspotState.starting()';
 }
 
 
@@ -272,16 +273,18 @@ $LocalHotspotReadyCopyWith<LocalHotspotReady> get copyWith => _$LocalHotspotRead
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotReady&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotReady&&(identical(other.hotspot, hotspot) || other.hotspot == hotspot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hotspot);
+int get hashCode {
+    return Object.hash(runtimeType,hotspot);
+}
 
 @override
 String toString() {
-  return 'LocalHotspotState.ready(hotspot: $hotspot)';
+    return 'LocalHotspotState.ready(hotspot: $hotspot)';
 }
 
 
@@ -347,16 +350,18 @@ $LocalHotspotFailedCopyWith<LocalHotspotFailed> get copyWith => _$LocalHotspotFa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotFailed&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotFailed&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'LocalHotspotState.failed(reason: $reason)';
+    return 'LocalHotspotState.failed(reason: $reason)';
 }
 
 
@@ -408,7 +413,7 @@ class LocalHotspotLost implements LocalHotspotState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotLost);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LocalHotspotLost);
 }
 
 
@@ -417,7 +422,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'LocalHotspotState.lost()';
+    return 'LocalHotspotState.lost()';
 }
 
 

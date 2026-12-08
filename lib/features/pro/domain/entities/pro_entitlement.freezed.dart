@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'pro_entitlement.dart';
@@ -9,6 +9,7 @@ part of 'pro_entitlement.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ProEntitlementCopyWith<ProEntitlement> get copyWith => _$ProEntitlementCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProEntitlement&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.validUntil, validUntil) || other.validUntil == validUntil));
+  final _this = this as ProEntitlement;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProEntitlement&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.validUntil, _this.validUntil) || other.validUntil == _this.validUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,validUntil);
+int get hashCode {
+  final _this = this as ProEntitlement;
+  return Object.hash(runtimeType,_this.plan,_this.validUntil);
+}
 
 @override
 String toString() {
-  return 'ProEntitlement(plan: $plan, validUntil: $validUntil)';
+  final _this = this as ProEntitlement;
+  return 'ProEntitlement(plan: ${_this.plan}, validUntil: ${_this.validUntil})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ProEntitlementCopyWithImpl<$Res>
 /// Create a copy of ProEntitlement
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? validUntil = null,}) {
-  return _then(_self.copyWith(
+  return _then(ProEntitlement(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as ProPlan,validUntil: null == validUntil ? _self.validUntil : validUntil // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -223,16 +229,18 @@ _$ProEntitlementCopyWith<_ProEntitlement> get copyWith => __$ProEntitlementCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProEntitlement&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.validUntil, validUntil) || other.validUntil == validUntil));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProEntitlement&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.validUntil, validUntil) || other.validUntil == validUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan,validUntil);
+int get hashCode {
+    return Object.hash(runtimeType,plan,validUntil);
+}
 
 @override
 String toString() {
-  return 'ProEntitlement(plan: $plan, validUntil: $validUntil)';
+    return 'ProEntitlement(plan: $plan, validUntil: $validUntil)';
 }
 
 

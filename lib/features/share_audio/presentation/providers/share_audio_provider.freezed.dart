@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'share_audio_provider.dart';
@@ -9,6 +9,7 @@ part of 'share_audio_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -32,16 +33,21 @@ $SharedAudioStateCopyWith<SharedAudioState> get copyWith => _$SharedAudioStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedAudioState&&(identical(other.supported, supported) || other.supported == supported)&&(identical(other.share, share) || other.share == share)&&(identical(other.level, level) || other.level == level)&&(identical(other.listeners, listeners) || other.listeners == listeners)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.starting, starting) || other.starting == starting));
+  final _this = this as SharedAudioState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedAudioState&&(identical(other.supported, _this.supported) || other.supported == _this.supported)&&(identical(other.share, _this.share) || other.share == _this.share)&&(identical(other.level, _this.level) || other.level == _this.level)&&(identical(other.listeners, _this.listeners) || other.listeners == _this.listeners)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.muted, _this.muted) || other.muted == _this.muted)&&(identical(other.starting, _this.starting) || other.starting == _this.starting));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,supported,share,level,listeners,volume,muted,starting);
+int get hashCode {
+  final _this = this as SharedAudioState;
+  return Object.hash(runtimeType,_this.supported,_this.share,_this.level,_this.listeners,_this.volume,_this.muted,_this.starting);
+}
 
 @override
 String toString() {
-  return 'SharedAudioState(supported: $supported, share: $share, level: $level, listeners: $listeners, volume: $volume, muted: $muted, starting: $starting)';
+  final _this = this as SharedAudioState;
+  return 'SharedAudioState(supported: ${_this.supported}, share: ${_this.share}, level: ${_this.level}, listeners: ${_this.listeners}, volume: ${_this.volume}, muted: ${_this.muted}, starting: ${_this.starting})';
 }
 
 
@@ -70,7 +76,7 @@ class _$SharedAudioStateCopyWithImpl<$Res>
 /// Create a copy of SharedAudioState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? supported = null,Object? share = freezed,Object? level = null,Object? listeners = null,Object? volume = null,Object? muted = null,Object? starting = null,}) {
-  return _then(_self.copyWith(
+  return _then(SharedAudioState(
 supported: null == supported ? _self.supported : supported // ignore: cast_nullable_to_non_nullable
 as bool,share: freezed == share ? _self.share : share // ignore: cast_nullable_to_non_nullable
 as AudioShare?,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
@@ -259,16 +265,18 @@ _$SharedAudioStateCopyWith<_SharedAudioState> get copyWith => __$SharedAudioStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedAudioState&&(identical(other.supported, supported) || other.supported == supported)&&(identical(other.share, share) || other.share == share)&&(identical(other.level, level) || other.level == level)&&(identical(other.listeners, listeners) || other.listeners == listeners)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.starting, starting) || other.starting == starting));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedAudioState&&(identical(other.supported, supported) || other.supported == supported)&&(identical(other.share, share) || other.share == share)&&(identical(other.level, level) || other.level == level)&&(identical(other.listeners, listeners) || other.listeners == listeners)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.starting, starting) || other.starting == starting));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,supported,share,level,listeners,volume,muted,starting);
+int get hashCode {
+    return Object.hash(runtimeType,supported,share,level,listeners,volume,muted,starting);
+}
 
 @override
 String toString() {
-  return 'SharedAudioState(supported: $supported, share: $share, level: $level, listeners: $listeners, volume: $volume, muted: $muted, starting: $starting)';
+    return 'SharedAudioState(supported: $supported, share: $share, level: $level, listeners: $listeners, volume: $volume, muted: $muted, starting: $starting)';
 }
 
 

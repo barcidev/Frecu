@@ -72,7 +72,7 @@ void main() {
       ]);
 
       expect(created, 0);
-      expect(container.exists(voiceRepositoryProvider), isFalse);
+      expect(container.read(voiceRepositoryProvider.exists), isFalse);
       go(tester, [
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'store_purchase.dart';
@@ -9,6 +9,7 @@ part of 'store_purchase.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $StorePurchaseCopyWith<StorePurchase> get copyWith => _$StorePurchaseCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StorePurchase&&(identical(other.productId, productId) || other.productId == productId));
+  final _this = this as StorePurchase;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StorePurchase&&(identical(other.productId, _this.productId) || other.productId == _this.productId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,productId);
+int get hashCode {
+  final _this = this as StorePurchase;
+  return Object.hash(runtimeType,_this.productId);
+}
 
 @override
 String toString() {
-  return 'StorePurchase(productId: $productId)';
+  final _this = this as StorePurchase;
+  return 'StorePurchase(productId: ${_this.productId})';
 }
 
 
@@ -222,16 +228,18 @@ $AppStorePurchaseCopyWith<AppStorePurchase> get copyWith => _$AppStorePurchaseCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppStorePurchase&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.transactionId, transactionId) || other.transactionId == transactionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppStorePurchase&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.transactionId, transactionId) || other.transactionId == transactionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,productId,transactionId);
+int get hashCode {
+    return Object.hash(runtimeType,productId,transactionId);
+}
 
 @override
 String toString() {
-  return 'StorePurchase.appStore(productId: $productId, transactionId: $transactionId)';
+    return 'StorePurchase.appStore(productId: $productId, transactionId: $transactionId)';
 }
 
 
@@ -290,16 +298,18 @@ $PlayPurchaseCopyWith<PlayPurchase> get copyWith => _$PlayPurchaseCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayPurchase&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.purchaseToken, purchaseToken) || other.purchaseToken == purchaseToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayPurchase&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.purchaseToken, purchaseToken) || other.purchaseToken == purchaseToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,productId,purchaseToken);
+int get hashCode {
+    return Object.hash(runtimeType,productId,purchaseToken);
+}
 
 @override
 String toString() {
-  return 'StorePurchase.play(productId: $productId, purchaseToken: $purchaseToken)';
+    return 'StorePurchase.play(productId: $productId, purchaseToken: $purchaseToken)';
 }
 
 

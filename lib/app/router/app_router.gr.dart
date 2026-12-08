@@ -10,11 +10,10 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i13;
+import 'dart:async' as _i12;
 
 import 'package:auto_route/auto_route.dart' as _i9;
 import 'package:flutter/foundation.dart' as _i11;
-import 'package:flutter/material.dart' as _i12;
 import 'package:flutter/widgets.dart' as _i10;
 import 'package:frecu/features/lobby/presentation/pages/create_room_page.dart'
     as _i1;
@@ -29,7 +28,7 @@ import 'package:frecu/features/settings/presentation/pages/hotspot_guide_page.da
     as _i2;
 import 'package:frecu/features/settings/presentation/pages/settings_page.dart'
     as _i8;
-import 'package:mobile_scanner/mobile_scanner.dart' as _i14;
+import 'package:mobile_scanner/mobile_scanner.dart' as _i13;
 
 /// generated route for
 /// [_i1.CreateRoomPage]
@@ -202,10 +201,10 @@ class RoomRouteArgs {
 /// [_i7.ScanQrPage]
 class ScanQrRoute extends _i9.PageRouteInfo<ScanQrRouteArgs> {
   ScanQrRoute({
-    _i12.Key? key,
+    _i10.Key? key,
     _i7.ScannerWidgetBuilder? scannerBuilder,
     String? invite,
-    _i13.Future<_i14.BarcodeCapture?> Function(String)? imageAnalyzer,
+    _i12.Future<_i13.BarcodeCapture?> Function(String)? imageAnalyzer,
     List<_i9.PageRouteInfo>? children,
   }) : super(
          ScanQrRoute.name,
@@ -244,13 +243,13 @@ class ScanQrRouteArgs {
     this.imageAnalyzer,
   });
 
-  final _i12.Key? key;
+  final _i10.Key? key;
 
   final _i7.ScannerWidgetBuilder? scannerBuilder;
 
   final String? invite;
 
-  final _i13.Future<_i14.BarcodeCapture?> Function(String)? imageAnalyzer;
+  final _i12.Future<_i13.BarcodeCapture?> Function(String)? imageAnalyzer;
 
   @override
   String toString() {

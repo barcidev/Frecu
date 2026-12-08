@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'room_handover.dart';
@@ -9,6 +9,7 @@ part of 'room_handover.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -33,16 +34,21 @@ $HostChangeCopyWith<HostChange> get copyWith => _$HostChangeCopyWithImpl<HostCha
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
+  final _this = this as HostChange;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HostChange&&(identical(other.hostId, _this.hostId) || other.hostId == _this.hostId)&&(identical(other.hostName, _this.hostName) || other.hostName == _this.hostName)&&(identical(other.you, _this.you) || other.you == _this.you)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.hostAddress, _this.hostAddress) || other.hostAddress == _this.hostAddress)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.pin, _this.pin) || other.pin == _this.pin)&&(identical(other.previousHost, _this.previousHost) || other.previousHost == _this.previousHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,pin,previousHost);
+int get hashCode {
+  final _this = this as HostChange;
+  return Object.hash(runtimeType,_this.hostId,_this.hostName,_this.you,_this.reason,_this.hostAddress,_this.port,_this.pin,_this.previousHost);
+}
 
 @override
 String toString() {
-  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, pin: $pin, previousHost: $previousHost)';
+  final _this = this as HostChange;
+  return 'HostChange(hostId: ${_this.hostId}, hostName: ${_this.hostName}, you: ${_this.you}, reason: ${_this.reason}, hostAddress: ${_this.hostAddress}, port: ${_this.port}, pin: ${_this.pin}, previousHost: ${_this.previousHost})';
 }
 
 
@@ -71,7 +77,7 @@ class _$HostChangeCopyWithImpl<$Res>
 /// Create a copy of HostChange
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? hostId = null,Object? hostName = null,Object? you = null,Object? reason = null,Object? hostAddress = null,Object? port = null,Object? pin = freezed,Object? previousHost = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(HostChange(
 hostId: null == hostId ? _self.hostId : hostId // ignore: cast_nullable_to_non_nullable
 as String,hostName: null == hostName ? _self.hostName : hostName // ignore: cast_nullable_to_non_nullable
 as String,you: null == you ? _self.you : you // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ _$HostChangeCopyWith<_HostChange> get copyWith => __$HostChangeCopyWithImpl<_Hos
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HostChange&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.hostName, hostName) || other.hostName == hostName)&&(identical(other.you, you) || other.you == you)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.hostAddress, hostAddress) || other.hostAddress == hostAddress)&&(identical(other.port, port) || other.port == port)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.previousHost, previousHost) || other.previousHost == previousHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,pin,previousHost);
+int get hashCode {
+    return Object.hash(runtimeType,hostId,hostName,you,reason,hostAddress,port,pin,previousHost);
+}
 
 @override
 String toString() {
-  return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, pin: $pin, previousHost: $previousHost)';
+    return 'HostChange(hostId: $hostId, hostName: $hostName, you: $you, reason: $reason, hostAddress: $hostAddress, port: $port, pin: $pin, previousHost: $previousHost)';
 }
 
 
