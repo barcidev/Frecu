@@ -32,10 +32,14 @@ import 'package:frecu/features/room/domain/repositories/voice_repository.dart';
 import 'package:frecu/features/room/domain/usecases/ask_room_notifications.dart';
 import 'package:frecu/features/room/domain/usecases/assign_room_note.dart';
 import 'package:frecu/features/room/presentation/providers/diagnostic_sampler_provider.dart';
+import 'package:frecu/features/room/presentation/providers/turn_renewal.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
 import 'package:frecu/features/settings/presentation/providers/preferences_provider.dart';
 import 'package:frecu/i18n/strings.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+export 'package:frecu/features/room/presentation/providers/turn_renewal.dart'
+    show turnRenewalInterval;
 
 part 'room_provider.g.dart';
 
@@ -183,11 +187,6 @@ Future<String?> localIp(Ref ref) {
 @riverpod
 DateTime Function() roomClock(Ref ref) => DateTime.now;
 
-/// Cada cuánto se renuevan las credenciales TURN de una frecu por internet:
-/// el punto de encuentro las da por 15 min (`TURN_TTL_SECONDS = 900`), así
-/// que se renuevan con 5 min de margen.
-const Duration turnRenewalInterval = Duration(minutes: 10);
-
 /// Alias para consistencia de nomenclatura con la clase Notifier.
 RoomNotifierProvider get roomNotifierProvider => roomProvider;
 
@@ -206,17 +205,14 @@ class RoomNotifier extends _$RoomNotifier {
   int _voiceSession = 0;
 
   /// Renueva las credenciales TURN de la frecu por internet antes de que
-  /// venzan ([turnRenewalInterval]).
-  Timer? _turnTimer;
-
-  /// Cada `welcome` de la frecu por internet, que también las renueva.
-  StreamSubscription<RoomStatus>? _welcomes;
+  /// venzan ([turnRenewalInterval]) y en cada `welcome`.
+  final TurnRenewal _turn = TurnRenewal();
 
   @override
   Room? build() {
     ref
       ..onDispose(_stopFollowingAlias)
-      ..onDispose(_stopTurnRenewal);
+      ..onDispose(_turn.stop);
     _listenLifecycle();
     _sampleDiagnostics();
     return null;
@@ -546,7 +542,14 @@ class RoomNotifier extends _$RoomNotifier {
         session,
       ).then((_) => _askNotifications(session)),
     );
-    if (internetId != null) _renewTurn(rooms, voice, internetId, session);
+    if (internetId != null) {
+      _turn.start(
+        rooms: rooms,
+        voice: voice,
+        fetch: () => ref.read(turnCredentialsProvider).fetch(internetId),
+        active: () => _isVoiceSession(session),
+      );
+    }
   }
 
   /// Pide el permiso de notificaciones si falta, una vez por frecu ([session]
@@ -573,67 +576,12 @@ class RoomNotifier extends _$RoomNotifier {
   /// Empieza una sesión de voz nueva: lo pendiente de la anterior caduca y
   /// su renovación de TURN se para.
   int _newVoiceSession() {
-    _stopTurnRenewal();
+    _turn.stop();
     return ++_voiceSession;
   }
 
   /// Si [session] sigue siendo la sesión de voz de la frecu activa.
   bool _isVoiceSession(int session) => ref.mounted && session == _voiceSession;
-
-  /// Mientras dure la sesión de voz [session] de la frecu por internet
-  /// [internetId], pide credenciales TURN nuevas cada [turnRenewalInterval]
-  /// y en cada `welcome` (al reconectar o al tomar la frecu), y se las da a
-  /// [voice] para los enlaces que se creen después; los vivos siguen igual.
-  /// Una respuesta sin TURN (el punto de encuentro falló) no reemplaza las
-  /// que había.
-  void _renewTurn(
-    RoomRepository rooms,
-    VoiceRepository voice,
-    String internetId,
-    int session,
-  ) {
-    Future<void> renew() async {
-      try {
-        final servers = await ref
-            .read(turnCredentialsProvider)
-            .fetch(internetId);
-        if (_isVoiceSession(session) && _carriesTurn(servers)) {
-          voice.useIceServers(servers);
-        }
-      } on Object catch (error, stackTrace) {
-        AppLogger.w('Could not renew the TURN credentials', error, stackTrace);
-      }
-    }
-
-    _turnTimer = Timer.periodic(turnRenewalInterval, (_) => unawaited(renew()));
-    try {
-      // `watchStatus` empieza con el estado actual; después, cada
-      // `connected` es un `welcome`.
-      _welcomes = rooms.watchStatus().skip(1).listen(
-        (status) {
-          if (status == const RoomStatus.connected()) unawaited(renew());
-        },
-        onError: (Object error) =>
-            AppLogger.w('Room status error while renewing TURN: $error'),
-      );
-    } on Object catch (error, stackTrace) {
-      AppLogger.w('Could not follow the room welcomes', error, stackTrace);
-    }
-  }
-
-  void _stopTurnRenewal() {
-    _turnTimer?.cancel();
-    _turnTimer = null;
-    unawaited(_welcomes?.cancel());
-    _welcomes = null;
-  }
-
-  /// Si [servers] trae algún TURN (`turn:` o `turns:`).
-  static bool _carriesTurn(List<IceServer> servers) => servers.any(
-    (server) => server.urls.any(
-      (url) => url.startsWith('turn:') || url.startsWith('turns:'),
-    ),
-  );
 
   Future<void> _joinMesh(
     RoomRepository rooms,
