@@ -5,6 +5,8 @@ import 'package:frecu/features/room/domain/entities/room_status.dart';
 import 'package:frecu/features/room/domain/entities/talk_mode.dart';
 import 'package:frecu/features/room/presentation/providers/voice_provider.dart';
 import 'package:frecu/features/room/presentation/widgets/host_silence.dart';
+import 'package:frecu/features/room/presentation/widgets/room_header.dart';
+import 'package:frecu/features/share_audio/presentation/providers/share_audio_provider.dart';
 
 /// Participantes y estado como se ven en la frecu: con lo que sabe la
 /// [voice], conectando mientras se negocian los enlaces y, si el anfitrión
@@ -73,3 +75,31 @@ RoomStatus? negotiatingStatus(
       others.every((p) => p.connectionState == PeerConnectionState.connecting);
   return linking ? const RoomStatus.connecting() : status;
 }
+
+/// Lo que la pantalla de la frecu muestra de la voz: todo menos si ya se
+/// preparó el audio y las rutas disponibles, que no se ven ahí.
+VoiceState shownVoice(VoiceState voice) => VoiceState(
+  isTalking: voice.isTalking,
+  voiceDetected: voice.voiceDetected,
+  talkMode: voice.talkMode,
+  audioRoute: voice.audioRoute,
+  speakingPeers: voice.speakingPeers,
+  mutedPeers: voice.mutedPeers,
+  peerLinks: voice.peerLinks,
+  peerQuality: voice.peerQuality,
+  bluetoothName: voice.bluetoothName,
+);
+
+/// Lo que la cabecera y los controles de la frecu necesitan del audio
+/// compartido: si se puede compartir, cómo se ve el botón y si hay franja.
+({bool supported, HeaderShareAudio look, bool sharing}) shareLook(
+  SharedAudioState share,
+) => (
+  supported: share.supported,
+  look: share.mine
+      ? HeaderShareAudio.mine
+      : share.theirs != null
+      ? HeaderShareAudio.theirs
+      : HeaderShareAudio.idle,
+  sharing: share.share != null,
+);
