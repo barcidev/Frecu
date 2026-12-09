@@ -9,6 +9,12 @@ import { TURN_API } from "../src/turn";
 
 const BASE = "https://frecu.test";
 
+/**
+ * Plazo de las esperas por un mensaje o por la sala. Solo cuenta si algo
+ * falla: es holgado para que la prueba no se agote con la máquina cargada.
+ */
+const WAIT_MS = 10_000;
+
 let counter = 0;
 /** Un id de sala nuevo por prueba (32 hex). */
 function newRoomId(): string {
@@ -35,7 +41,7 @@ class TestSocket {
 
   /** Espera el siguiente mensaje JSON. */
   async nextJson(): Promise<Record<string, unknown>> {
-    const deadline = Date.now() + 2000;
+    const deadline = Date.now() + WAIT_MS;
     while (this.messages.length === 0) {
       if (Date.now() > deadline) throw new Error("Se esperaba un mensaje");
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -106,7 +112,7 @@ describe("TURN por red", () => {
     const open = await host.nextJson();
     expect(open.t).toBe("open");
     host.ws.send(JSON.stringify({ t: "admit", c: open.c }));
-    const deadline = Date.now() + 2000;
+    const deadline = Date.now() + WAIT_MS;
     while ((await roomStub(id).turnAccess(guestIp)).kind !== "member") {
       if (Date.now() > deadline) throw new Error("Se esperaba admit en Room");
       await new Promise((r) => setTimeout(r, 10));
@@ -200,8 +206,28 @@ describe("A1: límite por red y cuota de TURN por sala", () => {
     expect(open.t).toBe("open");
     await host.nextJson();
     host.ws.send(JSON.stringify({ t: "admit", c: open.c }));
-    await new Promise((r) => setTimeout(r, 15));
+    await waitAdmitted(id, ip);
     return guest;
+  }
+
+  /**
+   * Espera a que la sala [id] tenga admitidos a todos sus invitados (el
+   * último es el de [ip]). Lee los sockets en lugar de llamar a
+   * `turnAccess`, que gastaría su cuota.
+   */
+  async function waitAdmitted(id: string, ip: string): Promise<void> {
+    const deadline = Date.now() + WAIT_MS;
+    for (;;) {
+      const admitted = await runInDurableObject(roomStub(id), (_room, state) =>
+        state.getWebSockets().every((ws) => {
+          const att = ws.deserializeAttachment() as { role?: string; admitted?: boolean } | null;
+          return att?.role !== "guest" || att.admitted === true;
+        }),
+      );
+      if (admitted) return;
+      if (Date.now() > deadline) throw new Error(`Se esperaba admit de ${ip} en Room`);
+      await new Promise((r) => setTimeout(r, 10));
+    }
   }
 
   async function openHost(id: string, ip: string): Promise<TestSocket> {
@@ -265,5 +291,7 @@ describe("A1: límite por red y cuota de TURN por sala", () => {
     for (let round = 0; round < 12; round++) {
       for (const ip of ips) expect((await room.turnAccess(ip)).kind).toBe("member");
     }
-  });
+    // 16 admisiones y 204 llamadas a la sala: con la máquina cargada pasa de
+    // los 5 s por defecto.
+  }, 30_000);
 });
