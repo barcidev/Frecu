@@ -6,19 +6,17 @@
   - UserDefaults CA92.1: preferencias propias de la app (shared_preferences).
   - SystemBootTime 35F9.1: mach_absolute_time en flutter_webrtc (plugin sin
     manifiesto propio) para medir tiempos dentro de la app.
-  - Rastreo: sí, con permiso de ATT, por Google Mobile Ads (ID de dispositivo).
-    NSPrivacyTrackingDomains va vacío a propósito: los dominios de anuncios de
-    Google también sirven anuncios sin rastreo y listarlos haría que iOS los
-    bloquee sin ATT; el SDK tampoco los lista en su manifiesto.
+  - Rastreo: sin NSPrivacyTracking ni NSPrivacyTrackingDomains, igual que el
+    manifiesto de Google Mobile Ads. Apple rechaza NSPrivacyTracking = true
+    con la lista de dominios vacía (ITMS-91064, TN3181), y listar los dominios
+    de anuncios de Google haría que iOS los bloquee sin ATT. El rastreo con
+    ATT sigue declarado en el ID de dispositivo (abajo) y en la etiqueta de
+    App Store Connect.
   - Datos: cuenta opcional (nombre, correo, ID de usuario, historial de
     compras) para la funcionalidad, y los de AdMob como su manifiesto.
 -->
 <plist version="1.0">
 <dict>
-	<key>NSPrivacyTracking</key>
-	<true/>
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
