@@ -79,40 +79,44 @@ class _EditNameSheetState extends ConsumerState<EditNameSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return FrSheet(
-      title: t.settings.editName.title,
-      message: t.settings.editName.message,
-      children: [
-        Center(
-          child: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _controller,
-            builder: (context, value, _) => SignalSignature(
-              name: value.text,
-              size: _signatureSize,
-              mode: SignatureMode.speak,
-              levelOf: (seconds) => frVoice(seconds) * 0.55,
-              radius: 0.4,
+    // Con el teclado la hoja sube; en un teléfono bajo se desplaza para que
+    // el campo no quede fuera de la pantalla.
+    return SingleChildScrollView(
+      child: FrSheet(
+        title: t.settings.editName.title,
+        message: t.settings.editName.message,
+        children: [
+          Center(
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller,
+              builder: (context, value, _) => SignalSignature(
+                name: value.text,
+                size: _signatureSize,
+                mode: SignatureMode.speak,
+                levelOf: (seconds) => frVoice(seconds) * 0.55,
+                radius: 0.4,
+              ),
             ),
           ),
-        ),
-        FrField(
-          label: t.settings.displayName,
-          controller: _controller,
-          hint: t.settings.editName.hint,
-          error: _error,
-          maxLength: Preferences.displayNameMaxLength,
-          autofocus: true,
-          textInputAction: TextInputAction.done,
-          onChanged: _onChanged,
-          onSubmitted: (_) => _save(),
-        ),
-        FrButton(
-          label: t.settings.editName.save,
-          loading: _saving,
-          expand: true,
-          onPressed: _isValid ? _save : null,
-        ),
-      ],
+          FrField(
+            label: t.settings.displayName,
+            controller: _controller,
+            hint: t.settings.editName.hint,
+            error: _error,
+            maxLength: Preferences.displayNameMaxLength,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            onChanged: _onChanged,
+            onSubmitted: (_) => _save(),
+          ),
+          FrButton(
+            label: t.settings.editName.save,
+            loading: _saving,
+            expand: true,
+            onPressed: _isValid ? _save : null,
+          ),
+        ],
+      ),
     );
   }
 }

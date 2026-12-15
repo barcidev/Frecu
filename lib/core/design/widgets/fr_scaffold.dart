@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -52,20 +53,73 @@ class FrScaffold extends StatelessWidget {
             Positioned.fill(
               child: FrBackdrop(showGrid: showGrid, showGrain: showGrain),
             ),
-            SafeArea(
-              bottom: dock == null,
-              child: DefaultTextStyle.merge(
-                style: fr.type.body.copyWith(color: fr.colors.tx1),
-                child: body,
+            // Con el teclado arriba el dock deja de tapar el contenido: el
+            // cuerpo termina sobre él, así el campo con foco se desplaza
+            // hasta quedar a la vista y no detrás del botón.
+            CustomMultiChildLayout(
+              delegate: _DockLayout(
+                reserveDock:
+                    resizeToAvoidBottomInset &&
+                    MediaQuery.viewInsetsOf(context).bottom > 0,
               ),
+              children: [
+                LayoutId(
+                  id: _DockSlot.body,
+                  child: SafeArea(
+                    bottom: dock == null,
+                    child: DefaultTextStyle.merge(
+                      style: fr.type.body.copyWith(color: fr.colors.tx1),
+                      child: body,
+                    ),
+                  ),
+                ),
+                if (dock != null)
+                  LayoutId(id: _DockSlot.dock, child: _Dock(dock)),
+              ],
             ),
-            if (dock != null)
-              Positioned(left: 0, right: 0, bottom: 0, child: _Dock(dock)),
           ],
         ),
       ),
     );
   }
+}
+
+enum _DockSlot { body, dock }
+
+/// Cuerpo a pantalla completa con el dock encima, abajo; con [reserveDock]
+/// (teclado arriba) el cuerpo termina donde empieza el dock.
+class _DockLayout extends MultiChildLayoutDelegate {
+  _DockLayout({required this.reserveDock});
+
+  final bool reserveDock;
+
+  @override
+  void performLayout(Size size) {
+    var dockHeight = 0.0;
+    if (hasChild(_DockSlot.dock)) {
+      dockHeight = layoutChild(
+        _DockSlot.dock,
+        BoxConstraints(
+          minWidth: size.width,
+          maxWidth: size.width,
+          maxHeight: size.height,
+        ),
+      ).height;
+      positionChild(_DockSlot.dock, Offset(0, size.height - dockHeight));
+    }
+    final bodyHeight = reserveDock
+        ? math.max(0, size.height - dockHeight).toDouble()
+        : size.height;
+    layoutChild(
+      _DockSlot.body,
+      BoxConstraints.tight(Size(size.width, bodyHeight)),
+    );
+    positionChild(_DockSlot.body, Offset.zero);
+  }
+
+  @override
+  bool shouldRelayout(_DockLayout oldDelegate) =>
+      oldDelegate.reserveDock != reserveDock;
 }
 
 /// Dock del prototipo: relleno 34/20/30 sobre un degradado de `bg0`

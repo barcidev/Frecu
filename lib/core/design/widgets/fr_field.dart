@@ -56,6 +56,11 @@ class FrField extends StatefulWidget {
   }) : drawnIcon = icon,
        icon = null;
 
+  /// Margen que el campo con foco deja a la vista alrededor del cursor al
+  /// desplazarse sobre el teclado: arriba, la etiqueta; abajo, la ayuda o
+  /// el error (hasta dos líneas), cada uno con 20 px de aire.
+  static const EdgeInsets scrollPadding = EdgeInsets.fromLTRB(20, 72, 20, 100);
+
   /// Etiqueta; se muestra en mayúsculas.
   final String label;
 
@@ -258,6 +263,7 @@ class _FrFieldState extends State<FrField> with SingleTickerProviderStateMixin {
             controller: _controller,
             focusNode: _focus,
             autofocus: widget.autofocus,
+            scrollPadding: FrField.scrollPadding,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             onChanged: widget.onChanged,
