@@ -70,6 +70,10 @@ android {
             // No se permite firmar release con la clave de depuración: requiere
             // android/key.properties (validado en taskGraph.whenReady).
             signingConfig = signingConfigs.findByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
