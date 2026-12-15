@@ -83,6 +83,9 @@ class CloudConfig {
   /// `/pro/link`…). Ver `docs/cuentas.md`.
   Uri accountApi(String path) => _base.replace(path: '${_base.path}$path');
 
+  /// Configuración remota de la app (`GET /config`).
+  Uri get appConfig => _base.replace(path: '${_base.path}/config');
+
   /// Dónde vuelve el flujo web de «Iniciar sesión con Apple» en Android.
   Uri get appleCallback => accountApi('/auth/apple/callback');
 

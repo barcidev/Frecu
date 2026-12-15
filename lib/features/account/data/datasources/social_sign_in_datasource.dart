@@ -169,7 +169,9 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
       _googleNonce = null;
       rethrow;
     }
-    final account = await GoogleSignIn.instance.authenticate();
+    final account =
+        (ios ? null : await _googleBottomSheet()) ??
+        await GoogleSignIn.instance.authenticate();
     final token = account.authentication.idToken;
     if (token == null || token.isEmpty) {
       return const Result.failure(
@@ -177,6 +179,22 @@ class PluginSocialSignInDataSource implements SocialSignInDataSource {
       );
     }
     return Result.success(GoogleCredential(token, nonce: _googleNonce));
+  }
+
+  /// Android: la hoja inferior de Google (`authenticate` abre el diálogo
+  /// grande). Nula si no hay cuentas o Google no la muestra (enfriamiento
+  /// tras cerrarla), para caer en `authenticate`. Si la persona la cierra,
+  /// lanza `canceled`: es cancelar, sin abrir el diálogo.
+  Future<GoogleSignInAccount?> _googleBottomSheet() async {
+    try {
+      return await GoogleSignIn.instance.attemptLightweightAuthentication(
+        reportAllExceptions: true,
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) rethrow;
+      AppLogger.w('Google bottom sheet unavailable: ${e.code}');
+      return null;
+    }
   }
 
   Future<Result<SocialCredential>> _apple() async {

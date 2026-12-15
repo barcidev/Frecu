@@ -11,6 +11,7 @@ import 'package:frecu/core/error/failure.dart';
 import 'package:frecu/core/result/result.dart';
 import 'package:frecu/core/usecase/usecase.dart';
 import 'package:frecu/features/ads/presentation/widgets/lobby_ad_banner.dart';
+import 'package:frecu/features/app_update/presentation/providers/app_update_provider.dart';
 import 'package:frecu/features/bluetooth_invite/presentation/providers/bluetooth_invite_provider.dart';
 import 'package:frecu/features/lobby/domain/entities/nearby_room.dart';
 import 'package:frecu/features/lobby/domain/usecases/merge_nearby_rooms.dart';
@@ -101,6 +102,8 @@ class _LobbyPageState extends ConsumerState<LobbyPage>
         .read(inviteLinksProvider)
         .watch()
         .listen((link) => unawaited(_onLink(link)));
+    // Versión nueva en Google Play: una vez por ejecución, solo en Android.
+    unawaited(ref.read(appUpdateCoordinatorProvider)?.checkOnce());
   }
 
   @override
