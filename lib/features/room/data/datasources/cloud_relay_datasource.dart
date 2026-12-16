@@ -141,7 +141,9 @@ class CloudRelayDataSource {
   }) async {
     await stop();
     _uri = uri;
-    _headers = headers == null ? null : Map<String, dynamic>.unmodifiable(headers);
+    _headers = headers == null
+        ? null
+        : Map<String, dynamic>.unmodifiable(headers);
     _onGuest = onGuest;
     _attempt = 0;
     await _connect(++_generation);
@@ -156,10 +158,7 @@ class CloudRelayDataSource {
 
   /// Autoriza en la nube un traspaso voluntario inmediato hacia [nextHash]
   /// con el turno [nextTerm].
-  void authorizeHandover({
-    required int nextTerm,
-    required String nextHash,
-  }) {
+  void authorizeHandover({required int nextTerm, required String nextHash}) {
     _send({'t': 'handover', 'nextTerm': nextTerm, 'nextHash': nextHash});
   }
 
@@ -181,6 +180,7 @@ class CloudRelayDataSource {
     _attempt = 0;
     _connectionController.add(true);
     AppLogger.i('Cloud relay connected');
+    AppLogger.step('relay: connected');
     _subscription = channel.stream.listen(
       _onEnvelope,
       onDone: () => _onDropped(channel, generation),
@@ -258,6 +258,7 @@ class CloudRelayDataSource {
 
   void _onDropped(WebSocketChannel channel, int generation) {
     if (!identical(_channel, channel)) return;
+    AppLogger.step('relay: dropped code=${channel.closeCode}');
     _channel = null;
     unawaited(_subscription?.cancel());
     _subscription = null;

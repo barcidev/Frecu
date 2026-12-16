@@ -25,6 +25,10 @@ extension _Admission on SignalingServerDataSource {
       held: held,
       pin: normalized.pin,
     );
+    AppLogger.step(
+      'server: join admitted remote=${participant.remote} '
+      'returning=${seat != null || held != null}',
+    );
     return peerId;
   }
 
@@ -199,6 +203,7 @@ extension _Admission on SignalingServerDataSource {
   }
 
   void _reject(SignalingConnection channel, String reason) {
+    AppLogger.step('server: join rejected $reason');
     final rejected = SignalingMessage.rejected(reason: reason);
     _messagesController.add(rejected);
     _sendToChannel(channel, rejected);

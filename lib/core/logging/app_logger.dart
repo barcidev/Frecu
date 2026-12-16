@@ -32,6 +32,30 @@ abstract final class AppLogger {
     _toFile('E', message, error);
   }
 
+  static CrashReporter _crashes = CrashReporter.disabled;
+
+  /// Reportero de [step] e [issue] (en la app, el de Crashlytics).
+  // Solo escritura: nadie más lo lee.
+  // ignore: avoid_setters_without_getters
+  static set crashReporter(CrashReporter reporter) => _crashes = reporter;
+
+  /// Un paso de la conexión, como texto fijo sin datos personales (nunca
+  /// nombres, códigos ni direcciones). Queda en el rastro que acompaña al
+  /// próximo informe de fallos.
+  static void step(String step) {
+    _logger.d(step);
+    _toFile('S', step, null);
+    _crashes.log(step);
+  }
+
+  /// Algo salió mal sin cerrar la app: se informa como fallo no fatal con
+  /// el rastro de [step]. [issue] es texto fijo, sin datos personales.
+  static void issue(String issue) {
+    _logger.w(issue);
+    _toFile('W', issue, null);
+    _crashes.reportIssue(issue);
+  }
+
   /// Copia el mensaje, sin datos personales, al registro de diagnóstico (si
   /// está instalado).
   static void _toFile(String level, String message, Object? error) {

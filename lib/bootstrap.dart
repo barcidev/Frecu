@@ -35,6 +35,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
     createAppContainer(),
   ).wait;
   crashReporter = reporter;
+  AppLogger.crashReporter = reporter;
   await applySavedLocale(container);
 
   final app = await builder();

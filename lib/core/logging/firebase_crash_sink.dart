@@ -16,8 +16,9 @@ Future<CrashSink?> connectFirebaseCrashlytics() async {
   }
 }
 
-/// [CrashSink] sobre Firebase Crashlytics. No adjunta registros, claves ni
-/// identificador de usuario: solo el error ya limpio y su pila.
+/// [CrashSink] sobre Firebase Crashlytics. No adjunta claves ni identificador
+/// de usuario: solo el error ya limpio, su pila y el rastro de pasos fijos de
+/// la conexión ([CrashReporter.log]).
 final class FirebaseCrashSink implements CrashSink {
   /// Crea el sumidero sobre la instancia de Crashlytics.
   const FirebaseCrashSink(this._crashlytics);
@@ -27,6 +28,9 @@ final class FirebaseCrashSink implements CrashSink {
   @override
   Future<void> setCollectionEnabled({required bool enabled}) =>
       _crashlytics.setCrashlyticsCollectionEnabled(enabled);
+
+  @override
+  Future<void> log(String message) => _crashlytics.log(message);
 
   @override
   Future<void> recordError(

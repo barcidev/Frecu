@@ -19,6 +19,7 @@ import 'package:frecu/features/room/data/datasources/signaling_server_datasource
 import 'package:frecu/features/room/data/models/signaling_message.dart';
 import 'package:frecu/features/room/data/repositories/current_then.dart';
 import 'package:frecu/features/room/data/repositories/internet_handover.dart';
+import 'package:frecu/features/room/data/repositories/internet_room_watch.dart';
 import 'package:frecu/features/room/data/repositories/room_reconnection.dart';
 import 'package:frecu/features/room/domain/entities/participant.dart';
 import 'package:frecu/features/room/domain/entities/room.dart';
@@ -165,6 +166,9 @@ class RoomRepositoryImpl
 
   /// Traspaso de la frecu entre anfitriones.
   final HostTakeover _takeover = HostTakeover();
+
+  /// Nota una frecu por internet en la que nunca se vio a nadie más.
+  final InternetRoomWatch _watch = InternetRoomWatch(onIssue: AppLogger.issue);
 
   /// Pregunta, mientras este teléfono lleva la frecu, si otro la lleva con
   /// un turno que gana.
@@ -331,6 +335,8 @@ class RoomRepositoryImpl
       );
       if (internetId != null && hostSecret != null) {
         _internetId = internetId;
+        _watch.internet();
+        AppLogger.step('room: create internet');
         // Con el primer turno: si se cae, la nube espera a su sucesor. Abrir
         // una frecu nueva por internet pide la sesión de la cuenta.
         final accountSession = await _accountSession?.call();
@@ -340,7 +346,11 @@ class RoomRepositoryImpl
             ...InternetHandover.hostHeaders(hostSecret),
             CloudConfig.sessionHeader: ?accountSession,
           },
-          onGuest: _server.accept,
+          onGuest: (guest) {
+            _watch.guestArrived();
+            AppLogger.step('relay: guest open');
+            _server.accept(guest);
+          },
         );
       }
       final result = await _join(
@@ -467,6 +477,8 @@ class RoomRepositoryImpl
       return const Result.failure(Failure.hostUnreachable());
     }
     _internetId = internetId;
+    _watch.internet();
+    AppLogger.step('room: join internet');
     // Por si toma la frecu: su servidor local también va por TLS.
     _identity = await _newIdentity();
     final uri = cloudConfig.guestSocket(internetId);
@@ -532,6 +544,7 @@ class RoomRepositoryImpl
 
   void _setParticipants(List<Participant> participants) {
     _participants = List.unmodifiable(participants);
+    _watch.participants(_participants, _localParticipantId);
     if (!_participantsController.isClosed) {
       _participantsController.add(_participants);
     }

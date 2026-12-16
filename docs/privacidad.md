@@ -60,7 +60,7 @@ Frecu Pro se paga con una suscripción de Google Play o del App Store. La tienda
 ## Servicios de terceros en la app
 
 - **Google ML Kit (lector QR en Android):** el escáner de códigos QR en Android usa el paquete `mobile_scanner` con Google ML Kit. El reconocimiento del código se procesa localmente en tu teléfono y no enviamos imágenes ni el contenido del QR a ningún servidor. Según la documentación oficial de Google ML Kit, la biblioteca puede enviar a Google métricas técnicas y de diagnóstico (como latencia de la API e información básica del dispositivo) cuando el teléfono tiene conexión a internet.
-- **Firebase Crashlytics (informes de fallos):** únicamente en compilaciones de producción, si está habilitado, la app puede enviar a Google Firebase informes técnicos de fallos (traza del error, modelo de dispositivo y versión del sistema operativo) para detectar y corregir cierres inesperados. Estos informes nunca incluyen tu voz, audio compartido, mensajes, ubicación ni códigos de acceso.
+- **Firebase Crashlytics (informes de fallos):** únicamente en compilaciones de producción, si está habilitado, la app puede enviar a Google Firebase informes técnicos de fallos (traza del error, modelo de dispositivo y versión del sistema operativo) para detectar y corregir cierres inesperados y fallos de conexión, con una lista de pasos técnicos de la conexión. Estos informes nunca incluyen tu voz, audio compartido, mensajes, ubicación ni códigos de acceso.
 
 ## Datos que se guardan en tu teléfono
 
@@ -164,7 +164,7 @@ Frecu Pro is paid with a Google Play or App Store subscription. The store charge
 ## Third-party services in the app
 
 - **Google ML Kit (QR scanner on Android):** QR code scanning on Android uses the `mobile_scanner` package backed by Google ML Kit. Recognition runs on-device and no images or QR payloads are sent to our servers. According to Google ML Kit's official documentation, the library may send technical and diagnostic metrics (such as API latency and basic device details) to Google when an internet connection is available.
-- **Firebase Crashlytics (crash reports):** in production builds only, when enabled, the app may send technical crash reports (stack trace, device model and OS version) to Google Firebase to diagnose and fix crashes. These reports never include your voice, shared audio, messages, location or access codes.
+- **Firebase Crashlytics (crash reports):** in production builds only, when enabled, the app may send technical crash reports (stack trace, device model and OS version) to Google Firebase to diagnose and fix crashes and connection failures, with a list of technical connection steps. These reports never include your voice, shared audio, messages, location or access codes.
 
 ## Data stored on your phone
 

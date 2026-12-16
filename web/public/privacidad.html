@@ -70,7 +70,7 @@
 <h2>Servicios de terceros en la app</h2>
 <ul>
 <li><strong>Google ML Kit (lector QR en Android):</strong> el escáner de códigos QR en Android usa el paquete <code>mobile_scanner</code> con Google ML Kit. El reconocimiento del código se procesa localmente en tu teléfono y no enviamos imágenes ni el contenido del QR a ningún servidor. Según la documentación oficial de Google ML Kit, la biblioteca puede enviar a Google métricas técnicas y de diagnóstico (como latencia de la API e información básica del dispositivo) cuando el teléfono tiene conexión a internet.</li>
-<li><strong>Firebase Crashlytics (informes de fallos):</strong> únicamente en compilaciones de producción, si está habilitado, la app puede enviar a Google Firebase informes técnicos de fallos (traza del error, modelo de dispositivo y versión del sistema operativo) para detectar y corregir cierres inesperados. Estos informes nunca incluyen tu voz, audio compartido, mensajes, ubicación ni códigos de acceso.</li>
+<li><strong>Firebase Crashlytics (informes de fallos):</strong> únicamente en compilaciones de producción, si está habilitado, la app puede enviar a Google Firebase informes técnicos de fallos (traza del error, modelo de dispositivo y versión del sistema operativo) para detectar y corregir cierres inesperados y fallos de conexión, con una lista de pasos técnicos de la conexión. Estos informes nunca incluyen tu voz, audio compartido, mensajes, ubicación ni códigos de acceso.</li>
 </ul>
 <h2>Datos que se guardan en tu teléfono</h2>
 <ul>
@@ -139,7 +139,7 @@
 <h2>Third-party services in the app</h2>
 <ul>
 <li><strong>Google ML Kit (QR scanner on Android):</strong> QR code scanning on Android uses the <code>mobile_scanner</code> package backed by Google ML Kit. Recognition runs on-device and no images or QR payloads are sent to our servers. According to Google ML Kit's official documentation, the library may send technical and diagnostic metrics (such as API latency and basic device details) to Google when an internet connection is available.</li>
-<li><strong>Firebase Crashlytics (crash reports):</strong> in production builds only, when enabled, the app may send technical crash reports (stack trace, device model and OS version) to Google Firebase to diagnose and fix crashes. These reports never include your voice, shared audio, messages, location or access codes.</li>
+<li><strong>Firebase Crashlytics (crash reports):</strong> in production builds only, when enabled, the app may send technical crash reports (stack trace, device model and OS version) to Google Firebase to diagnose and fix crashes and connection failures, with a list of technical connection steps. These reports never include your voice, shared audio, messages, location or access codes.</li>
 </ul>
 <h2>Data stored on your phone</h2>
 <ul>

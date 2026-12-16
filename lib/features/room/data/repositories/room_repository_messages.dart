@@ -11,6 +11,7 @@ extension _Messages on RoomRepositoryImpl {
     _target = null;
     _isDeliberateLeave = true;
     if (_live) await _teardownConnection();
+    _watch.begin(host: host);
     _live = true;
     _isDeliberateLeave = false;
     _isClosed = false;
@@ -45,6 +46,7 @@ extension _Messages on RoomRepositoryImpl {
   /// Suelta la conexión de la sesión actual: mensajes, notificación,
   /// servidor (si es anfitrión) y socket.
   Future<void> _teardownConnection() async {
+    _watch.end(_isDeliberateLeave ? 'left' : 'dropped');
     _live = false;
     _probe.stop();
     // Dejar de escuchar es inmediato; no hace falta esperar.
@@ -210,6 +212,10 @@ extension _Messages on RoomRepositoryImpl {
     _following = false;
     _localParticipantId = peerId;
     if (roomName != null && roomName.isNotEmpty) _roomName = roomName;
+    _watch.welcomed();
+    AppLogger.step(
+      'client: welcome others=${participants.where((p) => p.id != peerId).length}',
+    );
     _setParticipants(participants);
     _setStatus(const RoomStatus.connected());
     unawaited(
@@ -259,6 +265,7 @@ extension _Messages on RoomRepositoryImpl {
   }
 
   void _onPeerJoined(Participant participant) {
+    AppLogger.step('client: peer joined remote=${participant.remote}');
     _setParticipants([
       ..._participants.where((p) => p.id != participant.id),
       participant,
@@ -266,10 +273,13 @@ extension _Messages on RoomRepositoryImpl {
   }
 
   void _onPeerLeft(String peerId) {
+    AppLogger.step('client: peer left');
     _setParticipants(_participants.where((p) => p.id != peerId).toList());
   }
 
   void _onRoomClosed(String reason) {
+    AppLogger.step('client: room closed $reason');
+    _watch.end('closed $reason');
     _isClosed = true;
     _joined = false;
     _localParticipantId = null;

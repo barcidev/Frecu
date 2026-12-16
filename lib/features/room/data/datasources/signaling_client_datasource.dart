@@ -265,6 +265,7 @@ class SignalingClientDataSource {
     try {
       final jsonMap = jsonDecode(data as String) as Map<String, dynamic>;
       if (jsonMap['t'] == hostLostSignal) {
+        AppLogger.step('client: host lost');
         _dropOnHostLost();
         return;
       }

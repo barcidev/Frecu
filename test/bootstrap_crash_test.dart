@@ -10,6 +10,9 @@ final class _FakeSink implements CrashSink {
   final records = <(Object, StackTrace?, bool)>[];
 
   @override
+  Future<void> log(String message) async {}
+
+  @override
   Future<void> setCollectionEnabled({required bool enabled}) async {}
 
   @override

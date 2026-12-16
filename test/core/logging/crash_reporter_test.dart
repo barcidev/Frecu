@@ -7,6 +7,10 @@ import 'package:frecu/core/logging/crash_reporter.dart';
 final class _FakeSink implements CrashSink {
   final collection = <bool>[];
   final records = <(Object, StackTrace?, bool)>[];
+  final logs = <String>[];
+
+  @override
+  Future<void> log(String message) async => logs.add(message);
 
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async {
@@ -24,6 +28,9 @@ final class _FakeSink implements CrashSink {
 }
 
 final class _ThrowingSink implements CrashSink {
+  @override
+  Future<void> log(String message) async {}
+
   @override
   Future<void> setCollectionEnabled({required bool enabled}) async {}
 
@@ -187,6 +194,46 @@ void main() {
         sanitizeCrashMessage('Bad state: No element'),
         'Bad state: No element',
       );
+    });
+  });
+
+  group('CrashReporter.log y reportIssue', () {
+    test('anota pasos limpios y envía el aviso como no fatal', () async {
+      final sink = _FakeSink();
+      final reporter = await CrashReporter.start(
+        connect: () async => sink,
+        collect: true,
+      );
+
+      reporter
+        ..log('relay: connected 192.168.1.20')
+        ..reportIssue("Room without the other side 'Ana' code=4827");
+      await pumpEventQueue();
+
+      expect(sink.logs, ['relay: connected <ip>']);
+      final (error, stack, fatal) = sink.records.single;
+      expect(fatal, isFalse);
+      expect(stack, isNotNull);
+      expect(error, isA<CrashReport>());
+      final report = error as CrashReport;
+      expect(report.type, CrashReporter.issueType);
+      expect(report.message, isNot(contains('Ana')));
+      expect(report.message, isNot(contains('4827')));
+    });
+
+    test('desactivado no envía nada; un envío que falla no lanza', () async {
+      expect(
+        () => CrashReporter.disabled
+          ..log('x')
+          ..reportIssue('y'),
+        returnsNormally,
+      );
+      final failing = await CrashReporter.start(
+        connect: () async => _ThrowingSink(),
+        collect: true,
+      );
+      failing.reportIssue('y');
+      await pumpEventQueue();
     });
   });
 }

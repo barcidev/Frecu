@@ -12,7 +12,7 @@ La cuenta con Google o Apple es opcional (ver «Cuentas con Google y Apple»). S
 - **Ubicación precisa:** solo con «Compartir mi ubicación», a los teléfonos de la frecu, sin guardarse.
 - **Invitación** (red, clave y código de la frecu): por el QR, por Bluetooth tras escribir el código, por NFC al acercar los teléfonos, o grabada en una etiqueta.
 
-**Informes de fallos (opcional):** solo si quien publica la app añade la configuración de Firebase (ver «Firebase Crashlytics (opcional)» en `docs/plataforma.md`) y solo en release, Firebase Crashlytics envía a Google, para el desarrollador, cada fallo no atrapado: tipo de error, mensaje sin datos personales y pila, más el modelo, el sistema, la versión de la app y un identificador de instalación de Firebase. Sin nombre, voz, ubicación, registros ni identificador de usuario. Sin esa configuración no se recoge nada y las declaraciones de abajo sobre diagnóstico no aplican.
+**Informes de fallos (opcional):** solo si quien publica la app añade la configuración de Firebase (ver «Firebase Crashlytics (opcional)» en `docs/plataforma.md`) y solo en release, Firebase Crashlytics envía a Google, para el desarrollador, cada fallo no atrapado: tipo de error, mensaje sin datos personales y pila, más el modelo, el sistema, la versión de la app y un identificador de instalación de Firebase; también avisos no fatales de fallos de conexión, con un rastro de pasos técnicos fijos. Sin nombre, voz, ubicación, códigos ni identificador de usuario. Sin esa configuración no se recoge nada y las declaraciones de abajo sobre diagnóstico no aplican.
 
 La política de privacidad está en `docs/privacidad.md` y su versión HTML se genera en `web/public/privacidad.html` con `python3 web/generar_privacidad.py` (incluye audio compartido, Google ML Kit, Crashlytics opcional y `localStorage`): hay que publicarla en una URL antes de enviar.
 
@@ -176,7 +176,7 @@ Análisis (no es asesoría legal):
 - Revisar con un abogado `docs/terminos.md`, desplegar `web/` (publica `/terminos` y la sección `#cuenta` al día) y cambiar `ProLinks.terms` para que Android enlace `https://frecu.app/terminos`.
 - Decidir la exportación (ver «Cumplimiento de exportación»): respuesta del cuestionario de Apple, Francia sí o no, `ITSAppUsesNonExemptEncryption` y, si se opta por lo conservador, el informe anual de autoclasificación a BIS antes del 1 de febrero.
 - Generar el Privacy Report de Xcode con el archivo de release y compararlo con las etiquetas.
-- Decidir si se activa Crashlytics: si sí, crear el proyecto de Firebase, declarar los datos de diagnóstico en las dos fichas y mencionarlos en la política de privacidad.
+- Crashlytics activado desde la 1.0.3 (proyecto `frecu-ffa92`, 2026-12-15): declarar los datos de diagnóstico («Datos de diagnóstico» arriba) en las dos fichas antes de enviar esa versión, y publicar la política de privacidad regenerada.
 - Grabar los videos del servicio en primer plano (micrófono, ubicación y `mediaProjection` al compartir el audio) y de la ubicación en segundo plano en iOS.
 - Probar con otro teléfono: invitado por Bluetooth, leer un Android que hace de etiqueta (desde Android y desde iPhone) y grabar una etiqueta física.
 - Crear la clave de subida de Android y activar las capacidades en el App ID.

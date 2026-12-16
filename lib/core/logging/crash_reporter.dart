@@ -6,6 +6,9 @@ abstract interface class CrashSink {
   /// Enciende o apaga la recolección de informes.
   Future<void> setCollectionEnabled({required bool enabled});
 
+  /// Anota un paso en el rastro que acompaña al próximo informe.
+  Future<void> log(String message);
+
   /// Envía un error con su pila.
   Future<void> recordError(
     Object error,
@@ -80,13 +83,35 @@ final class CrashReporter {
     unawaited(_send(sink, error, stack));
   }
 
-  static Future<void> _send(
-    CrashSink sink,
-    Object error,
-    StackTrace? stack,
-  ) async {
+  /// Anota [step] (limpio) en el rastro que acompaña al próximo informe.
+  /// No lanza.
+  void log(String step) {
+    final sink = _sink;
+    if (sink == null) return;
+    unawaited(_quietly(() => sink.log(sanitizeCrashMessage(step))));
+  }
+
+  /// Informa [issue] como no fatal: algo salió mal sin cerrar la app. Lleva
+  /// el rastro anotado con [log]. No lanza.
+  void reportIssue(String issue) {
+    final sink = _sink;
+    if (sink == null) return;
+    final report = CrashReport(issueType, sanitizeCrashMessage(issue));
+    final stack = StackTrace.current;
+    unawaited(_quietly(() => sink.recordError(report, stack, fatal: false)));
+  }
+
+  /// Tipo con que llegan los avisos de [reportIssue].
+  static const issueType = 'FrecuIssue';
+
+  static Future<void> _send(CrashSink sink, Object error, StackTrace? stack) =>
+      _quietly(
+        () => sink.recordError(CrashReport.of(error), stack, fatal: true),
+      );
+
+  static Future<void> _quietly(Future<void> Function() action) async {
     try {
-      await sink.recordError(CrashReport.of(error), stack, fatal: true);
+      await action();
     } on Object {
       // Sin red o sin servicio: el fallo ya quedó en AppLogger.
     }
